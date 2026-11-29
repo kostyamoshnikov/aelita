@@ -45,7 +45,7 @@
     function measure() {
       var top = header ? Math.max(0, Math.ceil(header.getBoundingClientRect().bottom)) : 0;
       if(stack)top=Math.max(top,Math.ceil(stack.getBoundingClientRect().bottom));
-      var height = Math.ceil(bar.getBoundingClientRect().height);
+      var height = getComputedStyle(bar).position === 'sticky' ? Math.ceil(bar.getBoundingClientRect().height) : 0;
       document.documentElement.style.setProperty('--section-nav-top', top + 'px');
       document.documentElement.style.setProperty('--section-nav-offset', top + height + 'px');
       if (arrows[0]) arrows[0].hidden = rail.scrollLeft < 4;
