@@ -15,6 +15,13 @@ function open(){close();const id=picker.value,t=token();if(!id||!t)return;
  active={close:finish,token:t,id};exit.onclick=finish;dialog.addEventListener('close',finish);
  function invalidate(){proof=operation=null;save.disabled=true;}
  for(const x of [price,capacity,confirm])x.oninput=invalidate;
+ window.AelitaTicketPrice?.mount(fields,{onSelect:rubles=>{
+  if(!alive||busy||!view?.eligible)return false;
+  price.value=String(rubles);
+  invalidate();
+  price.focus();
+  return true;
+ }});
  const values=()=>({price:Number(price.value),capacity:Number(capacity.value)});
  async function call(action,body={}){const n=epoch;abort=new AbortController();const r=await fetch('https://api.aelita-production.ru/admin/performance-action',{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify({action,performance_id:id,...body}),cache:'no-store',signal:abort.signal}),d=await r.json();if(!current(n)){if(token()!==t||picker.value!==id)finish();throw{code:'superseded'};}if(r.status===401){finish();throw{code:'superseded'};}if(!r.ok)throw{code:d.error};return d;}
  async function run(fn){if(busy||!alive)return;busy=true;for(const b of [reload,review,save])b.disabled=true;fields.disabled=true;try{await fn();}catch(e){if(alive&&e.code!=='superseded'){invalidate();status.textContent=errors[e.code]||'Ответ не подтверждён. Перечитайте состояние; не повторяйте применение вслепую.';}}finally{busy=false;if(alive){fields.disabled=false;reload.disabled=false;review.disabled=!view?.eligible;save.disabled=!proof||!view?.enabled;}}}

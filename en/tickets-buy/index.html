@@ -318,6 +318,8 @@ body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!imp
 <script src="/assets/cookie-consent.js?v=249"></script>
 <link rel="stylesheet" href="/assets/customer-journey.css?v=249">
 <script src="/assets/customer-journey.js?v=249"></script>
+<link rel="stylesheet" href="/assets/loyalty-v1071.css">
+<script defer src="/assets/loyalty-v1071.js"></script>
 </head>
 <body class="customer-journey-page">
 <!-- pack-v750 (заказчик 04.11): шапка как на остальных страницах — название, значок
@@ -488,12 +490,17 @@ body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!imp
 <!-- Promo code. Раскрывающееся поле, а не всегда видимое: у большинства
      покупателей кода нет, and пустая рамка «введите промокод» над кнопкой
      оплаты только добавляет сомнение «а я что, переплачиваю?». -->
+<div class="pushkin-route"><a class="promo-toggle" id="pushkin-checkout" hidden>Pay with a Pushkin Card</a></div>
 <div class="promo-wrap" id="promo-wrap">
   <button type="button" class="promo-toggle" id="promo-toggle" onclick="togglePromo()" aria-expanded="false" aria-controls="promo-row">Promo code</button>
   <div class="promo-row" id="promo-row" hidden>
     <input class="ym-disable-keys" type="text" id="promo-input" placeholder="Promo code" aria-label="Promo code" autocomplete="off" spellcheck="false" maxlength="32">
     <button type="button" class="promo-apply" id="promo-apply" onclick="applyPromo()">Apply</button>
   </div>
+  <details class="checkout-loyalty ym-hide-content" id="checkout-loyalty">
+    <summary>My AELITA ID benefits</summary>
+    <div id="checkout-loyalty-options" aria-live="polite"></div>
+  </details>
   <div class="promo-msg" id="promo-msg"></div>
 </div>
 
@@ -2160,6 +2167,9 @@ function giftMsg(text, cls){
 // Человеческие формулировки причин отказа — коды приходят с сервера
 // (см. config/promocodes.js: resolvePromoCode).
 const PROMO_REASONS = {
+  personal_one_ticket: 'Select one ticket to use this personal benefit.',
+  personal_email: 'Use the email from your AELITA ID.',
+  verified_account_required: 'Verify your email in AELITA ID to use a partner code.',
   unknown: 'No such promo code — check the spelling.',
   expired: 'The promo code has expired.',
   inactive: 'This promo code has been disabled.',

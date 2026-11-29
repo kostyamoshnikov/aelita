@@ -1,0 +1,34 @@
+:root {color-scheme: dark; --ink: #0b0b0d; --coal: #1a1a1f; --bone: #e8e6e1; --sand: #c9b8a3; --gold: #d6b57a; --line: #3f372c;}
+* {box-sizing: border-box;}
+body.discounts-page {margin: 0; color: var(--bone); background: var(--ink); font: 400 1rem/1.65 Montserrat, system-ui, sans-serif;}
+a {color: var(--gold); text-underline-offset: .2em;}
+a:focus-visible {outline: 2px solid var(--gold); outline-offset: .24rem;}
+.discounts-wrap {width: min(69rem, calc(100% - 2.5rem)); margin-inline: auto;}
+.discounts-skip {position: absolute; top: 1rem; left: 1rem; z-index: 1; padding: .5rem; background: var(--ink); transform: translateY(-160%);}
+.discounts-skip:focus {transform: none;}
+.discounts-header {border-bottom: 1px solid var(--line);}
+.discounts-top, .discounts-nav {display: flex; align-items: center; gap: .45rem 1.2rem; flex-wrap: wrap;}
+.discounts-top {justify-content: space-between; padding-block: .9rem;}
+.discounts-logo {color: var(--bone); font-size: .86rem; letter-spacing: .17em; text-decoration: none;}
+.discounts-logo span {color: var(--sand); letter-spacing: .09em;}
+.discounts-nav a {display: inline-grid; align-items: center; min-height: 44px; text-decoration: none; font-size: .9rem;}
+.discounts-intro {padding-block: clamp(2.1rem, 6vw, 5.2rem) clamp(1.8rem, 5vw, 3rem);}
+.discounts-intro h1 {font: 400 clamp(2.2rem, 6.5vw, 5rem)/1.07 "Cormorant Garamond", Georgia, serif; margin: 0 0 .65rem; letter-spacing: -.035em;}
+.discounts-intro p {max-width: 40rem; color: var(--sand); margin: 0 0 1.35rem;}
+.discounts-actions {display: flex; gap: .55rem; flex-wrap: wrap;}
+.discounts-button {display: inline-grid; place-items: center; min-height: 44px; padding: .6em .9em; border: 1px solid var(--gold); color: var(--gold); text-decoration: none; text-align: center;}
+.discounts-button.primary {background: var(--gold); color: var(--ink);}
+.discounts-grid {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem;}
+.discounts-card {border: 1px solid var(--line); background: var(--coal); padding: clamp(1rem, 2vw, 1.55rem); min-width: 0;}
+.discounts-card h2 {font: 500 1.45rem/1.2 "Cormorant Garamond", Georgia, serif; margin: 0 0 .6rem;}
+.discounts-card p {margin: 0 0 .6rem; color: var(--sand); font-size: .94rem;}
+.discounts-card .discounts-amount {color: var(--gold); font: 400 2.15rem/1.16 "Cormorant Garamond", Georgia, serif; margin-bottom: .25rem;}
+.discounts-note {margin-block: 1.2rem 2.7rem; color: var(--sand);}
+.discounts-footer {border-top: 1px solid var(--line);}
+.discounts-footer .discounts-wrap {display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem; min-height: 4rem; padding-block: .6rem;}
+@media (max-width: 55rem) {.discounts-grid {grid-template-columns: repeat(2, minmax(0, 1fr));}}
+@media (max-width: 34rem) {
+  .discounts-wrap {width: calc(100% - 1.6rem);}
+  .discounts-top {padding-block: .5rem;}
+  .discounts-grid {grid-template-columns: minmax(0, 1fr);}
+}

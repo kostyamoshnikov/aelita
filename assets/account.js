@@ -38,7 +38,8 @@
         unknown_or_closed_event: 'Регистрация на это мероприятие сейчас недоступна.',
         already_registered: 'Вы уже зарегистрированы на это мероприятие.',
         event_full: 'Мест больше нет — все места заняты.',
-        bad_quantity: 'Проверьте количество билетов.',
+        birthday_locked: 'Для изменения даты рождения обратитесь в поддержку.',
+    bad_quantity: 'Проверьте количество билетов.',
         bad_phone: 'Укажите телефон — номер введён не полностью или с ошибкой.',
         not_registered: 'Регистрация не найдена — возможно, уже отменена.',
         notification_in_progress: 'Сейчас отправляется письмо о событии. Попробуйте отменить регистрацию чуть позже.',
@@ -118,7 +119,8 @@
         unknown_or_closed_event: "Registration for this event isn't available right now.",
         already_registered: "You're already registered for this event.",
         event_full: 'No spots left — the event is full.',
-        bad_quantity: 'Check the number of tickets.',
+        birthday_locked: 'Contact support to change your date of birth.',
+    bad_quantity: 'Check the number of tickets.',
         bad_phone: 'Please enter your phone number — it looks incomplete or incorrect.',
         not_registered: "Registration not found — it may already be cancelled.",
         notification_in_progress: 'An event email is being sent. Please try cancelling again shortly.',
@@ -252,6 +254,44 @@
   window.AELITA_account = {
     isLoggedIn: function () { return !!getToken(); },
     logout: function () { clearToken(); },
+
+    loyalty: async function () {
+      var token = getToken();
+      if (!token) return { error: 'auth_required' };
+      try {
+        var response = await fetch(TICKETS_MY_ORDERS_URL + '?loyalty=1', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
+        var data = await response.json();
+        return token === getToken() ? data : { error: 'auth_required' };
+      } catch (_) { return { error: 'loyalty_unavailable' }; }
+    },
+
+    buyCinemaPass: async function (form) {
+      var token = getToken();
+      if (!token) return { error: 'auth_required' };
+      try {
+        var response = await fetch('https://api.aelita-production.ru/payments/create-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify(Object.assign({}, form, { product: 'cinema-pass' })),
+          cache: 'no-store'
+        });
+        var data = await response.json();
+        return token === getToken() ? data : { error: 'auth_required' };
+      } catch (_) { return { error: 'cinema_unavailable' }; }
+    },
+
+    assignVisitTicket: async function (orderId, ticketNumber) {
+      var token = getToken();
+      if (!token) return false;
+      try {
+        var response = await fetch(TICKETS_MY_ORDERS_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+          body: JSON.stringify({ action: 'loyalty_assign', orderId: orderId, ticketNumber: ticketNumber })
+        });
+        return token === getToken() && response.ok;
+      } catch (_) { return false; }
+    },
 
     // pack-v592 (ревизия 07.10, Б4): регистрация в два шага. Первый ответ —
     // {need_email_code, pending_id}: кабинета ещё нет, код ушёл на почту;

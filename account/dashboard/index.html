@@ -184,6 +184,7 @@ body{max-width:100vw}
 <link rel="stylesheet" href="/assets/section-navigation.css?v=249">
 <script src="/assets/mobile-files-m1.js?v=249"></script>
 <link rel="stylesheet" href="/assets/account-tools.css?v=249">
+<link rel="stylesheet" href="/assets/loyalty-v1071.css">
 <link rel="stylesheet" href="/assets/customer-events.css?v=249">
 <link rel="stylesheet" href="/assets/free-online-cabinet-v844.css?v=249">
 <script src="/assets/customer-events-model.js?v=249"></script>
@@ -268,6 +269,11 @@ body{max-width:100vw}
       <div class="acc-section" id="tickets">
         <h2>Мои билеты</h2>
         <div id="ticketOrders"><p class="acc-hint">Загружаем…</p></div>
+        <details id="ticket-loyalty" class="ticket-loyalty ym-hide-content">
+          <summary>AELITA ID · Скидки и посещения</summary>
+          <div class="loyalty-content" id="account-loyalty-content" aria-live="polite"></div>
+          <p class="acc-hint"><a href="/discounts/">Все скидки и условия</a></p>
+        </details>
         <p class="acc-hint acc-foot">Вернуть билет — кнопкой у заказа или <a href="/ticket-refund">на странице возврата</a>. Все спектакли — <a href="/tickets">в афише</a>.</p>
       </div>
 
@@ -307,9 +313,11 @@ body{max-width:100vw}
             <p class="acc-hint" id="pf-city-note">Выберите город или введите свой.</p>
             <p class="acc-hint" id="pf-city-source" hidden><a href="https://www.geonames.org/?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=account_dashboard" target="_blank" rel="noopener noreferrer">GeoNames</a></p>
             <label class="pf-label" for="pf-birthday">Дата рождения · необязательно</label>
-            <input class="ym-disable-keys" id="pf-birthday" type="date" autocomplete="bday" min="1900-01-01" aria-describedby="pf-birthday-note">
+            <input class="ym-disable-keys" id="pf-birthday" type="date" autocomplete="bday" min="1900-01-01" aria-describedby="pf-birthday-note pf-birthday-initial pf-birthday-support">
             <label class="cb-item birthday-consent"><input type="checkbox" id="pf-birthday-offers"> <span>Получать по почте поздравление и промокод −20% ко дню рождения</span></label>
             <p class="acc-hint" id="pf-birthday-note">Можно отключить в любой момент.</p>
+            <p class="acc-hint" id="pf-birthday-initial">После сохранения дату можно изменить через поддержку.</p>
+            <p class="acc-hint" id="pf-birthday-support" hidden><a href="/contacts/">Чтобы изменить дату рождения, обратитесь в поддержку.</a></p>
           </div>
           <details class="profile-help"><summary>Как используются эти данные</summary><p>Телефон подставляется в формы покупки и заявок. Если вы подписаны на новости, город помогает присылать анонсы местных и онлайн-событий. Дата рождения необязательна: поздравление и скидка доступны только с вашим отдельным согласием.</p></details>
           <button type="submit" class="btn-outline" id="pf-submit">Сохранить</button>
@@ -426,10 +434,11 @@ body{max-width:100vw}
 <script src="/assets/analytics-events.js?v=249"></script>
 <script src="/assets/qrcode.js"></script>
 <script src="/assets/customer-drafts-v830.js?v=249"></script>
-<script src="/assets/account.js?v=249"></script>
+<script src="/assets/account.js?v=1071"></script>
 <script src="/assets/free-online-cabinet-v844.js?v=249"></script>
 <script src="/assets/section-navigation.js?v=249"></script>
-<script src="/assets/account-preferences.js?v=249"></script>
+<script src="/assets/account-preferences.js?v=1071"></script>
+<script defer src="/assets/loyalty-v1071.js"></script>
 <script src="/assets/main.js?v=249"></script>
 <script>
   // pack-v246: словарь по языку страницы. Переводческий пайплайн
@@ -957,10 +966,40 @@ body{max-width:100vw}
       (o.role === 'holder' ? '<div class="reg-meta">' + t.heldTicket + '</div>' : '') +
       (actions ? '<div class="reg-actions">' + actions + '</div>' : '') +
       (links ? '<div class="tk-links">' + links + '</div>' : '') +
+      personalVisitTicket(o, past) +
       onlineTicketCards(o, past) + transfer +
       (o.paymentId ? '<div class="receipt-box" hidden></div>' : '') +
     '</div>';
   }
+
+  function personalVisitTicket(order, past) {
+    var info = order.loyaltyPersonal;
+    if (past || !info || !info.choices.length) return '';
+    var en = LANG === 'en';
+    var options = info.choices.map(function (choice) {
+      return '<option value="' + escapeHtml(choice.number) + '"' +
+        (choice.number === info.selected ? ' selected' : '') + '>' +
+        escapeHtml(choice.seat ? t.seat(choice.seat) : ('№ ' + choice.number)) + '</option>';
+    }).join('');
+    return '<form class="loyalty-choice" data-order-id="' + escapeHtml(order.orderId) +
+      '" onsubmit="onLoyaltyVisitTicket(event, this)"><label>' +
+      (en ? 'Your ticket for visit rewards' : 'Ваш билет для учёта посещения') +
+      ' <select required><option value="">' + (en ? 'Select a ticket' : 'Выберите билет') +
+      '</option>' + options + '</select></label> <button type="submit" class="contract-btn">' +
+      (en ? 'Save' : 'Сохранить') + '</button><span role="status"></span></form>';
+  }
+
+  window.onLoyaltyVisitTicket = async function (event, form) {
+    event.preventDefault();
+    var button = form.querySelector('button');
+    if (button.disabled) return;
+    button.disabled = true;
+    var ok = await window.AELITA_account.assignVisitTicket(form.dataset.orderId, form.querySelector('select').value);
+    form.querySelector('[role="status"]').textContent = ok
+      ? (LANG === 'en' ? 'Saved' : 'Сохранено')
+      : (LANG === 'en' ? 'Unable to save. Refresh the orders and try again.' : 'Не удалось сохранить. Обновите список заказов и попробуйте ещё раз.');
+    button.disabled = false;
+  };
 
   function renderTicketOrders(orders) {
     var el = document.getElementById('ticketOrders');
@@ -1401,7 +1440,7 @@ body{max-width:100vw}
     if (!fullNameOk(name)) { msgEl.textContent = LANG === 'en' ? 'Enter your first and last name.' : 'Укажите имя и фамилию.'; return; }
     if (phone && phone.replace(/\D/g, '').length < 10) { msgEl.textContent = LANG === 'en' ? 'Check your phone number.' : 'Проверьте телефон — номер введён не полностью.'; return; }
     var fields = Object.assign({ name: name, phone: phone }, window.AelitaPreferences.fields());
-    if (fields.birthdayOffers && !fields.birthday) {
+    if (fields.birthdayOffers && !document.getElementById('pf-birthday').value) {
       msgEl.textContent = LANG === 'en' ? 'Enter your birth date to receive a birthday offer.' : 'Укажите дату рождения, чтобы получать поздравление.';
       return;
     }
@@ -1410,6 +1449,7 @@ body{max-width:100vw}
       onSuccess: function (data) {
         msgEl.textContent = t.profileSaved;
         msgEl.classList.add('ok');
+        if (typeof data.birthday === 'string') window.AelitaPreferences.syncBirthday(data);
         if (data.name) { setGreeting(data.name); syncSurname(data.name); }
         if (typeof data.phone === 'string') {
           document.getElementById('pf-phone').value = data.phone;

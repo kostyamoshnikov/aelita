@@ -7,12 +7,20 @@
   ];
   var selected = null;
 
+  function syncBirthday(profile) {
+    var date = $('pf-birthday');
+    date.value = profile.birthday || '';
+    date.readOnly = Boolean(profile.birthdayLocked || profile.birthday);
+    $('pf-birthday-support').hidden = !date.readOnly;
+    $('pf-birthday-initial').hidden = date.readOnly;
+  }
+
   function mount(profile, lang) {
     if (!profile.profilePreferencesAvailable) return;
     var input = $('pf-city'), results = $('pf-city-results'), source = $('pf-city-source'), en = lang === 'en';
     var date = $('pf-birthday'), consent = $('pf-birthday-offers');
     date.max = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
-    date.value = profile.birthday || '';
+    syncBirthday(profile);
     consent.checked = profile.birthdayOffers === true;
     date.addEventListener('change', function () { if (!date.value) consent.checked = false; });
     selected = profile.city;
@@ -68,12 +76,14 @@
   function fields() {
     if ($('profile-extras').hidden) return {};
     var name = $('pf-city').value.trim(), birthday = $('pf-birthday').value;
-    return { city: selected && selected.name === name ? selected : name, birthday: birthday, birthdayOffers: $('pf-birthday-offers').checked };
+    var data = { city: selected && selected.name === name ? selected : name, birthdayOffers: $('pf-birthday-offers').checked };
+    if (!$('pf-birthday').readOnly) data.birthday = birthday;
+    return data;
   }
 
   function sticky() {
     return window.AelitaSectionNavigation.init($('accountSectionBar'));
   }
 
-  window.AelitaPreferences = { mount: mount, fields: fields, sticky: sticky };
+  window.AelitaPreferences = { mount: mount, fields: fields, sticky: sticky, syncBirthday: syncBirthday };
 })();
