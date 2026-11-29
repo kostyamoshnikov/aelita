@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="АЭЛИТА">
+<meta name="apple-mobile-web-app-title" content="AELITA ID">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>АЭЛИТА ПРОДАКШЕН — искусство, изменяющее состояние</title>
 <meta name="description" content="AELITA PRODUCTION — театральная продюсерская компания. Спектакли, фестивали, гастроли: афиша, билеты, новости и закулисье.">
@@ -540,8 +540,8 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
     <div class="hm-feature-txt reveal">
       <p class="hm-num"><b>01</b> / Крупный проект</p>
       <h2 class="hm-h2">Точка Кюри</h2>
-      <p class="hm-text">Ежегодный фестиваль современного искусства в Старом Осколе. Спектакли, лекции, выставки, мастер-классы и детская программа — первое издание.</p>
-      <p class="hm-dates">22–25 октября 2026<br>ЦСИ «Быль»</p>
+      <p class="hm-text">Первое издание фестиваля современного искусства прошло в Старом Осколе. Следующее издание — предварительно в Казани.</p>
+      <p class="hm-dates">22–25 октября 2026<br>ЦСИ «Быль», Старый Оскол</p>
       <a class="hm-btn-line" href="/tochkacuire">О фестивале <svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a>
     </div>
   </div>
@@ -631,7 +631,10 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
       <input class="ym-disable-keys" type="email" id="subEmail" placeholder="Ваша почта *" aria-label="Электронная почта (обязательно)" required>
       <button class="btn-gold" id="subSubmit" disabled onclick="subscribe()">Подписаться</button>
     </div>
-    <label class="cb-item"><input type="checkbox" id="subPdConsent"><span>Согласен(на) на <a href="/consent/">обработку персональных данных</a></span></label><label class="cb-item"><input type="checkbox" id="subConsent"><span>Согласен(на) получать <a href="/consent/#rassylka">новости и анонсы AELITA PRODUCTION</a></span></label>
+    <div class="sub-consents">
+      <label class="cb-item"><input type="checkbox" id="subPdConsent"><span>Согласен(на) на <a href="/consent/">обработку персональных данных</a></span></label>
+      <label class="cb-item"><input type="checkbox" id="subConsent"><span>Согласен(на) получать <a href="/consent/#rassylka">новости и анонсы AELITA PRODUCTION</a></span></label>
+    </div>
     <p class="sub-err" id="subErr"></p>
     <p class="sub-ok" id="subOk">Почти готово — мы отправили письмо со ссылкой. Подтвердите подписку, и мы напишем, как только откроются продажи. Письма нет — загляните в «Спам».</p>
   </div>
@@ -777,7 +780,7 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
 <div class="m-menu" id="mMenu" role="dialog" aria-modal="true" aria-label="Навигация" onclick="handleOverlayClick(event)">
   <nav class="m-menu-links">
     <a href="/tickets" onclick="toggleMenu()">Афиша</a>
-    <a href="/account" onclick="toggleMenu()">Мои события и билеты</a>
+    <a href="/account" onclick="toggleMenu()">Мои билеты</a>
     <a href="/faq" onclick="toggleMenu()">Помощь</a>
     <a href="/projects" onclick="toggleMenu()">Проекты</a>
     <a href="/tochkacuire" onclick="toggleMenu()">Точка Кюри</a>

@@ -535,6 +535,69 @@ html body .checkout-consents .cb-item{font-size:0.75rem!important}
 @media(max-width:400px){#paDeadlineFields{padding:10px 8px}#paDeadlineFields input[type="datetime-local"]{padding:10px 6px;font-size:0.8125rem}}
 #paDeadlineFields p{overflow-wrap:anywhere}#paDeadlineFields .editor-note{margin-top:12px}#paDeadlineSaveBtn{margin-top:10px}#paDeadlineFields:disabled{opacity:.65}
 #invEventDialog,#invPartnerDialog{position:fixed;max-width:min(92vw,640px);max-height:85dvh;overflow:auto;color:var(--bone);background:var(--ink);box-sizing:border-box}#invEventDialog::backdrop,#invPartnerDialog::backdrop{background:#000a}
+#externalStatistics{background:var(--work-surface,var(--coal));border:1px solid var(--work-line,rgba(201,184,163,.2));border-radius:8px;margin:0 0 16px;padding:0 14px 2px}
+#externalStatistics [hidden]{display:none!important}
+#externalStatistics summary{cursor:pointer;padding:8px 0}
+#externalStatistics>summary{font-weight:600}
+#externalStatistics .sec-actions{margin:10px 0}
+#externalStatistics .statistics-controls{flex-wrap:wrap;margin:12px 0}
+#externalStatistics .statistics-controls label{display:grid;gap:4px;min-width:0;max-width:100%;flex:1 1 12rem;color:var(--sand);font-size:.875rem}
+#externalStatistics select{width:100%}
+#externalStatistics .statistics-tiles{margin:8px 0 12px}
+#externalStatistics .external-statistics-table{border-top:1px solid var(--work-line,rgba(201,184,163,.2));margin:4px 0}
+#externalStatistics .statistics-section{padding:2px 0 12px;border:0}
+#externalStatistics .perf-table th,#externalStatistics .perf-table td{white-space:normal;min-width:5rem}
+#externalStatistics .perf-table td:first-child{min-width:10rem;overflow-wrap:anywhere}
+#timepadLiveStatistics input[type=date]{width:100%;min-height:44px;padding:8px;border:1px solid var(--work-line);border-radius:5px;background:var(--coal);color:var(--bone);font:inherit}
+/* Inbox subsections fit together without horizontal scrolling. */
+#admSectionIndex[data-adm-section="inbox"]{grid-template-columns:minmax(0,1fr)}
+#admSectionIndex[data-adm-section="inbox"] .section-nav-rail{grid-column:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding-inline:0}
+html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail>a{min-width:0;padding:7px 5px;font-size:.875rem;white-space:normal;line-height:1.25}
+#admSectionIndex[data-adm-section="inbox"] .section-nav-arrow{display:none}
+.adm-mobile-nav-toggle{display:none}
+
+/* Bot applications */
+#apBlock{padding:0;background:none}
+#apBlock>.inv-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}
+#apBlock>.inv-row>.field{min-width:0;margin-bottom:0}
+#apBlock>.inv-tools{margin:10px 0 12px;padding-bottom:10px}
+#apList{display:grid;gap:10px}
+#apList .ap-card{display:grid;gap:9px;min-width:0;padding:14px 16px;border:1px solid var(--work-line,rgba(201,184,163,.2));border-radius:9px;background:var(--work-surface,var(--coal));overflow-wrap:anywhere}
+#apList .ap-heading{display:grid;grid-template-columns:minmax(0,1fr) fit-content(45%);align-items:start;gap:10px}
+#apList .ap-name{min-width:0;margin:0;font:600 1rem/1.35 Inter,system-ui,sans-serif}
+#apList .ap-status{justify-self:end;margin:0;padding:3px 8px;font:500 .75rem/1.35 Inter,system-ui,sans-serif;text-align:center}
+#apList .ap-meta{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 12px;color:var(--sand);font-size:.8125rem;line-height:1.45}
+#apList .ap-meta a,#apList .ap-contact-value{color:var(--gold);text-decoration:underline;text-underline-offset:2px}
+#apList .adm-fields{margin:0;font-size:.875rem}
+#apList .adm-fields>div{grid-template-columns:minmax(5rem,.32fr) minmax(0,1fr);gap:6px 10px;padding:5px 0}
+#apList .ap-contacts{display:grid;gap:1px}
+#apList .ap-contact-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;border-bottom:1px solid rgba(214,181,122,.1);font-size:.875rem}
+#apList .ap-contact-value{display:flex;align-items:center;min-height:44px;min-width:0;overflow-wrap:anywhere}
+#apList .ap-contact-line button,#apList .ap-actions button{font:500 .875rem/1.35 Inter,system-ui,sans-serif;padding:6px 9px;margin:0}
+#apList .ap-actions{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+#apList .ap-actions .ap-primary{--admin-button-bg:var(--admin-control-primary);--admin-button-line:var(--admin-control-active-line)}
+#apList .ap-actions .mini-btn-danger{--admin-button-bg:transparent}
+#content .adm-copy-fields>div{grid-template-columns:minmax(0,1fr);gap:2px;padding:4px 0 8px}
+#content .adm-copy-fields dt{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.4}
+#content .adm-copy-fields dd{white-space:pre-wrap;line-height:1.45}
+#content .adm-copy-fields .adm-copy{flex:none;padding:6px 9px;font-size:.8125rem}
+@media(max-width:600px){
+  #content .adm-navbox{display:block;margin-bottom:10px}
+  #content .adm-navbox.is-expanded{z-index:40}
+  #content .adm-mobile-nav-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 12px;border:1px solid var(--work-line);text-align:left;font:600 .9375rem/1.3 Inter,system-ui,sans-serif;cursor:pointer}
+  #content .adm-mobile-current{min-width:0;overflow-wrap:anywhere}
+  #content .adm-mobile-nav-toggle .badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:10px;background:var(--gold);color:var(--ink);font-size:.75rem}
+  #content .adm-mobile-nav-toggle .badge[hidden]{display:none}
+  #content .adm-mobile-nav-hint{flex:none;color:var(--sand);font-size:.8125rem;font-weight:500}
+  #content .adm-navbox .adm-hs,#content .adm-navbox:not(.is-expanded) .adm-nav{display:none}
+  #content .adm-navbox .adm-nav{position:absolute;inset:calc(100% + 4px) 0 auto;display:grid;gap:4px;max-height:min(60dvh,28rem);overflow:auto;overscroll-behavior:contain;padding:6px!important;background:var(--ink);border:1px solid var(--work-line);border-radius:8px;box-shadow:0 12px 28px #0008}
+  #content .adm-navbox .adm-nav>button{width:100%;text-align:left}
+  #admSectionIndex[data-adm-section="inbox"]{position:relative;top:auto;margin-bottom:14px}
+  #ldBlock{padding:0;background:none}
+  #apBlock>.inv-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #apBlock>.inv-row>.inv-w2{grid-column:1/-1}
+  #apList .ap-card{padding:12px}
+}
 </style>
 <link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=249">
 <script src="/assets/staff-handoff-v1.js?v=249"></script>
@@ -543,6 +606,8 @@ html body .checkout-consents .cb-item{font-size:0.75rem!important}
 <script defer src="/assets/commercial-admin-v1.js?v=249"></script><script src="/assets/staff-session-v796.js?v=249"></script><script defer src="/assets/crm-show-events-v1.js?v=249"></script>
 <link rel="stylesheet" href="/assets/work-navigation-v812.css?v=249-v1022">
 <script src="/assets/work-navigation-v812.js?v=249-v1031"></script>
+<script src="/assets/admin-external-statistics-v1.js?v=1069"></script>
+<script src="/assets/admin-timepad-statistics-v1.js?v=1070"></script>
 <script src="/assets/work-event-time-v829.js?v=249"></script>
 <link rel="stylesheet" href="/assets/section-navigation.css?v=249">
 <script src="/assets/section-navigation.js?v=249" defer></script>
@@ -685,6 +750,34 @@ html body .checkout-consents .cb-item{font-size:0.75rem!important}
     <div class="statistics-controls"><label>Период <select id="statisticsDays"><option value="1">Сегодня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select></label><button type="button" class="mini-btn" id="statisticsReload">Обновить</button></div>
     <p id="statisticsPeriod" class="statistics-period" aria-live="polite"></p><div id="statisticsTiles" class="statistics-tiles"><p>Загружаем статистику…</p></div>
     <div class="statistics-fees" id="statisticsFees" hidden></div>
+    <details id="externalStatistics" class="ym-hide-content" data-adm-index="Метрика и Timepad">
+      <summary>Метрика и Timepad</summary>
+      <p class="scope-label">Сводные выгрузки со своими периодами. Файл открывается в браузере.</p>
+      <div class="sec-actions">
+        <input type="file" data-external-file accept=".json,application/json" hidden>
+        <button type="button" class="mini-btn" data-external-import disabled>Загрузить сводку</button>
+        <button type="button" class="mini-btn" data-external-remove hidden>Убрать сводку</button>
+      </div>
+      <p class="statistics-period" data-external-status role="status">Выберите JSON из папки «Данные» в архиве обновления.</p>
+      <div class="statistics-controls" data-external-filters hidden>
+        <label>Источник <select data-external-provider><option value="metrika">Яндекс Метрика</option><option value="timepad">Timepad</option></select></label>
+        <label>Счётчик <select data-external-counter></select></label>
+      </div>
+      <div data-external-report></div>
+      <details id="timepadLiveStatistics" class="external-statistics-table">
+        <summary>Обновление через API Timepad</summary>
+        <div class="statistics-controls">
+          <label>События с <input data-timepad-from type="date"></label>
+          <label>По <input data-timepad-to type="date"></label>
+        </div>
+        <div class="sec-actions">
+          <button type="button" class="mini-btn" data-timepad-fetch disabled>Обновить из Timepad</button>
+          <button type="button" class="mini-btn" data-timepad-stop hidden>Остановить</button>
+        </div>
+        <p class="statistics-period" data-timepad-status role="status"></p>
+        <div data-timepad-output></div>
+      </details>
+    </details>
     <div id="statisticsReport" aria-live="polite"></div>
     <details id="touch-statistics" class="touch-statistics" data-admin-touch-report>
       <summary>Касания в админке</summary>
@@ -1716,7 +1809,7 @@ var STORAGE_KEY = 'aelita_admin_token';
 
 var adminTokenMemory = '';
 function getToken() { try { return localStorage.getItem(STORAGE_KEY) || adminTokenMemory; } catch (e) { return adminTokenMemory; } }
-function setToken(t) { if(t!==getToken()){window.AelitaEventParticipants?.reset();if(typeof nlResetSubscribers==='function')nlResetSubscribers();}adminTokenMemory=t;try { localStorage.setItem(STORAGE_KEY,t);sessionStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+function setToken(t) { if(t!==getToken()){window.AelitaEventParticipants?.reset();window.AelitaExternalStatistics?.reset();window.AelitaTimepadStatistics?.reset();if(typeof nlResetSubscribers==='function')nlResetSubscribers();}adminTokenMemory=t;try { localStorage.setItem(STORAGE_KEY,t);sessionStorage.removeItem(STORAGE_KEY); } catch (e) {} }
 function clearToken() { window.AelitaEventParticipants?.reset(); if(typeof nlResetSubscribers==='function')nlResetSubscribers(); if(typeof stReset==='function')stReset(); if(window.AelitaStaffSession)window.AelitaStaffSession.clear(); if(window.AelitaDeliveryAdmin)window.AelitaDeliveryAdmin.close();if(window.AelitaCommercialAdmin)window.AelitaCommercialAdmin.close();adminTokenMemory='';try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}if(window.AelitaMobileFiles)window.AelitaMobileFiles.clear(); }
 window.addEventListener('storage',function(e){if((e.key===STORAGE_KEY||e.key===null)&&!e.newValue){adminTokenMemory='';if(!getToken())showGate();}});
 window.addEventListener('aelita-staff-session-changed',showGate);
@@ -1868,9 +1961,18 @@ function renderLinks(links) {
   el.innerHTML = out.join('');
 }
 
-function admCopy(value,label){return '<button type="button" class="adm-copy" data-copy="'+escapeHtml(String(value||''))+'">'+escapeHtml(label||String(value||''))+'</button>';}
+function admCopy(value,label,description){return '<button type="button" class="adm-copy" data-copy="'+escapeHtml(String(value||''))+'"'+(description?' aria-label="'+escapeHtml(description)+'"':'')+'>'+escapeHtml(label||String(value||''))+'</button>';}
 function admContacts(email,phone){return '<div class="adm-contacts">'+(email?'<span class="adm-contact"><span>'+escapeHtml(email)+'</span>'+admCopy(email,'Копировать')+'<a href="mailto:'+escapeHtml(email)+'">Написать</a></span>':'')+(phone?'<span class="adm-contact"><span>'+escapeHtml(phone)+'</span>'+admCopy(phone,'Копировать')+'<a href="tel:'+escapeHtml(String(phone).replace(/[^+0-9]/g,''))+'">Позвонить</a></span>':'')+(email?'<button type="button" class="adm-copy" data-contact-crm="'+escapeHtml(email)+'">Найти в CRM</button>':'')+'</div>';}
-function admFields(fields){return '<dl class="adm-fields">'+fields.map(function(x){return '<div><dt>'+escapeHtml(x.label)+'</dt><dd>'+(String(x.value==null?'':x.value).length>180?admLong(x.value):escapeHtml(x.value==null||x.value===''?'—':String(x.value)))+'</dd></div>';}).join('')+'</dl>';}
+function admFields(fields, copyAnswers){
+  if (copyAnswers) fields = fields.filter(function (field) { return field.value != null && String(field.value).trim(); });
+  if (!fields.length) return '';
+  return '<dl class="adm-fields' + (copyAnswers ? ' adm-copy-fields' : '') + '">' + fields.map(function (field) {
+    var value = field.value == null ? '' : String(field.value), label = String(field.label || 'Ответ');
+    var answer = value.length > 180 ? admLong(value) : escapeHtml(value || '—');
+    var copy = copyAnswers ? admCopy(value, 'Копировать', 'Копировать ответ «' + label + '»') : '';
+    return '<div><dt><span>' + escapeHtml(label) + '</span>' + copy + '</dt><dd>' + answer + '</dd></div>';
+  }).join('') + '</dl>';
+}
 function admLong(text){return '<details class="adm-long"><summary><span>'+escapeHtml(text||'—')+'</span><b>Подробнее</b></summary></details>';}
 function admHistory(rows){return rows&&rows.length?'<ol class="adm-timeline">'+rows.map(function(x){return '<li><time>'+fmtDate(x.at||x.createdAt)+'</time> '+escapeHtml(x.what||x.text||'')+'</li>';}).join('')+'</ol>':'';}
 function admRecordMore(label, content) {
@@ -3961,12 +4063,14 @@ document.getElementById('ordersCsvBtn').addEventListener('click', function () {
 });
 
 var statisticsJob=0, statisticsReportsPeriod=null;
-function statisticsTable(title,rows,columns){
+function statisticsTable(title,rows,columns,showHeading=true){
   var data=(Array.isArray(rows)?rows:[]).map(function(row){
     return Array.isArray(row)?{key:row[0],n:row[1]}:row;
   }).filter(function(row){return row&&columns.every(function(col){return row[col[0]]!=null&&row[col[0]]!=='';});});
   if(!data.length)return '';
-  return '<section class="statistics-section"><h2 data-adm-index="'+escapeHtml(title)+'">'+escapeHtml(title)+'</h2><div class="table-wrap"><table class="perf-table"><thead><tr>'+
+  var heading=showHeading?'<h2 data-adm-index="'+escapeHtml(title)+'">'+escapeHtml(title)+'</h2>':'';
+  var region=showHeading?'':' tabindex="0" role="region" aria-label="'+escapeHtml(title)+'"';
+  return '<section class="statistics-section">'+heading+'<div class="table-wrap"'+region+'><table class="perf-table"><thead><tr>'+
     columns.map(function(col){return '<th>'+escapeHtml(col[1])+'</th>';}).join('')+'</tr></thead><tbody>'+
     data.map(function(row){return '<tr>'+columns.map(function(col){return '<td data-label="'+escapeHtml(col[1])+'">'+escapeHtml(String(row[col[0]]))+'</td>';}).join('')+'</tr>';}).join('')+
     '</tbody></table></div></section>';
@@ -4878,6 +4982,40 @@ function apFiltered() {
     return hay.indexOf(q) >= 0;
   });
 }
+function getBotApplicationFields(application) {
+  var contacts = { email: '', phone: '' }, answers = [];
+  var emailField = /e-?mail|почт/i, phoneField = /телефон|phone/i;
+  var fields = (application.fields || []).filter(function (field) {
+    return field && field.value != null && String(field.value).trim();
+  });
+  fields.forEach(function (field) {
+    var label = String(field.label || '').trim() || 'Ответ', value = String(field.value).trim();
+    var legacy = /^(?:поле|field)\s+\d+$/i.test(label);
+    var email = window.AelitaHandoff?.cleanEmail(value);
+    var dial = value.replace(/\D/g, '');
+    var phone = /^\+?[\d (][\d ()-]*\d$/.test(value) && dial.length >= 10 && dial.length <= 15;
+    var legacyPhone = legacy && (/^\+|[()-]/.test(value) || /^[78]\d{10}$/.test(value));
+    if (!contacts.email && (emailField.test(label) || legacy) && email) contacts.email = value;
+    else if (!contacts.phone && (phoneField.test(label) || legacyPhone) && phone) contacts.phone = value;
+    else answers.push({ label: label, value: field.value });
+  });
+  return { contacts: contacts, answers: answers };
+}
+function renderBotApplicationContacts(contacts) {
+  if (!contacts.email && !contacts.phone) return '';
+  var lines = [
+    [contacts.email, 'mailto:' + contacts.email.split('@').map(encodeURIComponent).join('@'), 'Написать'],
+    [contacts.phone, 'tel:' + contacts.phone.replace(/[^+\d]/g, ''), 'Позвонить']
+  ];
+  return '<div class="ap-contacts">' + lines.filter(function (line) { return line[0]; }).map(function (line) {
+    return '<div class="ap-contact-line"><a class="ap-contact-value" href="' + escapeHtml(line[1]) + '" aria-label="' +
+      escapeHtml(line[2] + ' ' + line[0]) + '">' + escapeHtml(line[0]) + '</a>' +
+      admCopy(line[0], 'Копировать', line[2] === 'Написать' ? 'Копировать почту' : 'Копировать телефон') + '</div>';
+  }).join('') + '</div>';
+}
+var AP_RECEIVED_FORMAT = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+});
 function renderAppsAdmin() {
   var el = document.getElementById('apList');
   document.getElementById('ap-total').textContent = AP_LIST.length;
@@ -4886,14 +5024,29 @@ function renderAppsAdmin() {
   if (!list.length) { el.innerHTML = '<div class="empty-state">' + (AP_LIST.length ? 'Здесь пусто.' : 'Заявок пока нет.') + '</div>'; return; }
   el.innerHTML = list.map(function (a) {
     var from = a.from || {};
-    var tgLink = from.username && /^@[A-Za-z0-9_]{3,}$/.test(from.username) ? ' · <a class="tl" href="' + TG_PROFILE + escapeHtml(from.username.slice(1)) + '" target="_blank" rel="noopener">' + escapeHtml(from.username) + '</a>' : (from.username ? ' · ' + escapeHtml(from.username) : '');
-    return '<div class="ev-card' + (a.done ? ' inv-off' : '') + '">' +
-      '<div class="ev-head"><div>' +
-        '<div class="ev-title">' + escapeHtml(a.form) + (a.reference ? ' · № ' + escapeHtml(a.reference) : '') + ' · ' + escapeHtml(from.name || '—') + (a.christmas && a.christmas.season==='2026-2027' ? ' <span class="inv-tag '+(a.done?'ok':'off')+'">'+escapeHtml(({new:'новая',in_progress:'в работе',agreed:'согласована (внутренне)',rejected:'отклонена',processed:'обработана ранее'}[leadWorkflowStatus(a)]||'новая'))+'</span>' : (a.done ? ' <span class="inv-tag ok">обработана</span>' : ' <span class="inv-tag off">новая</span>')) + '</div>' +
-        '<div class="ev-when">' + fmtGcDate(a.receivedAt) + tgLink + (from.chatId ? ' · Telegram ID ' + escapeHtml(from.chatId) : '') + '</div>' +
-      '</div></div>' +
-      admFields((a.fields||[]).filter(function(x){return !/e-?mail|почт|телефон|phone/i.test(x.label);})) + admContacts(((a.fields||[]).find(function(x){return /e-?mail|почт/i.test(x.label);})||{}).value,((a.fields||[]).find(function(x){return /телефон|phone/i.test(x.label);})||{}).value) + admHistory(a.history) +
-      '<div class="ev-actions"><button class="mini-btn" data-ap="' + (a.done ? 'undone' : 'done') + '" data-id="' + escapeHtml(a.id) + '">' + (a.done ? 'Вернуть в новые' : 'Обработана') + '</button> <button class="mini-btn" data-ap="delete" data-id="' + escapeHtml(a.id) + '">Удалить</button></div></div>';
+    var detail = getBotApplicationFields(a), id = escapeHtml(a.id);
+    var status = a.done ? 'Обработана' : 'Новая';
+    if (a.christmas && a.christmas.season === '2026-2027') {
+      status = {new:'Новая',in_progress:'В работе',agreed:'Согласована (внутренне)',rejected:'Отклонена',processed:'Обработана ранее'}[leadWorkflowStatus(a)] || 'Новая';
+    }
+    var received = a.receivedAt ? new Date(a.receivedAt) : null;
+    var time = received && Number.isFinite(received.getTime()) ?
+      '<time datetime="' + received.toISOString() + '">' + AP_RECEIVED_FORMAT.format(received) + '</time>' : '';
+    var username = String(from.username || '');
+    var telegram = /^@?[A-Za-z0-9_]{3,}$/.test(username) ?
+      '<a href="' + TG_PROFILE + username.replace(/^@/, '') + '" target="_blank" rel="noopener">@' + username.replace(/^@/, '') + '</a>' :
+      (username ? '<span>' + escapeHtml(username) + '</span>' : '');
+    var chatId = from.chatId ? '<span>Telegram ID ' + escapeHtml(from.chatId) + '</span>' : '';
+    var form = escapeHtml(a.form || 'Анкета') + (a.reference ? ' · № ' + escapeHtml(a.reference) : '');
+    return '<article class="ap-card">' +
+      '<header><div class="ap-heading"><h3 class="ap-name">' + escapeHtml(from.name || 'Без имени') + '</h3>' +
+      '<span class="inv-tag ap-status ' + (a.done ? 'ok' : 'off') + '">' + escapeHtml(status) + '</span></div>' +
+      '<div class="ap-meta"><span>' + form + '</span>' + time + telegram + chatId + '</div></header>' +
+      admFields(detail.answers, true) + renderBotApplicationContacts(detail.contacts) + admHistory(a.history) +
+      '<div class="ap-actions"><button type="button" class="mini-btn ap-primary" data-ap="' + (a.done ? 'undone' : 'done') + '" data-id="' + id + '">' +
+      (a.done ? 'Вернуть в новые' : 'Обработать') + '</button>' +
+      (detail.contacts.email ? '<button type="button" class="mini-btn" data-contact-crm="' + escapeHtml(detail.contacts.email) + '">Найти в CRM</button>' : '') +
+      '<button type="button" class="mini-btn mini-btn-danger" data-ap="delete" data-id="' + id + '">Удалить</button></div></article>';
   }).join('');
 }
 (function initInboxUi() {
@@ -5107,7 +5260,7 @@ function renderLeadsAdmin() {
         '<div class="ev-title">' + escapeHtml(a.form) + (a.reference ? ' · № ' + escapeHtml(a.reference) : '') + (a.done ? ' <span class="inv-tag ok">обработана</span>' : ' <span class="inv-tag off">новая</span>') + '</div>' +
         '<div class="ev-when">' + fmtGcDate(a.receivedAt) + (a.page && a.page!=='/' ? ' · ' + escapeHtml(a.page) : '') + (a.lang === 'en' ? ' · EN' : '') + (a.receiptEmail ? ' · Подтверждение клиенту: ' + ({accepted:'принято почтовым сервером',not_configured:'почта не настроена',uncertain:'результат неизвестен',attempting:'результат неизвестен',pending:'ожидает отправки'}[a.receiptEmail.state] || 'неизвестно') : '') + (a.consent && a.consent.newsletter ? ' · согласие на рассылку' : '') + '</div>' +
       '</div></div>' +
-      admFields((a.fields||[]).filter(function(x){return !/e-?mail|почт|телефон|phone/i.test(x.label);})) + admContacts(((a.fields||[]).find(function(x){return /e-?mail|почт/i.test(x.label);})||{}).value,((a.fields||[]).find(function(x){return /телефон|phone/i.test(x.label);})||{}).value) + admHistory((a.history||[]).concat((a.workflow&&a.workflow.history||[]).map(function(x){return {at:x.at,what:x.what+(x.note?' · '+x.note:'')+(x.by?' ['+x.by+']':'')};}))) +
+      admFields((a.fields||[]).filter(function(x){return !/e-?mail|почт|телефон|phone/i.test(x.label);}), true) + admContacts(((a.fields||[]).find(function(x){return /e-?mail|почт/i.test(x.label);})||{}).value,((a.fields||[]).find(function(x){return /телефон|phone/i.test(x.label);})||{}).value) + admHistory((a.history||[]).concat((a.workflow&&a.workflow.history||[]).map(function(x){return {at:x.at,what:x.what+(x.note?' · '+x.note:'')+(x.by?' ['+x.by+']':'')};}))) +
       (a.christmas && a.christmas.season==='2026-2027'?renderChristmasControls(a):'') +
       (a.christmas?'<p class="editor-note">Письмо клиенту: '+escapeHtml(({accepted:'принято SMTP, доставка не подтверждена',not_configured:'почта не настроена',uncertain:'исход неизвестен — проверить вручную',attempting:'исход неизвестен — проверить вручную',pending:'не отправлено'}[a.receiptEmail&&a.receiptEmail.state]||'сведений нет'))+' · Уведомление команде: '+escapeHtml(({accepted:'принято почтовым сервисом',uncertain:'результат неизвестен',attempting:'результат неизвестен',pending:'ожидает'}[a.notification&&a.notification.state]||'сведений нет'))+'</p>':'') +
       '<div class="ev-actions">' + renderLeadHandoff(a) + (a.newsletterStatus ? '<span class="adm-status">'+({confirmed:'Подтвердил',sent:'Письмо отправлено',queued:'Письмо в очереди',unsubscribed:'Отписался',none:'Подписка не запущена'}[a.newsletterStatus]||'')+'</span>'+(a.newsletterStatus==='none'?'<button type="button" class="mini-btn" data-lead-subscribe="'+escapeHtml(a.id)+'">Добавить в подписчики</button>':'') : '') + (a.christmas&&a.christmas.season==='2026-2027'?'':'<button class="mini-btn" data-ld="' + (a.done ? 'undone' : 'done') + '" data-id="' + escapeHtml(a.id) + '">' + (a.done ? 'Вернуть в новые' : 'Обработана') + '</button>') + ' <button class="mini-btn" data-ld="delete" data-id="' + escapeHtml(a.id) + '">Удалить</button></div></div>';
@@ -7999,6 +8152,8 @@ async function loadData(opts) {
     // когда их открывают (admEnsureTab). Раньше при входе уходило 12
     // запросов разом, включая тяжёлые списки заказов и продаж.
     ADM_LOADED = {};
+    window.AelitaExternalStatistics?.load();
+    window.AelitaTimepadStatistics?.load();
     ADM_LOADED.statistics = true; loadStatistics();
     loadRefunds();
     loadReviewsAdmin(); loadAppsAdmin(); loadLeadsAdmin(); // pack-v600, v601
@@ -8012,6 +8167,8 @@ async function loadData(opts) {
 
 function showGate() {
   nlResetSubscribers();
+  window.AelitaExternalStatistics?.reset();
+  window.AelitaTimepadStatistics?.reset();
   if(window.AelitaDeliveryAdmin)window.AelitaDeliveryAdmin.close();if(window.AelitaCommercialAdmin)window.AelitaCommercialAdmin.close();
   document.getElementById('gateScreen').style.display = 'block';
   document.getElementById('dataScreen').style.display = 'none';
@@ -8321,6 +8478,50 @@ startStaffAdmin();
     var box = document.createElement('div');
     box.className = 'adm-navbox';
     box.setAttribute('data-adm-tab', '*');
+    var mobileToggle = document.createElement('button');
+    mobileToggle.type = 'button';
+    mobileToggle.className = 'adm-mobile-nav-toggle';
+    mobileToggle.setAttribute('aria-controls', nav.id);
+    mobileToggle.setAttribute('aria-expanded', 'false');
+    mobileToggle.innerHTML = '<span class="adm-mobile-current"><span></span><span class="badge" hidden></span></span>' +
+      '<span class="adm-mobile-nav-hint">Разделы <span aria-hidden="true">▾</span></span>';
+    var mobileTitle = mobileToggle.querySelector('.adm-mobile-current > span');
+    var mobileBadge = mobileToggle.querySelector('.badge');
+    function syncMobileNav() {
+      var active = nav.querySelector('.on');
+      var group = active && GROUPS.find(function (g) { return g[0] === active.dataset.admTabBtn; });
+      var count = active && active.querySelector('.badge:not([hidden])');
+      mobileTitle.textContent = group ? group[1] : 'Обзор';
+      mobileBadge.textContent = count ? count.textContent : '';
+      mobileBadge.hidden = !count;
+    }
+    function expandMobileNav(open, returnFocus) {
+      if (box.classList.contains('is-expanded') === open) return;
+      box.classList.toggle('is-expanded', open);
+      mobileToggle.setAttribute('aria-expanded', String(open));
+      if (open) {
+        var active = nav.querySelector('.on');
+        if (active) nav.scrollTop = Math.max(0, active.offsetTop - nav.clientHeight / 3);
+      } else if (returnFocus) {
+        mobileToggle.focus({preventScroll:true});
+      }
+    }
+    mobileToggle.addEventListener('click', function () {
+      expandMobileNav(!box.classList.contains('is-expanded'));
+    });
+    box.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && box.classList.contains('is-expanded')) {
+        event.preventDefault();
+        expandMobileNav(false, true);
+      }
+    });
+    document.addEventListener('click', function (event) {
+      if (!box.contains(event.target)) expandMobileNav(false);
+    });
+    if (window.MutationObserver) new MutationObserver(syncMobileNav).observe(nav, {
+      childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'], characterData: true
+    });
+    box.appendChild(mobileToggle);
     box.appendChild(nav);
     ['prev', 'next'].forEach(function (dir) {
       var b = document.createElement('button');
@@ -8362,13 +8563,14 @@ startStaffAdmin();
     new MutationObserver(revealActive).observe(c, { attributes: true, attributeFilter: ['style'] });
     nav.addEventListener('click', function (e) {
       var b = e.target.closest('[data-adm-tab-btn]');
-      if (b) { show(b.getAttribute('data-adm-tab-btn'), true); }
+      if (b && show(b.getAttribute('data-adm-tab-btn'), true)) expandMobileNav(false, true);
     });
     var start = (location.hash || '').replace('#', '');
     if (!GROUPS.some(function (g) { return g[0] === start; })) {
       try { start = localStorage.getItem('aelita_admin_tab') || 'overview'; } catch (e) { start = 'overview'; }
     }
     show(start, false);
+    syncMobileNav();
     history.replaceState({aelitaAdmin:start},'',location.pathname+location.search+location.hash);
     window.addEventListener('pagehide',function(){AelitaWork.write('admin:view:'+admCurrentTab(),{scroll:window.scrollY});});
     window.addEventListener('popstate',function(event){
@@ -8545,6 +8747,7 @@ startStaffAdmin();
   function sectionIndex(tab, content) {
     var index = document.getElementById('admSectionIndex');
     if (!index) return;
+    index.dataset.admSection = tab;
     var label = document.createElement('span');
     label.textContent = 'В этом разделе';
     var rail = index.querySelector('[data-section-rail]');

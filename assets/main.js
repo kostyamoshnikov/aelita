@@ -504,6 +504,7 @@ function toggleMenu(){
   if(close) close.classList.toggle('visible', isOpen);
 
   if(isOpen){
+    menu.scrollTop = 0;
     menuScrollY = window.scrollY || document.documentElement.scrollTop || 0;
     document.body.style.position = 'fixed';
     document.body.style.top = `-${menuScrollY}px`;
@@ -534,7 +535,14 @@ document.addEventListener('keydown', e=>{
   document.querySelectorAll('.nav-links a, .m-menu-links a').forEach(a => {
     const href = a.getAttribute('href').replace(/\/$/,'') || '/';
     if(href === path) a.classList.add('active');
+    if(a.closest('.m-menu-links')){
+      const label = a.textContent.trim();
+      if(href === '/account' && label === 'Мои события и билеты') a.textContent = 'Мои билеты';
+      if(href === '/en/account' && label === 'My events and tickets') a.textContent = 'My tickets';
+    }
   });
+  const appTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if(appTitle && /^(?:АЭЛИТА|AELITA)$/.test(appTitle.content)) appTitle.content = 'AELITA ID';
 })();
 
 // pack-v468 (ТЗ клиентских текстов, З-4): доводка перехода по якорю.
