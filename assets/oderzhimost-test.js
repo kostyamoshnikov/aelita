@@ -80,7 +80,7 @@
     ctx.fillText('АЭЛИТА ПРОДАКШЕН', 78, 126);
     ctx.font = 'bold 62px Arial';
     ctx.fillText('ОДЕРЖИМОСТЬ', 78, 288);
-    ctx.fillStyle = '#ee828a';
+    ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--wc-red-text').trim() || '#f04b3a';
     ctx.font = 'bold 224px Arial';
     ctx.fillText(percent + '%', 70, 590);
     ctx.fillStyle = '#fff';
