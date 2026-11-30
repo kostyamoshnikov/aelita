@@ -1,0 +1,87 @@
+.wc-page {
+  --wc-red: #a53640;
+  --wc-red-text: #ee828a;
+  background: #080808;
+  color: #fff;
+  margin: 0;
+  font: 1rem/1.55 Inter, Arial, sans-serif;
+  color-scheme: dark;
+}
+.wc-page *, .wc-page *::before, .wc-page *::after { box-sizing: border-box; }
+.wc-shell { max-width: 49rem; margin: auto; padding: 1.5rem clamp(1rem, 5vw, 3rem) 4rem; }
+.wc-page a { color: inherit; text-underline-offset: .22em; }
+.wc-page :focus-visible, .whiplash-actions :focus-visible { outline: 2px solid #ee828a; outline-offset: 4px; }
+.wc-brand { display: inline-block; margin-bottom: 2.25rem; font-weight: 700; letter-spacing: .08em; }
+.wc-title {
+  font-family: 'Arial Narrow', 'Liberation Sans Narrow', Arial, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(1.85rem, 8.5vw, 4rem);
+  letter-spacing: -.05em;
+  line-height: 1;
+  margin: .25em 0 .45em;
+  overflow-wrap: anywhere;
+}
+.wc-note, .wc-kicker { color: #c4c4c4; }
+.wc-note { font-size: .94rem; }
+.wc-actions, .whiplash-actions { display: flex; flex-wrap: wrap; gap: .65rem; margin: 1rem 0; }
+.wc-button, .wc-page a.wc-button, .whiplash-actions .wc-button {
+  padding: .65rem 1rem;
+  border: 1px solid #555;
+  color: white;
+  background: transparent;
+  font: inherit;
+  text-decoration: none;
+  min-height: 44px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.wc-button:hover { border-color: #fff; }
+.wc-button:disabled { opacity: .45; cursor: default; }
+.wc-button.wc-primary, .whiplash-actions .wc-primary, .cinema-landing .whiplash-option .whiplash-buy[href] {
+  background: #a53640;
+  border-color: #a53640;
+  color: #fff;
+}
+.whiplash-actions .wc-button:hover, .wc-button.wc-primary:hover, .cinema-landing .whiplash-option .whiplash-buy[href]:hover {
+  background: #8d2832;
+  color: #fff;
+}
+.wc-page fieldset { margin: 1rem 0; padding: 0; border: 0; min-width: 0; }
+.wc-page legend { font-size: clamp(1.2rem, 4.5vw, 1.8rem); font-weight: 700; margin-bottom: .75rem; }
+.wc-choice { padding: .75rem; display: flex; align-items: center; gap: .6rem; border-bottom: 1px solid #555; cursor: pointer; }
+.wc-choice:has(:checked) { background: #271318; }
+.wc-page input[type="radio"], .wc-page input[type="checkbox"] { accent-color: #be4852; }
+.wc-progress { width: 100%; height: .5rem; accent-color: var(--wc-red); }
+.wc-progress::-webkit-progress-bar { background: #333; }
+.wc-progress::-webkit-progress-value { background: var(--wc-red); }
+.wc-count, .wc-score { color: var(--wc-red-text); font-variant-numeric: tabular-nums; }
+.wc-score { font-size: clamp(3.5rem, 17vw, 7rem); font-weight: 800; line-height: 1; margin: .25em 0; }
+.wc-form { display: grid; gap: .8rem; }
+.wc-field { display: grid; gap: .3rem; }
+.wc-page textarea, .wc-page input[type="text"] {
+  width: 100%; border: 1px solid #777; padding: .65rem; background: #111; color: white; font: inherit;
+}
+.wc-page textarea { min-height: 7rem; resize: vertical; }
+.wc-check { display: flex; gap: .5rem; align-items: baseline; }
+.wc-error { color: var(--wc-red-text); }
+.wc-list { padding: 0; list-style: none; }
+.wc-list li { padding: .8rem 0; border-bottom: 1px solid #555; overflow-wrap: anywhere; }
+.wc-answer { white-space: pre-wrap; }
+.wc-page [hidden] { display: none !important; }
+#wc-tickets { scroll-margin-top: 7rem; }
+@media (max-width: 480px) {
+  .wc-page .wc-actions, .whiplash-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .wc-shell { padding-bottom: max(4rem, env(safe-area-inset-bottom)); }
+}
+
+.wc-landing .cinema-landing { background: #080808; color: #fff; }
+.wc-landing .cinema-hero-text h1 {
+  font-family: 'Arial Narrow', 'Liberation Sans Narrow', Arial, sans-serif;
+  font-weight: 900;
+  text-transform: uppercase;
+  font-size: clamp(1.65rem, 7vw, 5rem);
+  overflow-wrap: anywhere;
+}
