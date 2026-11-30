@@ -571,6 +571,7 @@ initMetrika();
      дублировать регулярки по каждому файлу отдельно. -->
 <link rel="stylesheet" href="/assets/attendance-v740.css">
 <script src="/assets/attendance-v740.js?v=249"></script>
+<script src="/assets/oderzhimost-campaign.js"></script>
 <script src="/assets/customer-drafts-v830.js?v=249"></script>
 <script src="/assets/payments.js?v=249"></script>
 <script>
@@ -1470,7 +1471,16 @@ async function init(){
     return;
   }
   const desiredAttendance = hasLinkedAttendance ? params.get('attendance') : (readDraft() || {}).attendanceMode;
+  let whiplashFormat;
+  const trackWhiplashFormat = () => {
+    if (performanceId !== 'oderzhimost-2026-12-20' || !window.WhiplashCampaign?.attribution()) return;
+    const format = window.AelitaAttendance.mode();
+    if (format === whiplashFormat || (format !== 'offline' && format !== 'online')) return;
+    whiplashFormat = format;
+    window.WhiplashCampaign.track('format_choice', { format });
+  };
   window.AelitaAttendance.mount(data, desiredAttendance, () => {
+    trackWhiplashFormat();
     if(hasLinkedAttendance){
       const url = new URL(location.href);
       const mode = window.AelitaAttendance.mode();
@@ -1483,6 +1493,10 @@ async function init(){
     document.getElementById('qty-val').textContent = quantity;
     updateTotal(); saveDraft();
   });
+  trackWhiplashFormat();
+  if (performanceId === 'oderzhimost-2026-12-20') {
+    window.addEventListener('aelita:cookie-choice', trackWhiplashFormat);
+  }
   if(data.seating === 'general' && data.left === 0){ showError('Билеты на этот показ распроданы.'); return; }
   if(data.seating === 'general' && typeof data.left === 'number' && quantity > data.left){ quantity = Math.max(1, data.left); }
 
@@ -2489,6 +2503,10 @@ async function submitOrder(){
   // З-11 этап 5 (pack-v476): язык страницы — сервер хранит его в заказе;
   // письмо и PDF на нём — только после включения BILINGUAL_DOCS.
   payload.lang = document.documentElement.lang === 'en' ? 'en' : 'ru';
+  if (performanceId === 'oderzhimost-2026-12-20') {
+    const campaign = window.WhiplashCampaign?.attribution();
+    if (campaign) payload.whiplash_campaign = campaign;
+  }
 
   // pack-v441: единственные настоящие ворота. Здесь человек уже выбрал
   // места и увидел сумму — просьба войти в этот момент понятна, в

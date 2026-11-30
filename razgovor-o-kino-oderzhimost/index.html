@@ -87,9 +87,11 @@
   ]
 }
 </script>
+<link rel="stylesheet" href="/assets/oderzhimost-campaign.css">
+<script defer src="/assets/oderzhimost-campaign.js"></script>
 </head>
 
-<body class="cinema-page">
+<body class="cinema-page wc-landing">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
 <nav>
   <div class="nav-in">
@@ -117,20 +119,25 @@
       <p class="cinema-lead">Разговор о перфекционизме, власти наставника и цене успеха с <a href="/katya-abdulova/">Катей Абдуловой</a>.</p>
       <p class="cinema-status"><time datetime="2026-12-20T17:00:00+03:00">20 декабря 2026 · 17:00–20:00 МСК</time> <span class="whiplash-age">16+</span></p>
     </div>
-    <div class="whiplash-formats">
+    <div class="whiplash-actions" aria-label="Киноразбор и интерактивы">
+      <a class="wc-button wc-primary" href="#wc-tickets" data-whiplash-buy>Купить билет</a>
+      <a class="wc-button" href="/razgovor-o-kino-oderzhimost/test/">Пройти тест</a>
+      <a class="wc-button" href="/razgovor-o-kino-oderzhimost/otvetish/">Ответишь?</a>
+    </div>
+    <div class="whiplash-formats" id="wc-tickets" tabindex="-1">
       <h2>Выберите формат участия</h2>
       <div class="whiplash-options">
         <article class="whiplash-option">
           <h3>В Калуге</h3>
           <p class="whiplash-format-details">«Креативное бюро»<br>ул. Билибина, 33<br>50 мест, свободная рассадка</p>
           <p class="whiplash-price">1 000 ₽</p>
-          <a class="whiplash-buy" href="/tickets-buy/?performance=oderzhimost-2026-12-20&amp;attendance=offline" data-performance-id="oderzhimost-2026-12-20">Билет в зал</a>
+          <a class="whiplash-buy" data-whiplash-buy href="/tickets-buy/?performance=oderzhimost-2026-12-20&amp;attendance=offline" data-performance-id="oderzhimost-2026-12-20">Билет в зал</a>
         </article>
         <article class="whiplash-option">
           <h3>Онлайн</h3>
           <p class="whiplash-format-details">Яндекс Телемост<br>Вход по онлайн-билету</p>
           <p class="whiplash-price">1 000 ₽</p>
-          <a class="whiplash-buy" href="/tickets-buy/?performance=oderzhimost-2026-12-20&amp;attendance=online" data-performance-id="oderzhimost-2026-12-20">Онлайн-билет</a>
+          <a class="whiplash-buy" data-whiplash-buy href="/tickets-buy/?performance=oderzhimost-2026-12-20&amp;attendance=online" data-performance-id="oderzhimost-2026-12-20">Онлайн-билет</a>
         </article>
       </div>
       <p class="whiplash-access-shortcut"><a href="#whiplash-online-help">Уже есть онлайн-билет?</a></p>
