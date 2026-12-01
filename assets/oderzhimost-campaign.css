@@ -97,21 +97,30 @@
   max-height: 31rem;
   background: #080808;
 }
-.whiplash-banner > img {
+.whiplash-banner-art {
   position: absolute;
   inset: 0;
   z-index: -2;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 55% 56%;
+  overflow: hidden;
+}
+.whiplash-banner-art img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: 333%;
+  transform: translate(-50%, -48%);
 }
 .whiplash-banner::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, #080808 0%, transparent 26%, transparent 45%, #080808 100%);
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(8, 8, 8, .70), transparent 34%, transparent 66%, rgba(8, 8, 8, .70)),
+    linear-gradient(180deg, #080808, transparent 26%, transparent 58%, #080808 95%);
 }
 .wc-landing .whiplash-banner h1 {
   position: absolute;
