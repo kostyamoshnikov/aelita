@@ -92,13 +92,6 @@ p.sec-title{overflow-wrap:anywhere}
 .adm-menu.flip-r .adm-menu-list{left:auto;right:0}
 .adm-menu.flip-l .adm-menu-list{right:auto;left:0}
 .adm-menu.flip-fit .adm-menu-list{position:fixed;left:16px;right:16px;top:auto;min-width:0}
-/* Стрелки прокрутки у меню разделов — как у фильтра городов на сайте (.hscroll) */
-.adm-navbox{position:sticky;top:0;z-index:20;background:var(--ink);margin:-8px 0 28px}
-.adm-navbox .adm-nav{position:static;margin:0}
-.adm-hs{display:none;position:absolute;top:0;bottom:1px;width:44px;border:0;padding:0;cursor:pointer;z-index:2;color:var(--gold);font-size:1.375rem;line-height:1;align-items:center;font-family:inherit}
-.adm-hs.next{right:0;justify-content:flex-end;padding-right:2px;background:linear-gradient(to right,rgba(11,11,13,0),var(--ink) 55%)}
-.adm-hs.prev{left:0;justify-content:flex-start;padding-left:2px;background:linear-gradient(to left,rgba(11,11,13,0),var(--ink) 55%)}
-.adm-navbox.can-next .adm-hs.next,.adm-navbox.can-prev .adm-hs.prev{display:flex}
 /* Пустые состояния в админке — компактнее */
 #content .empty-state{padding:22px 18px;font-size:0.875rem}
 /* Пригласительные: главное — крупно, выгрузка — в меню, сверка — внизу */
@@ -114,12 +107,6 @@ p.sec-title{overflow-wrap:anywhere}
 .subs-status .ok{color:var(--gold)}
 .subs-status .warn{color:#C98B6B}
 .subs-muted{font-size:0.6875rem;color:rgba(201,184,163,.7);margin:0 0 12px}
-/* pack-v610: меню разделов админки (заказчик 09.10: «админка очень разрослась, нужно что-то типо меню») */
-.adm-nav{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;background:var(--ink);padding:10px 0 12px;border-bottom:1px solid rgba(214,181,122,.18)}
-.adm-nav::-webkit-scrollbar{display:none}
-.adm-nav button{flex:0 0 auto;font-family:'Montserrat',sans-serif;font-size:0.625rem;letter-spacing:.14em;text-transform:uppercase;padding:9px 13px;border:1px solid rgba(214,181,122,.22);color:var(--sand);background:none;cursor:pointer;white-space:nowrap}
-.adm-nav button.on{border-color:var(--gold);color:var(--gold);background:rgba(214,181,122,.08)}
-.adm-nav .badge{display:inline-block;min-width:16px;margin-left:6px;padding:1px 5px;border-radius:9px;background:var(--gold);color:var(--ink);font-size:0.5625rem;letter-spacing:0;text-align:center}
 .adm-off{display:none!important}
 /* Пояснения — коротко, подробности под «Подробнее» */
 .adm-more{margin:-4px 0 16px;font-size:0.75rem;color:rgba(201,184,163,.7);line-height:1.6}
@@ -486,7 +473,6 @@ p.sec-title{overflow-wrap:anywhere}
 .handoff-note{color:var(--gold);font-size:0.875rem;text-align:center;margin:16px 0}
 /* pack-v759 */
 .adm-search{margin:0 0 12px}.adm-search:before{content:'⌕';position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:1.5rem;color:var(--gold)}.adm-search input{padding-left:44px!important}
-.adm-navbox:before,.adm-navbox:after{bottom:0!important}.adm-navbox .adm-search{position:static}.adm-navbox{margin-top:0}
 .adm-contacts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.adm-contact{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;border:1px solid rgba(214,181,122,.18);padding:6px 10px;max-width:100%;font-size:0.75rem}.adm-contact>span{overflow-wrap:anywhere}.adm-contact a{color:var(--gold);min-height:32px;display:inline-flex;align-items:center}
 .adm-copy{background:none;border:0;color:var(--gold);font:inherit;font-size:0.75rem;padding:5px 6px;cursor:pointer;min-height:32px;overflow-wrap:anywhere}
 .adm-fields{margin:10px 0;font-size:0.8125rem}.adm-fields>div{display:grid;grid-template-columns:minmax(80px,.35fr) minmax(0,1fr);gap:12px;border-bottom:1px solid rgba(214,181,122,.1);padding:7px 0}.adm-fields dt{color:var(--sand)}.adm-fields dd{margin:0;overflow-wrap:anywhere}
@@ -498,7 +484,7 @@ body>nav>.nav-in{min-height:80px;padding-block:12px;box-sizing:border-box;align-
 .statistics-controls{display:flex;align-items:center;gap:12px;margin:16px 0}.statistics-controls select{background:var(--coal);color:var(--bone);border:1px solid var(--gold);padding:10px;min-height:44px}.statistics-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.5rem),1fr));gap:12px;margin:16px 0 24px}.statistics-tiles strong,.statistics-tiles small{display:block}.statistics-tiles strong{font-size:1.5rem;margin:8px 0}.statistics-tiles small{font-size:0.6875rem;color:var(--sand)}.statistics-section{padding:20px 0;border-bottom:1px solid rgba(214,181,122,.14)}.statistics-section h2{font-size:1.125rem;margin-bottom:16px}.statistics-chart>div{display:grid;grid-template-columns:55px minmax(0,1fr) 45px;gap:10px;align-items:center;font-size:0.75rem}.statistics-chart meter{width:100%;height:18px;accent-color:var(--gold)}@media(max-width:600px){.statistics-section{padding:16px 0}.statistics-tiles .stat-box{padding:16px}}
 
 .rf-status-new,.inv-tag.off{color:#e0b46e}.rf-status-approved{color:#8db7e0}.rf-status-paid,.inv-tag.ok{color:#7ec48c}.rf-status-rejected{color:#e08a6e}.nl-sub{display:block}.nl-sub>.adm-contacts{margin-top:0}.ev-card button,.cust-item button{word-break:normal;overflow-wrap:normal}.statistics-section .table-wrap{max-width:100%}
-@media(max-width:600px){.sales-actions>.mini-btn{max-width:none}.adm-nav{padding-inline:0!important}}
+@media(max-width:600px){.sales-actions>.mini-btn{max-width:none}}
 .legacy-stats[hidden]{display:none!important}
 html body .checkout-consents .cb-item{font-size:0.75rem!important}
 .status-paid,.status-active{color:#7ec48c}.status-pending{color:#e0b46e}.status-canceled,.status-refunded{color:#e08a6e}
@@ -554,7 +540,6 @@ html body .checkout-consents .cb-item{font-size:0.75rem!important}
 #admSectionIndex[data-adm-section="inbox"] .section-nav-rail{grid-column:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible;padding-inline:0}
 html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail>a{min-width:0;padding:7px 5px;font-size:.875rem;white-space:normal;line-height:1.25}
 #admSectionIndex[data-adm-section="inbox"] .section-nav-arrow{display:none}
-.adm-mobile-nav-toggle{display:none}
 
 /* Bot applications */
 #apBlock{padding:0;background:none}
@@ -582,16 +567,6 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 #content .adm-copy-fields dd{white-space:pre-wrap;line-height:1.45}
 #content .adm-copy-fields .adm-copy{flex:none;padding:6px 9px;font-size:.8125rem}
 @media(max-width:600px){
-  #content .adm-navbox{display:block;margin-bottom:10px}
-  #content .adm-navbox.is-expanded{z-index:40}
-  #content .adm-mobile-nav-toggle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:8px 12px;border:1px solid var(--work-line);text-align:left;font:600 .9375rem/1.3 Inter,system-ui,sans-serif;cursor:pointer}
-  #content .adm-mobile-current{min-width:0;overflow-wrap:anywhere}
-  #content .adm-mobile-nav-toggle .badge{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:10px;background:var(--gold);color:var(--ink);font-size:.75rem}
-  #content .adm-mobile-nav-toggle .badge[hidden]{display:none}
-  #content .adm-mobile-nav-hint{flex:none;color:var(--sand);font-size:.8125rem;font-weight:500}
-  #content .adm-navbox .adm-hs,#content .adm-navbox:not(.is-expanded) .adm-nav{display:none}
-  #content .adm-navbox .adm-nav{position:absolute;inset:calc(100% + 4px) 0 auto;display:grid;gap:4px;max-height:min(60dvh,28rem);overflow:auto;overscroll-behavior:contain;padding:6px!important;background:var(--ink);border:1px solid var(--work-line);border-radius:8px;box-shadow:0 12px 28px #0008}
-  #content .adm-navbox .adm-nav>button{width:100%;text-align:left}
   #admSectionIndex[data-adm-section="inbox"]{position:relative;top:auto;margin-bottom:14px}
   #ldBlock{padding:0;background:none}
   #apBlock>.inv-row{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -605,13 +580,15 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 <link rel="stylesheet" href="/assets/delivery-admin-v1.css?v=249"><script defer src="/assets/delivery-admin-v1.js?v=249"></script>
 <script defer src="/assets/commercial-admin-v1.js?v=249"></script><script src="/assets/staff-session-v796.js?v=249"></script><script defer src="/assets/crm-show-events-v1.js?v=249"></script>
 <link rel="stylesheet" href="/assets/work-navigation-v812.css?v=249-v1022">
-<script src="/assets/work-navigation-v812.js?v=249-v1031"></script>
+<script src="/assets/work-navigation-v812.js?v=249-admin-nav2"></script>
 <script src="/assets/admin-external-statistics-v1.js?v=1069"></script>
 <script src="/assets/admin-timepad-statistics-v1.js?v=1070"></script>
 <script src="/assets/work-event-time-v829.js?v=249"></script>
 <link rel="stylesheet" href="/assets/section-navigation.css?v=249">
 <script src="/assets/section-navigation.js?v=249" defer></script>
-<link rel="stylesheet" href="/assets/mail-confirm-v813.css?v=249"><script defer src="/assets/mail-confirm-v813.js?v=249"></script><script defer src="/assets/festival-audience-v814.js?v=249"></script><link rel="stylesheet" href="/assets/admin-calm-v814.css?v=249-v1027"><script defer src="/assets/work-forms-v818.js?v=249"></script><script defer src="/assets/admin-calm-v814.js?v=249-v1023"></script><script defer src="/assets/admin-touch-statistics-v1011.js?v=249-v1021"></script><link rel="stylesheet" href="/assets/admin-touch-statistics-v1011.css?v=249-v1021"><link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=249-v1047"></head>
+<link rel="stylesheet" href="/assets/mail-confirm-v813.css?v=249"><script defer src="/assets/mail-confirm-v813.js?v=249"></script><script defer src="/assets/festival-audience-v814.js?v=249"></script><link rel="stylesheet" href="/assets/admin-calm-v814.css?v=249-v1027"><script defer src="/assets/work-forms-v818.js?v=249"></script><script defer src="/assets/admin-calm-v814.js?v=249-v1023"></script><script defer src="/assets/admin-touch-statistics-v1011.js?v=249-v1021"></script><link rel="stylesheet" href="/assets/admin-touch-statistics-v1011.css?v=249-v1021"><link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=249-v1047">
+<link rel="stylesheet" href="/assets/admin-navigation.css?v=2">
+</head>
 <body>
 
 <nav>
@@ -662,6 +639,13 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
       <button class="btn-small btn-ghost" id="logoutAllBtn" hidden>Выйти на всех устройствах</button>
     </div>
   </div>
+
+  <nav class="adm-shortcuts" aria-label="Быстрые переходы">
+    <a href="/admin/promocodes/"><strong>Промокоды</strong><small>Коды и скидки</small></a>
+    <a href="/admin/#shows" data-admin-shortcut="shows"><strong>Показы</strong><small>Билеты и продажи</small></a>
+    <a href="/admin/#orders" data-admin-shortcut="orders"><strong>Заказы</strong><small>Покупки и билеты</small></a>
+    <a href="/admin/#statistics" data-admin-shortcut="statistics"><strong>Статистика</strong><small>Продажи и посещения</small></a>
+  </nav>
 
   <div id="loadingState">Загружаем данные…</div>
   <div id="errorState">
@@ -8443,6 +8427,17 @@ startStaffAdmin();
     ['site', 'Сайт', ['Текущий образ сайта', 'Правки сайта']]
   ];
   GROUPS = AelitaWork.orderTabs('admin', GROUPS.map(function(g){return g[0];})).map(function(key){return GROUPS.find(function(g){return g[0]===key;});});
+  var DIRECTORY = [
+    ['Билеты и показы', ['shows','orders','promocodes','refunds','invites','participants','staff']],
+    ['Аудитория', ['inbox','clients','events','news']],
+    ['Аналитика и финансы', ['overview','statistics','money']],
+    ['Управление сайтом', ['site','event-editor','social-posts','ai']]
+  ];
+  var PAGES = {
+    promocodes: {head:'Промокоды',url:'/admin/promocodes/',hint:'Билеты и показы · Коды и скидки',words:['промокод','скидки','скидка','купон','рассылка промокодов']},
+    'event-editor': {head:'Мастер событий',url:'/admin/events/',hint:'Управление сайтом · Создать событие',words:['создать событие','редактировать афишу']},
+    'social-posts': {head:'Автопостинг',url:'/admin/social-posts/',hint:'Управление сайтом · Публикации',words:['соцсети','публикации','посты']}
+  };
   var OVERVIEW_TITLES = ['Продажи по показам'];
   function groupOf(title) {
     if (OVERVIEW_TITLES.some(function (t) { return title.indexOf(t) === 0; })) return 'overview';
@@ -8471,106 +8466,121 @@ startStaffAdmin();
     });
     var nav = document.createElement('nav');
     nav.className = 'adm-nav'; nav.id = 'admNav'; nav.setAttribute('aria-label', 'Разделы админки');
-    nav.innerHTML = GROUPS.map(function (g) {
-      return '<button type="button" data-adm-tab-btn="' + g[0] + '"' + (g[0] === 'ai' ? ' data-ai-feature' : '') + '>' + g[1] + (g[0] === 'inbox' ? '<span class="badge" id="admInboxBadge" hidden></span>' : g[0] === 'refunds' ? '<span class="badge" id="admRefundsBadge" hidden></span>' : '') + '</button>';
-    }).join('');
-    // pack-v611: стрелки прокрутки, как у фильтра городов на сайте
-    var box = document.createElement('div');
-    box.className = 'adm-navbox';
-    box.setAttribute('data-adm-tab', '*');
-    var mobileToggle = document.createElement('button');
-    mobileToggle.type = 'button';
-    mobileToggle.className = 'adm-mobile-nav-toggle';
-    mobileToggle.setAttribute('aria-controls', nav.id);
-    mobileToggle.setAttribute('aria-expanded', 'false');
-    mobileToggle.innerHTML = '<span class="adm-mobile-current"><span></span><span class="badge" hidden></span></span>' +
-      '<span class="adm-mobile-nav-hint">Разделы <span aria-hidden="true">▾</span></span>';
-    var mobileTitle = mobileToggle.querySelector('.adm-mobile-current > span');
-    var mobileBadge = mobileToggle.querySelector('.badge');
-    function syncMobileNav() {
-      var active = nav.querySelector('.on');
-      var group = active && GROUPS.find(function (g) { return g[0] === active.dataset.admTabBtn; });
-      var count = active && active.querySelector('.badge:not([hidden])');
-      mobileTitle.textContent = group ? group[1] : 'Обзор';
-      mobileBadge.textContent = count ? count.textContent : '';
-      mobileBadge.hidden = !count;
-    }
-    function expandMobileNav(open, returnFocus) {
-      if (box.classList.contains('is-expanded') === open) return;
-      box.classList.toggle('is-expanded', open);
-      mobileToggle.setAttribute('aria-expanded', String(open));
-      if (open) {
-        var active = nav.querySelector('.on');
-        if (active) nav.scrollTop = Math.max(0, active.offsetTop - nav.clientHeight / 3);
-      } else if (returnFocus) {
-        mobileToggle.focus({preventScroll:true});
+    nav.hidden = true;
+    var buttons = new Map();
+    GROUPS.forEach(function (group) {
+      var key = group[0];
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.admTabBtn = key;
+      button.textContent = group[1];
+      if (key === 'ai') button.setAttribute('data-ai-feature', '');
+      if (key === 'inbox' || key === 'refunds') {
+        var badge = document.createElement('span');
+        badge.className = 'badge';
+        badge.id = key === 'inbox' ? 'admInboxBadge' : 'admRefundsBadge';
+        badge.hidden = true;
+        button.append(badge);
       }
-    }
-    mobileToggle.addEventListener('click', function () {
-      expandMobileNav(!box.classList.contains('is-expanded'));
+      buttons.set(key, button);
     });
+    Object.entries(PAGES).forEach(function (entry) {
+      var link = document.createElement('a');
+      link.href = entry[1].url;
+      link.textContent = entry[1].head;
+      buttons.set(entry[0], link);
+    });
+    function renderDirectory(pinned) {
+      function groupNode(title, keys) {
+        var group = document.createElement('section');
+        group.className = 'adm-nav-group';
+        var heading = document.createElement('h2');
+        heading.textContent = title;
+        group.append(heading);
+        keys.forEach(function (key) { group.append(buttons.get(key)); });
+        return group;
+      }
+      var groups = DIRECTORY.map(function (group) {
+        return groupNode(group[0], group[1].filter(function (key) { return !pinned.includes(key); }));
+      });
+      if (pinned.length) groups.unshift(groupNode('Закреплённые', pinned));
+      nav.replaceChildren.apply(nav, groups);
+    }
+
+    var box = document.createElement('div');
+    box.className = 'adm-navbox adm-directory';
+    box.setAttribute('data-adm-tab', '*');
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'adm-directory-toggle';
+    toggle.setAttribute('aria-controls', nav.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<span class="adm-directory-current"><span></span><span class="badge" hidden></span></span>' +
+      '<span class="adm-directory-caption">Все разделы <span aria-hidden="true">▾</span></span>';
+    var currentTitle = toggle.querySelector('.adm-directory-current > span');
+    var currentBadge = toggle.querySelector('.badge');
+    function syncTitle() {
+      var active = nav.querySelector('[data-adm-tab-btn].on');
+      var group = active && GROUPS.find(function (entry) { return entry[0] === active.dataset.admTabBtn; });
+      var count = active && active.querySelector('.badge:not([hidden])');
+      currentTitle.textContent = group ? group[1] : 'Обзор';
+      currentBadge.textContent = count ? count.textContent : '';
+      currentBadge.hidden = !count;
+    }
+    function expand(open, returnFocus) {
+      if (nav.hidden === !open) return;
+      nav.hidden = !open;
+      box.classList.toggle('is-expanded', open);
+      toggle.setAttribute('aria-expanded', String(open));
+      if (returnFocus) toggle.focus({preventScroll:true});
+    }
+    toggle.addEventListener('click', function () { expand(nav.hidden); });
     box.addEventListener('keydown', function (event) {
-      if (event.key === 'Escape' && box.classList.contains('is-expanded')) {
+      if (event.key === 'Escape' && !nav.hidden) {
         event.preventDefault();
-        expandMobileNav(false, true);
+        expand(false, true);
       }
     });
     document.addEventListener('click', function (event) {
-      if (!box.contains(event.target)) expandMobileNav(false);
+      if (!box.contains(event.target)) expand(false);
     });
-    if (window.MutationObserver) new MutationObserver(syncMobileNav).observe(nav, {
-      childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden'], characterData: true
+    if (window.MutationObserver) new MutationObserver(syncTitle).observe(nav, {
+      childList:true, subtree:true, attributes:true, attributeFilter:['class','hidden'], characterData:true
     });
-    box.appendChild(mobileToggle);
-    box.appendChild(nav);
-    ['prev', 'next'].forEach(function (dir) {
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'adm-hs ' + dir; b.textContent = dir === 'next' ? '›' : '‹';
-      b.setAttribute('aria-label', dir === 'next' ? 'Листать вправо' : 'Листать влево');
-      b.addEventListener('click', function () {
-        var hadFocus = document.activeElement === b;
-        var target = AelitaWork.stepNav(nav, dir === 'next' ? 1 : -1);
-        upd();
-        if (hadFocus && !box.classList.contains('can-' + dir)) target?.focus({preventScroll:true});
-      });
-      box.appendChild(b);
-    });
-    function upd() {
-      var max = nav.scrollWidth - nav.clientWidth;
-      box.classList.toggle('can-prev', nav.scrollLeft > 1);
-      box.classList.toggle('can-next', max - nav.scrollLeft > 1);
-    }
-    function revealActive() {
-      var focused = document.activeElement;
-      AelitaWork.revealNavItem(nav, nav.contains(focused) ? focused : nav.querySelector('.on'));
-      upd();
-    }
-    nav.addEventListener('scroll', upd, { passive: true });
-    nav.addEventListener('focusin', function (event) { AelitaWork.revealNavItem(nav, event.target); });
-    if (window.ResizeObserver) new ResizeObserver(revealActive).observe(nav);
-    else window.addEventListener('resize', revealActive);
+    box.append(toggle, nav);
     c.insertBefore(box, c.firstChild);
     var index = document.createElement('nav');
     index.className = 'section-nav-bar'; index.id = 'admSectionIndex'; index.setAttribute('data-section-nav',''); index.setAttribute('data-section-track',''); index.setAttribute('data-section-stack','.adm-navbox');
     index.setAttribute('aria-label', 'В этом разделе');
     index.setAttribute('data-adm-tab', '*');
     box.after(index);
-    var settings=document.createElement('details');settings.setAttribute('data-adm-tab','*');index.after(settings);
-    var pins=AelitaWork.mountNavPins(settings,{area:'admin',available:GROUPS.map(function(g){return g[0];}),labels:Object.fromEntries(GROUPS.map(function(g){return[g[0],g[1]];})),apply:function(keys){var nodes=new Map(Array.from(nav.children).map(function(b){return[b.dataset.admTabBtn,b];}));keys.forEach(function(k){if(nodes.has(k))nav.append(nodes.get(k));});requestAnimationFrame(revealActive);}});
-    window.addEventListener('aelita-admin-ready',pins.refresh);
+    var settings = document.createElement('details');
+    settings.setAttribute('data-adm-tab', '*');
+    index.after(settings);
+    var pins = AelitaWork.mountNavPins(settings, {
+      area:'admin',
+      available:GROUPS.map(function (group) { return group[0]; }),
+      labels:Object.fromEntries(GROUPS.map(function (group) { return [group[0], group[1]]; })),
+      apply:function (keys, pinned) { renderDirectory(pinned || []); }
+    });
+    window.addEventListener('aelita-admin-ready', pins.refresh);
+    document.querySelector('.adm-shortcuts').addEventListener('click', function (event) {
+      var link = event.target.closest('[data-admin-shortcut]');
+      if (!link || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show(link.dataset.adminShortcut, true);
+    });
     search(box, c);
-    setTimeout(upd, 0);
-    new MutationObserver(revealActive).observe(c, { attributes: true, attributeFilter: ['style'] });
     nav.addEventListener('click', function (e) {
       var b = e.target.closest('[data-adm-tab-btn]');
-      if (b && show(b.getAttribute('data-adm-tab-btn'), true)) expandMobileNav(false, true);
+      if (b && show(b.dataset.admTabBtn, true)) expand(false, true);
     });
     var start = (location.hash || '').replace('#', '');
     if (!GROUPS.some(function (g) { return g[0] === start; })) {
       try { start = localStorage.getItem('aelita_admin_tab') || 'overview'; } catch (e) { start = 'overview'; }
     }
     show(start, false);
-    syncMobileNav();
+    syncTitle();
     history.replaceState({aelitaAdmin:start},'',location.pathname+location.search+location.hash);
     window.addEventListener('pagehide',function(){AelitaWork.write('admin:view:'+admCurrentTab(),{scroll:window.scrollY});});
     window.addEventListener('popstate',function(event){
@@ -8587,7 +8597,6 @@ startStaffAdmin();
         applyWorkRefundFilters();
       }
     });
-    requestAnimationFrame(revealActive);
     // Счётчик «Входящих»: новые заявки сайта и бота + отзывы на модерации.
     ['ld-new', 'ap-new', 'rv-pending'].forEach(function (id) {
       var el = document.getElementById(id);
@@ -8616,7 +8625,7 @@ startStaffAdmin();
   function search(box, c) {
     var wrap = document.createElement('div');
     wrap.className = 'adm-search';
-    wrap.innerHTML = '<input type="search" class="search ym-disable-keys" id="admSearch" autocomplete="off" aria-label="Поиск по админке" placeholder="Поиск по админке"><div class="adm-search-res" hidden></div>';
+    wrap.innerHTML = '<input type="search" class="search ym-disable-keys" id="admSearch" autocomplete="off" aria-label="Поиск по админке" placeholder="Найти раздел или запись"><div class="adm-search-res" hidden></div>';
     wrap.setAttribute('data-adm-tab','*');
     c.insertBefore(wrap,box);
     var inp = wrap.querySelector('input'), res = wrap.querySelector('.adm-search-res'), hits = [];
@@ -8624,7 +8633,7 @@ startStaffAdmin();
     GROUPS.forEach(function (g) { label[g[0]] = g[1]; });
     function esc(x) { return String(x).replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; }); }
     var query='',crmHits=[],searchAbort=null,crmNote='';
-    var groups={orders:'Заказы',refunds:'Возвраты',shows:'Показы',contacts:'Контакты',tasks:'Задачи',organizations:'Организации',projects:'Проекты',deals:'Сделки'};
+    var groups={sections:'Разделы',orders:'Заказы',refunds:'Возвраты',shows:'Показы',contacts:'Контакты',tasks:'Задачи',organizations:'Организации',projects:'Проекты',deals:'Сделки'};
     function run() {
       var raw=inp.value.trim(),q=AelitaWork.norm(raw);
       hits=[];
@@ -8633,6 +8642,17 @@ startStaffAdmin();
         var score=AelitaWork.score(raw,exact,item.head,description);
         if(score)hits.push(Object.assign(item,{score:score}));
       }
+      DIRECTORY.forEach(function (group) {
+        group[1].forEach(function (key) {
+          var page = PAGES[key];
+          if (page) {
+            add({tab:'sections',head:page.head,ctx:page.hint,url:page.url},[page.head].concat(page.words),page.hint);
+          } else if (key !== 'ai') {
+            var head = label[key];
+            add({tab:'sections',head:head,ctx:group[0],section:key},[head],head);
+          }
+        });
+      });
       allOrders.forEach(function(o){
         var head='№ '+(o.orderNumber||o.orderId)+' · '+(o.productionTitle||'Заказ');
         var ctx=[o.eventDatetime?fmtEventWhen(o.eventDatetime):'',o.status,o.buyerName].filter(Boolean).join(' · ');
@@ -8662,7 +8682,7 @@ startStaffAdmin();
           ctx:(ctx?.textContent||txt).trim().slice(0,150)},identifiers,txt);
       });
       if(query===raw)hits.push.apply(hits,crmHits);
-      hits.sort(function(a,b){return b.score-a.score||a.head.localeCompare(b.head,'ru');});
+      hits.sort(function(a,b){return b.score-a.score||Number(b.tab==='sections')-Number(a.tab==='sections')||a.head.localeCompare(b.head,'ru');});
       var grouped=new Map();
       hits.slice(0,40).forEach(function(h,k){
         if(!grouped.has(h.tab))grouped.set(h.tab,[]);
@@ -8724,6 +8744,7 @@ startStaffAdmin();
       if (!h) return;
       res.hidden = true;
       if(h.url){location.assign(h.url);return;}
+      if(h.section){show(h.section,true);return;}
       if(h.orderId){openWorkOrder(h.orderId);return;}
       if(h.performance){
         show('shows',true);
@@ -8794,8 +8815,6 @@ startStaffAdmin();
       if (active) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     });
-    var nav = document.getElementById('admNav');
-    if (nav) AelitaWork.revealNavItem(nav, nav.querySelector('.on'));
     sectionIndex(tab, c);
     try { localStorage.setItem('aelita_admin_tab', tab); } catch (e) {}
     if (window.AELITA_adminEnsureTab) window.AELITA_adminEnsureTab(tab); // pack-v695: раздел грузится при открытии

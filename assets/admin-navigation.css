@@ -1,0 +1,163 @@
+#dataScreen {
+  --adm-nav-surface: #191c21;
+  --adm-nav-hover: #292e38;
+  --adm-nav-border: #3d424c;
+  --adm-nav-muted: #b9bec9;
+  --adm-nav-text: #f0f1f3;
+  --adm-nav-focus: #bcc9df;
+}
+html.a11y #dataScreen {
+  --adm-nav-surface: var(--a11y-bg);
+  --adm-nav-hover: var(--a11y-bg);
+  --adm-nav-border: var(--a11y-fg);
+  --adm-nav-muted: var(--a11y-fg);
+  --adm-nav-text: var(--a11y-fg);
+  --adm-nav-focus: var(--a11y-fg);
+}
+#dataScreen .adm-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 16px;
+  border: 0;
+}
+#dataScreen .adm-shortcuts a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px 12px;
+  border: 1px solid var(--adm-nav-border);
+  border-radius: 8px;
+  background: var(--adm-nav-surface);
+  color: var(--adm-nav-text);
+  line-height: 1.35;
+}
+#dataScreen .adm-shortcuts a:hover {
+  background: var(--adm-nav-hover);
+}
+#dataScreen .adm-shortcuts strong {
+  font-size: .9375rem;
+  font-weight: 600;
+}
+#dataScreen .adm-shortcuts small {
+  color: var(--adm-nav-muted);
+  font-size: .8125rem;
+}
+#content .adm-directory {
+  display: block;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0 0 10px;
+  background: var(--ink);
+}
+#content .adm-directory.is-expanded {
+  z-index: 42;
+}
+#content .adm-directory-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--adm-nav-border);
+  border-radius: 8px;
+  background: var(--adm-nav-surface);
+  color: var(--adm-nav-text);
+  font: 600 .9375rem/1.35 Inter, system-ui, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+#content .adm-directory-caption {
+  flex: none;
+  color: var(--adm-nav-muted);
+  font-size: .875rem;
+  font-weight: 500;
+}
+#content .adm-directory-current {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#content .adm-directory .adm-nav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto;
+  max-height: min(58vh, 31rem);
+  max-height: min(58dvh, 31rem);
+  margin: 0;
+  padding: 8px;
+  gap: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--adm-nav-border);
+  border-radius: 8px;
+  background: var(--adm-nav-surface);
+  box-shadow: 0 10px 26px #0008;
+}
+#content .adm-directory .adm-nav[hidden] {
+  display: none;
+}
+#content .adm-nav-group {
+  min-width: 0;
+  padding: 4px;
+}
+#content .adm-nav-group h2 {
+  padding: 4px 8px;
+  color: var(--adm-nav-muted);
+  font: 600 .8125rem/1.4 Inter, system-ui, sans-serif;
+}
+#content .adm-nav-group :is(a,button) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--adm-nav-text);
+  font: 500 .9375rem/1.35 Inter, system-ui, sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+#content .adm-nav-group :is(a,button):hover,
+#content .adm-nav-group button[aria-current="true"] {
+  border-color: var(--adm-nav-border);
+  background: var(--adm-nav-hover);
+}
+#content .adm-directory .badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background: var(--adm-nav-hover);
+  color: var(--adm-nav-text);
+  font: 600 .75rem/1.2 Inter, system-ui, sans-serif;
+}
+#content .adm-directory .badge[hidden],
+#content .adm-nav-group [hidden] {
+  display: none;
+}
+#dataScreen :is(.adm-shortcuts a,.adm-directory a,.adm-directory button):focus-visible {
+  outline: 2px solid var(--adm-nav-focus);
+  outline-offset: -2px;
+}
+@media (max-width: 640px) {
+  #dataScreen .adm-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #content .adm-directory .adm-nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -61,7 +61,7 @@
     summary.textContent='Закрепить разделы';intro.textContent='До 4 разделов сразу после обзора. Порядок сохраняется для вашей учётной записи на этом устройстве.';intro.className='hint';list.className='work-nav-pin-options';status.setAttribute('role','status');reset.type='button';reset.textContent='Стандартный порядок';
     host.classList.add('work-nav-settings');host.append(summary,intro,list,reset,status);
     for(const k of choices){const label=doc.createElement('label'),input=doc.createElement('input');input.type='checkbox';input.dataset.navPin=k;label.append(input,doc.createTextNode(' '+labels[k]));list.append(label);}
-    const paint=()=>{for(const x of list.querySelectorAll('input'))x.checked=pins.includes(x.dataset.navPin);apply(orderTabs(area,base,pins));};
+    const paint=()=>{for(const x of list.querySelectorAll('input'))x.checked=pins.includes(x.dataset.navPin);apply(orderTabs(area,base,pins),pins.slice());};
     function refresh(){const next=staff();if(next===actor)return;actor=next;const saved=read(key,{actor,durable:true});pins=Array.isArray(saved)?orderTabs(area,saved,saved).filter(k=>k!==home&&choices.includes(k)).slice(0,4):[];paint();status.textContent='';}
     function save(){const ok=write(key,pins,{actor,durable:true});paint();status.textContent=ok?'Порядок сохранён.':'Порядок применён в этой вкладке. Сохранение на устройстве недоступно.';}
     list.onchange=e=>{const k=e.target.dataset.navPin;if(!k)return;if(e.target.checked&&!pins.includes(k)){if(pins.length>=4){e.target.checked=false;status.textContent='Можно закрепить до 4 разделов.';return;}pins.push(k);}else pins=pins.filter(x=>x!==k);save();};
