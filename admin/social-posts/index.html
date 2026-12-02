@@ -11,12 +11,12 @@
   <link rel="stylesheet" href="/assets/fonts.css?v=249">
   <link rel="stylesheet" href="/assets/site-editor-v1.css?v=249">
   <link rel="stylesheet" href="/assets/admin-calm-v814.css?v=249">
-<link rel="stylesheet" href="/assets/social-posts-v1018.css?v=249-v1032">
+<link rel="stylesheet" href="/assets/social-posts-v1018.css?v=249-platforms">
   <script defer src="/assets/staff-session-v796.js?v=249"></script>
   <script defer src="/assets/admin-touch-statistics-v1011.js?v=249-v1021"></script>
   <script defer src="/assets/work-forms-v818.js?v=249"></script>
   <script defer src="/assets/ai-pilot-v741.js?v=249-v1018"></script>
-  <script defer src="/assets/social-posts-v1018.js?v=249-v1048"></script>
+  <script defer src="/assets/social-posts-v1018.js?v=249-platforms"></script>
 <link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=249-v1047"></head>
 <body>
   <header class="ed-header">
@@ -36,7 +36,7 @@
           <p class="ed-note">Выберите проект и площадку. Возьмите токен по инструкции ниже, затем нажмите «Проверить и подключить».</p>
           <div class="social-grid">
             <label>Проект<select id="social-connect-project" required></select></label>
-            <label>Площадка<select id="social-connect-platform">
+            <label>Площадка<select id="social-connect-platform" aria-describedby="social-connect-current">
               <option value="telegram">Telegram</option>
               <option value="vk">ВКонтакте</option>
               <option value="instagram">Instagram</option>
@@ -45,7 +45,7 @@
           <p class="ed-note"><strong>Где взять токен</strong></p>
           <p id="social-connect-help" class="ed-note"></p>
           <p class="ed-note"><a id="social-connect-docs" target="_blank" rel="noopener noreferrer">Инструкция площадки ↗</a></p>
-          <p id="social-connect-current" class="ed-note"></p>
+          <p id="social-connect-current" class="ed-note" aria-live="polite"></p>
           <label><span id="social-connect-label">Канал</span>
             <input id="social-connect-destination" class="ym-disable-keys" maxlength="40" autocomplete="off" spellcheck="false" required>
           </label>
@@ -96,11 +96,24 @@
         <p id="social-form-status" role="status" tabindex="-1"></p>
       </form>
 
+      <details class="ed-card social-manual">
+        <summary>YouTube и Дзен · ручная публикация</summary>
+        <p class="ed-note">Скопируйте текст и опубликуйте его в кабинете площадки. Черновик здесь хранится до закрытия или обновления страницы.</p>
+        <label for="social-manual-text">Текст для публикации</label>
+        <textarea id="social-manual-text" class="ym-disable-keys" rows="4"></textarea>
+        <div class="ed-actions">
+          <button id="social-manual-copy" class="ed-quiet" type="button">Копировать текст</button>
+          <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio ↗</a>
+          <a href="https://dzen.ru/editor" target="_blank" rel="noopener noreferrer">Дзен Студия ↗</a>
+        </div>
+        <p id="social-manual-status" role="status" aria-live="polite"></p>
+      </details>
+
       <details class="ed-card" id="social-ai-panel" data-admin-touch-section="ai">
         <summary data-ai-feature>Подготовить черновик с ИИ</summary>
         <form id="social-ai-form">
           <div class="social-grid">
-            <label>Площадки<select id="social-ai-channel"><option id="social-ai-campaign" value="social_campaign" hidden disabled>Все три площадки</option><option value="telegram">Telegram</option><option value="vk">ВКонтакте</option><option value="instagram">Instagram</option></select></label>
+            <label>Площадки<select id="social-ai-channel"><option id="social-ai-campaign" value="social_campaign" hidden disabled>Telegram, ВКонтакте и Instagram</option><option value="telegram">Telegram</option><option value="vk">ВКонтакте</option><option value="instagram">Instagram</option></select></label>
             <label>Событие из каталога<select id="social-ai-event" required></select></label>
             <label>Язык<select id="social-ai-lang"><option value="ru">Русский</option><option value="en">English</option></select></label>
             <label>Тип публикации<select id="social-ai-type"><option value="announcement">Анонс</option><option value="reminder">Напоминание</option><option value="post">Пост о событии</option></select></label>
