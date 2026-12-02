@@ -8,6 +8,7 @@
     { id: 'vk', label: 'ВКонтакте', field: 'textVk', target: 'vk' },
     { id: 'instagram', label: 'Instagram', field: 'textIg', target: 'ig' }
   ];
+  const companySocialProject = 'Аэлита Продакшен · Соцсети';
   const fieldIds = { project: 'project', label: 'label', localTime: 'date', mode: 'mode', textTg: 'telegram',
     textVk: 'vk', textIg: 'instagram', photoUrl: 'photo', linkText: 'link-text', linkUrl: 'link-url' };
   const messages = {
@@ -393,13 +394,20 @@
   function renderConnection() {
     const { project, platform, row } = currentConnection();
     const { label, placeholder, help, docs } = connectionFields[platform];
+    for (const option of $('connect-platform').options) {
+      const channel = channels.find(item => item.id === option.value);
+      const connected = project?.connections?.[option.value]?.connected;
+      option.textContent = channel.label + (connected ? ' · подключено' : ' · без подключения');
+    }
+    const target = channels.find(channel => channel.id === platform).target;
+    const suggestedChannel = project?.name === companySocialProject && platform === 'telegram' ? '@aelita_production' : '';
     $('connect-label').textContent = label;
     $('connect-destination').placeholder = placeholder;
-    $('connect-destination').value = row?.destination || project?.targets?.[channels.find(channel => channel.id === platform).target] || '';
+    $('connect-destination').value = row?.destination || project?.targets?.[target] || suggestedChannel;
     $('connect-token').value = '';
     $('connect-help').textContent = help;
     $('connect-docs').href = docs;
-    $('connect-current').textContent = row?.connected ? 'Подключено · ' + row.label : row ? 'Отключено' : '';
+    $('connect-current').textContent = row?.connected ? 'Подключено · ' + row.label : 'Площадка ещё не подключена к этому проекту.';
     $('connect-save').textContent = row?.connected ? 'Проверить и обновить' : 'Проверить и подключить';
     $('connect-save').disabled = !project || connectionBusy;
     $('connect-check').hidden = !row?.connected;
@@ -572,6 +580,22 @@
   if (location.hash === '#social-connections') $('connections').open = true;
   $('connections').addEventListener('toggle', () => {
     if (!$('connections').open) $('connect-token').value = '';
+  });
+  $('manual-text').addEventListener('input', () => status('manual-status', ''));
+  $('manual-copy').addEventListener('click', async () => {
+    const field = $('manual-text');
+    if (!field.value.trim()) {
+      field.focus();
+      return status('manual-status', 'Введите текст для публикации.');
+    }
+    try {
+      await navigator.clipboard.writeText(field.value);
+      status('manual-status', 'Текст скопирован.');
+    } catch (_) {
+      field.focus();
+      field.select();
+      status('manual-status', 'Текст выделен. Скопируйте его через меню устройства.');
+    }
   });
   $('queue-view').addEventListener('change', showFirstPage);
   $('queue-prev').addEventListener('click', () => { if (queuePage > 1) { queuePage--; loadQueue(); } });
