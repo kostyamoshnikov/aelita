@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101012">
+  <title>Афиша · АЭЛИТА ПРОДАКШЕН</title>
+  <meta name="robots" content="noindex, follow">
+  <link rel="icon" href="./aelita.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./mini.css">
+  <script id="telegram-sdk" src="https://telegram.org/js/telegram-web-app.js" async></script>
+  <script src="./mini.js" defer></script>
+</head>
+<body data-app="audience">
+  <header class="top shell">
+    <div class="brand"><img src="./aelita.svg" alt="" width="22" height="38"><span>АЭЛИТА <small>ПРОДАКШЕН</small></span></div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="title">
+      <img src="./stage.webp" class="hero-image" alt="" width="1000" height="667" fetchpriority="high">
+      <div class="hero-copy">
+        <h1 id="title">Афиша<br>«Аэлиты»</h1>
+        <a class="button primary" href="#agenda">Ближайшие события <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <nav class="actions" aria-label="Билеты и поддержка">
+      <a class="action" href="https://aelita-production.ru/account/" target="_blank" rel="noopener">
+        <strong>Мои билеты</strong><span aria-hidden="true">→</span><small>Заказы и онлайн-доступ</small>
+      </a>
+      <a class="action" href="https://t.me/aelita_production_bot?start=contact" target="_blank" rel="noopener">
+        <strong>Поддержка</strong><span aria-hidden="true">→</span><small>Написать команде</small>
+      </a>
+    </nav>
+
+    <section id="agenda" aria-labelledby="agenda-title" class="section">
+      <div class="section-head">
+        <h2 id="agenda-title">Ближайшие события</h2>
+        <button class="text-button" id="refresh" type="button" aria-label="Обновить афишу">Обновить</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+      <ul class="entries" id="events"></ul>
+      <a class="line-link" href="https://aelita-production.ru/tickets/" target="_blank" rel="noopener">Вся афиша и билеты <span aria-hidden="true">→</span></a>
+    </section>
+    <nav aria-label="Информация о билетах" class="utility">
+      <a href="https://aelita-production.ru/ticket-refund/" target="_blank" rel="noopener">Возврат билетов</a>
+      <a href="https://aelita-production.ru/faq/" target="_blank" rel="noopener">Частые вопросы</a>
+    </nav>
+  </main>
+  <footer class="shell footer"><a href="https://aelita-production.ru/privacy/" target="_blank" rel="noopener">Политика обработки данных</a></footer>
+</body>
+</html>
