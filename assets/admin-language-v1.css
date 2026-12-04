@@ -1,0 +1,35 @@
+.admin-language {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: flex-end;
+  width: min(100%, 1320px);
+  padding: .4rem clamp(1rem, 3vw, 1.75rem) 0;
+  margin-inline: auto;
+}
+.admin-language > div {
+  display: flex;
+  gap: .25rem;
+}
+.admin-language button {
+  appearance: none;
+  margin: 0;
+  min-width: 44px;
+  min-height: 38px;
+  padding: .35rem .5rem;
+  border: 1px solid rgba(214, 181, 122, .42);
+  border-radius: .25rem;
+  color: #e8dfd2;
+  background: #171618;
+  font: 600 .75rem/1.2 system-ui, sans-serif;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+.admin-language button[aria-pressed="true"] {
+  border-color: #d6b57a;
+  background: #d6b57a;
+  color: #18140e;
+}
+.admin-language button:focus-visible {
+  outline: 2px solid #d6b57a;
+  outline-offset: 2px;
+}
