@@ -11,12 +11,12 @@
   <link rel="stylesheet" href="/assets/fonts.css?v=249">
   <link rel="stylesheet" href="/assets/site-editor-v1.css?v=249">
   <link rel="stylesheet" href="/assets/admin-calm-v814.css?v=249">
-<link rel="stylesheet" href="/assets/social-posts-v1018.css?v=249-platforms">
+<link rel="stylesheet" href="/assets/social-posts-v1018.css?v=249-calendar">
   <script defer src="/assets/staff-session-v796.js?v=249"></script>
   <script defer src="/assets/admin-touch-statistics-v1011.js?v=249-v1021"></script>
   <script defer src="/assets/work-forms-v818.js?v=249"></script>
   <script defer src="/assets/ai-pilot-v741.js?v=249-v1018"></script>
-  <script defer src="/assets/social-posts-v1018.js?v=249-platforms"></script>
+  <script defer src="/assets/social-posts-v1018.js?v=249-calendar"></script>
 <link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=249-v1047"></head>
 <body>
   <header class="ed-header">
@@ -29,6 +29,49 @@
     <p id="social-gate" hidden><a href="/admin/">Войдите в админку</a>, чтобы открыть очередь.</p>
     <p id="social-status" role="status" aria-live="polite"></p>
     <div id="social-app" hidden>
+      <section class="ed-card social-calendar" aria-labelledby="social-calendar-title">
+        <div class="social-calendar-heading">
+          <h2 id="social-calendar-title">Календарь публикаций</h2>
+          <a href="#social-form">Новая публикация ↓</a>
+        </div>
+        <div class="social-grid">
+          <label>Проект AELITA CREW<select id="social-project" form="social-form" required></select></label>
+          <label>Площадка<select id="social-calendar-platform">
+            <option value="">Все площадки очереди</option>
+            <option value="telegram">Telegram</option>
+            <option value="vk">ВКонтакте</option>
+            <option value="instagram">Instagram</option>
+          </select></label>
+        </div>
+        <p class="ed-note">Время московское. <a href="#social-rutube">Расписание RUTUBE</a> ведётся в Студии.</p>
+        <div class="social-calendar-heading">
+          <h3 id="social-calendar-month" aria-live="polite"></h3>
+          <div class="social-calendar-nav" aria-label="Навигация по календарю">
+            <button type="button" id="social-calendar-prev" class="ed-quiet" aria-label="Предыдущий месяц">‹</button>
+            <button type="button" id="social-calendar-today" class="ed-quiet">Сегодня</button>
+            <button type="button" id="social-calendar-next" class="ed-quiet" aria-label="Следующий месяц">›</button>
+          </div>
+        </div>
+        <div class="social-calendar-grid social-calendar-weekdays" aria-hidden="true">
+          <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+        </div>
+        <div id="social-calendar-days" class="social-calendar-grid" role="group" aria-label="Дни месяца"></div>
+        <div class="social-calendar-heading social-calendar-agenda">
+          <h3 id="social-calendar-date"></h3>
+          <button type="button" id="social-calendar-refresh" class="ed-quiet">Обновить</button>
+        </div>
+        <p id="social-calendar-status" role="status" aria-live="polite"></p>
+        <p id="social-calendar-action-status" role="status" aria-live="polite"></p>
+        <ul id="social-calendar-posts" class="social-queue"></ul>
+      </section>
+      <section id="social-rutube" class="ed-card social-manual" aria-labelledby="social-rutube-title">
+        <h2 id="social-rutube-title">RUTUBE</h2>
+        <p class="ed-note">Загрузите ролик в Студию. В блоке «Время публикации» выберите «Запланировать» и задайте дату и время. Статус модерации и расписание смотрите в разделе «Видео».</p>
+        <div class="ed-actions">
+          <a href="https://studio.rutube.ru/uploader/" target="_blank" rel="noopener noreferrer">Загрузить ролик ↗</a>
+          <a href="https://studio.rutube.ru/videos" target="_blank" rel="noopener noreferrer">Видео и расписание ↗</a>
+        </div>
+      </section>
       <details class="ed-card social-connections" id="social-connections">
         <summary>Подключить соцсети</summary>
         <p id="social-connect-availability" class="ed-note" role="status">Проверяем доступ к настройкам…</p>
@@ -62,9 +105,9 @@
       </details>
       <form id="social-form" class="ed-card" data-admin-touch-section="draft">
         <h2 id="social-form-title">Новая публикация</h2>
+        <p class="ed-note"><a id="social-form-project" href="#social-project">Выбрать проект ↑</a></p>
         <fieldset id="social-fields" class="social-fields">
           <div class="social-grid">
-            <label>Проект AELITA CREW<select id="social-project" required></select></label>
             <label>Название для очереди<input id="social-label" class="ym-disable-keys" maxlength="100" required></label>
             <label>Дата и время по Москве<input id="social-date" class="ym-disable-keys" type="datetime-local" required></label>
             <label>Режим
@@ -97,7 +140,7 @@
       </form>
 
       <details class="ed-card social-manual">
-        <summary>YouTube, Дзен и RUTUBE · ручная публикация</summary>
+        <summary>Текст для YouTube, Дзена и RUTUBE</summary>
         <p class="ed-note">Скопируйте текст и опубликуйте его в кабинете площадки. Черновик здесь хранится до закрытия или обновления страницы.</p>
         <label for="social-manual-text">Текст для публикации</label>
         <textarea id="social-manual-text" class="ym-disable-keys" rows="4"></textarea>
@@ -105,7 +148,7 @@
           <button id="social-manual-copy" class="ed-quiet" type="button">Копировать текст</button>
           <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio ↗</a>
           <a href="https://dzen.ru/editor" target="_blank" rel="noopener noreferrer">Дзен Студия ↗</a>
-          <a href="https://studio.rutube.ru/uploader/" target="_blank" rel="noopener noreferrer">Загрузить на RUTUBE ↗</a>
+          <a href="#social-rutube">Студия RUTUBE ↑</a>
         </div>
         <p id="social-manual-status" role="status" aria-live="polite"></p>
       </details>

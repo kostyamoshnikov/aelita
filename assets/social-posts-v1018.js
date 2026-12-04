@@ -46,8 +46,12 @@
     crew_store_busy: 'Очередь занята. Попробуйте ещё раз.'
   };
   const time = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Moscow' });
+  const moscowDay = new Intl.DateTimeFormat('sv-SE', { dateStyle: 'short', timeZone: 'Europe/Moscow' });
+  const monthName = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  const dayName = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'full', timeZone: 'UTC' });
   const queueViews = { queue: 'В очереди', review: 'Требуют сверки', history: 'История', all: 'Все публикации' };
   let draftId = '', review = null, projects = [], listRequest = 0, queuePage = 1;
+  let calendarDate = moscowDay.format(), calendarRequest = 0, calendarPosts = null;
   let senderStatusRequest = 0, senderStatusTimer = 0;
   let connectionProjects = [], connectionBusy = false, connectionVersion = '';
   let dirty = false, busy = false, editing = null, aiChannel = '', aiDraftId = '', campaignSources = {};
@@ -91,6 +95,7 @@
   function setBusy(value) {
     busy = value;
     $('fields').disabled = value;
+    $('project').disabled = value || !!editing;
     $('preview').disabled = value || !projects.length;
     $('schedule').disabled = value;
     $('review-close').disabled = value;
@@ -155,7 +160,7 @@
     const project = $('project').value;
     $('form').reset();
     $('project').value = project;
-    $('project').disabled = false;
+    $('project').disabled = busy;
     $('form-title').textContent = 'Новая публикация';
     $('edit-close').hidden = true;
     draftId = 'web-' + crypto.randomUUID();
@@ -201,16 +206,19 @@
   }
 
   async function queueChange(button, payload, success = '') {
+    const messageId = button.closest('#social-calendar-posts') ? 'calendar-action-status' : 'queue-status';
+    if (messageId === 'calendar-action-status') status(messageId, '');
     button.disabled = true;
     const project = $('project').value;
     try {
       await api(payload);
       if (project === $('project').value) {
+        loadCalendar();
         await loadQueue();
-        if (success) status('status', success);
+        if (success && project === $('project').value) status(messageId === 'calendar-action-status' ? messageId : 'status', success);
       }
     }
-    catch (error) { if (project === $('project').value) status('queue-status', errorMessage(error), true); }
+    catch (error) { if (project === $('project').value) status(messageId, errorMessage(error), true); }
     finally { button.disabled = false; }
   }
 
@@ -261,7 +269,7 @@
     const remaining = channels.filter(ch => post.platforms?.[ch.id] && !post.publishedAt?.[ch.id]);
     const needsReview = Object.values(post.delivery?.channels || {}).some(slot => slot.state === 'review');
     const state = post.status === 'imported' ? 'Из прежней очереди' : post.status === 'skipped' ? 'Отменён' :
-      post.status === 'published' ? 'Опубликован' : needsReview ? 'Нужна сверка' :
+      post.status === 'published' ? 'Опубликован' : needsReview ? 'Нужна сверка' : post.awaitingApproval ? 'Ждёт подтверждения' :
       remaining.length < channels.filter(ch => post.platforms?.[ch.id]).length ? 'Опубликован частично' : 'В очереди';
     li.append(node('h3', post.label || 'Публикация без названия'),
       node('p', [date(post.scheduledAt), mode(post.mode), state].join(' · ')));
@@ -320,6 +328,86 @@
       $('queue-page').textContent = 'Страница ' + queuePage + ' из ' + last;
       status('queue-status', data.posts.length ? 'Публикаций в разделе: ' + data.total : 'Таких публикаций у проекта пока нет.');
     } catch (error) { if (job === listRequest) status('queue-status', errorMessage(error), true); }
+  }
+
+  function renderCalendar(restoreFocus = false) {
+    const today = moscowDay.format();
+    const month = calendarDate.slice(0, 7);
+    const first = new Date(month + '-01T00:00:00Z');
+    const [year, monthIndex] = [first.getUTCFullYear(), first.getUTCMonth()];
+    const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    const dayOffset = (first.getUTCDay() + 6) % 7;
+    const platform = $('calendar-platform').value;
+    const byDay = new Map();
+    for (const post of calendarPosts || []) {
+      const scheduled = Date.parse(post.scheduledAt);
+      if (!Number.isFinite(scheduled) || (platform && !post.platforms?.[platform])) continue;
+      const day = moscowDay.format(scheduled);
+      if (!day.startsWith(month)) continue;
+      if (!byDay.has(day)) byDay.set(day, []);
+      byDay.get(day).push(post);
+    }
+    $('calendar-month').textContent = monthName.format(first);
+    $('calendar-date').textContent = dayName.format(new Date(calendarDate + 'T00:00:00Z'));
+    const days = document.createDocumentFragment();
+    for (let i = 0; i < dayOffset; i++) days.append(node('span'));
+    let selectedButton;
+    for (let i = 1; i <= daysInMonth; i++) {
+      const day = month + '-' + String(i).padStart(2, '0');
+      const count = byDay.get(day)?.length || 0;
+      const button = node('button', null, 'social-calendar-day ed-quiet');
+      button.type = 'button';
+      button.append(node('span', String(i)));
+      if (count) button.append(node('small', String(count)));
+      const readableDate = dayName.format(new Date(day + 'T00:00:00Z'));
+      button.setAttribute('aria-label', readableDate + (calendarPosts ? ', публикаций: ' + count : ''));
+      button.setAttribute('aria-pressed', String(day === calendarDate));
+      if (day === today) button.setAttribute('aria-current', 'date');
+      button.addEventListener('click', () => { calendarDate = day; renderCalendar(true); });
+      if (day === calendarDate) selectedButton = button;
+      days.append(button);
+    }
+    $('calendar-days').replaceChildren(days);
+    if (restoreFocus) selectedButton?.focus();
+    const selected = byDay.get(calendarDate) || [];
+    selected.sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
+    $('calendar-posts').replaceChildren(...selected.map(postRow));
+    if (calendarPosts) status('calendar-status', selected.length ? 'Публикаций на эту дату: ' + selected.length : 'В этот день записей нет.');
+  }
+
+  function shiftCalendarMonth(offset) {
+    const first = new Date(calendarDate.slice(0, 7) + '-01T00:00:00Z');
+    first.setUTCMonth(first.getUTCMonth() + offset);
+    calendarDate = first.toISOString().slice(0, 10);
+    renderCalendar();
+  }
+
+  async function loadCalendar() {
+    const project = $('project').value;
+    const job = ++calendarRequest;
+    calendarPosts = null;
+    $('calendar-refresh').disabled = !project;
+    if (!project) {
+      $('calendar-posts').replaceChildren();
+      $('calendar-days').replaceChildren();
+      return status('calendar-status', 'Выберите проект, чтобы увидеть публикации.');
+    }
+    renderCalendar();
+    status('calendar-status', 'Загружаем публикации проекта…');
+    try {
+      const readPage = page => api({ action: 'social_list', project, view: 'all', page });
+      const first = await readPage(1);
+      if (job !== calendarRequest) return;
+      const posts = new Map(first.posts.map(post => [post.id, post]));
+      const totalPages = first.pages || 1;
+      for (let page = 2; page <= totalPages; page += 4) {
+        const pages = await Promise.all(Array.from({ length: Math.min(4, totalPages - page + 1) }, (_, index) => readPage(page + index)));
+        if (job !== calendarRequest) return;
+        for (const result of pages) for (const post of result.posts) posts.set(post.id, post);
+      }
+      calendarPosts = Array.from(posts.values());
+      renderCalendar();
+    } catch (error) { if (job === calendarRequest) status('calendar-status', errorMessage(error), true); }
   }
 
   async function loadWorkerStatus() {
@@ -569,7 +657,22 @@
     $('queue-pages').hidden = true;
     loadQueue();
   }
-  $('project').addEventListener('change', () => { showFirstPage(); loadWorkerStatus(); });
+  function showProject() {
+    $('form-project').textContent = projects.find(project => project.id === $('project').value)?.name || 'Выбрать проект ↑';
+    status('calendar-action-status', '');
+    loadCalendar();
+  }
+  $('project').addEventListener('change', () => {
+    closeReview();
+    showProject();
+    showFirstPage();
+    loadWorkerStatus();
+  });
+  $('calendar-prev').addEventListener('click', () => shiftCalendarMonth(-1));
+  $('calendar-next').addEventListener('click', () => shiftCalendarMonth(1));
+  $('calendar-today').addEventListener('click', () => { calendarDate = moscowDay.format(); renderCalendar(); });
+  $('calendar-platform').addEventListener('change', () => renderCalendar());
+  $('calendar-refresh').addEventListener('click', loadCalendar);
   $('connect-form').addEventListener('submit', event => { event.preventDefault(); changeConnection('save'); });
   $('connect-check').addEventListener('click', () => changeConnection('check'));
   $('connect-disconnect').addEventListener('click', () => changeConnection('disconnect'));
@@ -633,11 +736,14 @@
     const wasEditing = !!editing;
     status('review-status', wasEditing ? 'Сохраняем изменения…' : 'Добавляем публикацию в очередь…');
     try {
+      const scheduledDay = review.post.localTime.slice(0, 10);
       await api({ action: 'social_schedule', ...review });
       resetDraft();
+      calendarDate = scheduledDay;
       if (!wasEditing) { $('queue-view').value = 'queue'; queuePage = 1; }
       status('form-status', wasEditing ? 'Изменения публикации сохранены.' : 'Публикация добавлена в очередь.');
       $('form-status').focus();
+      loadCalendar();
       loadQueue();
     } catch (error) {
       const message = messages[error.code] || 'Ответ очереди потерян. Проверьте список или повторите планирование с этого предпросмотра.';
@@ -656,6 +762,7 @@
       $('project').replaceChildren(...projects.map(project => new Option(project.name, project.id)));
       const requested = preferredProject || new URLSearchParams(location.search).get('project');
       if (requested && projects.some(project => project.id === requested)) $('project').value = requested;
+      showProject();
       loadWorkerStatus();
       $('preview').disabled = !projects.length;
       if (projects.length) { status('queue-status', ''); await loadQueue(); }
