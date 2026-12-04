@@ -99,6 +99,10 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
 .tk-city{color:var(--sand)}
 .tk-card h3{font-family:'Montserrat',sans-serif;font-weight:300;font-size:1.1875rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.35;margin:0 0 10px}
 .tk-card h3 a{color:var(--bone);text-decoration:none}
+html:not(.a11y-noimg) .tk-card .tk-poster-title{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
 .tk-venue{display:flex;align-items:flex-start;gap:8px;color:var(--sand);font-size:0.875rem;line-height:1.55;margin:0 0 6px}
 .tk-venue a{color:var(--sand)}
 .pin{width:10px;height:14px;fill:none;stroke:var(--gold);stroke-width:1.1;flex:none;margin-top:3px}
@@ -206,12 +210,11 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
       <a class="tk-img" href="/razgovor-o-kino-oderzhimost/" tabindex="-1" aria-hidden="true"><img src="/images/whiplash-poster-v839.jpg" alt="«Одержимость» — киноразбор с Катей Абдуловой" loading="lazy" style="object-position:50% 50%" data-cover-default-image="/images/whiplash-poster-v839.jpg" data-cover-default-mode="cover" data-cover-base="PGltZyBzcmM9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBhbHQ9IsKr0J7QtNC10YDQttC40LzQvtGB0YLRjMK7IOKAlCDQutC40L3QvtGA0LDQt9Cx0L7RgCDRgSDQmtCw0YLQtdC5INCQ0LHQtNGD0LvQvtCy0L7QuSIgbG9hZGluZz0ibGF6eSIgc3R5bGU9Im9iamVjdC1wb3NpdGlvbjo1MCUgNTAlIiBkYXRhLWNvdmVyLWRlZmF1bHQtaW1hZ2U9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBkYXRhLWNvdmVyLWRlZmF1bHQtbW9kZT0iY292ZXIiPg=="></a>
       <div class="tk-body">
         <p class="tk-when"><span class="tk-date">20 декабря</span></p>
-        <h3><a href="/razgovor-o-kino-oderzhimost/">«Одержимость»</a></h3>
+        <h3 class="tk-poster-title">«Одержимость»</h3>
         <p class="tk-formats"><span>Офлайн · Калуга</span><span>Онлайн · Телемост</span></p>
-        <p class="tk-venue"><svg class="pin" viewBox="0 0 10 14" aria-hidden="true"><path d="M5 13.2S1 8.6 1 5.2a4 4 0 0 1 8 0c0 3.4-4 8-4 8z"/><circle cx="5" cy="5.2" r="1.4"/></svg><span>«Креативное бюро», ул. Билибина, 33</span></p>
-        <p class="tk-fest">«Одержимость» — киноразбор с Катей Абдуловой</p>
-        <span class="tk-badge">17:00 · Киноразбор · 16+</span>
-        <div class="tk-actions"><a class="btn-gold" href="/tickets-buy/?performance=oderzhimost-2026-12-20" data-performance-id="oderzhimost-2026-12-20">Купить билет · 1 000 ₽</a><a class="btn-outline" href="/razgovor-o-kino-oderzhimost/">Подробнее</a></div>
+        <p class="tk-fest">Киноразбор с Катей Абдуловой</p>
+        <span class="tk-badge">17:00 МСК · 16+</span>
+        <div class="tk-actions"><a class="btn-gold" href="/tickets-buy/?performance=oderzhimost-2026-12-20" data-performance-id="oderzhimost-2026-12-20">Купить билет · 1 000 ₽</a><a class="btn-outline" href="/razgovor-o-kino-oderzhimost/" aria-label="Подробнее о киноразборе «Одержимость»">Подробнее</a></div>
       </div>
     </article>
     <p class="afisha-empty" data-afisha-empty hidden>Ближайших показов пока нет — репертуар компании ниже.</p>

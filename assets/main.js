@@ -541,6 +541,19 @@ document.addEventListener('keydown', e=>{
       if(href === '/en/account' && label === 'My events and tickets') a.textContent = 'My tickets';
     }
   });
+  const mobileNav = document.querySelector('#mMenu .m-menu-links');
+  if (mobileNav) {
+    const links = Array.from(mobileNav.children).filter(el => el.matches('a[href]:not(.a11y-menu-link)'));
+    if (links.length > 4) {
+      const extraLinks = links.slice(3);
+      const more = document.createElement('details');
+      const label = document.createElement('summary');
+      more.className = 'm-menu-more';
+      label.textContent = document.documentElement.lang.toLowerCase().startsWith('en') ? 'More' : 'Ещё';
+      mobileNav.insertBefore(more, extraLinks[0]);
+      more.append(label, ...extraLinks);
+    }
+  }
   const appTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
   if(appTitle && /^(?:АЭЛИТА|AELITA)$/.test(appTitle.content)) appTitle.content = 'AELITA ID';
 })();

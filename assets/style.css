@@ -861,6 +861,13 @@ footer p{color:rgba(201,184,163,.7);font-size:0.75rem;line-height:1.9}
 .m-menu-links a:nth-child(9){transition-delay:.78s}
 .m-menu-links a:nth-child(10){transition-delay:.84s}
 .m-menu-links a:nth-child(n+11){transition-delay:.9s}
+.m-menu-more>summary{
+  cursor:pointer;color:var(--sand);min-height:44px;padding:11px 4px;
+  font-family:'Montserrat',sans-serif;font-size:clamp(1rem,3.6vw,1.1875rem);
+  letter-spacing:.08em;text-transform:uppercase;line-height:1.35;
+  border-bottom:1px solid rgba(232,230,225,.07);
+}
+.m-menu-links .m-menu-more>a{padding-inline-start:18px;transition-delay:0s}
 
 /* pack-v522 (заказчик 28.09): мобильное меню. .m-menu-footer стоял
    position:absolute;bottom:40px — пока в меню было 6 пунктов, это был
