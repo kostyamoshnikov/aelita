@@ -27,3 +27,14 @@
     if(!next||!old||next.crmToken!==old.crmToken){memory=null;try{sessionStorage.removeItem(KEY);}catch(_){}window.dispatchEvent(new CustomEvent('aelita-staff-session-changed'));if(window.location&&typeof window.location.reload==='function')window.location.reload();}
   });
 }());
+
+(function () {
+  'use strict';
+  if (!/^\/admin(?:\/|$)/.test(location.pathname)) return;
+  const style = document.createElement('link');
+  style.rel = 'stylesheet';
+  style.href = '/assets/admin-language-v1.css';
+  const translation = document.createElement('script');
+  translation.src = '/assets/admin-language-v1.js';
+  document.head.append(style, translation);
+}());

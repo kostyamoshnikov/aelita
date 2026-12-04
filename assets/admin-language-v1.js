@@ -1,0 +1,763 @@
+(function () {
+  'use strict';
+  const translations = Object.assign(Object.create(null), {
+  "АЭЛИТА": "AELITA",
+  "ПРОДАКШЕН": "PRODUCTION",
+  "Аэлита Продакшен": "AELITA PRODUCTION",
+  "АЭЛИТА ПРОДАКШЕН": "AELITA PRODUCTION",
+  "ПРОДАКШЕН · КОМАНДА": "PRODUCTION · TEAM",
+  "ПРОДАКШЕН · CRM": "PRODUCTION · CRM",
+  "← На сайт": "← Website",
+  "← Админка": "← Admin panel",
+  "← В админку": "← Admin panel",
+  "Админка": "Admin panel",
+  "Админка — AELITA PRODUCTION": "Admin panel | AELITA PRODUCTION",
+  "Только для команды": "Team access only",
+  "Вход в админку": "Admin sign-in",
+  "Вход в CRM": "CRM sign-in",
+  "Логин или электронная почта": "Username or email",
+  "Логин или почта": "Username or email",
+  "Пароль": "Password",
+  "Вход по прежнему общему паролю": "Sign in with the legacy shared password",
+  "Доступен до перехода владельца на личный вход.": "Available until the owner switches to individual sign-in.",
+  "Ваше имя (для журнала решений)": "Your name for the decision log",
+  "Имя сотрудника": "Staff name",
+  "Другое имя…": "Other name…",
+  "Введите имя": "Enter name",
+  "Войти по общему паролю": "Sign in with shared password",
+  "Войти": "Sign in",
+  "Войти →": "Sign in →",
+  "Войти в админку": "Sign in to the admin panel",
+  "Войдите в админку": "Sign in to the admin panel",
+  "Войти в CRM": "Sign in to CRM",
+  "Выйти": "Sign out",
+  "Выйти на всех устройствах": "Sign out on all devices",
+  "Выйти из учётной записи": "Sign out",
+  "Единый вход в CRM и админку. Используйте логин или подтверждённую почту сотрудника.": "Use your staff username or verified email to sign in to CRM and the admin panel.",
+  "Вернуться в админку": "Back to admin panel",
+  "Новый пароль — от 12 символов": "New password (at least 12 characters)",
+  "Повторите пароль": "Confirm password",
+  "Сохранить пароль": "Save password",
+  "Пароли не совпадают.": "Passwords do not match.",
+  "Доступ сотрудника — АЭЛИТА ПРОДАКШЕН": "Staff access | AELITA PRODUCTION",
+  "Ваш доступ": "Your access",
+  "Проверяем приглашение…": "Checking your invitation…",
+  "Откройте ссылку из письма с приглашением или подтверждением почты.": "Use the link from your invitation or email confirmation.",
+  "Задайте личный пароль для входа по логину или email.": "Set your password to sign in by username or email.",
+  "Подтвердите эту почту для входа по логину или email.": "Verify this address to sign in by username or email.",
+  "Подтвердить почту": "Verify email",
+  "Почта подтверждена. Войдите по своему логину или этой почте.": "Email verified. Sign in with your username or this address.",
+  "Пароль сохранён, почта подтверждена. Теперь можно войти в рабочие разделы.": "Password saved and email verified. You can now sign in to the workspace.",
+  "Аккаунт": "Account",
+  "Сеанс": "Session",
+  "Команда": "Team",
+  "Владелец": "Owner",
+  "Менеджер": "Manager",
+  "Редактор": "Editor",
+  "Просмотр": "View",
+  "Стандартные права роли": "Default role permissions",
+  "Индивидуальные права CRM": "Custom CRM permissions",
+  "Управление командой": "Team management",
+  "Пригласить сотрудника": "Invite staff member",
+  "Временный пароль": "Temporary password",
+  "Отправить доступ на почту": "Email access link",
+  "Письмо не принято почтовым сервером. Запись сохранена; повторите отправку из карточки сотрудника.": "The email could not be sent. The staff record was saved. Retry from the staff member’s card.",
+  "отправка не удалась": "sending failed",
+  "письмо принято почтовым сервером": "email accepted by the mail server",
+  "ожидает подтверждения": "awaiting confirmation",
+  "Рабочие разделы": "Workspace",
+  "Приложение команды": "Team app",
+  "Работа команды · Аэлита Продакшен": "Team workspace | AELITA PRODUCTION",
+  "Работа команды CREW": "CREW workspace",
+  "CRM — Аэлита Продакшен": "CRM | AELITA PRODUCTION",
+  "CRM и управление сотрудниками": "CRM and staff management",
+  "Сайт, события, билеты и заказы": "Site, events, tickets and orders",
+  "Контакты, проекты и задачи": "Contacts, projects and tasks",
+  "Задачи и расписание проектов": "Project tasks and schedules",
+  "Ответы и сведения о событиях": "Replies and event details",
+  "Рабочий день": "Workday",
+  "Задачи, следующие действия и текущие договорённости команды.": "Tasks, next actions and current team agreements.",
+  "Продолжить работу": "Continue working",
+  "Избранные разделы": "Favourites",
+  "Закреплённые разделы": "Pinned sections",
+  "Настроить закреплённые": "Manage pinned sections",
+  "Закрепите нужные разделы для быстрого доступа.": "Pin sections for quick access.",
+  "Выберите раздел для закрепления": "Choose a section to pin",
+  "Закрепить": "Pin",
+  "Открыть полный список": "Open full list",
+  "Установка": "Installation",
+  "Скачать AELITA CREW для Android": "Download AELITA CREW for Android",
+  "Установить приложение": "Install app",
+  "Приложение открыто": "App open",
+  "Добавить на главный экран можно через меню браузера.": "Use the browser menu to add the app to your home screen.",
+  "Обзор": "Overview",
+  "Порядок в базе": "Data quality",
+  "Проекты и события": "Projects and events",
+  "Проекты": "Projects",
+  "Контакты": "Contacts",
+  "Организации": "Organisations",
+  "Сделки": "Deals",
+  "Задачи": "Tasks",
+  "Мои задачи": "My tasks",
+  "Рабочие инструменты CRM": "CRM tools",
+  "Разделы CRM": "CRM sections",
+  "Разделы левее": "Previous sections",
+  "Разделы правее": "Next sections",
+  "Управление CRM": "CRM management",
+  "Управление": "Management",
+  "Журнал": "Activity log",
+  "Журнал действий": "Activity log",
+  "Сегменты рассылки": "Audience segments",
+  "Отчёты": "Reports",
+  "Календарь": "Calendar",
+  "Следующие действия по сделкам": "Next actions for deals",
+  "Сделки по этапам": "Deals by stage",
+  "Открытых задач": "Open tasks",
+  "Проектов в работе": "Active projects",
+  "Поиск по CRM": "Search CRM",
+  "Карточка CRM": "CRM record",
+  "Новая задача": "New task",
+  "Создать задачу": "Create task",
+  "Добавить задачу": "Add task",
+  "Открыть задачу": "Open task",
+  "Выполнить": "Complete",
+  "Все задачи": "All tasks",
+  "Просроченные": "Overdue",
+  "Просрочено": "Overdue",
+  "На сегодня": "Due today",
+  "На 7 дней": "Due in 7 days",
+  "Все мои": "All assigned to me",
+  "Без срока": "No due date",
+  "Ответственный": "Assigned to",
+  "Исполнитель": "Assignee",
+  "Исполнители": "Assignees",
+  "Приоритет": "Priority",
+  "Срок (Москва)": "Due date (Moscow)",
+  "Высокий": "High",
+  "Низкий": "Low",
+  "Средний": "Medium",
+  "Обычный": "Normal",
+  "Срочно": "Urgent",
+  "В работе": "In progress",
+  "На проверке": "In review",
+  "Открыта": "Open",
+  "Выполнена": "Completed",
+  "Отменена": "Cancelled",
+  "К выполнению": "To do",
+  "Заметки": "Notes",
+  "Заметка": "Note",
+  "Добавить заметку": "Add note",
+  "Сохранить заметку": "Save note",
+  "Связи": "Relationships",
+  "Документы": "Documents",
+  "Источники": "Sources",
+  "Связанные записи": "Linked records",
+  "Пока нет связей.": "No linked records yet.",
+  "Резервные копии": "Backups",
+  "Создать копию": "Create backup",
+  "Скачать копию": "Download backup",
+  "Сформировать отчёт": "Generate report",
+  "Настройки проекта": "Project settings",
+  "Настройки проектов": "Project settings",
+  "Выбор проекта": "Select project",
+  "Выбранный проект": "Selected project",
+  "Разделы проекта": "Project sections",
+  "Перенести данные CREW": "Import CREW data",
+  "Новый проект": "New project",
+  "Расписание": "Schedule",
+  "Участники": "Participants",
+  "Текущие": "Current",
+  "Архив": "Archive",
+  "День": "Day",
+  "Править день": "Edit day",
+  "Добавить день": "Add day",
+  "Копировать день": "Copy day",
+  "Править участников": "Edit participants",
+  "Страницы задач": "Task pages",
+  "Завершённые и отменённые": "Completed and cancelled",
+  "Быстрые переходы": "Quick links",
+  "Коды и скидки": "Codes and discounts",
+  "Билеты и продажи": "Tickets and sales",
+  "Билеты и возвраты": "Tickets and refunds",
+  "Покупки и билеты": "Purchases and tickets",
+  "Продажи и посещения": "Sales and visits",
+  "Клиенты (": "Customers (",
+  "Клиентов всего": "Total customers",
+  "Добавить клиента": "Add customer",
+  "Выручка всего": "Total revenue",
+  "Выручка за 30 дней": "Revenue in 30 days",
+  "Новых за 30 дней": "New in 30 days",
+  "Промокоды": "Promocodes",
+  "Промокоды — админка Аэлиты": "Promocodes | AELITA Admin",
+  "Промокод": "Promocode",
+  "Ваши коды": "Your codes",
+  "Правила": "Rules",
+  "Добавить промокоды": "Add promocodes",
+  "Создать промокоды": "Create promocodes",
+  "Открыть промокоды →": "Open promocodes →",
+  "Скидка": "Discount",
+  "Проценты": "Percent",
+  "Рубли на заказ": "Roubles per order",
+  "Код": "Code",
+  "Действуют": "Active",
+  "Отключены": "Disabled",
+  "Срок истёк": "Expired",
+  "Использование кода": "Code usage",
+  "Показы": "Shows",
+  "Показ": "Show",
+  "Все показы": "All shows",
+  "Билеты": "Tickets",
+  "Заказы": "Orders",
+  "Заказы билетов (": "Ticket orders (",
+  "Заказы и оплаты": "Orders and payments",
+  "Незавершённые заказы (": "Incomplete orders (",
+  "Покупатель": "Buyer",
+  "Номер заказа": "Order number",
+  "Номер билета": "Ticket number",
+  "Платёж": "Payment",
+  "Оплата": "Payment",
+  "Оплачено": "Paid",
+  "Ожидает оплаты": "Awaiting payment",
+  "Возврат": "Refund",
+  "Возвраты": "Refunds",
+  "Статус возврата": "Refund status",
+  "Заявления на возврат (": "Refund requests (",
+  "Выплачены": "Paid",
+  "Ждут выплаты": "Awaiting payout",
+  "Ждут решения": "Awaiting decision",
+  "Продажи по показам": "Sales by show",
+  "Открыть продажу": "Open sales",
+  "Закрыть продажу": "Close sales",
+  "Перенести показ": "Reschedule show",
+  "Отменить показ": "Cancel show",
+  "Цена и вместимость": "Price and capacity",
+  "Настройки событий": "Event settings",
+  "Участники события": "Event participants",
+  "Единый список участников": "Combined participant list",
+  "Обновить участников": "Refresh participants",
+  "Количество участников": "Participant count",
+  "Формат участия": "Attendance format",
+  "В зале": "In person",
+  "Онлайн": "Online",
+  "Очно": "In person",
+  "Очно и онлайн": "In person and online",
+  "Пригласительные (": "Invitations (",
+  "Выпустить пригласительный": "Issue invitation",
+  "Выпустить списком": "Issue from a list",
+  "Имя и фамилия гостя": "Guest first and last name",
+  "Коды контролёров": "Door staff codes",
+  "Контролёры на входе": "Door staff",
+  "Выдать код": "Issue code",
+  "Места": "Seats",
+  "Ряд и места": "Row and seats",
+  "Статистика": "Statistics",
+  "Посещаемость сайта": "Website traffic",
+  "Посещения": "Visits",
+  "Сегодня": "Today",
+  "Период": "Period",
+  "7 дней": "7 days",
+  "30 дней": "30 days",
+  "90 дней": "90 days",
+  "Сводка пригласительных": "Invitation summary",
+  "Яндекс Метрика": "Yandex Metrica",
+  "Метрика и Timepad": "Metrica and Timepad",
+  "Обновить из Timepad": "Refresh from Timepad",
+  "Скорость покупки": "Checkout speed",
+  "Сайт": "Website",
+  "Правки сайта и публикации": "Site edits and publishing",
+  "Редактор сайта — Аэлита Продакшен": "Site editor | AELITA PRODUCTION",
+  "САЙТ · РЕДАКТОР": "SITE · EDITOR",
+  "Страницы Аэлиты": "AELITA pages",
+  "Редактор страниц": "Page editor",
+  "Найти страницу": "Find page",
+  "Страница": "Page",
+  "Выберите страницу": "Choose a page",
+  "Открыть страницу сайта ↗": "Open site page ↗",
+  "Открыть редактор страниц →": "Open page editor →",
+  "Новые страницы": "New pages",
+  "Новые страницы — AELITA PRODUCTION": "New pages | AELITA PRODUCTION",
+  "САЙТ · НОВЫЕ СТРАНИЦЫ": "SITE · NEW PAGES",
+  "Страницы": "Pages",
+  "Новая страница": "New page",
+  "Создать страницу →": "Create page →",
+  "Снять с сайта": "Unpublish",
+  "Созданные страницы": "Created pages",
+  "САЙТ · СОБЫТИЯ": "SITE · EVENTS",
+  "Мастер событий": "Event wizard",
+  "От идеи до афиши": "From idea to listing",
+  "Мастер событий — Аэлита Продакшен": "Event wizard | AELITA PRODUCTION",
+  "События мастера": "Wizard events",
+  "События": "Events",
+  "Событие": "Event",
+  "Выберите событие": "Choose an event",
+  "Создать событие": "Create event",
+  "Открыть мастер событий →": "Open event wizard →",
+  "Опубликовать анонс": "Publish announcement",
+  "Дата события": "Event date",
+  "Место и билеты": "Venue and tickets",
+  "Текст и обложка": "Copy and cover",
+  "Проверка события": "Event review",
+  "Люди и площадки": "People and venues",
+  "Люди и площадки — админка Аэлиты": "People and venues | AELITA Admin",
+  "САЙТ · СПРАВОЧНИКИ": "SITE · DIRECTORIES",
+  "Люди": "People",
+  "Площадки": "Venues",
+  "Публичная карточка": "Public profile",
+  "Создать карточку": "Create profile",
+  "Выберите карточку": "Choose a profile",
+  "Опубликовать карточку": "Publish profile",
+  "Где используется": "Where this is used",
+  "Человек": "Person",
+  "Площадка": "Venue",
+  "Проект": "Project",
+  "Статья": "Article",
+  "Меню, подвал и главная": "Menu, footer and home",
+  "Меню, подвал, главная и афиша": "Menu, footer, home and listings",
+  "Меню, подвал, главная и афиша — AELITA PRODUCTION": "Menu, footer, home and listings | AELITA PRODUCTION",
+  "САЙТ · ОБЩИЕ БЛОКИ": "SITE · SHARED SECTIONS",
+  "Меню, подвал, контакты": "Menu, footer and contacts",
+  "Главная и афиша": "Home and listings",
+  "Меню в шапке": "Header menu",
+  "Мобильное меню": "Mobile menu",
+  "Главная": "Home",
+  "Афиша": "Listings",
+  "Добавить пункт": "Add item",
+  "Рассылка новостей": "Newsletter",
+  "Управление рассылками": "Manage campaigns",
+  "Новая рассылка": "New campaign",
+  "Кампании": "Campaigns",
+  "Рассылки": "Campaigns",
+  "Сегменты": "Segments",
+  "Подписчики": "Subscribers",
+  "Подписчики почты": "Email subscribers",
+  "Заявки": "Enquiries",
+  "Заявки с сайта (": "Site enquiries (",
+  "Заявки из бота (": "Bot enquiries (",
+  "Отзывы": "Reviews",
+  "Отзывы (": "Reviews (",
+  "Тексты писем": "Email copy",
+  "Тексты писем — AELITA PRODUCTION": "Email copy | AELITA PRODUCTION",
+  "ПИСЬМА · ТЕКСТЫ": "EMAIL · COPY",
+  "Уведомления": "Notifications",
+  "Напоминание": "Reminder",
+  "Напоминания включены": "Reminders enabled",
+  "Шаблоны и напоминания": "Templates and reminders",
+  "Поток напоминаний": "Reminder stream",
+  "Правило напоминания": "Reminder rule",
+  "Проверить правило": "Review rule",
+  "Применить правило": "Apply rule",
+  "Предпросмотр письма": "Email preview",
+  "Письма": "Emails",
+  "Отправить пример на почту команды": "Send preview to team email",
+  "Отправить рассылку": "Send campaign",
+  "Отправить себе тест": "Send test to myself",
+  "Тема": "Subject",
+  "Кому": "Recipients",
+  "Редактор бота — Аэлита Продакшен": "Bot editor | AELITA PRODUCTION",
+  "Админка бота": "Bot admin",
+  "Управление ботом": "Bot management",
+  "TELEGRAM · РЕДАКТОР": "TELEGRAM · EDITOR",
+  "Открыть редактор бота →": "Open bot editor →",
+  "Общий каталог бота": "Shared bot catalogue",
+  "Диагностика": "Diagnostics",
+  "Доступ в Telegram": "Telegram access",
+  "Проверка бота": "Bot preview",
+  "Раздел редактора": "Editor section",
+  "Название раздела": "Section title",
+  "Новый раздел": "New section",
+  "Добавить кнопку": "Add button",
+  "В главное меню": "Main menu",
+  "Перевод проверен": "Translation reviewed",
+  "Карта разделов": "Section map",
+  "Конструктор сценария": "Flow builder",
+  "Публикации в соцсетях": "Social media publishing",
+  "Публикации в соцсетях · Аэлита Продакшен": "Social media publishing | AELITA PRODUCTION",
+  "Календарь публикаций": "Publishing calendar",
+  "Открыть публикации →": "Open publishing →",
+  "Публикации": "Posts",
+  "Очередь публикаций": "Publishing queue",
+  "Очередь проекта": "Project queue",
+  "МСК": "MSK",
+  "Дата и время по Москве": "Date and time · Moscow",
+  "Время московское.": "Moscow time.",
+  "Предыдущий месяц": "Previous month",
+  "Следующий месяц": "Next month",
+  "Навигация по календарю": "Calendar navigation",
+  "Дни месяца": "Days of the month",
+  "Пн": "Mon",
+  "Вт": "Tue",
+  "Ср": "Wed",
+  "Чт": "Thu",
+  "Пт": "Fri",
+  "Сб": "Sat",
+  "Вс": "Sun",
+  "Новая публикация": "New post",
+  "Новая публикация ↓": "New post ↓",
+  "Редактирование публикации": "Edit post",
+  "Проверить публикацию": "Review post",
+  "Запланировать публикацию": "Schedule post",
+  "Все публикации": "All posts",
+  "Перед планированием": "Review before scheduling",
+  "В очереди": "In queue",
+  "Опубликован": "Published",
+  "Опубликован частично": "Partially published",
+  "Ждёт подтверждения": "Awaiting approval",
+  "Нужна сверка": "Needs review",
+  "Требуют сверки": "Needs review",
+  "Ждут подтверждения": "Awaiting confirmation",
+  "Загружаем публикации проекта…": "Loading project posts…",
+  "Загружаем очередь…": "Loading the queue…",
+  "В этот день записей нет.": "No posts on this date.",
+  "Выберите проект, чтобы увидеть публикации.": "Select a project to see its posts.",
+  "Публикаций на эту дату": "Posts on this date",
+  "Публикаций в разделе": "Posts in this view",
+  "Выберите проект": "Choose a project",
+  "Выбрать проект ↑": "Choose project ↑",
+  "Проект AELITA CREW": "AELITA CREW project",
+  "Все площадки очереди": "All queue platforms",
+  "Подключить соцсети": "Connect social accounts",
+  "Расписание RUTUBE": "RUTUBE schedule",
+  "ведётся в Студии.": "is managed in Studio.",
+  "Загрузить ролик ↗": "Upload video ↗",
+  "Видео и расписание ↗": "Videos and schedule ↗",
+  "Канал": "Channel",
+  "Проверить и подключить": "Check and connect",
+  "Текст для публикации": "Post copy",
+  "Тексты публикации": "Post copy",
+  "Подготовить с ИИ": "Generate with AI",
+  "Подготовить черновик с ИИ": "Generate an AI draft",
+  "Событие из каталога": "Event from catalogue",
+  "Дата и время · МСК": "Date and time · MSK",
+  "Автоматически по расписанию": "Automatically on schedule",
+  "После подтверждения в админке": "After approval in the admin panel",
+  "Заполните текст для каждой площадки, на которую нужен пост.": "Enter copy for each platform that should receive the post.",
+  "Загрузите ролик в Студию. В блоке «Время публикации» выберите «Запланировать» и задайте дату и время. Статус модерации и расписание смотрите в разделе «Видео».": "Upload the video in Studio and set a date and time under Schedule. Check moderation and the schedule in Videos.",
+  "Модерация «Ответишь?» · Аэлита Продакшен": "“Will You Answer?” moderation | AELITA PRODUCTION",
+  "Модерация «Ответишь?»": "“Will You Answer?” moderation",
+  "Ответишь? · Одержимость": "Will You Answer? · Whiplash",
+  "Вопрос": "Question",
+  "Все вопросы": "All questions",
+  "Обновить очередь": "Refresh queue",
+  "Отчёт кампании": "Campaign report",
+  "Войдите под личной учётной записью": "Sign in with your personal staff account",
+  "в админке": "in the admin panel",
+  "и вернитесь к очереди.": "and return to the queue.",
+  "Имя": "Name",
+  "Описание": "Description",
+  "Название": "Name",
+  "Телефон": "Phone",
+  "Почта": "Email",
+  "Электронная почта": "Email",
+  "Город": "City",
+  "Тип": "Type",
+  "Статус": "Status",
+  "Роль": "Role",
+  "Действия": "Actions",
+  "Действие": "Action",
+  "Адрес": "Address",
+  "Формат": "Format",
+  "Цена": "Price",
+  "Сумма": "Amount",
+  "Вместимость": "Capacity",
+  "Дата": "Date",
+  "Даты": "Dates",
+  "Время": "Time",
+  "Дата и время": "Date and time",
+  "Кнопка": "Button",
+  "Кнопки": "Buttons",
+  "Ссылка": "Link",
+  "Ссылки": "Links",
+  "Фото": "Photo",
+  "Видео": "Video",
+  "Фото и файлы": "Photos and files",
+  "Фотография": "Photo",
+  "Обложка": "Cover",
+  "Текст": "Text",
+  "Заголовок": "Heading",
+  "Подзаголовок": "Subheading",
+  "Поиск": "Search",
+  "Найти": "Find",
+  "Сортировка": "Sort",
+  "Сбросить фильтры": "Reset filters",
+  "Форма": "Form",
+  "Файл": "File",
+  "Выберите файл": "Choose a file",
+  "Выбрать файл…": "Choose file…",
+  "Импорт": "Import",
+  "Импортировать": "Import",
+  "Импорт CSV": "Import CSV",
+  "Импорт JSON": "Import JSON",
+  "Выгрузки": "Exports",
+  "Скачать CSV": "Download CSV",
+  "Скачать JSON": "Download JSON",
+  "Скачать Excel": "Download Excel",
+  "Скопировать список": "Copy list",
+  "Скопировать текст": "Copy text",
+  "Копировать текст": "Copy text",
+  "Скопировано": "Copied",
+  "Скопировать": "Copy",
+  "Назад": "Previous",
+  "Вперёд": "Next",
+  "Далее": "Next",
+  "Вернуться": "Back",
+  "Закрыть": "Close",
+  "Свернуть": "Collapse",
+  "Развернуть": "Expand",
+  "Открыть": "Open",
+  "Отмена": "Cancel",
+  "Отменить": "Cancel",
+  "Сохранить": "Save",
+  "Сохранить настройки": "Save settings",
+  "Сохранить изменения": "Save changes",
+  "Сохраняем изменения…": "Saving changes…",
+  "Изменения сохранены.": "Changes saved.",
+  "Запись сохранена.": "Record saved.",
+  "Сохранено": "Saved",
+  "Сохранено.": "Saved.",
+  "Изменить": "Change",
+  "Редактировать": "Edit",
+  "Создать": "Create",
+  "Добавить": "Add",
+  "Выбрать": "Select",
+  "Убрать": "Remove",
+  "Удалить": "Delete",
+  "Да, удалить": "Yes, delete",
+  "Проверить": "Review",
+  "Проверить макет": "Review preview",
+  "Проверить изменения": "Review changes",
+  "Предпросмотр": "Preview",
+  "Проверка перед публикацией": "Review before publishing",
+  "Опубликовать": "Publish",
+  "Опубликовать изменения": "Publish changes",
+  "Черновик": "Draft",
+  "Черновики": "Drafts",
+  "Открыть черновик": "Open draft",
+  "Сохранить в черновик": "Save to draft",
+  "Скачать черновик": "Download draft",
+  "Удалить черновик": "Delete draft",
+  "Восстановить черновик": "Restore draft",
+  "Черновик сохранён.": "Draft saved.",
+  "История": "History",
+  "История версий": "Version history",
+  "История публикаций": "Publishing history",
+  "Все": "All",
+  "Все разделы": "All sections",
+  "Все статусы": "All statuses",
+  "Все записи": "All records",
+  "Язык": "Language",
+  "Русский": "Russian",
+  "Русская": "Russian",
+  "Все языки": "All languages",
+  "Показывать": "Show",
+  "Показать": "Show",
+  "Скрыть": "Hide",
+  "Показать ещё": "Show more",
+  "Обновить": "Refresh",
+  "Обновить данные": "Refresh data",
+  "Обновить раздел": "Refresh section",
+  "Обновить статус": "Refresh status",
+  "Обновить состояние": "Refresh state",
+  "Повторить загрузку": "Retry loading",
+  "Попробовать снова": "Try again",
+  "Попробовать ещё раз": "Try again",
+  "Готово": "Done",
+  "Готово.": "Done.",
+  "Нет данных": "No data",
+  "Нет записей": "No records",
+  "Проверяем…": "Checking…",
+  "Загружаем…": "Loading…",
+  "Загружаем CRM…": "Loading CRM…",
+  "Загружаем данные…": "Loading data…",
+  "Загружаем раздел…": "Loading section…",
+  "Загружаем статистику…": "Loading statistics…",
+  "Данные недоступны.": "Data unavailable.",
+  "Не удалось загрузить данные.": "Could not load data.",
+  "Не удалось сохранить.": "Could not save.",
+  "Не удалось войти.": "Could not sign in.",
+  "Проверить соединение с CRM": "Check CRM connection",
+  "Рабочий сеанс изменился.": "Your session has changed.",
+  "Нет соединения с сервером CRM. Повторите проверку соединения.": "CRM could not connect to the server. Retry the connection check.",
+  "ВКонтакте": "VK",
+  "Текст для YouTube, Дзена и RUTUBE": "Copy for YouTube, Dzen and RUTUBE",
+  "Телеграм": "Telegram",
+  "Где взять токен": "Where to get the token",
+  "Токен доступа": "Access token",
+  "Проверить доступ": "Check access",
+  "Отключить площадку": "Disconnect platform",
+  "Проверка сценария": "Flow preview",
+  "Свернуть действия": "Collapse actions",
+  "Страницы очереди": "Queue pages",
+  "Название для очереди": "Queue title",
+  "Выберите проект и площадку. Возьмите токен по инструкции ниже, затем нажмите «Проверить и подключить».": "Choose a project and platform. Follow the instructions to get a token, then select Check and connect.",
+  "На модерации": "Awaiting moderation",
+  "Опубликованные": "Published",
+  "Отклонённые": "Rejected",
+  "Проверяем доступ к настройкам…": "Checking settings access…",
+  "Идёт отправка": "Sending",
+  "Площадка отключена.": "Platform disconnected.",
+  "Текст скопирован.": "Text copied.",
+  "Закрыть редактирование": "Close editor",
+  "Ожидает отправки": "Awaiting delivery",
+  "Отключить": "Disable",
+  "Скопировать диагностику": "Copy diagnostics",
+  "Открыть проекты CREW →": "Open CREW projects →",
+  "Открыть справочники →": "Open directories →",
+  "Скопировать в черновик": "Copy to draft",
+  "Проверить перед публикацией": "Review before publishing"
+});
+  const storageKey = 'aelita_admin_language';
+  const queryLanguage = new URL(location.href).searchParams.get('lang');
+  const supported = value => value === 'en' || value === 'ru';
+  const attributes = ['aria-label', 'placeholder', 'title', 'alt'];
+  const protectedContent = [
+    'script', 'style', 'noscript', 'template', 'textarea', 'pre', 'code', '[contenteditable]',
+    '[translate="no"]', '[data-admin-content]', '#admin-language', '.name-link', '[data-open]',
+    '.crm-record-header h1', '#access-name', '#team-account-name',
+    '#social-project option', '#social-connect-project option', '#social-form-project',
+    '#social-queue h3', '#social-calendar-posts h3', '#crew-project option',
+  ].join(',');
+  const savedText = new WeakMap();
+  const savedAttributes = new WeakMap();
+  const implicitOptions = new WeakSet();
+  let language = getPreference();
+
+  function getPreference() {
+    if (supported(queryLanguage)) return queryLanguage;
+    try { return localStorage.getItem(storageKey) === 'en' ? 'en' : 'ru'; }
+    catch (_) { return 'ru'; }
+  }
+
+  function translate(raw) {
+    if (language !== 'en' || typeof raw !== 'string' || !/[А-Яа-яЁё]/.test(raw)) return raw;
+    const key = raw.trim().replace(/\s+/gu, ' ');
+    let result = key === 'Площадка' && location.pathname.startsWith('/admin/social-posts/')
+      ? 'Platform' : translations[key];
+    if (result === undefined) {
+      const page = /^Страница (\d+) из (\d+)$/.exec(key);
+      const tally = /^(.+?)( \(\d+\)| · \d+|: \d+)$/.exec(key);
+      if (page) result = 'Page ' + page[1] + ' of ' + page[2];
+      else if (tally && Object.hasOwn(translations, tally[1])) result = translations[tally[1]] + tally[2];
+    }
+    return result === undefined ? raw : raw.replace(/\S[\s\S]*\S|\S/u, () => result);
+  }
+
+  function translateText(node) {
+    const parent = node.parentElement;
+    if (!parent || parent.closest(protectedContent)) return;
+    const previous = savedText.get(node);
+    const current = node.data;
+    const original = previous?.output === current ? previous.original : current;
+    const output = translate(original);
+    if (output !== original) savedText.set(node, { original, output });
+    else savedText.delete(node);
+    if (output === current) return;
+    if (parent.tagName === 'OPTION' && !parent.hasAttribute('value')) {
+      parent.setAttribute('value', parent.value);
+      implicitOptions.add(parent);
+    }
+    node.data = output;
+    if (language === 'ru' && implicitOptions.has(parent)) {
+      parent.removeAttribute('value');
+      implicitOptions.delete(parent);
+    }
+  }
+
+  function translateAttributes(element) {
+    if (element.closest(protectedContent)) return;
+    let saved = savedAttributes.get(element);
+    for (const name of attributes) {
+      const current = element.getAttribute(name);
+      const previous = saved?.[name];
+      const original = previous?.output === current ? previous.original : current;
+      const output = translate(original);
+      if (output === original && saved) delete saved[name];
+      if (output === current) continue;
+      if (output !== original) {
+        if (!saved) {
+          saved = Object.create(null);
+          savedAttributes.set(element, saved);
+        }
+        saved[name] = { original, output };
+      }
+      element.setAttribute(name, output);
+    }
+  }
+
+  function translateTree(node) {
+    if (node.nodeType === Node.TEXT_NODE) return translateText(node);
+    if (node.nodeType !== Node.ELEMENT_NODE || node.closest(protectedContent)) return;
+    translateAttributes(node);
+    for (const child of node.childNodes) translateTree(child);
+  }
+
+  const bar = document.createElement('div');
+  bar.id = 'admin-language';
+  bar.className = 'admin-language';
+  const controls = document.createElement('div');
+  controls.setAttribute('role', 'group');
+  const buttons = new Map();
+  for (const code of ['ru', 'en']) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.lang = code;
+    button.textContent = code.toUpperCase();
+    button.setAttribute('aria-label', code === 'ru' ? 'Русский' : 'English');
+    button.addEventListener('click', () => setLanguage(code, true));
+    controls.append(button);
+    buttons.set(code, button);
+  }
+  bar.append(controls);
+
+  function setLanguage(code, remember) {
+    language = code;
+    document.documentElement.lang = code;
+    document.documentElement.dataset.adminLanguage = code;
+    controls.setAttribute('aria-label', code === 'en' ? 'Interface language' : 'Язык интерфейса');
+    for (const [key, button] of buttons) button.setAttribute('aria-pressed', String(key === code));
+    if (remember) {
+      try { localStorage.setItem(storageKey, code); } catch (_) {}
+      try {
+        const url = new URL(location.href);
+        if (url.searchParams.has('lang')) {
+          url.searchParams.set('lang', code);
+          history.replaceState(history.state, '', url);
+        }
+      } catch (_) {}
+    }
+    translateTree(document.documentElement);
+    window.dispatchEvent(new CustomEvent('aelita-admin-language', { detail: { language: code } }));
+  }
+
+  function start() {
+    if (document.getElementById(bar.id)) return;
+    document.body.prepend(bar);
+    setLanguage(language, supported(queryLanguage));
+    const observer = new MutationObserver(records => {
+      if (language !== 'en') return;
+      const changed = new Set();
+      for (const record of records) {
+        if (record.type === 'attributes') translateAttributes(record.target);
+        else if (record.type === 'characterData') changed.add(record.target);
+        else for (const added of record.addedNodes) changed.add(added);
+      }
+      for (const node of changed) if (node.isConnected) translateTree(node);
+    });
+    observer.observe(document.documentElement, {
+      subtree: true, characterData: true, childList: true,
+      attributes: true, attributeFilter: attributes,
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === storageKey && supported(event.newValue) && event.newValue !== language) {
+        setLanguage(event.newValue, false);
+      }
+    });
+  }
+
+  window.AelitaAdminLanguage = {
+    get language() { return language; },
+    get locale() { return language === 'en' ? 'en-GB' : 'ru-RU'; },
+    translate,
+  };
+  if (document.body) start();
+  else document.addEventListener('DOMContentLoaded', start, { once: true });
+}());
