@@ -2,10 +2,27 @@
   const campaign = window.WhiplashCampaign;
   const root = document.querySelector('#wc-content');
   const base = '/razgovor-o-kino-oderzhimost/';
+  const posterBase = '/images/whiplash-questions/';
+  const posterIds = new Set(['01', '02', '03', '05', '06', '07', '08', '09', '10', '11', '12']);
   const questionId = new URLSearchParams(location.search).get('q');
   const validId = value => /^(0[1-9]|1[0-2])$/.test(value || '');
   const href = id => base + 'otvetish/?q=' + id;
   const buy = '<a class="wc-button wc-primary" data-whiplash-buy href="' + base + '#wc-tickets">Купить билет →</a>';
+
+  function questionText(text) {
+    return text.charAt(0) + text.slice(1).toLocaleLowerCase('ru');
+  }
+
+  function posterImage(id, thumbnail = false) {
+    const image = document.createElement('img');
+    image.src = posterBase + id + (thumbnail ? '-thumb' : '') + '.webp';
+    image.alt = '';
+    image.width = thumbnail ? 132 : 594;
+    image.height = thumbnail ? 187 : 840;
+    image.decoding = 'async';
+    if (thumbnail) image.loading = 'lazy';
+    return image;
+  }
 
   async function loadAnswers() {
     const list = root.querySelector('#wc-answers');
@@ -35,8 +52,8 @@
   }
 
   function showQuestion(question) {
-    root.innerHTML = `<h2 id="wc-poster-question"></h2>
-      <form class="wc-form">
+    root.innerHTML = `<header class="wc-question-heading"><h2 id="wc-poster-question"></h2></header>
+      <form class="wc-form" aria-labelledby="wc-poster-question">
         <label class="wc-field">Ответ <textarea name="answer" required></textarea></label>
         <label class="wc-field">Имя или псевдоним <input type="text" name="name" maxlength="80"></label>
         <label hidden>Сайт <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
@@ -52,7 +69,20 @@
         </div>
       </div>
       <section id="wc-public" tabindex="-1"><h3>Ответы</h3><ul class="wc-list" id="wc-answers" aria-live="polite"></ul></section>`;
-    root.querySelector('#wc-poster-question').textContent = question;
+    root.querySelector('#wc-poster-question').textContent = questionText(question);
+    if (posterIds.has(questionId)) {
+      const heading = root.querySelector('.wc-question-heading');
+      const poster = document.createElement('a');
+      poster.className = 'wc-question-poster';
+      poster.href = posterBase + questionId + '.webp';
+      poster.target = '_blank';
+      poster.rel = 'noopener';
+      poster.setAttribute('aria-label', 'Открыть афишу вопроса в новой вкладке');
+      const caption = document.createElement('span');
+      caption.textContent = 'Афиша ↗';
+      poster.append(posterImage(questionId), caption);
+      heading.append(poster);
+    }
     const form = root.querySelector('form');
     const button = form.querySelector('button[type="submit"]');
     const error = root.querySelector('#wc-form-error');
@@ -96,7 +126,7 @@
     const section = document.createElement('section');
     section.id = 'wc-all';
     section.tabIndex = -1;
-    section.innerHTML = '<h2>Все вопросы</h2><ul class="wc-list"></ul>' +
+    section.innerHTML = '<h2>Все вопросы</h2><ul class="wc-questions"></ul>' +
       (root.querySelector('#wc-poster-question') ? '' : '<div class="wc-actions">' + buy + '</div>');
     const list = section.querySelector('ul');
     for (const [id, text] of Object.entries(questions)) {
@@ -104,7 +134,11 @@
       const row = document.createElement('li');
       const link = document.createElement('a');
       link.href = href(id);
-      link.textContent = text;
+      if (id === questionId) link.setAttribute('aria-current', 'page');
+      const label = document.createElement('span');
+      label.textContent = questionText(text);
+      link.append(label);
+      if (posterIds.has(id)) link.append(posterImage(id, true));
       row.append(link);
       list.append(row);
     }
