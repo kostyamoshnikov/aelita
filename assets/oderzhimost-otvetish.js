@@ -129,7 +129,8 @@
     section.innerHTML = '<h2>Все вопросы</h2><ul class="wc-questions"></ul>' +
       (root.querySelector('#wc-poster-question') ? '' : '<div class="wc-actions">' + buy + '</div>');
     const list = section.querySelector('ul');
-    for (const [id, text] of Object.entries(questions)) {
+    for (const id of Object.keys(questions).sort()) {
+      const text = questions[id];
       if (!validId(id) || !text) continue;
       const row = document.createElement('li');
       const link = document.createElement('a');
