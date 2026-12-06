@@ -9,14 +9,14 @@
     admin:'Админка', crm:'CRM', team:'AELITA CREW', access:'Доступ сотрудника',
     bot:'Админка бота', directory:'Люди и площадки', editor:'Редактор страниц',
     events:'Мастер событий', 'mail-texts':'Тексты писем', pages:'Новые страницы',
-    promocodes:'Промокоды', 'site-nav':'Меню, подвал, главная и афиша', 'social-posts':'Публикации в соцсетях', 'crew-ops':'Работа команды CREW'
+    promocodes:'Промокоды', 'site-nav':'Меню, подвал, главная и афиша', 'social-posts':'Публикации в соцсетях', 'crew-ops':'Работа команды CREW', oderzhimost:'Модерация «Ответишь?»'
   };
   const subsections = {
     'crew-ops': {
       projects: 'Проекты', tasks: 'Задачи', schedule: 'Расписание', people: 'Участники', import: 'Перенос данных',
     },
     'social-posts': {
-      draft: 'Редактор публикации', ai: 'Черновики с ИИ', preview: 'Предпросмотр', queue: 'Очередь и история',
+      calendar: 'Календарь публикаций', draft: 'Редактор публикации', ai: 'Черновики с ИИ', preview: 'Предпросмотр', queue: 'Очередь и история',
     },
   };
   const actionable = 'button, a[href], summary, input:not([type=hidden]):not([type=password]), select, textarea, [role=button], [role=tab], [onclick]';

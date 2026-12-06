@@ -44,7 +44,7 @@
   state.downloadURL=url;a.click();state.downloadTimer=setTimeout(clearDownload,15*60000);
  }
  function notice(s,bad=false){$('#notice').textContent=s||'';$('#notice').className=bad?'error':'';}
- function clearSession(clearStored=true){state.find=null;state.taskDraft=null;state.inviteDraft=null;$('#task-draft-bar')?.remove();state.workbenchDraft=null;state.workbenchJob=null;state.calendarFilters=null;state.calendarBack=false;clearDownload();clearTimeout(state.indexTimer);state.indexView=null;state.analyticsView=null;state.segmentView=null;state.segmentEditor=null;state.relationship=null;state.directoryJob=null;state.directoryEditor=null;state.publicDirectoryEnabled=false;if(state.backupDownload)state.backupDownload.parts.length=0;state.viewJob=null;state.projectView=null;state.projectRefJob=null;state.editorJob=null;state.opsJob=null;state.assignment=null;state.backupDownload=null;state.backupCreateJob=null;state.backupCreateRequestId=null;state.backupCheckJob=null;state.backupCheckRequests={};state.lastOperation=null;state.journalView=null;state.backupView=null;state.token='';state.user=null;state.items=[];state.entity=null;state.staff=[];state.importItems=[];state.activity=null;state.activityEnabled=false;state.export=null;state.csvImport=null;state.followupJob=null;state.lookups={contacts:[],organizations:[],deals:[],projects:[],staff:[]};if(clearStored){window.AelitaStaffSession?.clear();try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);}catch{}}if(dialog.open)dialog.close();dialog.innerHTML='';dialog.dataset.forced='';$('#identity').innerHTML='';$('#crm-person').textContent='';}
+ function clearSession(clearStored=true){state.find=null;state.taskDraft=null;state.inviteDraft=null;$('#task-draft-bar')?.remove();state.workbenchDraft=null;state.aiBatchDraft=null;state.workbenchJob=null;state.calendarFilters=null;state.calendarBack=false;clearDownload();clearTimeout(state.indexTimer);state.indexView=null;state.analyticsView=null;state.segmentView=null;state.segmentEditor=null;state.relationship=null;state.directoryJob=null;state.directoryEditor=null;state.publicDirectoryEnabled=false;if(state.backupDownload)state.backupDownload.parts.length=0;state.viewJob=null;state.projectView=null;state.projectRefJob=null;state.editorJob=null;state.opsJob=null;state.assignment=null;state.backupDownload=null;state.backupCreateJob=null;state.backupCreateRequestId=null;state.backupCheckJob=null;state.backupCheckRequests={};state.lastOperation=null;state.journalView=null;state.backupView=null;state.token='';state.user=null;state.items=[];state.entity=null;state.staff=[];state.importItems=[];state.activity=null;state.activityEnabled=false;state.export=null;state.csvImport=null;state.followupJob=null;state.lookups={contacts:[],organizations:[],deals:[],projects:[],staff:[]};if(clearStored){window.AelitaStaffSession?.clear();try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);}catch{}}if(dialog.open)dialog.close();dialog.innerHTML='';dialog.dataset.forced='';$('#identity').innerHTML='';$('#crm-person').textContent='';}
  async function api(body){
    const requestToken=state.token;
    let res,data;
@@ -84,8 +84,54 @@
    };
  }
  function navPins(){try{const x=JSON.parse(localStorage.getItem('aelita-crm-pins:'+state.user.id)||'[]');return Array.isArray(x)?x.filter(k=>Object.hasOwn(labels,k)).slice(0,4):[];}catch{return state.navPins||[];}}
- function tabs(){const names=['dashboard',...(state.calendarReady&&['deals','tasks'].some(canRead)?['calendar']:[]),'projects','contacts','organizations','tasks','deals','journal',...((state.analyticsEnabled||isOwner())?['analytics']:[]),...(workbenchAllowed()?['workbench']:[]),...(canSegments()?['segments']:[]),...(isOwner()?['management','team']:[])];return '<div class="crm-navbox"><button type="button" class="crm-scroll prev" data-crm-scroll="-1" aria-label="Разделы левее" hidden>‹</button><nav class="tabs" aria-label="Разделы CRM">'+work.orderTabs('crm',names,navPins()).filter(canRead).map(t=>'<button data-tab="'+t+'" aria-current="'+(state.tab===t)+'">'+labels[t]+'</button>').join('')+'</nav><button type="button" class="crm-scroll next" data-crm-scroll="1" aria-label="Разделы правее" hidden>›</button></div>';}
- function shell(){const focusedTab=root.contains(document.activeElement)&&document.activeElement.matches('.crm-navbox [data-tab]');root.innerHTML=tabs()+'<details class="crm-nav-settings"><summary>Избранные разделы</summary><p class="hint">До 4 разделов рядом с обзором.</p><div data-nav-pins></div></details><div id="view"></div>';const pinBox=root.querySelector('[data-nav-pins]'),available=[...root.querySelectorAll('.tabs [data-tab]')].map(b=>b.dataset.tab).filter(k=>k!=='dashboard');pinBox.innerHTML=available.map(k=>'<label><input type="checkbox" data-pin-tab="'+k+'" '+(navPins().includes(k)?'checked':'')+'> '+labels[k]+'</label>').join('');pinBox.onchange=e=>{if(!e.target.matches('[data-pin-tab]'))return;const pins=[...pinBox.querySelectorAll(':checked')].map(x=>x.dataset.pinTab);if(pins.length>4){e.target.checked=false;notice('Можно закрепить до 4 разделов');return;}state.navPins=pins;try{localStorage.setItem('aelita-crm-pins:'+state.user.id,JSON.stringify(pins));}catch{}const nav=root.querySelector('.tabs'),nodes=new Map([...nav.querySelectorAll('[data-tab]')].map(x=>[x.dataset.tab,x]));for(const key of work.orderTabs('crm',available,pins))if(nodes.has(key))nav.append(nodes.get(key));initTabScroll();};renderAccount();initTabScroll();if(focusedTab)root.querySelector('.crm-navbox [aria-current=true]')?.focus({preventScroll:true});mountWorkSearch();}
+ const NAV_GROUPS=[
+   ['Работа',['dashboard','tasks','deals','projects','calendar']],
+   ['База',['contacts','organizations']],
+   ['Управление',['workbench','journal','analytics','segments','management','team']],
+ ];
+ function availableTabs(){
+   return ['dashboard',...(state.calendarReady&&['deals','tasks'].some(canRead)?['calendar']:[]),
+     'projects','contacts','organizations','tasks','deals','journal',...((state.analyticsEnabled||isOwner())?['analytics']:[]),
+     ...(workbenchAllowed()?['workbench']:[]),...(canSegments()?['segments']:[]),...(isOwner()?['management','team']:[])].filter(canRead);
+ }
+ function navButton(tab){
+   return '<button type="button" class="crm-section-button" data-tab="'+tab+'"'+(state.tab===tab?' aria-current="true"':'')+'>'+labels[tab]+'</button>';
+ }
+ function tabs(available=availableTabs()){
+   const shortcuts=work.quickTabs('crm',available,navPins());
+   const groups=NAV_GROUPS.map(([heading,keys])=>[heading,keys.filter(k=>available.includes(k)&&!shortcuts.includes(k))]).filter(([,keys])=>keys.length);
+   const active=available.includes(state.tab)?state.tab:'dashboard';
+   return '<div class="crm-navbox crm-directory"><nav class="tabs crm-section-navigation" aria-label="Разделы CRM">'+
+     '<div class="crm-section-top"><span class="crm-section-kicker">РАЗДЕЛ CRM</span><strong>'+labels[active]+'</strong></div>'+
+     '<div class="crm-quick-tabs">'+shortcuts.map(navButton).join('')+'</div>'+
+     (groups.length?'<details class="crm-directory-more"><summary>Все разделы</summary><div class="crm-directory-groups">'+
+       groups.map(([title,keys])=>'<section class="crm-directory-group"><h2>'+title+'</h2>'+keys.map(navButton).join('')+'</section>').join('')+
+       '</div></details>':'')+'</nav></div>';
+ }
+ function restoreNavFocus(){
+   const nav=root.querySelector('.crm-section-navigation'),current=nav?.querySelector('[aria-current=true]');
+   if(current&&!current.closest('details:not([open])'))current.focus({preventScroll:true});
+   else nav?.querySelector('.crm-directory-more > summary')?.focus({preventScroll:true});
+ }
+ function shell(){
+   const restoreFocus=root.contains(document.activeElement)&&document.activeElement.matches('.crm-directory [data-tab]');
+   const available=availableTabs();
+   root.innerHTML=tabs(available)+'<details class="crm-nav-settings"><summary>Избранные разделы</summary><p class="hint">До 4 разделов рядом с обзором.</p><div data-nav-pins></div></details><div id="view"></div>';
+   const pinBox=root.querySelector('[data-nav-pins]'),pinnable=work.orderTabs('crm',available).filter(k=>k!=='dashboard');
+   pinBox.innerHTML=pinnable.map(k=>'<label><input type="checkbox" data-pin-tab="'+k+'" '+(navPins().includes(k)?'checked':'')+'> '+labels[k]+'</label>').join('');
+   pinBox.onchange=e=>{
+     if(!e.target.matches('[data-pin-tab]'))return;
+     const checked=new Set([...pinBox.querySelectorAll(':checked')].map(x=>x.dataset.pinTab)),key=e.target.dataset.pinTab;
+     if(checked.size>4){e.target.checked=false;notice('Можно закрепить до 4 разделов');return;}
+     const pins=[...navPins().filter(k=>checked.has(k)&&k!==key),...(e.target.checked?[key]:[])];
+     state.navPins=pins;
+     try{localStorage.setItem('aelita-crm-pins:'+state.user.id,JSON.stringify(pins));}catch{}
+     root.querySelector('.crm-directory')?.replaceWith(document.createRange().createContextualFragment(tabs(available)));
+   };
+   renderAccount();
+   if(restoreFocus)restoreNavFocus();
+   mountWorkSearch();
+ }
  function renderAccount(){
    const name=String(state.user.name||'').trim();
    const displayName=/^(аэлита\s*продакшен|aelita\s*production)$/i.test(name)?'':name;
@@ -95,44 +141,24 @@
      '<button type="button" data-logout-all>Выйти на всех устройствах</button></div></details>'+
      '<button type="button" data-logout>Выйти</button>';
  }
- function initTabScroll(){
-   const box=root.querySelector('.crm-navbox'),nav=box?.querySelector('.tabs');
-   if(!nav)return;
-   const prev=box.querySelector('.prev'),next=box.querySelector('.next');
-   const update=()=>{
-     prev.hidden=nav.scrollLeft<=1;
-     next.hidden=nav.scrollWidth-nav.clientWidth-nav.scrollLeft<=1;
-   };
-   const revealCurrent=()=>{
-     const focused=document.activeElement;
-     work.revealNavItem(nav,nav.contains(focused)?focused:nav.querySelector('[aria-current=true]'));
-     update();
-   };
-   const step=(button,direction)=>{
-     const hadFocus=document.activeElement===button;
-     const target=work.stepNav(nav,direction);
-     update();
-     if(hadFocus&&button.hidden)target?.focus({preventScroll:true});
-   };
-   nav.onscroll=update;
-   nav.onfocusin=event=>work.revealNavItem(nav,event.target);
-   prev.onclick=()=>step(prev,-1);
-   next.onclick=()=>step(next,1);
-   state.navObserver?.disconnect();
-   if(window.ResizeObserver){
-     state.navObserver=new ResizeObserver(revealCurrent);
-     state.navObserver.observe(nav);
-   }
-   revealCurrent();
- }
+ root.addEventListener('keydown',e=>{
+   const more=e.target.closest('.crm-directory-more[open]');
+   if(e.key==='Escape'&&more){e.preventDefault();more.open=false;more.querySelector('summary').focus({preventScroll:true});}
+ });
  window.addEventListener('aelita-staff-session-changed',()=>{clearSession(false);gate();});
  window.addEventListener('storage',e=>{if(e.key===KEY&&!window.AelitaStaffSession&&!e.newValue){clearSession(false);gate();}});
 
  async function start(){
    bootGeneration++;
-   const r=await api({action:'me'});if(r.accessVersion!==1){clearSession();gate();notice('Раздел недоступен: его возможности отключены в настройках сервера.',true);return;}state.user=r.user;state.importEnabled=r.importEnabled;state.externalAllowed=r.user.access?.externalHistory!==false;state.activityEnabled=r.activityEnabled===true&&state.externalAllowed;state.historyEnabled=r.historyEnabled===true&&state.externalAllowed;state.segmentsEnabled=r.segmentsEnabled===true;state.analyticsEnabled=r.analyticsEnabled===true&&r.analyticsVersion===1;state.indexEnabled=r.indexEnabled===true&&r.indexVersion===1;state.publicDirectoryEnabled=r.publicDirectoryEnabled===true;state.mailEnabled=r.mailEnabled===true;state.productionReady=r.productionVersion===804&&!!production;state.showEventsReady=r.showEventVersion===1&&!!window.AelitaCrmShowEvents;state.entriesReady=r.entryVersion===1&&!!window.AelitaCrmEntries;state.obligationsReady=r.obligationVersion===1&&!!window.AelitaCrmObligations;state.settlementReady=r.settlementVersion===1&&!!window.AelitaCrmSettlement;state.calendarReady=r.calendarVersion===1&&!!window.AelitaCrmCalendar;state.christmasEditorialReady=r.christmasEditorialVersion===1;state.christmasCmsReady=r.christmasCmsVersion===1&&!!window.AelitaChristmasCms;state.christmasQRReady=r.christmasQRVersion===1&&r.christmasQREnabled===true;state.christmasBookingsReady=r.christmasBookingVersion===1&&r.christmasBookingsEnabled===true&&!!window.AelitaChristmasBookings;state.organizationContactsReady=r.organizationContactVersion>=1;if(state.productionReady)orgTypes=production.orgTypes;
+   const r=await api({action:'me'});if(r.accessVersion!==1){clearSession();gate();notice('Раздел недоступен: его возможности отключены в настройках сервера.',true);return;}state.user=r.user;state.importEnabled=r.importEnabled;state.aiBatchReady=r.aiBatchVersion===1;state.externalAllowed=r.user.access?.externalHistory!==false;state.activityEnabled=r.activityEnabled===true&&state.externalAllowed;state.historyEnabled=r.historyEnabled===true&&state.externalAllowed;state.segmentsEnabled=r.segmentsEnabled===true;state.analyticsEnabled=r.analyticsEnabled===true&&r.analyticsVersion===1;state.indexEnabled=r.indexEnabled===true&&r.indexVersion===1;state.publicDirectoryEnabled=r.publicDirectoryEnabled===true;state.mailEnabled=r.mailEnabled===true;state.productionReady=r.productionVersion===804&&!!production;state.showEventsReady=r.showEventVersion===1&&!!window.AelitaCrmShowEvents;state.entriesReady=r.entryVersion===1&&!!window.AelitaCrmEntries;state.obligationsReady=r.obligationVersion===1&&!!window.AelitaCrmObligations;state.settlementReady=r.settlementVersion===1&&!!window.AelitaCrmSettlement;state.calendarReady=r.calendarVersion===1&&!!window.AelitaCrmCalendar;state.christmasEditorialReady=r.christmasEditorialVersion===1;state.christmasCmsReady=r.christmasCmsVersion===1&&!!window.AelitaChristmasCms;state.christmasQRReady=r.christmasQRVersion===1&&r.christmasQREnabled===true;state.christmasBookingsReady=r.christmasBookingVersion===1&&r.christmasBookingsEnabled===true&&!!window.AelitaChristmasBookings;state.organizationContactsReady=r.organizationContactVersion>=1;if(state.productionReady)orgTypes=production.orgTypes;
    if(r.user.mustChange){passwordForm(true);return;}
    if(r.identityVersion>=796&&!r.user.emailVerified){emailForm(true);return;}
+   if(r.user.smmProject){
+     const token=window.AelitaStaffSession?.read()?.adminToken;
+     if(!token){clearSession();gate();notice('Не удалось открыть рабочий сеанс SMM. Войдите снова.',true);return;}
+     location.replace('/admin/social-posts/?project='+encodeURIComponent(r.user.smmProject));
+     return;
+   }
    state.lookups=await api({action:'lookups'});
    const incoming=new URLSearchParams(location.search), initialTab=incoming.get('workTab')||location.hash.slice(1);
    state.workInitial=true;
@@ -168,9 +194,10 @@
    if(state.find)await showFind(); // pack-v750: поиск из заказа — после входа
    if(state.taskDraft)await showTaskDraft(); // pack-v751: задача из заказа — после входа
  }
- function hasUnsavedWork(){return !!(dialog.open&&dialog.crmDirty?.()||window.AelitaWorkForms?.hasChanges()||$('#view')?.crmWorkbenchDirty?.()||$('#christmas-cms-panel')?.crmCmsDirty?.()||[...root.querySelectorAll('[data-crm-mail-editor]')].some(panel=>panel.crmMailDirty?.()));}
+ function hasUnsavedWork(){return !!(dialog.open&&dialog.crmDirty?.()||window.AelitaWorkForms?.hasChanges()||$('#view')?.crmWorkbenchDirty?.()||state.aiBatchDraft?.raw?.trim()||$('#christmas-cms-panel')?.crmCmsDirty?.()||[...root.querySelectorAll('[data-crm-mail-editor]')].some(panel=>panel.crmMailDirty?.()));}
  function canCloseEditor(){if(dialog.dataset.forced==='1')return false;if(window.AelitaWorkForms)return AelitaWorkForms.canClose(dialog);return !dialog.crmDirty?.()||confirm('Закрыть форму без сохранения изменений?');}
  async function leaveMail(){
+   if(state.aiBatchDraft?.applying){notice('Дождитесь результата записи пакета CRM.',true);return false;}
    if(dialog.open){if(!canCloseEditor())return false;dialog.close();}
 
    if($('#christmas-cms-panel')?.crmCmsBeforeLeave&&!$('#christmas-cms-panel').crmCmsBeforeLeave())return false;
@@ -213,7 +240,7 @@
    event.preventDefault();
    guarded(async()=>{if(await leaveMail()){rememberList();location.assign(target.href);}});
  });
- window.addEventListener('beforeunload',event=>{if(dialog.open&&dialog.crmDirty?.()||$('#view')?.crmWorkbenchDirty?.()){event.preventDefault();event.returnValue='';}});
+ window.addEventListener('beforeunload',event=>{if(dialog.open&&dialog.crmDirty?.()||$('#view')?.crmWorkbenchDirty?.()||state.aiBatchDraft?.raw?.trim()){event.preventDefault();event.returnValue='';}});
  window.addEventListener('pagehide',rememberList);
  window.AelitaCrmCanLeave=()=>{const panels=[...root.querySelectorAll('[data-crm-mail-editor]')];if(panels.some(p=>p.crmMailBusy?.())){notice('Дождитесь результата отправки письма.',true);return false;}if($('#view')?.crmWorkbenchDirty?.()||panels.some(p=>p.crmMailDirty?.()))return confirm('Есть несохранённый текст или исходный файл. Уйти со страницы?');return !!window.AelitaWorkForms||!dialog.open||!dialog.crmDirty?.()||confirm('Есть несохранённые изменения карточки. Уйти без сохранения?');};
  window.addEventListener('popstate',event=>guarded(async()=>{
@@ -232,7 +259,7 @@
      else await showTab(route.type);
    }finally{state.workBack=false;}
  }));
- async function showTab(tab){if(!await leaveMail())return;rememberList();if(!canOpenTab(tab))tab='dashboard';state.workResume=null;state.listReturn=null;state.calendarBack=false;clearDownload();clearTimeout(state.indexTimer);state.indexView=null;state.analyticsView=null;state.segmentView=null;state.segmentEditor=null;state.relationship=null;state.viewJob=null;state.projectView=null;state.projectRefJob=null;state.editorJob=null;state.opsJob=null;state.followupJob=null;state.tab=tab;const saved=recallList(tab);state.offset=saved.offset;state.filters=saved.filters;state.entity=null;state.type=null;state.activity=null;if(!canRead(tab)){state.tab='dashboard';tab='dashboard';}shell();markWorkRoute(tab);notice('');const view=$('#view');view.innerHTML='<p role="status" data-work-loading>Загружаем раздел…</p>';try{if(tab==='dashboard')return await dashboard();if(tab==='analytics')return await analyticsOpen();if(tab==='calendar')return await calendarOpen();if(tab==='workbench'){const resumeJob=state.workbenchJob;state.workbenchJob=null;return window.AelitaCrmWorkbench($('#view'),{api,mutate,openSegment:openSavedSegmentRun,resumeJob,draftState:state.workbenchDraft||{},onDraft:d=>{state.workbenchDraft=d;},actor:state.user.id,openRecord:detail,refreshLookups:async()=>{state.lookups=await api({action:'lookups'});}});}if(tab==='segments')return await segmentList();if(tab==='team')return await team();if(tab==='journal'){state.journalView={filters:{},cursors:[''],page:0};return await renderJournal();}if(tab==='management'){state.backupView={cursors:[''],page:0};return await management();}state.workRestore=saved.scroll;return await list();}catch(error){if(state.tab!==tab||$('#view')!==view)return;view.innerHTML='<section class="panel"><h1>'+esc(labels[tab])+'</h1><p class="error" role="alert">'+esc(error.message)+'</p><button data-work-retry>Повторить загрузку</button></section>';view.querySelector('[data-work-retry]').onclick=()=>guarded(()=>showTab(tab));}}
+ async function showTab(tab){if(!await leaveMail())return;rememberList();if(!canOpenTab(tab))tab='dashboard';state.workResume=null;state.listReturn=null;state.calendarBack=false;clearDownload();clearTimeout(state.indexTimer);state.indexView=null;state.analyticsView=null;state.segmentView=null;state.segmentEditor=null;state.relationship=null;state.viewJob=null;state.projectView=null;state.projectRefJob=null;state.editorJob=null;state.opsJob=null;state.followupJob=null;state.tab=tab;const saved=recallList(tab);state.offset=saved.offset;state.filters=saved.filters;state.entity=null;state.type=null;state.activity=null;if(!canRead(tab)){state.tab='dashboard';tab='dashboard';}shell();markWorkRoute(tab);notice('');const view=$('#view');view.innerHTML='<p role="status" data-work-loading>Загружаем раздел…</p>';try{if(tab==='dashboard')return await dashboard();if(tab==='analytics')return await analyticsOpen();if(tab==='calendar')return await calendarOpen();if(tab==='workbench'){const resumeJob=state.workbenchJob;state.workbenchJob=null;const result=window.AelitaCrmWorkbench($('#view'),{api,mutate,openSegment:openSavedSegmentRun,resumeJob,draftState:state.workbenchDraft||{},onDraft:d=>{state.workbenchDraft=d;},actor:state.user.id,openRecord:detail,refreshLookups:async()=>{state.lookups=await api({action:'lookups'});}});if(state.aiBatchReady)window.AelitaCrmAiBatch?.mount($('#view'),{api,mutate,draft:(state.aiBatchDraft||={}),requestId:rid,openRecord:(type,id)=>guarded(()=>detail(type,id))});return result;}if(tab==='segments')return await segmentList();if(tab==='team')return await team();if(tab==='journal'){state.journalView={filters:{},cursors:[''],page:0};return await renderJournal();}if(tab==='management'){state.backupView={cursors:[''],page:0};return await management();}state.workRestore=saved.scroll;return await list();}catch(error){if(state.tab!==tab||$('#view')!==view)return;view.innerHTML='<section class="panel"><h1>'+esc(labels[tab])+'</h1><p class="error" role="alert">'+esc(error.message)+'</p><button data-work-retry>Повторить загрузку</button></section>';view.querySelector('[data-work-retry]').onclick=()=>guarded(()=>showTab(tab));}}
  function mountWorkSearch(){
    const host=document.createElement('details');
    host.className='work-search';
@@ -978,7 +1005,7 @@ function openDialog(title,body){dialog.dataset.forced='';let changed=false;dialo
  }
  function moscowInput(v){if(!v)return '';const p=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(v));return p.replace(' ','T');}
  function passwordForm(forced=false){openDialog(forced?'Задайте личный пароль':'Изменить пароль','<p class="password-note">'+(forced?'Первый вход: замените временный пароль.':'Смена пароля завершит сеансы CRM и админки.')+'</p><form id="password-form"><div class="form-grid">'+input('oldPassword','Текущий пароль','','password',true,true)+input('newPassword','Новый пароль — от 12 символов','','password',true,true)+input('repeat','Повторите новый пароль','','password',true,true)+'</div><p class="form-error" role="alert"></p><button class="primary">Сохранить пароль</button></form>');dialog.dataset.forced=forced?'1':'';$('#password-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget;if(f.newPassword.value!==f.repeat.value){f.querySelector('.form-error').textContent='Новые пароли не совпадают';return;}f.querySelector('button').disabled=true;try{await mutate('password_change',{oldPassword:f.oldPassword.value,newPassword:f.newPassword.value});dialog.dataset.forced='';clearSession();gate();notice('Пароль изменён. Войдите с новым паролем.');}catch(err){f.querySelector('.form-error').textContent=err.message;f.querySelector('button').disabled=false;}};}
- async function team(){const r=await api({action:'staff_list'});state.staff=r.items;$('#view').innerHTML='<div class="crm-list-heading"><h1>Команда</h1><div class="actions crm-list-actions"><button class="primary" data-staff-new>Пригласить сотрудника</button></div></div><p class="hint">Логин и подтверждённая почта подходят для входа. Права CRM и доступ к админке назначаются отдельно. Смена доступа завершает прежние сеансы.</p><div class="list">'+r.items.map(u=>'<article class="record"><h3>'+esc(u.name)+'</h3><p>'+esc(u.login)+' · '+roles[u.role]+(u.disabled?' · Доступ выключен':'')+'</p><p>'+esc(u.email||'Почта ещё не привязана')+(u.email?(u.emailVerified?' · подтверждена':' · ожидает подтверждения'):'')+'</p>'+(u.accessInvitation?'<p class="hint">'+esc(accessMailLabel(u.accessInvitation))+' · ссылка до '+esc(date(u.accessInvitation.expiresAt))+'</p>':'')+'<p class="hint">'+(u.adminAccess?'Админка сайта: доступ открыт':'Админка сайта: доступа нет')+' · '+(u.customAccess?'Индивидуальные права CRM':'Стандартные права роли')+'</p><div class="actions"><button data-staff-edit="'+u.id+'">Доступ</button><button data-staff-send="'+u.id+'" '+(!u.email||u.disabled?'disabled':'')+'>Отправить доступ на почту</button><button data-staff-reset="'+u.id+'">Временный пароль</button></div></article>').join('')+'</div>';}
+ async function team(){const r=await api({action:'staff_list'});state.staff=r.items;$('#view').innerHTML='<div class="crm-list-heading"><h1>Команда</h1><div class="actions crm-list-actions"><button class="primary" data-staff-new>Пригласить сотрудника</button></div></div><p class="hint">Логин и подтверждённая почта подходят для входа. Права CRM и доступ к админке назначаются отдельно. Смена доступа завершает прежние сеансы.</p><div class="list">'+r.items.map(u=>'<article class="record"><h3>'+esc(u.name)+'</h3><p>'+esc(u.login)+' · '+roles[u.role]+(u.disabled?' · Доступ выключен':'')+'</p><p>'+esc(u.email||'Почта ещё не привязана')+(u.email?(u.emailVerified?' · подтверждена':' · ожидает подтверждения'):'')+'</p>'+(u.accessInvitation?'<p class="hint">'+esc(accessMailLabel(u.accessInvitation))+' · ссылка до '+esc(date(u.accessInvitation.expiresAt))+'</p>':'')+'<p class="hint">'+(u.smmProject?'Только SMM · '+esc(u.smmProject):u.adminAccess?'Админка сайта: доступ открыт':'Админка сайта: доступа нет')+' · '+(u.customAccess?'Индивидуальные права CRM':'Стандартные права роли')+'</p><div class="actions"><button data-staff-edit="'+u.id+'">Доступ</button><button data-staff-send="'+u.id+'" '+(!u.email||u.disabled?'disabled':'')+'>Отправить доступ на почту</button><button data-staff-reset="'+u.id+'">Временный пароль</button></div></article>').join('')+'</div>';}
 
  function accessMailLabel(d){return ({accepted:'письмо принято почтовым сервером',failed:'отправка не удалась',unknown:'результат отправки не подтверждён',pending:'отправка ожидается',sending:'отправка ещё не подтверждена'})[d.state]||'проверьте отправку';}
  function deliveryText(d){return d?.state==='accepted'?'Почтовый сервер принял приглашение. Сотрудник задаст пароль по ссылке из письма.':d?.state==='failed'?'Письмо не принято почтовым сервером. Запись сохранена; повторите отправку из карточки сотрудника.':d?.state==='superseded'?'Приглашение уже заменено новым или доступ изменён. Обновите команду.':'Результат отправки пока не подтверждён. Обновите команду; повторная отправка отдельной кнопкой заменит прежнюю ссылку.';}
@@ -988,15 +1015,17 @@ function openDialog(title,body){dialog.dataset.forced='';let changed=false;dialo
  function staffForm(u={},reset=false){
   const existing=!!u.id,types=['contacts','organizations','tasks','deals','projects'],a=u.access||{visibility:'all',editScope:'all',externalHistory:true,sections:Object.fromEntries(types.map(t=>[t,'write']))};
   let fields=reset?input('password','Новый временный пароль — от 12 символов','','password',true,true):input('name','Имя сотрудника',u.name,'text',true,true)+input('email','Электронная почта',u.email,'email',true,true)+(existing?'':input('login','Личный логин','','text',true,true))+select('role','Роль',options(roles,u.role||'manager'))+'<label class="field full access-choice"><input type="checkbox" name="adminAccess" '+(u.adminAccess?'checked':'')+'> Админка сайта — полный доступ к операциям</label>'+(existing?'<label class="field full access-choice"><input type="checkbox" name="disabled" '+(u.disabled?'checked':'')+'> Выключить доступ</label>':'')+'<label class="field full access-choice"><input name="customAccess" type="checkbox" '+(u.customAccess?'checked':'')+'> Индивидуальные права CRM</label><fieldset class="full access-settings"><legend>Доступ сотрудника</legend><p class="hint">Разрешения применяются сервером к спискам, поиску, связям, журналу и изменениям. Доступ к проекту сам по себе не открывает чужие карточки.</p><div class="form-grid">'+select('accessVisibility','Какие карточки видит',options({all:'Все в разрешённых разделах',assigned:'Только свои'},a.visibility),true)+select('accessEdit','Какие карточки меняет',options({all:'Все доступные для изменения',assigned:'Только свои'},a.editScope),true)+types.map(t=>select('access_'+t,labels[t],options({none:'Нет доступа',read:'Просмотр',write:'Изменение'},a.sections[t]),true)).join('')+'<label class="field full access-choice"><input name="externalHistory" type="checkbox" '+(a.externalHistory?'checked':'')+'> Внешняя история контакта: заявки, билеты и рассылка</label></div></fieldset><div class="full access-preview" id="access-preview" hidden></div>';
+  if(!reset)fields+=input('smmProject','Только SMM · ID проекта CREW',u.smmProject||'','text',true)+
+    '<p class="hint full">Укажите ID проекта для работы с календарём и черновиками. Полный доступ к админке при этом должен быть выключен.</p>';
   if(!reset)fields+='<fieldset class="full"><legend>Рабочие инструменты CRM</legend><p class="hint">Применение импорта требует права менять организации и людей и видеть остальные разделы. Объединение требует права менять все связанные разделы. Подготовленную партию можно явно передать владельцу.</p>'+Object.entries({prepareImport:'Подготовка импорта без применения',applyImport:'Применение утверждённого импорта',qualityReview:'Разбор качества и командные решения',mergeRecords:'Объединение карточек и связей',prepareAudience:'Подготовка аудиторий и черновиков рассылки',launchCampaign:'Запуск кампаний и тестовых отправок'}).map(([key,label])=>'<label class="field full access-choice"><input type="checkbox" name="tool_'+key+'" '+(a.tools?.[key]?'checked':'')+'> '+label+'</label>').join('')+'</fieldset>';
   openDialog(reset?'Сброс пароля':existing?'Доступ сотрудника':'Новый сотрудник','<form id="staff-form"><div class="form-grid">'+fields+'</div><p class="form-error" role="alert"></p><button class="primary">Сохранить</button></form>');
   const form=$('#staff-form'),job={token:state.token};state.staffEditor=job;let reviewed=null;
   const accessOf=()=>{if(!form.customAccess?.checked||form.role.value==='owner')return null;return {version:1,visibility:form.accessVisibility.value,editScope:form.accessEdit.value,externalHistory:form.externalHistory.checked,tools:Object.fromEntries(['prepareImport','applyImport','qualityReview','mergeRecords','prepareAudience','launchCampaign'].map(k=>[k,form.elements['tool_'+k]?.checked===true])),sections:Object.fromEntries(types.map(t=>[t,form.elements['access_'+t].value]))};};
   const fieldsState=()=>{if(reset)return;const role=form.role.value,custom=form.customAccess;form.adminAccess.disabled=role==='owner';if(role==='owner')form.adminAccess.checked=true;custom.disabled=role==='owner';if(role==='owner')custom.checked=false;for(const box of form.querySelectorAll('fieldset')){box.hidden=!custom.checked;box.disabled=!custom.checked;}for(const k of ['applyImport','qualityReview','mergeRecords','launchCampaign']){const el=form.elements['tool_'+k];if(el){el.disabled=role==='viewer';if(role==='viewer')el.checked=false;}}for(const t of types){const select=form.elements['access_'+t],write=[...select.options].find(o=>o.value==='write');write.disabled=role==='viewer';if(role==='viewer'&&select.value==='write')select.value='read';}if(role==='viewer'||form.accessVisibility.value==='assigned')form.accessEdit.value='assigned';form.accessEdit.disabled=form.accessVisibility.value==='assigned'||role==='viewer';};fieldsState();
   form.oninput=()=>{reviewed=null;fieldsState();if($('#access-preview'))$('#access-preview').hidden=true;form.querySelector('.primary').textContent='Сохранить';};
-  form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('.primary');btn.disabled=true;try{const d=new FormData(form),v=Object.fromEntries(d),access=reset?undefined:accessOf(),data={name:v.name,role:v.role,login:v.login,password:v.password,id:u.id,base_revision:u.revision,disabled:d.has('disabled'),...(reset?{}:{access,email:v.email,adminAccess:form.adminAccess.checked})};
-   const fingerprint=JSON.stringify({role:data.role,disabled:data.disabled,access});
-   if(existing&&!reset&&(u.customAccess||access)&&reviewed!==fingerprint){const r=await api({action:'staff_access_preview',...data});if(state.staffEditor!==job||state.token!==job.token||!form.isConnected||!dialog.open)return;const box=$('#access-preview');box.hidden=false;box.innerHTML='<p><b>После изменения доступа</b></p>'+types.map(t=>'<p>'+labels[t]+': видно '+r.counts[t].visibleBefore+' → '+r.counts[t].visibleAfter+'; можно менять '+r.counts[t].writableAfter+'; назначено действующих '+r.counts[t].assigned+'</p>').join('')+'<p class="hint">На момент проверки. Прежние сеансы завершатся. Назначенные карточки автоматически не переназначаются.</p>';reviewed=fingerprint;btn.textContent='Применить доступ';return;}
+  form.onsubmit=async e=>{e.preventDefault();const btn=form.querySelector('.primary');btn.disabled=true;try{const d=new FormData(form),v=Object.fromEntries(d),access=reset?undefined:accessOf(),data={name:v.name,role:v.role,login:v.login,password:v.password,id:u.id,base_revision:u.revision,disabled:d.has('disabled'),...(reset?{}:{access,email:v.email,adminAccess:form.adminAccess.checked,smmProject:(v.smmProject||'').trim()})};
+   const fingerprint=JSON.stringify({role:data.role,disabled:data.disabled,access,smmProject:data.smmProject,adminAccess:data.adminAccess});
+   if(existing&&!reset&&(u.customAccess||access||u.smmProject||data.smmProject)&&reviewed!==fingerprint){const r=await api({action:'staff_access_preview',...data});if(state.staffEditor!==job||state.token!==job.token||!form.isConnected||!dialog.open)return;const box=$('#access-preview');box.hidden=false;box.innerHTML='<p><b>После изменения доступа</b></p>'+types.map(t=>'<p>'+labels[t]+': видно '+r.counts[t].visibleBefore+' → '+r.counts[t].visibleAfter+'; можно менять '+r.counts[t].writableAfter+'; назначено действующих '+r.counts[t].assigned+'</p>').join('')+'<p class="hint">На момент проверки. Прежние сеансы завершатся. Назначенные карточки автоматически не переназначаются.</p>';reviewed=fingerprint;btn.textContent='Применить доступ';return;}
    const result=await mutate(reset?'staff_reset':existing?'staff_update':'staff_create_invite',data);if(state.staffEditor!==job||state.token!==job.token||!form.isConnected||!dialog.open)return;dialog.close();if(u.id===state.user.id&&!reset){clearSession();gate();notice('Доступ обновлён. Войдите снова.');return;}await team();notice(existing?'Доступ обновлён. Сотруднику потребуется войти снова.':deliveryText(result.delivery),result.delivery&&result.delivery.state!=='accepted');
   }catch(err){if(form.isConnected)form.querySelector('.form-error').textContent=err.message;}finally{btn.disabled=false;}};
  }

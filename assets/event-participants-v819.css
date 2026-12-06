@@ -1,7 +1,7 @@
 .participants-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin-block:14px}
 .participants-controls label{display:flex;flex-direction:column;gap:7px;min-width:0}
 .participants-controls :is(input,select){width:100%;max-width:100%;min-width:0}
-.participant-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:18px 0}
+.participant-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(9rem,100%),1fr));gap:10px;margin:18px 0}
 .participant-totals button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;white-space:normal;padding:16px;border:1px solid rgba(214,181,122,.3);border-radius:8px;background:transparent;color:inherit;cursor:pointer}
 .participant-totals strong{font-size:1.75rem;line-height:1.2}
 .participants-warning{padding:12px;border-left:3px solid var(--gold,#d6b57a);line-height:1.6;background:rgba(214,181,122,.08)}
@@ -115,7 +115,6 @@
 }
 
 #eventParticipants [hidden] { display: none; }
-#eventParticipants .participant-refresh { align-items: flex-start; flex-direction: column; }
 #eventParticipants :is(.participant-refresh p, #participants-export-message, #participants-selected):empty { display: none; }
 #eventParticipants :is(.participant-refresh p, #participants-export-message, #participants-selected) { margin: 0; line-height: 1.45; }
 #eventParticipants :is(#participants-message, #participants-export-message).error { color: #f3aa9f; }
@@ -151,10 +150,7 @@
   margin-block: 0 .65rem;
 }
 @media (max-width: 540px) {
-  #eventParticipants .participant-totals {
-    grid-template-columns: repeat(auto-fit,minmax(min(7rem,100%),1fr));
-    gap: .45rem;
-  }
+  #eventParticipants .participant-totals { gap: .45rem; }
   #eventParticipants .participant-totals button { gap: .25rem; padding: .65rem; }
   #eventParticipants .participant-totals strong { font-size: 1.45rem; }
   #eventParticipants .participant-card { padding: .65rem; }
@@ -187,4 +183,46 @@
 }
 #eventParticipants #participants-reset-filters {
   min-height: 44px;
+}
+
+#eventParticipants .participant-primary-filters {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+#eventParticipants .participant-primary-filters .participant-search { grid-column: auto; }
+#eventParticipants .participants-filters > summary {
+  min-height: 44px;
+  cursor: pointer;
+  padding: .35rem 0;
+}
+#eventParticipants .participants-filters .participants-controls { margin-block-start: .4rem; }
+#eventParticipants .participant-totals button { width: 100%; }
+#eventParticipants .participant-totals button[aria-pressed="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+#eventParticipants .participant-totals button:focus-visible { outline-offset: 2px; }
+#eventParticipants .participant-card:has(input:checked) { border-color: var(--gold,#d6b57a); }
+#eventParticipants #participants-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: .65rem; }
+#eventParticipants .participant-card { min-width: 0; margin: 0; }
+#eventParticipants #participants-more { margin-block-start: .7rem; }
+#participants-decisions { scroll-margin-block-start: .75rem; }
+#participants-decision-feedback:empty { display: none; }
+#participants-person-dialog [data-person-message].error { color: #f3aa9f; }
+#participants-person-dialog [data-person-refresh]:not([hidden]) { margin-block-start: .6rem; }
+@media (min-width: 960px) {
+  #eventParticipants #participants-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  #eventParticipants #participants-list > :not(.participant-card) { grid-column: 1 / -1; }
+}
+@media (max-width: 620px) {
+  #eventParticipants .participant-primary-filters { grid-template-columns: minmax(0, 1fr); }
+  #eventParticipants .participant-refresh { align-items: flex-start; flex-direction: column; }
+  #eventParticipants .participant-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #eventParticipants .participant-totals [data-participant-mode=team] { grid-column: 1 / -1; }
+  #eventParticipants .participant-exports .participants-actions,
+  #eventParticipants .participants-decisions .participants-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #eventParticipants .participant-exports .participants-actions .mini-btn,
+  #eventParticipants .participants-decisions .participants-actions .mini-btn { width: 100%; min-width: 0; }
 }

@@ -20,18 +20,18 @@
     var en = document.documentElement.lang === 'en', invitation = kind === 'invitation';
     var T = en ? {
       invalid:'The link is invalid or no longer active. Open the latest email or recover access from your account.',
-      scheduled:'Your access is confirmed. The meeting link will open here one day before the event.',
+      scheduled:'Your access is confirmed. See below for the time the meeting link opens.',
       preparing:'Your access is confirmed. We are preparing the meeting link. Please check again later.',
       ready:'Your access is confirmed. Open Telemost to join the event.',
-      error:'Could not verify access. Check your connection and select Check again.', checking:'Checking your access…',
+      error:'We couldn’t verify your access. Select “Check again”. If the event is about to start, contact us below with the event name and your ticket or invitation number.', checking:'Checking your access…',
       recover:'Restore access from my account', recovered:'Choose your ticket or invitation:', none:'No matching online access was found. Check the email address in your account or open your latest invitation email.',
       login:'Sign in to recover access', refresh:'Check again', start:'Start', release:'Link opens', item:invitation?'Invitation No. ':'Ticket '
     } : {
       invalid:'Ссылка недействительна или больше не активна. Откройте последнее письмо или восстановите доступ через кабинет.',
-      scheduled:'Доступ подтверждён. Ссылка на встречу появится здесь за сутки до начала.',
+      scheduled:'Доступ подтверждён. Ниже указано, когда откроется ссылка на встречу.',
       preparing:'Доступ подтверждён. Мы готовим ссылку на встречу. Загляните сюда чуть позже.',
       ready:'Доступ подтверждён. Откройте Телемост, чтобы подключиться к встрече.',
-      error:'Не удалось проверить доступ. Проверьте подключение и нажмите «Проверить ещё раз».', checking:'Проверяем ваш доступ…',
+      error:'Не удалось проверить доступ. Нажмите «Проверить ещё раз». Если показ скоро, свяжитесь с нами по ссылке ниже. Укажите название события и номер билета или приглашения.', checking:'Проверяем ваш доступ…',
       recover:'Восстановить доступ через кабинет', recovered:'Выберите свой билет или приглашение:', none:'Подходящий онлайн-доступ не найден. Проверьте почту в кабинете или откройте последнее письмо с приглашением.',
       login:'Войти для восстановления доступа', refresh:'Проверить ещё раз', start:'Начало', release:'Ссылка откроется', item:invitation?'Пригласительный №':'Билет '
     };
@@ -79,7 +79,12 @@
         var r = await request(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:invitation?'online_invitation_access':'online_access',token:token})});
         if (hidden || stamp !== seq || owner !== session()) return;
         var data = r.data;
-        if (!r.ok) { status.textContent = r.status === 503 || r.status >= 500 || data.error === 'access_temporarily_unavailable' ? T.error : T.invalid; recoveryControls(); return; }
+        if (!r.ok) {
+          var temporary = r.status >= 500 || r.status === 429 || r.status === 408 || data.error === 'access_temporarily_unavailable';
+          status.textContent = temporary ? T.error : T.invalid;
+          recoveryControls();
+          return;
+        }
         if (!['scheduled','preparing','ready'].includes(data.state)) throw Error('invalid_state');
         schedule(data);
         if (title && (data.title || data.titleEn)) title.textContent = en ? data.titleEn || data.title : data.title;

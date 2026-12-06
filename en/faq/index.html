@@ -30,8 +30,8 @@
 <meta name="twitter:title" content="FAQ — AELITA PRODUCTION">
 <meta name="twitter:description" content="Frequently asked questions about tickets, the AELITA COMMUNITY subscription, age ratings, the Pushkin Card and how to reach AELITA PRODUCTION.">
 <meta name="twitter:image" content="https://aelita-production.ru/images/og-default-en.jpg">
-<link rel="stylesheet" href="/assets/fonts.css?v=249">
-<link rel="stylesheet" href="/assets/style.css?v=249">
+<link rel="stylesheet" href="/assets/fonts.css?v=255">
+<link rel="stylesheet" href="/assets/style.css?v=255">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -81,8 +81,8 @@
 .faq-more p{color:var(--sand);font-size:0.875rem;margin-bottom:18px}
 a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
 </style>
-<link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=249">
-<link rel="stylesheet" href="/assets/section-navigation.css?v=249">
+<link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=255">
+<link rel="stylesheet" href="/assets/section-navigation.css?v=255">
 </head>
 <body>
 
@@ -160,12 +160,13 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
       </ul>
     </div>
 
-    <div class="faq-item reveal">
+    <div class="faq-item reveal" id="ticket-help">
       <h3>The ticket email didn't arrive — what should I do?</h3>
-      <p class="faq-lead">Check your Spam and Promotions folders.</p>
+      <p class="faq-lead">Open <a href="/en/account/dashboard/">My tickets</a> using the email from the order. Download the ticket to your phone if it is already there.</p>
       <ul class="faq-points">
-        <li>If you have an <a href="/en/account">account</a> with the same email you used to buy, press “Send tickets to my email” under “My tickets”.</li>
-        <li>Still nothing — write to <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a> with your order number and we will send it again.</li>
+        <li>For the email copy, check Spam and Promotions or request another copy from your account.</li>
+        <li>If payment is still unconfirmed, check your orders before paying again.</li>
+        <li>If the event is about to start, <a href="/en/contacts/">contact us</a> with the order number or the event name and approximate payment time.</li>
       </ul>
     </div>
 
@@ -391,7 +392,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
 <div class="m-menu" id="mMenu" role="dialog" aria-modal="true" aria-label="Navigation" onclick="handleOverlayClick(event)">
   <nav class="m-menu-links">
     <a href="/en/tickets" onclick="toggleMenu()">Schedule</a>
-    <a href="/en/account" onclick="toggleMenu()">My events and tickets</a>
+    <a href="/en/account" onclick="toggleMenu()">My tickets</a>
     <a href="/en/faq" onclick="toggleMenu()">Help</a>
     <a href="/en/projects" onclick="toggleMenu()">Productions</a>
     <a href="/en/tochkacuire" onclick="toggleMenu()">“Tochka Cuire”</a>
@@ -437,9 +438,9 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
 </div>
 
 <button class="m-menu-close" id="close-btn" onclick="toggleMenu()" aria-label="Close menu">✕</button>
-<script src="/assets/analytics-events.js?v=249"></script>
-<script src="/assets/section-navigation.js?v=249"></script>
-<script src="/assets/main.js?v=249"></script>
+<script src="/assets/analytics-events.js?v=255"></script>
+<script src="/assets/section-navigation.js?v=255"></script>
+<script src="/assets/main.js?v=255"></script>
 
 <script>
   if ('serviceWorker' in navigator) {

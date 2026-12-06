@@ -15,3 +15,35 @@
 #crew-project-note a,#crew-social{color:var(--gold)}
 #crew-import-section summary{cursor:pointer;color:var(--gold);min-height:44px;padding:.65rem 0}
 @media(max-width:560px){.crew-grid{grid-template-columns:minmax(0,1fr)}}
+
+.crew-people-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: .6rem 1rem;
+}
+.crew-people-toolbar label { flex: 1 1 14rem; min-width: 0; }
+.crew-people-toolbar input { display: block; width: 100%; min-width: 0; margin-block-start: .35rem; }
+.crew-people-toolbar .ed-actions { margin: 0; }
+#crew-people-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0 1.1rem;
+}
+#crew-people-list > li { min-width: 0; }
+.crew-people-review { margin-block: 0 1rem; padding: .75rem; border: 1px solid var(--gold); }
+.crew-people-review summary { cursor: pointer; }
+.crew-people-review ul { max-height: 15rem; overflow: auto; margin-block: .5rem; }
+.crew-people-editor .crew-edit-row {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr)) auto;
+  align-items: end;
+  gap: .4rem .7rem;
+}
+@media (max-width: 620px) {
+  .crew-people-toolbar .ed-actions { width: 100%; }
+  .crew-people-toolbar .ed-actions button { flex: 1 1 8rem; }
+  .crew-people-editor .crew-edit-row { grid-template-columns: minmax(0,1fr); }
+  .crew-people-editor .crew-edit-row button { justify-self: start; }
+}

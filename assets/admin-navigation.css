@@ -74,7 +74,8 @@ html.a11y #dataScreen {
   cursor: pointer;
 }
 #content .adm-directory-caption {
-  flex: none;
+  flex: 0 1 auto;
+  text-align: end;
   color: var(--adm-nav-muted);
   font-size: .875rem;
   font-weight: 500;
@@ -154,6 +155,9 @@ html.a11y #dataScreen {
   outline-offset: -2px;
 }
 @media (max-width: 640px) {
+  #dataScreen .data-actions .adm-who {
+    flex-basis: 100%;
+  }
   #dataScreen .adm-shortcuts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

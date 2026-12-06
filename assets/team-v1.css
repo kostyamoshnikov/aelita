@@ -93,3 +93,9 @@ h1 { margin: 0; font: 500 clamp(1.8rem, 7vw, 3.35rem)/1.05 'Cormorant Garamond',
 .team .team-work-removals span { flex: 1 1 10rem; overflow-wrap: anywhere; }
 .team .team-work-empty, .team .work-team-group [role="status"] { margin: .35rem 0; color: #d1c2ab; font-size: .88rem; line-height: 1.45; }
 .team .work-team-group [role="status"]:empty { display: none; }
+
+@media (min-width: 820px) {
+  .team { width: min(100%, 56rem); }
+  .team-sections { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .team-sections .team-link { height: 100%; }
+}

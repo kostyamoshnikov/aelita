@@ -4,7 +4,9 @@
  const T=window.AelitaWorkEventTime;
  const $=s=>root.querySelector(s),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let data=null,job=0,busy=false,ready=false,selected=new Set(),limit=200,url=null,wantedRef=null,controller=null,loading=null,dataToken='',retryWrite=null;
- let catalogEvents=[],eventGroup='current',pickerSignature='';
+ let catalogEvents=[],eventGroup='current',pickerSignature='',lastChecked=0,background=null;
+ const extraFilters=$('#participants-extra-filters');
+ if(extraFilters&&window.matchMedia)extraFilters.open=window.matchMedia('(min-width: 760px)').matches;
  const filterDefaults={
   'participants-basis':'all',
   'participants-mode':'all',
@@ -15,7 +17,7 @@
  const filterIds=Object.keys(filterDefaults),resetFilters=$('#participants-reset-filters');
  const validRef=ref=>/^(tickets|events|invites):[A-Za-z0-9_-]{1,120}$/.test(ref||'');
  const modes=V.modeLabel,filters=()=>({...(data?.basisVersion===1?{basis:$('#participants-basis')?.value||'all'}:{}),mode:$('#participants-mode').value,status:$('#participants-status').value,search:$('#participants-search').value.trim().slice(0,200),sort:$('#participants-sort').value});
- const errors={participants_changed:'Данные изменились у другого сотрудника или в источнике. Обновите список.',participants_source_unavailable:'Один из источников недоступен. Решение не сохранено.',not_authenticated:'Сеанс завершён. Войдите в админку снова.',participants_bad_selection:'Проверьте выбранные строки.',participants_bad_identity:'Проверьте имя и фамилию: до 80 символов в каждом поле, без ссылок и служебных знаков.',participants_bad_response:'Выберите ответ участника.',participants_unknown_person:'Участник больше не найден. Обновите список.',participants_bad_filter:'Сервер пока не поддерживает эти условия. Обновите данные.'};
+ const errors={participants_changed:'Данные изменились у другого сотрудника или в источнике. Сверьте актуальный список.',participants_source_unavailable:'Один из источников недоступен. Решение не сохранено.',not_authenticated:'Сеанс завершён. Войдите в админку снова.',participants_bad_selection:'Проверьте выбранные строки.',participants_bad_identity:'Проверьте имя и фамилию: до 80 символов в каждом поле, без ссылок и служебных знаков.',participants_bad_response:'Выберите ответ участника.',participants_unknown_person:'Участник больше не найден. Обновите список.',participants_bad_filter:'Сервер пока не поддерживает эти условия. Обновите данные.'};
  function stale(){return Object.assign(Error('Данные больше не относятся к открытому показу или сеансу.'),{code:'participants_obsolete'});}
  function current(ctx){
   if(ctx.job!==job)return false;
@@ -37,6 +39,11 @@
   if(e.status===401||e.status===403||e.code==='not_authenticated'){reset(e.message);return;}
   ready=false;status(e.name==='AbortError'?'Сервер не ответил вовремя. Нажмите «Обновить участников».':e.name==='TypeError'?'Нет связи. Проверьте подключение и обновите участников.':e.message,true);
  }
+ function decisionFeedback(text='',refresh=false){
+  const el=$('#participants-decision-feedback'),button=$('#participants-decision-refresh');
+  if(el)el.textContent=text;
+  if(button)button.hidden=!refresh;
+ }
  function clearArtifacts(){
   if(url)URL.revokeObjectURL(url);url=null;
   exportStatus('');
@@ -45,7 +52,7 @@
  }
  function reset(message=''){
   ++job;if(controller)controller.abort();controller=null;ready=false;dataToken='';busy=false;wantedRef=null;loading=null;
-  retryWrite=null;catalogEvents=[];eventGroup='current';pickerSignature='';person?.reset();clearArtifacts();$('#participants-event').replaceChildren();clearView('Выберите событие, чтобы увидеть участников.');if($('#participants-timing'))$('#participants-timing').hidden=true;lock(false);status(message,!!message);
+  background?.abort();background=null;lastChecked=0;retryWrite=null;catalogEvents=[];eventGroup='current';pickerSignature='';person?.reset();decisionFeedback();clearArtifacts();$('#participants-event').replaceChildren();clearView('Выберите событие, чтобы увидеть участников.');if($('#participants-timing'))$('#participants-timing').hidden=true;lock(false);status(message,!!message);
  }
  function status(message,bad=false){$('#participants-message').textContent=message;$('#participants-message').classList.toggle('error',bad);}
  function exportStatus(message,bad=false){const el=$('#participants-export-message');el.textContent=message;el.classList.toggle('error',bad);}
@@ -54,12 +61,26 @@
   if($('#participants-basis'))$('#participants-basis').disabled=busy||!ready||data?.basisVersion!==1;
   for(const id of ['participants-copy','participants-csv','participants-pdf'])$('#'+id).disabled=busy||!ready||!rows.length;
   if(resetFilters)resetFilters.disabled=busy||!ready||filterIds.every(id=>!$('#'+id)||$('#'+id).value===filterDefaults[id]);
+  const extraCount=$('#participants-extra-count');
+  if(extraCount){
+   const count=['participants-basis','participants-mode','participants-sort'].filter(id=>$('#'+id)?.value!==filterDefaults[id]).length;
+   extraCount.hidden=!count;extraCount.textContent=count?'· '+count:'';
+  }
   const n=selected.size,offscreen=n-rows.slice(0,limit).filter(row=>selected.has(row.id)).length;
   $('#participants-selected').textContent=n?'Выбрано для решения: '+n+(offscreen?' · вне показанного списка: '+offscreen:''):'';
   $('#participants-unselect').hidden=!n;
   $('#participants-unselect').disabled=busy;
+  const actions=$('#participants-selected-actions');
+  if(actions){actions.hidden=!n||data?.canEdit!==true;actions.disabled=busy||(!ready&&!retryable());}
+  const decisionRefresh=$('#participants-decision-refresh');
+  if(decisionRefresh)decisionRefresh.disabled=busy;
+  $('#participants-resolve-mode').disabled=busy||!ready;
   for(const input of root.querySelectorAll('[data-participant-id]'))input.disabled=busy||!ready;
-  for(const b of root.querySelectorAll('[data-participant-operation]'))b.disabled=busy||!ready||!data?.canEdit||n<(b.dataset.participantOperation==='merge'||b.dataset.participantOperation==='distinct'?2:1);
+  for(const b of root.querySelectorAll('[data-participant-operation]')){
+   const op=b.dataset.participantOperation;
+   const retry=retryable()&&retryWrite.payload.op===op;
+   b.disabled=busy||(!ready&&!retry)||!data?.canEdit||n<(['merge','distinct'].includes(op)?2:1);
+  }
   for(const b of root.querySelectorAll('[data-participant-person]'))b.disabled=busy||!ready||data?.detailsVersion!==820;
  }
  function paintEvent(event){
@@ -79,7 +100,10 @@
   const f=filters(),rows=V.select(data,f),t=data.totals;
   paintEvent(data.event);
   const count=n=>typeof n==='number'?n:'—';
-  $('#participants-totals').innerHTML=[['all','Всего ожидается',t.total],['offline','В зале',t.offline],['online','Онлайн',t.online],['unknown','Формат не указан',t.unknown]].map(([key,label,n])=>'<button type="button" class="mini-btn" aria-pressed="'+(f.status==='expected'&&f.mode===key)+'" data-participant-mode="'+key+'"><span>'+label+'</span><strong>'+count(n)+'</strong></button>').join('');
+  $('#participants-totals').innerHTML=[['all','Всего ожидается',t.total],['offline','В зале',t.offline],['online','Онлайн',t.online],['unknown','Формат не указан',t.unknown],['team','Ведущие и команда',t.excluded]].map(([key,label,n])=>{
+   const active=key==='team'?f.status==='team':f.status==='expected'&&f.mode===key;
+   return '<button type="button" class="mini-btn" aria-pressed="'+active+'" data-participant-mode="'+key+'"><span>'+label+'</span><strong>'+count(n)+'</strong></button>';
+  }).join('');
   $('#participants-attendance').innerHTML=[['Подтвердили участие',t.confirmed],['Отказались',t.declined],['Вход по QR отмечен',t.enteredOffline],['Ожидают оплаты',t.pending]].map(([label,n])=>'<div><dt>'+label+'</dt><dd>'+count(n)+'</dd></div>').join('');
   const warnings=V.warnings(data,f);
   if(data.partial&&!warnings.length)warnings.push('Сводка составлена по доступным источникам.');
@@ -92,14 +116,18 @@
   const shown=rows.length>limit?' Показано '+limit+'.':'';
   $('#participants-scope').textContent='По фильтрам: '+V.people(rows.length)+'.'+shown+' '+V.scope(f)+'.';
   const list=$('#participants-list'),more=$('#participants-more');
+  const opened=appendFrom?null:new Set([...list.querySelectorAll('.participant-card details[open]')].map(el=>el.closest('.participant-card').dataset.person));
+  const focus=!appendFrom&&list.contains(document.activeElement)?document.activeElement:null;
+  const focusedPerson=focus?.dataset.participantPerson||focus?.dataset.participantId;
   const cards=rows.slice(appendFrom,limit).map(r=>{
    const tags=V.basisTags(r).map(tag=>'<span class="participant-basis'+(!tag.active?' participant-basis-inactive':'')+'">'+esc(tag.label)+(tag.notes.length?' <small>'+esc((tag.active?'Есть действующее основание. ':'')+tag.notes.join('; '))+'</small>':'')+'</span>').join('');
-   return '<article class="participant-card"><div class="participant-row-head"><label class="participant-pick"><input type="checkbox" aria-label="Выбрать: '+esc(r.name)+'" data-participant-id="'+r.id+'" '+(selected.has(r.id)?'checked':'')+'></label><button type="button" class="participant-name" data-participant-person="'+r.id+'" aria-label="Открыть участника: '+esc(r.name)+'">'+esc(r.name)+'</button></div><div class="participant-badges">'+tags+'</div><p><strong>'+modes[r.mode]+'</strong> · '+esc(V.stateLabel(r,f))+'</p>'+(r.possibleDuplicate?'<p class="participant-issue">Возможное совпадение. Сравните основания.</p>':'')+(r.modeConflict?'<p class="participant-issue">В источниках указаны разные форматы участия.</p>':'')+(r.identityConflict?'<p class="participant-issue">Уточнённые имена расходятся.</p>':'')+'<p class="hint">'+esc(r.arrivalLabel)+'</p>'+(r.declined&&r.arrivalLabel==='Вошёл по QR'?'<p class="participant-issue">Есть и отказ, и отметка входа. Сверьте участие.</p>':'')+'<details><summary>Основания · '+r.sources.length+'</summary><ul>'+r.sources.map(s=>'<li>'+esc(V.sourceLabel(s))+'</li>').join('')+'</ul></details></article>';
+   return '<article class="participant-card" data-person="'+r.id+'"><div class="participant-row-head"><label class="participant-pick"><input type="checkbox" aria-label="Выбрать: '+esc(r.name)+'" data-participant-id="'+r.id+'" '+(selected.has(r.id)?'checked':'')+'></label><button type="button" class="participant-name" data-participant-person="'+r.id+'" aria-label="Открыть участника: '+esc(r.name)+'">'+esc(r.name)+'</button></div><div class="participant-badges">'+tags+'</div><p><strong>'+modes[r.mode]+'</strong> · '+esc(V.stateLabel(r,f))+'</p>'+(r.possibleDuplicate?'<p class="participant-issue">Возможное совпадение. Сравните основания.</p>':'')+(r.modeConflict?'<p class="participant-issue">В источниках указаны разные форматы участия.</p>':'')+(r.identityConflict?'<p class="participant-issue">Уточнённые имена расходятся.</p>':'')+'<p class="hint">'+esc(r.arrivalLabel)+'</p>'+(r.declined&&r.arrivalLabel==='Вошёл по QR'?'<p class="participant-issue">Есть и отказ, и отметка входа. Сверьте участие.</p>':'')+'<details'+(opened?.has(r.id)?' open':'')+'><summary>Основания · '+r.sources.length+'</summary><ul>'+r.sources.map(s=>'<li>'+esc(V.sourceLabel(s))+'</li>').join('')+'</ul></details></article>';
   }).join('');
   if(appendFrom)list.insertAdjacentHTML('beforeend',cards);
   else list.innerHTML=cards||'<p class="empty-state">'+(data.partial?'Доступных данных для этого списка недостаточно. Проверьте предупреждения.':f.search||f.basis&&f.basis!=='all'||f.mode!=='all'||f.status!=='expected'?'По этим условиям участников нет. Измените фильтры.':'Действующих участников пока нет.')+'</p>';
   const focusNext=appendFrom&&document.activeElement===more;
   more.hidden=rows.length<=limit;renderActions(rows);
+  if(focusedPerson)list.querySelector('['+(focus.dataset.participantId?'data-participant-id':'data-participant-person')+'="'+focusedPerson+'"]')?.focus({preventScroll:true});
   if(focusNext&&rows[appendFrom])list.querySelector('[data-participant-person="'+rows[appendFrom].id+'"]')?.focus();
  }
  function clearView(message){
@@ -129,12 +157,55 @@
   history.replaceState(history.state,'',u.pathname+u.search+u.hash);
  }
  function refreshClock(){if(!T||busy||!catalogEvents.length)return;displayPicker($('#participants-event').value);paintEvent(data?.event);}
+ async function readParticipants(ref,signal,ctx){
+  const next=await json(ADMIN_ORDERS_URL+'?view=participants&ref='+encodeURIComponent(ref),{signal},ctx);
+  if(next.protocol!=='aelita.participants/v1'||next.event?.ref!==ref)throw Error('Получен несовместимый ответ сервера. Обновите сайт и функции.');
+  return next;
+ }
+ function applySnapshot(next){
+  const same=data?.snapshot===next.snapshot&&data?.event.ref===next.event.ref;
+  data=next;lastChecked=Date.now();ready=true;
+  if(same)paintEvent(next.event);
+  else {selected.clear();clearArtifacts();render();}
+ }
+ function canRefresh(){
+  return !document.hidden&&root.getClientRects().length&&!busy&&ready&&data&&!data.partial&&!person?.active()&&!selected.size&&!document.getElementById('participants-copy-dialog')?.open;
+ }
+ async function refreshOnReturn(){
+  refreshClock();
+  if(!canRefresh()||background||Date.now()-lastChecked<30000)return;
+  const request=new AbortController(),ctx={job,token:dataToken},ref=data.event.ref;
+  background=request;lastChecked=Date.now();
+  const timer=setTimeout(()=>request.abort(),20000);
+  try{
+   const next=await readParticipants(ref,request.signal,ctx);
+   if(!canRefresh()||!current(ctx)||next.event.ref!==data?.event.ref)return;
+   if(next.partial){status('Есть свежие данные только из части источников. Нажмите «Обновить участников» для сверки.',true);return;}
+   const changed=next.snapshot!==data.snapshot;
+   applySnapshot(next);
+   if(changed)status('Состав обновлён на этом устройстве.');
+  }catch(e){if(e.status===401||e.status===403)failed(e,ctx);}
+  finally{clearTimeout(timer);if(background===request)background=null;}
+ }
+ async function refreshPerson(id,expectedMembers){
+  if(busy||!data)return null;
+  const ctx={job,token:dataToken},ref=data.event.ref;
+  background?.abort();lock(true);
+  try{
+   const next=await readParticipants(ref,AbortSignal.timeout(20000),ctx);
+   retryWrite=null;applySnapshot(next);status(next.partial?'Список собран частично. Проверьте предупреждения.':'Участники обновлены.',next.partial);
+   const row=next.rows.find(item=>item.id===id);
+   if(!row||JSON.stringify(row.members)!==JSON.stringify(expectedMembers))return null;
+   return {row,editable:next.canEdit===true,context:{ref,snapshot:next.snapshot,revision:next.revision}};
+  }catch(e){failed(e,ctx);throw e;}
+  finally{if(current(ctx))lock(false);}
+ }
  function load(preferred,requestedGroup){
   if(person?.active()&&!person.close())return Promise.resolve(false);
   const owner=getToken();if(!owner){reset('Войдите в админку.');return Promise.resolve(false);}
   const explicit=typeof preferred==='string'?preferred:requestedGroup?null:wantedRef||new URLSearchParams(location.search).get('workEvent');
   const prior=data?.event.ref||$('#participants-event').value;
-  retryWrite=null;if(controller)controller.abort();controller=new AbortController();const signal=controller.signal,n=++job,ctx={job:n,token:owner};ready=false;clearArtifacts();lock(true);status('Загружаем участников…');if(requestedGroup||explicit&&data?.event.ref!==explicit)clearView('Загружаем участников выбранного события…');
+  retryWrite=null;decisionFeedback();background?.abort();if(controller)controller.abort();controller=new AbortController();const signal=controller.signal,n=++job,ctx={job:n,token:owner};ready=false;clearArtifacts();lock(true);status('Загружаем участников…');if(requestedGroup||explicit&&data?.event.ref!==explicit)clearView('Загружаем участников выбранного события…');
   const timer=setTimeout(()=>{if(n===job)controller.abort();},20000);
   loading=(async()=>{try{
    const catalog=await json(ADMIN_ORDERS_URL+'?view=participant_events',{signal},ctx);if(n!==job)return false;
@@ -159,21 +230,31 @@
    }
    if(prior!==ref)clearView('');
    paintEvent(chosen);
-   const next=await json(ADMIN_ORDERS_URL+'?view=participants&ref='+encodeURIComponent(ref),{signal},ctx);if(n!==job)return false;
-   if(next.protocol!=='aelita.participants/v1'||next.event?.ref!==ref)throw Error('Получен несовместимый ответ сервера. Обновите сайт и функции.');
-   data=next;dataToken=owner;ready=true;selected.clear();limit=200;wantedRef=null;AelitaWork.write('participants:event',ref);render();status(data.partial?'Список собран частично. Проверьте предупреждения.':'Участники обновлены.',data.partial);return true;
+   const next=await readParticipants(ref,signal,ctx);if(n!==job)return false;
+   if(prior!==ref)limit=200;
+   dataToken=owner;applySnapshot(next);wantedRef=null;AelitaWork.write('participants:event',ref);status(data.partial?'Список собран частично. Проверьте предупреждения.':'Участники обновлены.',data.partial);return true;
   }catch(e){failed(e,ctx);return false;}
   finally{clearTimeout(timer);if(current(ctx))lock(false);}})();return loading;
  }
  async function write(op,extra,ids,context){
   if(context.ref!==data?.event.ref)throw stale();
-  if(!usable()&&!(retryable()&&retryWrite.op===op&&JSON.stringify(retryWrite.ids)===JSON.stringify(ids)&&retryWrite.ref===context.ref&&retryWrite.snapshot===context.snapshot&&retryWrite.revision===context.revision))throw Error('Сначала обновите список участников.');
-  const ctx={job,token:dataToken};lock(true);clearArtifacts();status('Сохраняем решение…');
+  const payload={action:'participants_decide',...context,op,ids:[...ids],...extra};
+  const fingerprint=JSON.stringify(payload),retry=retryable()&&retryWrite.fingerprint===fingerprint;
+  if(!usable()&&!retry)throw Object.assign(Error('Сначала сверьте актуальный список участников.'),{code:'participants_review_required',status:409});
+  const ctx={job,token:dataToken},request_id=retry?retryWrite.request_id:crypto.randomUUID().replace(/-/g,'');
+  background?.abort();lock(true);clearArtifacts();status('Сохраняем решение…');
   try{
-   const next=await json(ADMIN_INVITES_URL,{method:'POST',body:JSON.stringify({action:'participants_decide',...context,op,ids,...extra,request_id:crypto.randomUUID().replace(/-/g,'')})},ctx);
+   const next=await json(ADMIN_INVITES_URL,{method:'POST',body:JSON.stringify({...payload,request_id})},ctx);
    if(next.protocol!=='aelita.participants/v1'||next.event?.ref!==context.ref)throw Error('Получен несовместимый ответ сервера. Обновите сайт и функции.');
-   retryWrite=null;data=next;ready=true;selected.clear();render();status(op.startsWith('identity')||op.startsWith('response')?'':'Решение сохранено.');return next;
-  }catch(e){failed(e,ctx);retryWrite=current(ctx)&&(e.status>=500||e.name==='TypeError'||e.name==='AbortError'||['participants_bad_identity','participants_bad_response','participants_bad_selection'].includes(e.code))?{...ctx,...context,op,ids:[...ids]}:null;throw e;}finally{if(current(ctx))lock(false);}
+   retryWrite=null;data=next;ready=true;lastChecked=Date.now();selected.clear();render();status(op.startsWith('identity')||op.startsWith('response')?'':'Решение сохранено.');return next;
+  }catch(e){
+   if(current(ctx)){
+    const invalid=['participants_bad_identity','participants_bad_response','participants_bad_selection'].includes(e.code);
+    if(invalid){ready=true;status(e.message,true);}else failed(e,ctx);
+    retryWrite=e.status>=500||e.name==='TypeError'||e.name==='TimeoutError'?{...ctx,payload,fingerprint,request_id}:null;
+   }
+   throw e;
+  }finally{if(current(ctx))lock(false);}
  }
  async function loadContacts(id,signal){
   if(!usable()||data.contactsVersion!==1)return null;
@@ -185,12 +266,18 @@
    return result;
   }catch(e){if(e.status===401||e.status===403)failed(e,ctx);throw e;}
  }
- const person=window.AelitaParticipantPerson?.create({contacts:loadContacts,sessionCurrent:usable,hasContacts:()=>data?.contactsVersion===1,row:id=>usable()?data.rows.find(r=>r.id===id):null,canEdit:()=>usable()&&data?.canEdit===true||retryable(),context:()=>({ref:data.event.ref,snapshot:data.snapshot,revision:data.revision}),save:(op,input,id,ctx)=>write(op,input,[id],ctx)});
+ const person=window.AelitaParticipantPerson?.create({contacts:loadContacts,refresh:refreshPerson,sessionCurrent:usable,hasContacts:()=>data?.contactsVersion===1,row:id=>usable()?data.rows.find(r=>r.id===id):null,canEdit:()=>usable()&&data?.canEdit===true||retryable(),context:()=>({ref:data.event.ref,snapshot:data.snapshot,revision:data.revision}),save:(op,input,id,ctx)=>write(op,input,[id],ctx)});
  async function decide(op){
-  if(!usable())return;const rows=data.rows.filter(r=>selected.has(r.id)),labels=rows.map(r=>r.name).join('\n');
+  if(!usable()&&!retryable())return;const rows=data.rows.filter(r=>selected.has(r.id)),labels=rows.map(r=>r.name).join('\n');
   const title={merge:'Считать одним человеком и объединить основания?',distinct:'Подтвердить, что это разные люди?',exclude:'Убрать из ожидаемых зрителей в группу «Ведущий / команда»?',include:'Вернуть в ожидаемых зрителей?',mode:'Уточнить формат участия только в этом списке?',reset:'Сбросить все решения, уточнённые имена и ответы по выбранным строкам?'}[op];
   if(!confirm(title+'\n\n'+labels+'\n\nБилеты, приглашения и оплаты при этом не меняются.'))return;
-  try{await write(op,{mode:$('#participants-resolve-mode').value},[...selected],{ref:data.event.ref,snapshot:data.snapshot,revision:data.revision});}catch{}
+  decisionFeedback('Сохраняем решение…');
+  try{
+   await write(op,{mode:$('#participants-resolve-mode').value},[...selected],{ref:data.event.ref,snapshot:data.snapshot,revision:data.revision});
+   decisionFeedback('Решение сохранено.');
+  }catch(e){
+   if(e.code!=='participants_obsolete'&&e.status!==401&&e.status!==403)decisionFeedback(e.message,e.status===409);
+  }
  }
  function open(ref){
   if(!validRef(ref))return Promise.resolve(false);if(person?.active()&&!person.close())return Promise.resolve(false);
@@ -207,6 +294,10 @@
   if(ref){updateUrl(ref);load(ref);}
  };
  $('#participants-reload').onclick=()=>load($('#participants-event').value||undefined);
+ $('#participants-decision-refresh')?.addEventListener('click',async()=>{
+  const ok=await load($('#participants-event').value||undefined);
+  if(ok)$('#participants-decisions').querySelector('summary').focus();
+ });
  for(const id of filterIds)$('#'+id)?.addEventListener(id==='participants-search'?'input':'change',()=>{clearArtifacts();limit=200;render();});
  resetFilters?.addEventListener('click',()=>{
   if(!usable())return;
@@ -225,7 +316,7 @@
   const mode=e.target.closest('[data-participant-mode]');
   if(mode&&!mode.disabled){
    const key=mode.dataset.participantMode,restoreFocus=document.activeElement===mode;
-   clearArtifacts();$('#participants-mode').value=key;$('#participants-status').value='expected';limit=200;render();
+   clearArtifacts();$('#participants-mode').value=key==='team'?'all':key;$('#participants-status').value=key==='team'?'team':'expected';limit=200;render();
    if(restoreFocus)$('[data-participant-mode="'+key+'"]')?.focus({preventScroll:true});
   }
   const op=e.target.closest('[data-participant-operation]');if(op)decide(op.dataset.participantOperation);
@@ -237,6 +328,12 @@
   renderActions();
   ($('#participants-list').querySelector('[data-participant-id]')||$('#participants-search')).focus();
  };
+ $('#participants-selected-actions')?.addEventListener('click',()=>{
+  const panel=$('#participants-decisions');
+  panel.open=true;
+  panel.querySelector('summary').focus();
+  panel.scrollIntoView({block:'start'});
+ });
  $('#participants-more').onclick=()=>{
   if(!usable()||$('#participants-more').hidden)return;
   const shown=limit;limit+=200;render(shown);
@@ -267,7 +364,8 @@
  };
  window.addEventListener('aelita-staff-session-changed',()=>reset('Сеанс изменился. Обновите участников.'));
  window.addEventListener('storage',e=>{if(e.key===null||e.key==='aelita_admin_token'||e.key==='aelita_staff_session_v1')reset('Сеанс изменился. Обновите участников.');});
- window.addEventListener('focus',refreshClock);
+ window.addEventListener('focus',refreshOnReturn);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshOnReturn();});
  window.setInterval?.(refreshClock,15000);
  window.addEventListener('popstate',()=>{const ref=new URLSearchParams(location.search).get('workEvent');if(location.hash==='#participants'&&ref)load(ref);});
  window.AelitaEventParticipants={load,open,reset};

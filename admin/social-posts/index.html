@@ -6,30 +6,32 @@
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <title>Публикации в соцсетях · Аэлита Продакшен</title>
-<link rel="stylesheet" href="/assets/admin-ai-v1020.css?v=249">
+<link rel="stylesheet" href="/assets/admin-ai-v1020.css?v=255">
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/assets/fonts.css?v=249">
-  <link rel="stylesheet" href="/assets/site-editor-v1.css?v=249">
-  <link rel="stylesheet" href="/assets/admin-calm-v814.css?v=249">
-<link rel="stylesheet" href="/assets/social-posts-v1018.css?v=249-calendar">
-  <script defer src="/assets/staff-session-v796.js?v=249"></script>
-  <script defer src="/assets/admin-touch-statistics-v1011.js?v=249-v1021"></script>
-  <script defer src="/assets/work-forms-v818.js?v=249"></script>
-  <script defer src="/assets/ai-pilot-v741.js?v=249-v1018"></script>
-  <script defer src="/assets/social-posts-v1018.js?v=249-calendar"></script>
-<link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=249-v1047"></head>
+  <link rel="stylesheet" href="/assets/fonts.css?v=255">
+  <link rel="stylesheet" href="/assets/site-editor-v1.css?v=255">
+  <link rel="stylesheet" href="/assets/admin-calm-v814.css?v=255">
+<link rel="stylesheet" href="/assets/social-posts-v1018.css?v=255-calendar">
+  <script defer src="/assets/staff-session-v796.js?v=255"></script>
+  <script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021"></script>
+  <script defer src="/assets/work-forms-v818.js?v=255"></script>
+  <script defer src="/assets/ai-pilot-v741.js?v=255-v1018"></script>
+  <script defer src="/assets/social-posts-v1018.js?v=255-calendar"></script>
+<link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090"></head>
 <body>
   <header class="ed-header">
     <a class="ed-brand" href="/">АЭЛИТА<small>ПРОДАКШЕН</small></a>
-    <a class="ed-back" href="/admin/">← Админка</a>
+    <a class="ed-back" id="social-admin-back" href="/admin/">← Админка</a>
   </header>
   <main class="ed-wrap">
     <h1>Публикации в соцсетях</h1>
-    <p class="ed-note"><a href="/admin/crew-ops/">Настройки проектов</a></p>
-    <p id="social-gate" hidden><a href="/admin/">Войдите в админку</a>, чтобы открыть очередь.</p>
+    <p class="ed-note" id="social-project-settings"><a href="/admin/crew-ops/">Настройки проектов</a></p>
+    <p id="social-gate" hidden><a href="/admin/crm/">Войдите под рабочим аккаунтом</a>, чтобы открыть очередь. <a href="/admin/">Вход администратора</a></p>
     <p id="social-status" role="status" aria-live="polite"></p>
     <div id="social-app" hidden>
-      <section class="ed-card social-calendar" aria-labelledby="social-calendar-title">
+      <p id="social-preparation-note" class="ed-note" hidden>Можно готовить публикации проекта к подтверждению. Отправку подтверждает администратор.</p>
+      <button type="button" id="social-staff-signout" class="ed-quiet" hidden>Выйти из аккаунта</button>
+      <section class="ed-card social-calendar" data-admin-touch-section="calendar" aria-labelledby="social-calendar-title">
         <div class="social-calendar-heading">
           <h2 id="social-calendar-title">Календарь публикаций</h2>
           <a href="#social-form">Новая публикация ↓</a>
@@ -58,6 +60,7 @@
         <div id="social-calendar-days" class="social-calendar-grid" role="group" aria-label="Дни месяца"></div>
         <div class="social-calendar-heading social-calendar-agenda">
           <h3 id="social-calendar-date"></h3>
+          <button type="button" id="social-calendar-draft" class="ed-quiet" hidden>Новая публикация на этот день</button>
           <button type="button" id="social-calendar-refresh" class="ed-quiet">Обновить</button>
         </div>
         <p id="social-calendar-status" role="status" aria-live="polite"></p>
@@ -70,6 +73,7 @@
         <div class="ed-actions">
           <a href="https://studio.rutube.ru/uploader/" target="_blank" rel="noopener noreferrer">Загрузить ролик ↗</a>
           <a href="https://studio.rutube.ru/videos" target="_blank" rel="noopener noreferrer">Видео и расписание ↗</a>
+          <a href="https://studio.rutube.ru/channel-settings/accesses" target="_blank" rel="noopener noreferrer">Доступ к каналу ↗</a>
         </div>
       </section>
       <details class="ed-card social-connections" id="social-connections">
@@ -134,14 +138,16 @@
         </fieldset>
         <div class="ed-actions">
           <button id="social-preview" type="submit" disabled>Проверить публикацию</button>
+          <button id="social-discard-local" class="ed-quiet" type="button" hidden>Очистить черновик</button>
           <button id="social-edit-close" type="button" class="ed-quiet" hidden>Закрыть редактирование</button>
         </div>
+        <p id="social-local-draft-note" class="ed-note" hidden></p>
         <p id="social-form-status" role="status" tabindex="-1"></p>
       </form>
 
       <details class="ed-card social-manual">
         <summary>Текст для YouTube, Дзена и RUTUBE</summary>
-        <p class="ed-note">Скопируйте текст и опубликуйте его в кабинете площадки. Черновик здесь хранится до закрытия или обновления страницы.</p>
+        <p class="ed-note">Скопируйте текст, чтобы использовать его в кабинете площадки.</p>
         <label for="social-manual-text">Текст для публикации</label>
         <textarea id="social-manual-text" class="ym-disable-keys" rows="4"></textarea>
         <div class="ed-actions">
@@ -150,6 +156,7 @@
           <a href="https://dzen.ru/editor" target="_blank" rel="noopener noreferrer">Дзен Студия ↗</a>
           <a href="#social-rutube">Студия RUTUBE ↑</a>
         </div>
+        <p id="social-local-manual-note" class="ed-note" hidden></p>
         <p id="social-manual-status" role="status" aria-live="polite"></p>
       </details>
 

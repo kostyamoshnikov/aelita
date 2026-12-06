@@ -7,11 +7,35 @@
  const parts=['lastName','firstName','middleName'];
  const when=value=>new Intl.DateTimeFormat('ru-RU',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Moscow'}).format(new Date(value))+' МСК';
  function create(hooks){
-  let dialog,current=null,contexts={},baselines={},saving=false,returnFocus,focusError=false,generation=0,contactRequest=null;
+  let dialog,current=null,contexts={},baselines={},startValues={},saving=false,reviewRequired=false,returnFocus,focusError=false,generation=0,contactRequest=null;
+  const conflicting=new Set();
+  const kinds=['identity','response'];
   const form=kind=>dialog.querySelector('[data-person-form='+kind+']'),forms=()=>dialog.querySelectorAll('form');
   function clean(el){window.AelitaWorkForms?.clean(el);}
   function message(el,text,bad=false){el.textContent=text;el.classList.toggle('error',bad);}
   function rowValue(row,kind){return JSON.stringify(kind==='identity'?row.identity:row.response);}
+  function values(kind){
+   const fields=form(kind).elements;
+   return kind==='identity'?{identity:Object.fromEntries(parts.map(p=>[p,fields.namedItem(p).value]))}:{response:fields.namedItem('response').value};
+  }
+  function setFormValues(kind,input){
+   const fields=form(kind).elements;
+   if(kind==='identity')for(const p of parts)fields.namedItem(p).value=input.identity[p];
+   else fields.namedItem('response').value=input.response;
+  }
+  function updateControls(){
+   dialog.querySelectorAll('button,input,select').forEach(el=>el.disabled=saving);
+   const editable=!saving&&!reviewRequired&&hooks.canEdit();
+   dialog.querySelectorAll('form button,form input,form select').forEach(el=>el.disabled=!editable||el.type==='radio'&&el.value==='conflict');
+   window.AelitaWorkForms?.refresh();
+  }
+  function requireReview(text){
+   reviewRequired=true;
+   clearContacts();
+   dialog.querySelector('[data-person-refresh]').hidden=false;
+   message(dialog.querySelector('[data-person-message]'),text,true);
+   updateControls();
+  }
   function fill(row,kind){
    const f=form(kind);
    if(kind==='identity')for(const p of parts)f.elements.namedItem(p).value=row.identity?.[p]||'';
@@ -21,7 +45,7 @@
     if(conflict)conflict.hidden=row.response!=='conflict';
    }
    message(f.querySelector('[data-person-feedback]'),'');
-   baselines[kind]=rowValue(row,kind);clean(f);
+   baselines[kind]=rowValue(row,kind);startValues[kind]=JSON.stringify(values(kind));clean(f);
   }
   function heading(row){
    dialog.querySelector('h2').textContent=row.name;
@@ -85,7 +109,10 @@
     else box.textContent='Контакты пока недоступны. Обновите данные.';
    }catch(e){
     if(request!==contactRequest||!dialog?.open)return;
-    box.textContent=e.status===409?'Данные изменились. Закройте карточку и обновите участников.':'Не удалось загрузить контакты. Откройте карточку ещё раз.';
+    if(e.status===409){
+     requireReview('Карточка изменилась. Сверьте свежие данные.');
+     box.textContent='Контакты будут загружены после сверки.';
+    }else box.textContent='Не удалось загрузить контакты. Откройте карточку ещё раз.';
    }
   }
   function close(){
@@ -93,7 +120,7 @@
    if(saving||window.AelitaWorkForms&&!AelitaWorkForms.canClose(dialog))return false;
    forms().forEach(clean);clearContacts();dialog.close();
    const focus=returnFocus?.isConnected?returnFocus:document.querySelector('[data-participant-person="'+current?.id+'"]')||document.getElementById('participants-status');
-   current=null;contexts={};baselines={};focus?.focus?.({preventScroll:true});return true;
+   current=null;contexts={};baselines={};startValues={};conflicting.clear();reviewRequired=false;focus?.focus?.({preventScroll:true});return true;
   }
   function setup(){
    if(dialog)return;
@@ -104,6 +131,7 @@
      <button type="button" class="mini-btn" data-person-close aria-label="Закрыть карточку участника">×</button>
     </div>
     <p data-person-message role="status" aria-live="polite"></p>
+    <button type="button" class="mini-btn" data-person-refresh hidden>Сверить с актуальными данными</button>
     <form data-person-form="response">
      <fieldset class="person-response">
       <legend>Ответ об участии</legend>
@@ -140,37 +168,92 @@
    dialog.querySelector('[data-person-close]').onclick=close;
    dialog.addEventListener('cancel',e=>{e.preventDefault();close();});
    dialog.addEventListener('close',()=>{if(dialog&&!dialog.open)clearContacts();});
-   for(const kind of ['identity','response'])form(kind).onsubmit=e=>{e.preventDefault();save(kind,false);};
+   dialog.querySelector('[data-person-refresh]').onclick=reconcile;
+   for(const kind of kinds)form(kind).onsubmit=e=>{e.preventDefault();save(kind,false);};
    dialog.querySelectorAll('[data-person-reset]').forEach(b=>b.onclick=()=>save(b.dataset.personReset,true));
    dialog.addEventListener('click',e=>{const b=e.target.closest('[data-person-order]');if(b&&close())window.openWorkOrder?.(b.dataset.personOrder);});
   }
+  async function reconcile(){
+   if(!current||saving||!hooks.refresh)return;
+   const epoch=generation;
+   const draft=Object.fromEntries(kinds.map(kind=>[kind,values(kind)]));
+   const dirty=kinds.filter(kind=>JSON.stringify(draft[kind])!==startValues[kind]);
+   const previous={...baselines};
+   const messageBox=dialog.querySelector('[data-person-message]');
+   const refreshButton=dialog.querySelector('[data-person-refresh]');
+   saving=true;updateControls();message(messageBox,'Загружаем актуальные данные…');
+   try{
+    const result=await hooks.refresh(current.id,current.members);
+    if(epoch!==generation)return;
+    if(!result){
+     refreshButton.hidden=true;
+     message(messageBox,'Основания участия изменились. Черновик остался здесь. Откройте карточку из обновлённого списка для новой правки.',true);
+     return;
+    }
+    const {row,context,editable}=result;
+    current=row;heading(row);
+    const responseTitles={unknown:'Пока не подтвердил',confirmed:'Подтвердил участие',declined:'Отказался',conflict:'Ответы расходятся'};
+    for(const kind of kinds){
+     contexts[kind]=context;
+     fill(row,kind);
+     const latest=values(kind);
+     const retain=dirty.includes(kind)&&JSON.stringify(draft[kind])!==startValues[kind];
+     if(retain){
+      setFormValues(kind,draft[kind]);
+      if(rowValue(row,kind)!==previous[kind]||conflicting.has(kind)){
+       conflicting.add(kind);
+       const preview=kind==='identity'?parts.map(p=>latest.identity[p]).filter(Boolean).join(' '):responseTitles[latest.response];
+       message(form(kind).querySelector('[data-person-feedback]'),'На сервере сейчас: '+(preview||'нет данных')+'. Проверьте свой черновик перед сохранением.',true);
+      }
+     }else conflicting.delete(kind);
+    }
+    reviewRequired=!editable;refreshButton.hidden=false;
+    message(messageBox,editable?(dirty.length?'Данные обновлены. Ваш черновик сохранён в форме.':'Карточка обновлена.')
+      :'Карточка обновлена из доступных источников. Правка появится после полной загрузки.',!editable);
+   }catch(e){
+    if(epoch===generation)message(messageBox,e.message||'Не удалось сверить данные. Повторите запрос.',true);
+   }finally{
+    if(epoch===generation){saving=false;updateControls();if(!reviewRequired)loadContacts(current);}
+   }
+  }
   async function save(kind,reset){
-   if(saving||!current||!hooks.canEdit())return;
+   if(saving||reviewRequired||!current||!hooks.canEdit())return;
    const f=form(kind),feedback=f.querySelector('[data-person-feedback]'),id=current.id,epoch=generation;
-   const input=kind==='identity'?{identity:Object.fromEntries(parts.map(p=>[p,f.elements.namedItem(p).value]))}:{response:f.elements.namedItem('response').value};
+   const input=values(kind);
    if(!reset&&kind==='identity'&&!input.identity.lastName.trim()&&!input.identity.firstName.trim()){message(feedback,'Укажите известное имя или фамилию.',true);f.elements.namedItem('firstName').focus();return;}
    if(!reset&&kind==='response'&&!['unknown','confirmed','declined'].includes(input.response)){message(feedback,'Уточните ответ и выберите один из вариантов.',true);return;}
    if(reset&&!confirm('Вернуть '+(kind==='identity'?'имя из документов':'ответ из источника')+' для «'+current.name+'»?'))return;
-   saving=true;forms().forEach(x=>x.dataset.workBusy='1');dialog.querySelectorAll('button,input,select').forEach(x=>x.disabled=true);message(feedback,'Сохраняем…');
+   if(!reset&&conflicting.has(kind)&&!confirm('Заменить актуальное значение вашим черновиком?'))return;
+   saving=true;forms().forEach(x=>x.dataset.workBusy='1');updateControls();message(feedback,'Сохраняем…');
    try{
     const next=await hooks.save(kind+(reset?'_reset':''),input,id,contexts[kind]);
     if(epoch!==generation)return;
     const row=next.rows.find(x=>x.id===id);if(!row)throw Error('Состав изменился. Обновите список участников.');
     const other=kind==='identity'?'response':'identity',ctx={ref:next.event.ref,snapshot:next.snapshot,revision:next.revision};
     contexts[kind]=ctx;if(rowValue(row,other)===baselines[other])contexts[other]=ctx;
-    current=row;heading(row);fill(row,kind);loadContacts(row);message(feedback,kind==='identity'?'Имя сохранено.':'Ответ сохранён.');
-   }catch(e){if(epoch!==generation)return;message(feedback,e.message,true);if(e.code==='participants_bad_identity')focusError=true;}
-   finally{if(epoch!==generation)return;saving=false;forms().forEach(x=>delete x.dataset.workBusy);dialog.querySelectorAll('button,input,select').forEach(x=>x.disabled=false);const conflict=dialog.querySelector('input[name=response][value=conflict]');if(conflict)conflict.disabled=true;window.AelitaWorkForms?.refresh();if(focusError){focusError=false;form('identity').elements.namedItem('lastName').focus();}}
+    current=row;heading(row);fill(row,kind);conflicting.delete(kind);loadContacts(row);message(feedback,kind==='identity'?'Имя сохранено.':'Ответ сохранён.');
+   }catch(e){
+    if(epoch!==generation)return;
+    message(feedback,e.message,true);
+    if(e.code==='participants_changed'||e.code==='participants_review_required')requireReview('Коллега или источник обновили данные. Сверьте карточку. Ваш черновик останется в форме.');
+    if(e.code==='participants_bad_identity')focusError=true;
+   }finally{
+    if(epoch!==generation)return;
+    saving=false;forms().forEach(x=>delete x.dataset.workBusy);updateControls();
+    if(reviewRequired&&!dialog.querySelector('[data-person-refresh]').hidden)dialog.querySelector('[data-person-refresh]').focus();
+    if(focusError){focusError=false;form('identity').elements.namedItem('lastName').focus();}
+   }
   }
   function open(id,trigger){
    setup();if(dialog.open&&!close())return false;
    const row=hooks.row(id);if(!row)return false;current=row;returnFocus=trigger;
    const ctx=hooks.context();contexts={identity:ctx,response:ctx};heading(row);fill(row,'identity');fill(row,'response');
    const editable=hooks.canEdit();
+   reviewRequired=false;conflicting.clear();dialog.querySelector('[data-person-refresh]').hidden=true;updateControls();
    message(dialog.querySelector('[data-person-message]'),editable?'Изменения относятся только к списку этого события.':'Источники загружены не полностью. Просмотр доступен; для правки обновите участников.');
-   dialog.querySelectorAll('form input,form select,form button').forEach(x=>x.disabled=!editable||x.type==='radio'&&x.value==='conflict');dialog.showModal();dialog.querySelector('[data-person-close]').focus();loadContacts(row);return true;
+   dialog.showModal();dialog.querySelector('[data-person-close]').focus();loadContacts(row);return true;
   }
-  function reset(){++generation;clearContacts();current=null;contexts={};baselines={};returnFocus=null;saving=false;focusError=false;if(dialog){forms().forEach(clean);dialog.querySelectorAll('input,select').forEach(x=>x.value='');if(dialog.open)dialog.close();dialog.remove();dialog=null;}}
+  function reset(){++generation;clearContacts();current=null;contexts={};baselines={};startValues={};conflicting.clear();reviewRequired=false;returnFocus=null;saving=false;focusError=false;if(dialog){forms().forEach(clean);dialog.querySelectorAll('input,select').forEach(x=>x.value='');if(dialog.open)dialog.close();dialog.remove();dialog=null;}}
   return{open,close,reset,active:()=>!!dialog?.open};
  }
  window.AelitaParticipantPerson={create};

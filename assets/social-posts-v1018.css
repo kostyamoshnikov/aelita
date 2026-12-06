@@ -39,7 +39,7 @@
 .social-calendar-nav button:first-child,.social-calendar-nav button:last-child{min-width:44px}
 .social-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.25rem;text-align:center}
 .social-calendar-weekdays{margin-block-end:.25rem;color:var(--muted,inherit);font-size:.85rem}
-.social-calendar-grid .social-calendar-day{display:grid;justify-items:center;align-content:center;gap:.12rem;width:100%;min-width:0;min-height:50px;padding:.2rem 0;line-height:1}
+html.admin-readable body .social-calendar-grid .social-calendar-day{display:grid;justify-items:center;align-content:center;gap:.12rem;width:100%;min-width:0;min-height:50px;padding:.2rem 0;line-height:1}
 .social-calendar-day small{color:var(--gold);font-size:.73rem;font-weight:700}
 .social-calendar-grid .social-calendar-day[aria-current=date]{text-decoration:underline;text-underline-offset:.22em}
 .social-calendar-grid .social-calendar-day[aria-pressed=true]{outline:1px solid var(--gold);outline-offset:-2px;background:rgba(214,181,122,.14)}
@@ -47,3 +47,4 @@
 .social-calendar-agenda{margin-block-start:1.1rem}
 #social-calendar-status:empty,#social-calendar-action-status:empty{display:none}
 #social-form,#social-project,#social-rutube{scroll-margin-top:1rem}
+.social-calendar-nav{flex-wrap:wrap}

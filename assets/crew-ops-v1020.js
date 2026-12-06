@@ -7,7 +7,8 @@
     not_authenticated: 'Войдите в админку снова.',
     crew_store_invalid: 'Сервер не смог прочитать данные проекта.',
     crew_store_busy: 'Данные изменяются. Попробуйте ещё раз.',
-    crew_project_conflict: 'Данные проекта уже изменились. Обновите страницу проекта.',
+    crew_project_conflict: 'Данные проекта уже изменились. Обновите состав. Черновик остался в форме.',
+    crew_people_review: 'Коллега изменил состав. Сверьте актуальный список и ваш черновик.',
     crew_task_conflict: 'Задача уже изменилась. Откройте её снова.',
     crew_task_locked: 'Задачи этого проекта доступны только для просмотра.',
     invalid_assignees: 'Проверьте исполнителей и выберите участников с уникальными именами.',
@@ -23,6 +24,7 @@
   const panels = ['tasks','schedule','people'];
   let seq = 0, paneSeq = 0, dialogSeq = 0, current = null, day = null;
   let pane = 'tasks', taskPage = 1, draftDirty = false, saving = false, upload = null;
+  let peopleChecked = 0, peopleRequest = null;
   const timestamp = new Intl.DateTimeFormat('ru-RU', {dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'});
 
   function token() {
@@ -150,6 +152,7 @@
   async function listProjects(preferred = '') {
     const ticket = ++seq;
     ++paneSeq;
+    peopleChecked = 0;
     current = null; day = null;
     $('project-note').textContent = '';
     $('work').hidden = true;
@@ -193,6 +196,8 @@
       const result = await api('crew_project',{ project });
       if (ticket !== seq) return;
       current = result;
+      peopleChecked = Date.now();
+      $('people-reload').disabled = false;
       $('project-note').textContent = [result.project.dates,result.project.archived ? 'Архивный проект' : ''].filter(Boolean).join(' · ');
       $('work').hidden = false;
       $('edit-project').hidden = project === '_team';
@@ -221,7 +226,10 @@
     for (const control of document.querySelectorAll('[data-crew-pane]')) control.setAttribute('aria-pressed',String(control.dataset.crewPane === next));
     if (next === 'tasks') loadTasks();
     else if (next === 'schedule') loadDay(day?.day || '');
-    else renderPeople();
+    else {
+      renderPeople();
+      refreshPeople();
+    }
   }
 
   async function loadTasks() {
@@ -354,16 +362,44 @@
     });
   }
 
-  function renderPeople() {
-    $('people-edit').hidden=current.project.archived;
-    const items=current.participants.map(person=>{
+  function peopleItems(people) {
+    return people.map(person=>{
       const row=el('li'); row.append(el('strong',person.name));
       if (person.role) row.append(el('p',person.role,'crew-meta'));
       if (!person.assignable) row.append(el('p','Уточните имя перед назначением задачи.','crew-meta'));
       return row;
     });
-    $('people-list').replaceChildren(...items);
-    status('people-status',items.length ? 'Участников: '+items.length : 'Участников пока нет.');
+  }
+
+  function renderPeople() {
+    if(!current)return;
+    $('people-edit').hidden=current.project.archived;
+    const query=$('people-search').value.trim().toLocaleLowerCase('ru');
+    const all=current.participants;
+    const items=query?all.filter(person=>[person.name,person.role].some(value=>value?.toLocaleLowerCase('ru').includes(query))):all;
+    $('people-list').replaceChildren(...peopleItems(items));
+    status('people-status',all.length ? (query?'Найдено '+items.length+' из '+all.length:'Участников: '+all.length) : 'Участников пока нет.');
+  }
+
+  async function refreshPeople(manual = false) {
+    if (!current || pane !== 'people' || document.hidden || $('dialog').open || !manual && Date.now()-peopleChecked < 30000) return;
+    if (peopleRequest?.project === current.project.id && peopleRequest?.pane === paneSeq) return;
+    const job = {project:current.project.id, seq, pane:paneSeq};
+    peopleRequest=job;peopleChecked=Date.now();
+    $('people-reload').disabled=true;
+    const visible=()=>job.seq===seq&&job.pane===paneSeq&&pane==='people'&&current?.project.id===job.project;
+    try {
+      const next=await api('crew_project',{project:job.project});
+      if (!visible() || $('dialog').open) return;
+      const changed=next.membersRevision!==current.membersRevision||next.project.archived!==current.project.archived;
+      current={...current,participants:next.participants,membersRevision:next.membersRevision,project:next.project};
+      if (changed || manual) renderPeople();
+      if (changed) $('people-status').textContent += ' · состав обновлён';
+    } catch(err) {
+      if (visible()) status('people-status',errorText(err),true);
+    } finally {
+      if (peopleRequest===job){peopleRequest=null;$('people-reload').disabled=false;}
+    }
   }
 
   function repeatRows(initial, fields, title, max) {
@@ -377,15 +413,47 @@
     }
     initial.forEach(add);
     wrapper.append(rows,button(title,()=>{add();draftDirty=true;}));
-    return { wrapper, values:()=>[...rows.children].map(row=>Object.fromEntries(fields.map(([key])=>[key,row.querySelector('[name="'+key+'"]').value]))) };
+    return { wrapper, replace(values){rows.replaceChildren();values.forEach(add);}, values:()=>[...rows.children].map(row=>Object.fromEntries(fields.map(([key])=>[key,row.querySelector('[name="'+key+'"]').value]))) };
   }
 
   function editPeople() {
     const owner=current;
     if (!owner || owner.project.archived) return;
     const fields=repeatRows(owner.participants,[['name','Имя',{required:true,max:120}],['role','Роль в проекте',{max:100}]],'Добавить участника',500);
-    editor('people','Участники проекта',[fields.wrapper],async()=>{
-      await api('crew_members_save',{project:owner.project.id,baseRevision:owner.membersRevision,members:fields.values()});
+    fields.wrapper.classList.add('crew-people-editor');
+    const review=el('details',null,'crew-people-review');
+    review.hidden=true;
+    const latestList=el('ul',null,'crew-items');
+    let baseRevision=owner.membersRevision, latest=null;
+    const copyCurrent=button('Взять актуальный состав в форму',()=>{
+      if (saving || !latest || !window.confirm('Заменить черновик актуальным составом проекта?')) return;
+      fields.replace(latest.participants);
+      baseRevision=latest.membersRevision;
+      latest=null;review.hidden=true;draftDirty=false;
+      review.closest('form').querySelector('[role=alert]').textContent='Актуальный состав загружен в форму.';
+      fields.wrapper.querySelector('input,button')?.focus();
+    });
+    review.append(el('summary','Актуальный состав на сервере'),latestList,copyCurrent);
+    editor('people','Состав проекта',[review,fields.wrapper],async()=>{
+      if(latest && !window.confirm('Вы сверили списки? Сохранить состав из вашей формы вместо актуального?')) {
+        throw {code:'crew_people_review'};
+      }
+      try {
+        await api('crew_members_save',{project:owner.project.id,baseRevision:latest?.membersRevision||baseRevision,members:fields.values()});
+      } catch(err) {
+        if(err.code==='crew_project_conflict'){
+          latest=null;review.hidden=true;
+          const result=await api('crew_project',{project:owner.project.id}).catch(()=>null);
+          if(result&&!result.project.archived){
+            latest=result;
+            latestList.replaceChildren(...peopleItems(result.participants));
+            if(!result.participants.length)latestList.append(el('li','Состав пока пуст.'));
+            review.hidden=false;review.open=true;
+            throw {code:'crew_people_review'};
+          }
+        }
+        throw err;
+      }
       await loadProject();
     });
   }
@@ -498,6 +566,10 @@
     catch(_){status('schedule-status','Не удалось скопировать расписание.',true);}
   });
   $('people-edit').addEventListener('click',editPeople);
+  $('people-search').addEventListener('input',renderPeople);
+  $('people-reload').addEventListener('click',()=>refreshPeople(true));
+  window.addEventListener('focus',()=>refreshPeople());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshPeople();});
   $('export').addEventListener('click',exportProject);
   for (const control of document.querySelectorAll('[data-crew-pane]')) control.addEventListener('click',()=>switchPane(control.dataset.crewPane));
   $('import-file').addEventListener('change',()=>{

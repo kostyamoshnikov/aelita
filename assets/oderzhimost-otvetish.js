@@ -54,9 +54,9 @@
   function showQuestion(question) {
     root.innerHTML = `<header class="wc-question-heading"><h2 id="wc-poster-question"></h2></header>
       <form class="wc-form" aria-labelledby="wc-poster-question">
-        <label class="wc-field">Ответ <textarea name="answer" required></textarea></label>
-        <label class="wc-field">Имя или псевдоним <input type="text" name="name" maxlength="80"></label>
-        <label hidden>Сайт <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+        <label class="wc-field">Ответ <textarea class="ym-disable-keys" name="answer" required></textarea></label>
+        <label class="wc-field">Имя или псевдоним <input class="ym-disable-keys" type="text" name="name" maxlength="80"></label>
+        <label hidden>Сайт <input class="ym-disable-keys" type="text" name="website" tabindex="-1" autocomplete="off"></label>
         <label class="wc-check"><input type="checkbox" name="consent"> Разрешаю опубликовать мой ответ на сайте АЭЛИТА ПРОДАКШЕН</label>
         <p class="wc-error" role="alert" id="wc-form-error" hidden></p>
         <div class="wc-actions"><button class="wc-button wc-primary" type="submit">Ответить →</button></div>

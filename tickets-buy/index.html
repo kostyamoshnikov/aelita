@@ -15,7 +15,7 @@
   API_BASE ниже — заполнить после деплоя Gateway (см.
   _tools/Gateway/README.md), сейчас плейсхолдер.
 -->
-<link rel="stylesheet" href="/assets/fonts.css?v=249">
+<link rel="stylesheet" href="/assets/fonts.css?v=255">
 <style>
 :root{--ink:#0B0B0D;--coal:#1A1A1F;--bone:#E8E6E1;--sand:#C9B8A3;--gold:#D6B57A;color-scheme:dark}
 *{box-sizing:border-box}
@@ -302,15 +302,15 @@ body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!imp
 .paid-details{text-align:left;margin:20px 0;padding:18px;border:1px solid rgba(214,181,122,.3)}.paid-details:empty{display:none}.paid-details dl{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2fr);gap:8px;margin:14px 0}.paid-details dd{margin:0;overflow-wrap:anywhere}.paid-ticket-links{display:flex;flex-wrap:wrap;gap:8px}.paid-ticket-links a{margin:0!important}
 </style>
 <!-- pack-v715: версия для слабовидящих — общий режим сайта (у страницы свой шаблон без main.js и style.css; копии собирает _tools/DesignSystem/a11y/build_a11y_standalone.py) -->
-<link rel="stylesheet" href="/assets/a11y.css?v=249">
-<script src="/assets/a11y.js?v=249"></script>
+<link rel="stylesheet" href="/assets/a11y.css?v=255">
+<script src="/assets/a11y.js?v=255"></script>
 <meta name="robots" content="noindex, follow">
-<link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=249">
-<script src="/assets/checkout-result.js?v=249"></script>
-<link rel="stylesheet" href="/assets/cookie-consent.css?v=249">
-<script src="/assets/cookie-consent.js?v=249"></script>
-<link rel="stylesheet" href="/assets/customer-journey.css?v=249">
-<script src="/assets/customer-journey.js?v=249"></script>
+<link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=255">
+<script src="/assets/checkout-result.js?v=255"></script>
+<link rel="stylesheet" href="/assets/cookie-consent.css?v=255">
+<script src="/assets/cookie-consent.js?v=255"></script>
+<link rel="stylesheet" href="/assets/customer-journey.css?v=255">
+<script src="/assets/customer-journey.js?v=255"></script>
 </head>
 <body class="customer-journey-page">
 <!-- pack-v750 (заказчик 04.11): шапка как на остальных страницах — название, значок
@@ -350,11 +350,12 @@ body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!imp
     <!-- pack-v581 (ТЗ Н7): что будет дальше и когда — и что сделать, если не пришло. -->
     <div id="after-pay" class="after-pay">
       <div id="paid-details" class="paid-details ym-hide-content" role="region" aria-label="Ваш заказ" aria-live="polite"></div>
-      <p class="after-note">Также отправляем билеты на почту. Если письма нет через 5 минут, проверьте «Спам» или запросите повторную отправку.</p>
+      <p class="after-note">Билет можно открыть здесь или в разделе «Мои билеты». Если нужно письмо, проверьте «Спам» или запросите ещё одну отправку.</p>
       <button type="button" class="retry-btn" id="resend-btn" onclick="resendTickets()">Прислать билеты ещё раз</button>
       <a class="retry-btn" href="/account/dashboard/">Мои билеты в кабинете</a>
       <p id="resend-msg" class="after-msg" role="status" aria-live="polite"></p>
     </div>
+    <p id="seat-help" hidden><a class="retry-btn" href="/contacts/">Связаться с нами по заказу</a></p>
   </div>
 
   <!-- pack-v441: ворота кабинета переехали со входа на страницу к шагу
@@ -377,10 +378,10 @@ body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!imp
 
 
   <div id="error-block" style="display:none" class="error-box">
-    <p id="error-text">Не получилось загрузить показ.</p>
+    <p id="error-text" role="status">Не получилось загрузить показ.</p>
     <a class="retry-btn err-cabinet" id="err-online">Купить онлайн-билет</a>
-    <button class="retry-btn" onclick="init()">Попробовать снова</button>
-    <a class="retry-btn" style="text-decoration:none;display:inline-block" href="mailto:aelita.production@yandex.ru">Написать нам</a>
+    <button type="button" class="retry-btn" id="err-retry" onclick="init()">Попробовать снова</button>
+    <a class="retry-btn" style="text-decoration:none;display:inline-block" href="/contacts/">Связаться с нами</a>
     <a class="retry-btn err-cabinet" id="err-cabinet" href="/account/dashboard/">Мои билеты в кабинете</a>
   </div>
 
@@ -561,7 +562,7 @@ function initMetrika(){
 }
 initMetrika();
 </script>
-<script src="/assets/analytics-events.js?v=249"></script>
+<script src="/assets/analytics-events.js?v=255"></script>
 <!-- payments.js подключён здесь НЕ ради AELITA_pay (эта страница ходит
      в _tools/Tickets/, не в _tools/Payments/, у неё свой submitOrder()
      ниже) — а ради общих helper'ов валидации (pack-v235):
@@ -570,27 +571,16 @@ initMetrika();
      код проверки email/телефона на всех страницах с оплатой, не
      дублировать регулярки по каждому файлу отдельно. -->
 <link rel="stylesheet" href="/assets/attendance-v740.css">
-<script src="/assets/attendance-v740.js?v=249"></script>
+<script src="/assets/attendance-v740.js?v=255"></script>
 <script src="/assets/oderzhimost-campaign.js"></script>
-<script src="/assets/customer-drafts-v830.js?v=249"></script>
-<script src="/assets/payments.js?v=249"></script>
+<script src="/assets/customer-drafts-v830.js?v=255"></script>
+<script src="/assets/payments.js?v=255"></script>
 <script>
 // ⚠️ Заполнить после деплоя Gateway (см. _tools/Gateway/README.md) —
 // финальное значение https://api.aelita-production.ru/tickets
 const API_BASE = 'https://api.aelita-production.ru/tickets';
 
-// pack-v334. Единый текст для случая «ответа не пришло вовсе».
-// ⚠️ Показывать его можно ТОЛЬКО там, где fetch бросил исключение:
-// это значит, что до сервера не дошло. Если сервер ответил — пусть
-// даже ошибкой — причина другая, и про VPN писать нельзя, иначе
-// человек будет выключать VPN там, где дело не в нём.
-// Почему VPN назван прямо: страница лежит на GitHub Pages (глобальный
-// CDN) и открывается через любой VPN, а оплата идёт в Yandex Cloud,
-// куда с зарубежного узла запрос часто не доходит. Снаружи это
-// выглядит как «сайт открылся, а кнопка не работает». Прежний текст
-// «проверьте интернет» уводил в сторону: интернет у человека
-// работает, он это видит — и делал вывод, что сломан сайт.
-const NET_FAIL_MSG = 'Не получилось связаться с сервером оплаты. Если у вас включён VPN, попробуйте без него. Если не поможет — напишите нам, разберёмся: aelita.production@yandex.ru';
+const NET_FAIL_MSG = 'Не получилось связаться с билетным сервисом. Попробуйте ещё раз через несколько секунд или свяжитесь с нами.';
 
 // ── pack-v576 (ТЗ Н5, Н1): ограничение времени запросов и замеры ──
 // Раньше у запросов страницы не было предела: зависший ответ сервера
@@ -602,7 +592,7 @@ const REQ_TIMEOUT_DEFAULT_MS = 10000;
 // Тексты для «сервер не дождался».
 const SLOW_LOAD_MSG = 'Сервер отвечает дольше обычного. Попробуйте ещё раз через несколько секунд — если не поможет, напишите нам: aelita.production@yandex.ru';
 const SLOW_SEAT_MSG = 'Сервер отвечает дольше обычного — место пока не за вами. Нажмите на него ещё раз через несколько секунд.';
-const SLOW_ORDER_MSG = 'Мы не дождались ответа сервера. Деньги не списаны — оплата ещё не начиналась. Подождите минуту и нажмите «Оплатить» ещё раз; если увидите «места заняты» — возможно, это ваш же незавершённый заказ: он освободит места через 10 минут, или напишите нам — поможем: aelita.production@yandex.ru';
+const ORDER_UNCONFIRMED_MSG = 'Мы не получили подтверждение заказа. Если вы уже переходили к оплате, сначала проверьте «Мои билеты» или свяжитесь с нами. Если видите списание, пока не оплачивайте повторно.';
 const SLOW_CHECK_MSG = 'Сервер отвечает дольше обычного — попробуйте ещё раз через несколько секунд.';
 // ⚠️ ВЫКЛЮЧАТЕЛЬ замеров (ТЗ Н1): пока false, замеры только копятся в
 // памяти страницы и никуда не уходят. Включить — после выкладки функции
@@ -1295,9 +1285,20 @@ function showError(text){
   if(typeof helpAlert === 'function') helpAlert();
   document.getElementById('err-cabinet').style.display = 'none';
   document.getElementById('err-online').style.display = 'none';
-  document.querySelector('#error-block button').hidden = false;
+  const retry = document.getElementById('err-retry');
+  retry.hidden = false;
+  retry.textContent = 'Попробовать снова';
   document.getElementById('form-block').style.display = 'none';
   document.querySelector('.bar').style.display = 'none';
+}
+
+function showPaymentUnconfirmed(stored){
+  showError('Откройте «Мои билеты» с той же почтой, что указали при покупке. Если заказа ещё нет, напишите нам номер заказа или название события и примерное время оплаты. Дождитесь подтверждения, прежде чем оплачивать снова.' + holdUntilText(stored));
+  document.getElementById('title').textContent = 'Статус оплаты уточняется';
+  document.getElementById('err-cabinet').style.display = 'inline-block';
+  const retry = document.getElementById('err-retry');
+  retry.hidden = !stored;
+  retry.textContent = 'Проверить статус оплаты';
 }
 
 // pack-v581 (ТЗ Н7): после оплаты — что будет дальше и когда.
@@ -1326,7 +1327,7 @@ async function resendTickets(){
   }catch(e){ res = null; }
   if(!checkoutActive(token))return;
   if(res && res.ok){
-    msg.textContent = 'Отправили ещё раз на почту, указанную в заказе. Если и это письмо не придёт за 5 минут — напишите нам, пришлём вручную.';
+    msg.textContent = 'Запрос на повторную отправку принят. Билеты также можно открыть в кабинете.';
     // Повторно — не раньше чем через минуту: почтовый ящик не любит пачки одинаковых писем.
     setTimeout(function(){ btn.disabled = false; }, 60000);
     return;
@@ -1342,16 +1343,21 @@ function holdUntilText(stored){
   if(!(t > Date.now())) return '';
   return ' Место за вами до ' + wlTime(stored.holdUntil) + ' по Москве.';
 }
-// После окончательного ответа о платеже (отменён / не проверить) кнопка
-// «Попробовать снова» должна открыть схему зала, а не снова опрашивать
-// оплату: init() смотрит на aelita_paid в адресе.
+// Новый заказ можно начать после подтверждённой отмены оплаты.
 function leavePaidMode(){
   document.body.classList.remove('checkout-complete');
   params.delete('aelita_paid');
   try{ history.replaceState(null, '', location.pathname + '?' + params.toString()); }catch(e){}
 }
 
+function showSeatHelp(zeroAmount){
+  const message = zeroAmount ? 'Заказ оформлен. Нужно уточнить выбранное место.' : 'Оплата подтверждена. Нужно уточнить выбранное место.';
+  showSuccess(message + ' Напишите нам номер заказа, и мы поможем.', 'Уточняем ваше место');
+  document.getElementById('seat-help').hidden = false;
+}
+
 function showSuccess(text, title){
+  document.getElementById('seat-help').hidden = true;
   document.body.classList.add('checkout-complete');
   document.getElementById('success-title').textContent = title || 'Спасибо! Оплата прошла';
   if(window.AelitaCheckoutResult) window.AelitaCheckoutResult.reset();
@@ -1426,13 +1432,6 @@ async function init(){
     }
   }catch(e){
     if(e && e.aelitaTimeout){ showError(SLOW_LOAD_MSG); return; }
-    // pack-v334: сюда попадаем ТОЛЬКО когда ответа не было вовсе —
-    // fetch бросает исключение на сетевом сбое, а не на ошибке от
-    // сервера (та уходит в !res.ok ниже). Именно так и выглядит
-    // включённый VPN: страница уже загрузилась (GitHub Pages,
-    // глобальный CDN), а до API в Yandex Cloud запрос не доходит.
-    // Прежний текст «проверьте интернет» уводил в сторону: интернет у
-    // человека работает, он это видит, и делал вывод, что сломан сайт.
     showError(NET_FAIL_MSG);
     return;
   }
@@ -2561,11 +2560,7 @@ async function submitOrder(){
       customerDrafts.remove(orderKey);
       ecomPurchase(out.order_id, 0, ecomQty(), (data && data.title) || '');
       if(out.seat_conflict){
-        // Редкая гонка — см. finalize-order.js: билет не выдан
-        // автоматически, но покупателю уже отдельно ушло письмо с
-        // объяснением. Тот же текст, что показывает pollOrderStatus()
-        // для платного пути в том же случае.
-        showSuccess('Спасибо! Оплата не потребовалась — скидка покрыла всю сумму. При оформлении произошла редкая техническая накладка с местом, мы уже знаем и свяжемся с вами в ближайшее время.', 'Заказ оформлен');
+        showSeatHelp(true);
       } else {
         showSuccess('Спасибо! Оплата не потребовалась — скидка покрыла всю сумму. Откройте билеты ниже или в кабинете.', 'Заказ оформлен');
         showAfterPay(out.order_id);
@@ -2694,12 +2689,8 @@ async function submitOrder(){
     }
     document.getElementById('buy-btn').disabled = false;
   }catch(e){
-    // Сетевой сбой в момент оформления заказа — тот же признак VPN,
-    // что и при загрузке (см. NET_FAIL_MSG). Здесь он больнее всего:
-    // человек уже выбрал места и заполнил форму.
-    // pack-v576 (ТЗ Н5): не дождались ответа — честно: деньги не списаны,
-    // повторять сразу не надо (повтор может упереться в собственный заказ).
-    msgEl.textContent = (e && e.aelitaTimeout) ? SLOW_ORDER_MSG : NET_FAIL_MSG;
+    msgEl.textContent = ORDER_UNCONFIRMED_MSG;
+    helpAlert();
     document.getElementById('buy-btn').disabled = false;
   }
 }
@@ -2717,14 +2708,7 @@ async function pollOrderStatus(){
   const stored = token && checkoutActive() ? customerDrafts.read(orderKey, checkoutOwner, DRAFT_TTL) : null;
   try{ sessionStorage.removeItem('aelita-order-' + performanceId); }catch(e){}
   if(!stored || !stored.orderId || !stored.paymentId){
-    // Пришли на страницу возврата без сохранённых id — например, другая
-    // вкладка/устройство, или sessionStorage не пережил переход. Честно
-    // говорим, что не можем проверить сами, вместо того чтобы соврать
-    // про успех или молчать.
-    leavePaidMode();
-    showError('Не удалось автоматически проверить статус оплаты. Если деньги списались, билеты придут на почту в течение 5 минут, а заказ появится в кабинете в разделе «Мои билеты» — оттуда билеты можно прислать ещё раз. Не появился — напишите нам.');
-    document.getElementById('err-cabinet').style.display = 'inline-block';
-    document.querySelector('#error-block button').hidden = true;
+    showPaymentUnconfirmed(null);
     return;
   }
 
@@ -2752,13 +2736,13 @@ async function pollOrderStatus(){
       customerDrafts.remove(orderKey);
       try{ if(window.AELITA_track) window.AELITA_track('ticket_purchase', { performance: performanceId, seat_conflict: 1 }); }catch(e){}
       ecomPurchase(stored.orderId, stored.amount, stored.qty, stored.title);
-      showSuccess('Оплата прошла, но выбранное место в тот же момент оказалось занято — редкая техническая накладка. Деньги не потеряны: письмо с подробностями уже на почте, в ближайшее время мы свяжемся с вами и предложим другое место, а если оно не подойдёт — вернём деньги полностью.');
+      showSeatHelp(false);
       return;
     }
     if(out && out.status === 'canceled'){
       customerDrafts.remove(orderKey);
       leavePaidMode();
-      showError('Оплата не прошла: банк отклонил платёж или оплату отменили. Деньги не списаны — если банк временно их заблокировал, он снимет блокировку сам. Места снова свободны: нажмите «Попробовать снова», выберите места и, если банк отказал, попробуйте другую карту.');
+      showError('Платёж отменён. Если в приложении банка ещё видна операция, проверьте её статус перед повтором. Для нового заказа выберите «Попробовать снова».');
       return;
     }
     // 'processing' / 'pending' / сетевая ошибка / неожиданный ответ —
@@ -2769,8 +2753,7 @@ async function pollOrderStatus(){
   if(!checkoutActive())return;
   // Не дождались определённого статуса за отведённое время — не врём
   // ни про успех, ни про провал, честно объясняем и даём контакт.
-  showError('Оплата обрабатывается дольше обычного. Если деньги списались, они не потеряются: как только банк подтвердит платёж, билеты придут на почту — обычно в течение 5 минут.' + holdUntilText(stored) + ' Нажмите «Попробовать снова», чтобы проверить ещё раз; заказ также появится в кабинете в разделе «Мои билеты».');
-  document.getElementById('err-cabinet').style.display = 'inline-block';
+  showPaymentUnconfirmed(stored);
 }
 
 init();
@@ -2798,8 +2781,8 @@ init();
 function acceptCookies() { if (window.AelitaCookies) window.AelitaCookies.accept(); }
 window.addEventListener('aelita:cookie-choice', function(){ initMetrika(); });
 </script>
-<script src="/assets/phone-prefix.js?v=249"></script>
-<script src="/assets/outage.js?v=249" defer></script>
+<script src="/assets/phone-prefix.js?v=255"></script>
+<script src="/assets/outage.js?v=255" defer></script>
 <script>
 (function(){var dock=document.getElementById('help-dock'),bar=document.querySelector('.bar');if(!dock)return;var anchor=dock.parentNode,next=dock.nextSibling;
 function layout(){dock.classList.toggle('compact',window.scrollY>60);if(bar){document.documentElement.style.setProperty('--checkout-bar-height',bar.getBoundingClientRect().height+'px');var fit=window.innerWidth>=1050&&bar.clientWidth>700;dock.classList.toggle('in-paybar',fit);if(fit&&dock.parentNode!==bar)bar.insertBefore(dock,bar.firstChild);else if(!fit&&dock.parentNode!==anchor)anchor.insertBefore(dock,next);}}window.addEventListener('scroll',layout,{passive:true});window.addEventListener('resize',layout);if(bar&&window.ResizeObserver)new ResizeObserver(layout).observe(bar);layout();

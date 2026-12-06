@@ -12,6 +12,9 @@
   const fieldIds = { project: 'project', label: 'label', localTime: 'date', mode: 'mode', textTg: 'telegram',
     textVk: 'vk', textIg: 'instagram', photoUrl: 'photo', linkText: 'link-text', linkUrl: 'link-url' };
   const messages = {
+    social_scope_only: 'Это действие выполняет администратор проекта.',
+    social_project_forbidden: 'Запись или проект вне вашего доступа. Откройте назначенный проект.',
+    social_preparation_only: 'Сохраните публикацию с подтверждением администратора.',
     social_owner_required: 'Подключать соцсети может владелец админки.',
     social_links_unavailable: 'Хранилище подключений пока недоступно.',
     bad_social_destination: 'Проверьте имя канала или числовой ID.',
@@ -50,6 +53,9 @@
   const monthName = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const dayName = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'full', timeZone: 'UTC' });
   const queueViews = { queue: 'В очереди', review: 'Требуют сверки', history: 'История', all: 'Все публикации' };
+  const workspaceKey = 'aelita.smm.workspace.v1';
+  const workspaceAge = 7 * 86400000;
+  let preparationOnly = false, workspaceLoaded = false, savedDraft = false;
   let draftId = '', review = null, projects = [], listRequest = 0, queuePage = 1;
   let calendarDate = moscowDay.format(), calendarRequest = 0, calendarPosts = null;
   let senderStatusRequest = 0, senderStatusTimer = 0;
@@ -119,6 +125,75 @@
       ...(Object.keys(sources).length ? { sources } : {}) };
   }
 
+  function workspaceScope() {
+    const session = window.AelitaStaffSession?.read();
+    const project = $('project').value;
+    if (!preparationOnly || !project || session?.adminToken !== activeToken ||
+        typeof session?.user?.id !== 'string') return null;
+    return {owner:session.user.id, project};
+  }
+
+  function clearWorkspace() {
+    try { window.sessionStorage.removeItem(workspaceKey); } catch (_) { /* Storage may be unavailable. */ }
+  }
+
+  function showLocalState(manualText = $('manual-text').value) {
+    $('local-draft-note').hidden = !preparationOnly || !dirty;
+    $('local-manual-note').hidden = !preparationOnly || !manualText;
+    $('discard-local').hidden = !preparationOnly || !dirty || !!editing;
+    const message = savedDraft ? 'Черновик сохранён в этой вкладке. Его можно открыть после обновления страницы.'
+      : 'Черновик сейчас доступен только в открытой форме.';
+    $('local-draft-note').textContent = message;
+    $('local-manual-note').textContent = message;
+  }
+
+  function persistWorkspace() {
+    const scope = workspaceScope();
+    if (!scope) return;
+    const manualText = $('manual-text').value;
+    try {
+      window.sessionStorage.setItem(workspaceKey, JSON.stringify({version:1, ...scope, savedAt:Date.now(),
+        date:calendarDate, platform:$('calendar-platform').value, post:dirty ? snapshot() : null, manualText}));
+      savedDraft = true;
+    } catch (_) { savedDraft = false; }
+    showLocalState(manualText);
+  }
+
+  function restoreWorkspace() {
+    const scope = workspaceScope();
+    if (!scope) return;
+    let record;
+    try { record = JSON.parse(window.sessionStorage.getItem(workspaceKey)); } catch (_) { return; }
+    if (!record) return;
+    const age = Date.now() - record.savedAt;
+    if (record.version !== 1 || record.owner !== scope.owner || record.project !== scope.project ||
+        !Number.isFinite(age) || age < 0 || age > workspaceAge) {
+      clearWorkspace();
+      return;
+    }
+    if (/^\d{4}-\d{2}-\d{2}$/.test(record.date) && Number.isFinite(Date.parse(record.date))) calendarDate = record.date;
+    if (channels.some(channel => channel.id === record.platform)) $('calendar-platform').value = record.platform;
+    if (typeof record.manualText === 'string') $('manual-text').value = record.manualText;
+    const post = record.post;
+    if (post?.project === scope.project && /^web-[0-9a-f-]{36}$/i.test(post.id)) {
+      draftId = post.id;
+      for (const [key,id] of Object.entries(fieldIds)) {
+        if (!['project','mode'].includes(key) && typeof post[key] === 'string') $(id).value = post[key];
+      }
+      if (typeof post.revision === 'string' && /^[A-Za-z0-9_-]{43}$/.test(post.revision)) {
+        editing = {revision:post.revision};
+        $('form-title').textContent = 'Редактирование публикации';
+        $('edit-close').hidden = false;
+        $('project').disabled = true;
+      }
+      campaignSources = post.sources && typeof post.sources === 'object' ? {...post.sources} : {};
+      showSourceBindings();
+      dirty = true;
+    }
+    savedDraft = true;
+    showLocalState();
+  }
+
   function showSourceBindings() {
     const bar = $('campaign-sources');
     const linked = channels.filter(channel=>campaignSources[channel.id]);
@@ -128,6 +203,7 @@
       dirty = true;
       closeReview();
       showSourceBindings();
+      persistWorkspace();
     })));
     if (linked.length) bar.prepend(node('p','Проверка события по каталогу включена для выбранных площадок.','ed-note'));
   }
@@ -151,7 +227,7 @@
     if (post.photoUrl) rows.push(node('p', 'Фото · ' + post.photoUrl));
     if (post.linkUrl) rows.push(node('p', 'Ссылка Telegram · «' + post.linkText + '» → ' + post.linkUrl));
     $('review-body').replaceChildren(...rows);
-    $('schedule').textContent = editing ? 'Сохранить изменения' : 'Запланировать публикацию';
+    $('schedule').textContent = editing ? 'Сохранить изменения' : preparationOnly ? 'Передать на подтверждение' : 'Запланировать публикацию';
     $('review').hidden = false;
     $('review').focus();
   }
@@ -159,6 +235,7 @@
   function resetDraft() {
     const project = $('project').value;
     $('form').reset();
+    if (preparationOnly) $('mode').value = 'manual';
     $('project').value = project;
     $('project').disabled = busy;
     $('form-title').textContent = 'Новая публикация';
@@ -171,6 +248,7 @@
     aiDraftId = '';
     closeReview();
     $('ai-result').replaceChildren();
+    showLocalState();
   }
 
   function fillPost(post, copy = false) {
@@ -186,7 +264,7 @@
       $('date').value = new Date(Date.parse(post.scheduledAt) + 3 * 3600_000).toISOString().slice(0, 16);
     }
     $('label').value = post.label;
-    $('mode').value = post.mode;
+    $('mode').value = preparationOnly ? 'manual' : post.mode;
     for (const channel of channels) $(channel.id).value = p[channel.id]?.text || '';
     $('photo').value = (p.telegram || p.vk || p.instagram)?.photoUrl || '';
     $('link-text').value = p.telegram?.linkText || '';
@@ -194,6 +272,7 @@
     campaignSources = { ...(post.sources || {}) };
     showSourceBindings();
     dirty = copy;
+    persistWorkspace();
     status('form-status', copy ? 'Тексты скопированы в новый черновик. Выберите для него дату.' : 'После правок откройте новый предпросмотр.');
     $('label').focus();
   }
@@ -241,6 +320,7 @@
         slot.reason === 'destination_changed' ? 'Адрес проекта изменился. Сверьте настройки AELITA CREW.' :
         slot.reason === 'invalid_media' ? 'Площадке требуется фото.' : 'Проверьте площадку перед выбором действия.';
       item.append(node('p', note, 'ed-note'));
+      if (preparationOnly) return item;
       const actions = node('div', null, 'ed-actions');
       if (slot.reason === 'connection_changed') {
         actions.append(queueButton('Отменить отправку сюда', button => queueChange(button,
@@ -269,7 +349,7 @@
     const remaining = channels.filter(ch => post.platforms?.[ch.id] && !post.publishedAt?.[ch.id]);
     const needsReview = Object.values(post.delivery?.channels || {}).some(slot => slot.state === 'review');
     const state = post.status === 'imported' ? 'Из прежней очереди' : post.status === 'skipped' ? 'Отменён' :
-      post.status === 'published' ? 'Опубликован' : needsReview ? 'Нужна сверка' : post.awaitingApproval ? 'Ждёт подтверждения' :
+      post.status === 'published' ? 'Опубликован' : needsReview ? 'Нужна сверка' : post.awaitingApproval ? 'Ждёт подтверждения' : post.approvedAt && post.status === 'pending' ? 'Подтверждена' :
       remaining.length < channels.filter(ch => post.platforms?.[ch.id]).length ? 'Опубликован частично' : 'В очереди';
     li.append(node('h3', post.label || 'Публикация без названия'),
       node('p', [date(post.scheduledAt), mode(post.mode), state].join(' · ')));
@@ -297,8 +377,9 @@
       });
       actions.append(cancel);
     }
-    if (post.awaitingApproval) actions.append(queueButton('Подтвердить отправку', button => {
-      if (!window.confirm('Подтвердить отправку «' + (post.label || 'Публикация без названия') + '»?')) return;
+    if (post.awaitingApproval && !preparationOnly) actions.append(queueButton('Подтвердить отправку', button => {
+      const later = Date.parse(post.scheduledAt) > Date.now() ? ' Отправка начнётся не раньше ' + date(post.scheduledAt) + '.' : '';
+      if (!window.confirm('Подтвердить отправку «' + (post.label || 'Публикация без названия') + '»?' + later)) return;
       queueChange(button, { action:'social_approve', id:post.id, revision:post.revision }, 'Публикация подтверждена. Запись ждёт отправки в очереди.');
     }));
     if (texts.length) actions.append(queueButton('Скопировать в черновик', () => fillPost(post, true)));
@@ -363,12 +444,13 @@
       button.setAttribute('aria-label', readableDate + (calendarPosts ? ', публикаций: ' + count : ''));
       button.setAttribute('aria-pressed', String(day === calendarDate));
       if (day === today) button.setAttribute('aria-current', 'date');
-      button.addEventListener('click', () => { calendarDate = day; renderCalendar(true); });
+      button.addEventListener('click', () => { calendarDate = day; renderCalendar(true); persistWorkspace(); });
       if (day === calendarDate) selectedButton = button;
       days.append(button);
     }
     $('calendar-days').replaceChildren(days);
     if (restoreFocus) selectedButton?.focus();
+    $('calendar-draft').hidden = !$('project').value || calendarDate < moscowDay.format();
     const selected = byDay.get(calendarDate) || [];
     selected.sort((a, b) => Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt));
     $('calendar-posts').replaceChildren(...selected.map(postRow));
@@ -379,11 +461,13 @@
     const first = new Date(calendarDate.slice(0, 7) + '-01T00:00:00Z');
     first.setUTCMonth(first.getUTCMonth() + offset);
     calendarDate = first.toISOString().slice(0, 10);
-    renderCalendar();
+    persistWorkspace();
+    loadCalendar();
   }
 
   async function loadCalendar() {
     const project = $('project').value;
+    const month = calendarDate.slice(0, 7);
     const job = ++calendarRequest;
     calendarPosts = null;
     $('calendar-refresh').disabled = !project;
@@ -395,19 +479,33 @@
     renderCalendar();
     status('calendar-status', 'Загружаем публикации проекта…');
     try {
-      const readPage = page => api({ action: 'social_list', project, view: 'all', page });
+      const readPage = page => api({ action: 'social_list', project, view: 'all', page, month });
       const first = await readPage(1);
       if (job !== calendarRequest) return;
+      const pages = first.pages || 1;
+      if (first.month !== month && pages > 20) {
+        return status('calendar-status', 'Для этого архива нужно обновить сервер календаря. Записи доступны в списке публикаций.', true);
+      }
       const posts = new Map(first.posts.map(post => [post.id, post]));
-      const totalPages = first.pages || 1;
-      for (let page = 2; page <= totalPages; page += 4) {
-        const pages = await Promise.all(Array.from({ length: Math.min(4, totalPages - page + 1) }, (_, index) => readPage(page + index)));
+      for (let page = 2; page <= pages; page += 4) {
+        const pageCount = Math.min(4, pages - page + 1);
+        const results = await Promise.all(Array.from({ length: pageCount }, (_, index) => readPage(page + index)));
         if (job !== calendarRequest) return;
-        for (const result of pages) for (const post of result.posts) posts.set(post.id, post);
+        for (const result of results) {
+          if (result.month !== first.month || result.total !== first.total || result.pages !== first.pages) {
+            return status('calendar-status', 'Очередь изменилась. Нажмите «Обновить».', true);
+          }
+          for (const post of result.posts) posts.set(post.id, post);
+        }
+      }
+      if (Number.isSafeInteger(first.total) && posts.size !== first.total) {
+        return status('calendar-status', 'Очередь изменилась. Нажмите «Обновить».', true);
       }
       calendarPosts = Array.from(posts.values());
       renderCalendar();
-    } catch (error) { if (job === calendarRequest) status('calendar-status', errorMessage(error), true); }
+    } catch (error) {
+      if (job === calendarRequest) status('calendar-status', errorMessage(error), true);
+    }
   }
 
   async function loadWorkerStatus() {
@@ -563,7 +661,7 @@
   }
 
   function registerWorkGuard() {
-    window.AelitaWorkForms?.register('social-posts', { dirty: () => dirty, busy: () => busy, visible: () => !$('app').hidden });
+    window.AelitaWorkForms?.register('social-posts', { dirty: () => dirty && !savedDraft, busy: () => busy, visible: () => !$('app').hidden });
   }
 
   function initAi() {
@@ -650,6 +748,7 @@
     dirty = true;
     closeReview();
     if ($('form-status').classList.contains('ed-error')) status('form-status', '');
+    persistWorkspace();
   });
   function showFirstPage() {
     queuePage = 1;
@@ -668,11 +767,53 @@
     showFirstPage();
     loadWorkerStatus();
   });
+  $('staff-signout').addEventListener('click', async () => {
+    if (!preparationOnly) return;
+    if (dirty && !window.confirm('Выйти без сохранения текста?')) return;
+    const session = window.AelitaStaffSession?.read();
+    if (!session?.crmToken) return status('status', 'Сеанс уже закрыт. Обновите страницу.');
+    const button = $('staff-signout');
+    button.disabled = true;
+    try {
+      const result = await fetch('https://api.aelita-production.ru/crm', {
+        method:'POST', cache:'no-store', signal:AbortSignal.timeout(15_000),
+        headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.crmToken},
+        body:JSON.stringify({action:'logout_current',request_id:crypto.randomUUID()})
+      });
+      if (!result.ok && result.status !== 401) throw Error('logout_failed');
+      if (window.AelitaStaffSession.read()?.crmToken !== session.crmToken) return;
+      clearWorkspace();
+      window.AelitaStaffSession.clear();
+      location.replace('/admin/crm/');
+    } catch (_) {
+      status('status', 'Не удалось завершить сеанс. Повторите выход.', true);
+    } finally { button.disabled = false; }
+  });
   $('calendar-prev').addEventListener('click', () => shiftCalendarMonth(-1));
   $('calendar-next').addEventListener('click', () => shiftCalendarMonth(1));
-  $('calendar-today').addEventListener('click', () => { calendarDate = moscowDay.format(); renderCalendar(); });
-  $('calendar-platform').addEventListener('change', () => renderCalendar());
+  $('calendar-today').addEventListener('click', () => {
+    const today = moscowDay.format();
+    const monthChanged = calendarDate.slice(0, 7) !== today.slice(0, 7);
+    calendarDate = today;
+    persistWorkspace();
+    if (monthChanged) loadCalendar();
+    else renderCalendar();
+  });
+  $('calendar-platform').addEventListener('change', () => { renderCalendar(); persistWorkspace(); });
   $('calendar-refresh').addEventListener('click', loadCalendar);
+  $('calendar-draft').addEventListener('click', () => {
+    if (busy || editing) return actionError('form-status', 'Закройте редактирование, чтобы создать отдельную публикацию.');
+    if (preparationOnly && dirty && $('date').value && $('date').value.slice(0,10) !== calendarDate) {
+      return actionError('form-status', 'Уже открыт черновик на другой день. Измените дату в форме или очистите черновик.');
+    }
+    const preset = calendarDate + 'T19:00';
+    const next = new Date(Date.now() + 4 * 3600_000).toISOString().slice(0, 16);
+    $('date').value = preset >= next ? preset : next;
+    dirty = true;
+    closeReview();
+    persistWorkspace();
+    $('label').focus();
+  });
   $('connect-form').addEventListener('submit', event => { event.preventDefault(); changeConnection('save'); });
   $('connect-check').addEventListener('click', () => changeConnection('check'));
   $('connect-disconnect').addEventListener('click', () => changeConnection('disconnect'));
@@ -684,7 +825,14 @@
   $('connections').addEventListener('toggle', () => {
     if (!$('connections').open) $('connect-token').value = '';
   });
-  $('manual-text').addEventListener('input', () => status('manual-status', ''));
+  $('manual-text').addEventListener('input', () => { status('manual-status', ''); persistWorkspace(); });
+  $('discard-local').addEventListener('click', () => {
+    if (busy || !preparationOnly || !window.confirm('Очистить текущий черновик публикации?')) return;
+    resetDraft();
+    persistWorkspace();
+    status('form-status', 'Черновик очищен.');
+    $('label').focus();
+  });
   $('manual-copy').addEventListener('click', async () => {
     const field = $('manual-text');
     if (!field.value.trim()) {
@@ -711,6 +859,7 @@
   $('edit-close').addEventListener('click', () => {
     if (dirty && !window.confirm('Закрыть редактирование без сохранения?')) return;
     resetDraft();
+    persistWorkspace();
     status('form-status', '');
     $('label').focus();
   });
@@ -740,8 +889,9 @@
       await api({ action: 'social_schedule', ...review });
       resetDraft();
       calendarDate = scheduledDay;
+      persistWorkspace();
       if (!wasEditing) { $('queue-view').value = 'queue'; queuePage = 1; }
-      status('form-status', wasEditing ? 'Изменения публикации сохранены.' : 'Публикация добавлена в очередь.');
+      status('form-status', wasEditing ? 'Изменения публикации сохранены.' : preparationOnly ? 'Публикация добавлена на согласование.' : 'Публикация добавлена в очередь.');
       $('form-status').focus();
       loadCalendar();
       loadQueue();
@@ -758,10 +908,26 @@
     try {
       const data = await api({ action: 'social_projects' });
       projects = data.projects;
+      preparationOnly = data.preparationOnly === true;
+      $('preparation-note').hidden = !preparationOnly;
+      $('staff-signout').hidden = !preparationOnly;
+      $('admin-back').hidden = preparationOnly;
+      $('project-settings').hidden = preparationOnly;
+      $('connections').hidden = preparationOnly;
+      $('ai-panel').hidden = preparationOnly;
+      $('mode').disabled = preparationOnly;
+      if (preparationOnly) $('mode').value = 'manual';
+      if (!workspaceLoaded && !preparationOnly) {
+        loadConnections();
+        initAi();
+      }
+      const initial = !workspaceLoaded;
+      workspaceLoaded = true;
       status('status', '');
       $('project').replaceChildren(...projects.map(project => new Option(project.name, project.id)));
       const requested = preferredProject || new URLSearchParams(location.search).get('project');
       if (requested && projects.some(project => project.id === requested)) $('project').value = requested;
+      if (initial) restoreWorkspace();
       showProject();
       loadWorkerStatus();
       $('preview').disabled = !projects.length;
@@ -776,6 +942,4 @@
   }
 
   loadProjects();
-  loadConnections();
-  initAi();
 })();

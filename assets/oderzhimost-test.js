@@ -109,7 +109,7 @@
         <button class="wc-button" id="wc-share">Поделиться</button>
         <button class="wc-button" id="wc-restart">Пройти ещё раз</button>
       </div>
-      <label class="wc-field" id="wc-copy-fallback" hidden>Текст результата и ссылка<input type="text" readonly></label>
+      <label class="wc-field" id="wc-copy-fallback" hidden>Текст результата и ссылка<input class="ym-disable-keys" type="text" readonly></label>
       <p role="status" id="wc-message"></p>`;
     const message = root.querySelector('#wc-message');
     let png = null;

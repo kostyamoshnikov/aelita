@@ -7,13 +7,76 @@
   ];
   var selected = null;
 
+  function syncBirthday(profile) {
+    var date = $('pf-birthday');
+    date.value = profile.birthday || '';
+    date.readOnly = Boolean(date.value);
+    $('pf-birthday-lock-note').hidden = !date.readOnly;
+    $('pf-birthday-first-note').hidden = date.readOnly;
+    $('pf-birthday-offers').checked = profile.birthdayOffers === true;
+  }
+
+  function mountSupport(en) {
+    var create = $('pf-birthday-support'), check = $('pf-birthday-check'), result = $('pf-birthday-result');
+    var url = new URL(window.location.href);
+    var reference = url.searchParams.get('support') || '';
+    var requestId;
+    var pendingKey = 'aelita_birthday_support_request';
+
+    function render(data, created) {
+      if (!data.request) return;
+      reference = data.request.reference;
+      url.searchParams.set('support', reference);
+      window.history.replaceState(window.history.state, '', url);
+      var processed = data.request.status === 'processed';
+      result.textContent = (en
+        ? (processed ? 'Processed' : 'Request received') + '. Reference: '
+        : (processed ? 'Обработано' : 'Обращение принято') + '. Номер: ') + reference;
+      if (created) {
+        result.textContent += data.request.emailStatus === 'accepted'
+          ? (en ? '. Reply to the confirmation email to add details.' : '. Чтобы уточнить детали, ответьте на письмо.')
+          : (en ? '. Save this number in case the confirmation email does not arrive.' : '. Сохраните номер на случай, если письмо не придёт.');
+      }
+      create.hidden = true;
+      check.hidden = false;
+    }
+
+    function checkStatus() {
+      result.textContent = '';
+      return window.AELITA_account.updateProfile({ action: 'support_status', reference: reference }, {
+        buttonEl: check,
+        onSuccess: function (data) { render(data, false); },
+        onError: function (message) { result.textContent = message; check.hidden = false; },
+      });
+    }
+
+    create.addEventListener('click', function () {
+      if (!requestId) {
+        try { requestId = window.sessionStorage.getItem(pendingKey); } catch (_) {}
+        if (!/^[a-f0-9-]{36}$/.test(requestId || '')) requestId = window.crypto.randomUUID();
+        try { window.sessionStorage.setItem(pendingKey, requestId); } catch (_) {}
+      }
+      result.textContent = '';
+      window.AELITA_account.updateProfile({ action: 'support_create', requestId: requestId }, {
+        buttonEl: create,
+        onSuccess: function (data) {
+          render(data, true);
+          try { window.sessionStorage.removeItem(pendingKey); } catch (_) {}
+        },
+        onError: function (message) { result.textContent = message; },
+      });
+    });
+    check.addEventListener('click', checkStatus);
+    if (/^support-[a-f0-9]{32}$/.test(reference)) checkStatus();
+  }
+
   function mount(profile, lang) {
     if (!profile.profilePreferencesAvailable) return;
     var input = $('pf-city'), results = $('pf-city-results'), source = $('pf-city-source'), en = lang === 'en';
     var date = $('pf-birthday'), consent = $('pf-birthday-offers');
     date.max = new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
-    date.value = profile.birthday || '';
-    consent.checked = profile.birthdayOffers === true;
+    syncBirthday(profile);
+    mountSupport(en);
     date.addEventListener('change', function () { if (!date.value) consent.checked = false; });
     selected = profile.city;
     input.value = selected ? selected.name : '';
@@ -67,13 +130,15 @@
 
   function fields() {
     if ($('profile-extras').hidden) return {};
-    var name = $('pf-city').value.trim(), birthday = $('pf-birthday').value;
-    return { city: selected && selected.name === name ? selected : name, birthday: birthday, birthdayOffers: $('pf-birthday-offers').checked };
+    var name = $('pf-city').value.trim(), date = $('pf-birthday');
+    var patch = { city: selected && selected.name === name ? selected : name, birthdayOffers: $('pf-birthday-offers').checked };
+    if (!date.readOnly) patch.birthday = date.value;
+    return patch;
   }
 
   function sticky() {
     return window.AelitaSectionNavigation.init($('accountSectionBar'));
   }
 
-  window.AelitaPreferences = { mount: mount, fields: fields, sticky: sticky };
+  window.AelitaPreferences = { mount: mount, fields: fields, syncBirthday: syncBirthday, sticky: sticky };
 })();

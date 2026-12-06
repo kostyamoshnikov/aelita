@@ -17,6 +17,12 @@
     const saved=[...new Set(pins)].filter(k=>k!==home&&allowed.includes(k)).slice(0,4);
     return [...new Set([home,...saved,...(priority[area]||[]),...allowed])].filter(k=>allowed.includes(k));
   }
+  function quickTabs(area,available,pins=[]){
+    const ordered=orderTabs(area,available,pins),home=area==='crm'?'dashboard':'overview';
+    const defaults=area==='crm'?['tasks','organizations','deals','contacts']:priority[area]||[];
+    const pinned=[...new Set(pins)].filter(k=>k!==home&&ordered.includes(k)).slice(0,4);
+    return [...new Set([home,...pinned,...defaults,...ordered])].filter(k=>ordered.includes(k)).slice(0,Math.max(4,1+pinned.length));
+  }
   function revealNavItem(rail, item) {
     if (!item || !rail.clientWidth) return;
     const left = rail.getBoundingClientRect().left + rail.clientLeft;
@@ -198,7 +204,7 @@
     el.append(select,button('Сбросить фильтры',()=>{select.value='';reset();}),details,feedback);
     render();
   }
-  const api={read,write,filters,tabs,tabValid,tabUrl,recordValid,recordUrl,recordSection,parseRecent,canPin,score,norm,phone,escape,mountPresets,orderTabs,prioritizeSections,mountNavPins,revealNavItem,stepNav};
+  const api={read,write,filters,tabs,tabValid,tabUrl,recordValid,recordUrl,recordSection,parseRecent,canPin,score,norm,phone,escape,mountPresets,orderTabs,quickTabs,prioritizeSections,mountNavPins,revealNavItem,stepNav};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.AelitaWork=api;
 })(typeof window==='object'?window:globalThis);

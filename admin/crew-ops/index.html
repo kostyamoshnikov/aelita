@@ -7,17 +7,17 @@
   <meta name="referrer" content="no-referrer">
   <title>Работа команды · Аэлита Продакшен</title>
   <link rel="icon" href="/favicon.ico">
-  <link rel="stylesheet" href="/assets/fonts.css?v=249">
-  <link rel="stylesheet" href="/assets/site-editor-v1.css?v=249">
-  <link rel="stylesheet" href="/assets/admin-calm-v814.css?v=249">
-  <link rel="stylesheet" href="/assets/crew-ops-v1020.css?v=249">
-  <script defer src="/assets/staff-session-v796.js?v=249"></script>
-  <script defer src="/assets/admin-touch-statistics-v1011.js?v=249-v1021"></script>
-  <script defer src="/assets/work-forms-v818.js?v=249"></script>
-  <script defer src="/assets/mobile-files-m1.js?v=249"></script>
-  <script defer src="/assets/admin-xlsx-v1020.js?v=249"></script>
-  <script defer src="/assets/crew-ops-v1020.js?v=249-v1023"></script>
-<link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=249-v1047"></head>
+  <link rel="stylesheet" href="/assets/fonts.css?v=255">
+  <link rel="stylesheet" href="/assets/site-editor-v1.css?v=255">
+  <link rel="stylesheet" href="/assets/admin-calm-v814.css?v=255">
+  <link rel="stylesheet" href="/assets/crew-ops-v1020.css?v=255">
+  <script defer src="/assets/staff-session-v796.js?v=255"></script>
+  <script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021"></script>
+  <script defer src="/assets/work-forms-v818.js?v=255"></script>
+  <script defer src="/assets/mobile-files-m1.js?v=255"></script>
+  <script defer src="/assets/admin-xlsx-v1020.js?v=255"></script>
+  <script defer src="/assets/crew-ops-v1020.js?v=255-v1023"></script>
+<link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090"></head>
 <body>
   <header class="ed-header"><a class="ed-brand" href="/">АЭЛИТА<small>ПРОДАКШЕН</small></a><a class="ed-back" href="/admin/">← Админка</a></header>
   <main class="ed-wrap" id="crew-ops">
@@ -69,8 +69,14 @@
           <ol id="crew-schedule-list" class="crew-items"></ol>
         </section>
         <section id="crew-panel-people" class="ed-card" data-admin-touch-section="people" hidden>
-          <h2>Участники</h2>
-          <button id="crew-people-edit" type="button" class="ed-quiet">Править участников</button>
+          <h2>Состав проекта</h2>
+          <div class="crew-people-toolbar">
+            <label>Поиск по имени или роли<input id="crew-people-search" type="search" maxlength="120" autocomplete="off" class="ym-disable-keys"></label>
+            <div class="ed-actions">
+              <button id="crew-people-reload" type="button" class="ed-quiet">Обновить состав</button>
+              <button id="crew-people-edit" type="button">Править состав</button>
+            </div>
+          </div>
           <p id="crew-people-status" role="status"></p>
           <ul id="crew-people-list" class="crew-items"></ul>
         </section>

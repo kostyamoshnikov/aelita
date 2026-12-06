@@ -268,3 +268,123 @@ html.admin-readable .ba-tabs > button {
   margin: 0;
   padding-inline: .5rem;
 }
+
+/* Working navigation: readable, non-scrolling controls rather than a strip of clipped tabs. */
+html.admin-readable body {
+  --work-nav-edge: rgba(224, 230, 239, .16);
+  --work-nav-fill: #181a20;
+  --work-nav-raised: #242833;
+  --work-nav-active: #303847;
+  --work-nav-text: #e6e9ef;
+  --work-nav-hint: #aeb8c9;
+  --work-nav-focus: #a9c5fc;
+}
+html.admin-readable.a11y body {
+  --work-nav-edge: currentColor;
+  --work-nav-fill: var(--a11y-bg, #000);
+  --work-nav-raised: var(--a11y-bg, #000);
+  --work-nav-active: var(--a11y-bg, #000);
+  --work-nav-text: var(--a11y-fg, #fff);
+  --work-nav-hint: var(--a11y-fg, #fff);
+  --work-nav-focus: var(--a11y-fg, #fff);
+}
+html.admin-readable body #root .crm-directory {
+  display:block;position:relative;inset:auto;z-index:auto;
+  padding:0;margin:0 0 .75rem;border:0;background:transparent;
+}
+html.admin-readable body #root .crm-directory > .crm-section-navigation {
+  display:grid;gap:.6rem;min-width:0;width:100%;margin:0;padding:0;
+  overflow:visible;mask-image:none;-webkit-mask-image:none;border:0;
+}
+.crm-section-top {
+  display:flex;align-items:baseline;gap:.15rem .65rem;flex-wrap:wrap;
+  padding:.15rem .1rem;
+}
+.crm-section-top .crm-section-kicker {
+  color:var(--work-nav-hint);font-size:.68rem;letter-spacing:.13em;font-weight:650;
+}
+.crm-section-top strong {font-weight:650;color:var(--work-nav-text);overflow-wrap:anywhere}
+.crm-quick-tabs {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:.5rem}
+html.admin-readable body #root .crm-directory .crm-section-button {
+  display:flex;align-items:center;justify-content:flex-start;text-align:start;
+  width:100%;min-width:0;min-height:44px;margin:0;padding:.6rem .75rem;
+  font:570 .93rem/1.26 Inter,system-ui,sans-serif;letter-spacing:normal;color:var(--work-nav-text);
+  border:1px solid var(--work-nav-edge);border-radius:.55rem;background:var(--work-nav-fill);
+  white-space:normal;overflow-wrap:anywhere;
+}
+html.admin-readable body #root .crm-directory .crm-section-button[aria-current="true"] {
+  background:var(--work-nav-active);border-color:var(--work-nav-focus);
+  box-shadow:inset 3px 0 var(--work-nav-focus);font-weight:680;
+}
+html.admin-readable body #root .crm-directory-more {
+  min-width:0;border:1px solid var(--work-nav-edge);border-radius:.65rem;background:var(--work-nav-fill);
+}
+html.admin-readable body #root .crm-directory-more > summary {
+  display:flex;align-items:center;justify-content:space-between;gap:.5rem;
+  padding:.55rem .75rem;list-style:none;cursor:pointer;color:var(--work-nav-text);font-weight:620;
+}
+.crm-directory-more > summary::-webkit-details-marker {display:none}
+.crm-directory-more > summary::after {
+  content:"";width:.45rem;height:.45rem;border:solid var(--work-nav-hint);border-width:0 2px 2px 0;
+  transform:rotate(45deg);margin:.1rem .25rem .25rem 0;flex:none;
+}
+.crm-directory-more[open] > summary::after {transform:rotate(225deg);margin-block:.25rem .1rem}
+.crm-directory-groups {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:.85rem;
+  padding:.8rem;border-top:1px solid var(--work-nav-edge);
+}
+.crm-directory-group {display:grid;gap:.375rem;min-width:0;align-content:start}
+.crm-directory-group > h2 {
+  margin:0 0 .15rem;font:650 .78rem/1.35 Inter,system-ui,sans-serif;letter-spacing:.02em;color:var(--work-nav-hint);
+}
+html.admin-readable body #root .crm-directory :is(button,summary):focus-visible {
+  outline:2px solid var(--work-nav-focus);outline-offset:-3px;
+}
+@media (hover:hover) {
+  html.admin-readable body #root .crm-directory .crm-section-button:hover {background:var(--work-nav-raised)}
+}
+@media(max-width:600px){
+  .crm-quick-tabs,.crm-directory-groups {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .crm-directory-group:last-child:nth-child(odd) {grid-column:1/-1}
+  html.admin-readable body:has(>header .crm-brand-block) > header {gap:.4rem .8rem;padding-block:.65rem}
+  html.admin-readable body > header .crm-brand-block {flex:1 1 11rem}
+  html.admin-readable body > header .crm-team-link {max-width:100%;font-size:.8125rem;background:none;text-underline-offset:.2em}
+  html.admin-readable body #root .project-sections {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem;
+    margin:.6rem 0 .85rem;padding:0;overflow:visible;mask-image:none;-webkit-mask-image:none;
+  }
+  html.admin-readable body #root .project-sections > button {min-width:0;white-space:normal;text-align:start}
+}
+html.admin-readable body #root #view > :is(.row.between,.crm-list-heading) > * {min-width:0}
+html.admin-readable body #root #view :is(.toolbar,.filter-fields,.form-grid,.record,.record .actions) {min-width:0}
+html.admin-readable body #root #view :is(.record,.record h3,.record .meta) {overflow-wrap:anywhere}
+html.admin-readable body :is(.work-table-scroll,.admin-table-scroll) {min-width:0;max-width:100%;overflow-x:auto}
+html.admin-readable body :is(.work-table-scroll,.admin-table-scroll):focus-visible {
+  outline:2px solid var(--work-nav-focus);outline-offset:2px;
+}
+@media (max-width:760px) {
+  html.admin-readable body #admSectionIndex:not([hidden]) {
+    position:relative;top:auto;display:block;padding:.35rem 0;border:0;
+  }
+  html.admin-readable body #admSectionIndex .section-nav-arrow {display:none}
+  html.admin-readable body #admSectionIndex .section-nav-rail {
+    display:flex;flex-wrap:wrap;gap:.4rem;overflow:visible;padding:0;mask-image:none;
+  }
+  html.admin-readable body #admSectionIndex .section-nav-rail > a {
+    flex:1 1 8rem;min-width:0;max-width:100%;white-space:normal;text-align:start;
+    padding:.45rem .65rem;border-radius:.45rem;font-size:.85rem;
+    border:1px solid var(--work-nav-edge);background:var(--work-nav-fill);color:var(--work-nav-text);
+  }
+  html.admin-readable body #admSectionIndex .section-nav-rail > a[aria-current] {
+    border-color:var(--work-nav-focus);background:var(--work-nav-active);
+  }
+}
+
+html.admin-readable #root .crm-ai-batch {min-width:0;margin:0 0 .85rem}
+html.admin-readable #root .crm-ai-batch summary {cursor:pointer;font-weight:650}
+html.admin-readable #root .crm-ai-batch textarea {display:block;width:100%;margin:.4rem 0;resize:vertical}
+html.admin-readable #root .crm-ai-batch form {margin:.75rem 0}
+html.admin-readable #root .crm-ai-batch [data-status]:empty {display:none}
+html.admin-readable #root .crm-batch-list li {margin:.65rem 0;padding:.6rem 0;border-bottom:1px solid var(--work-nav-edge);overflow-wrap:anywhere}
+html.admin-readable #root .crm-batch-list pre {margin:.4rem 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.81rem}
+html.admin-readable #root .crm-batch-links {padding-inline-start:1.2rem}

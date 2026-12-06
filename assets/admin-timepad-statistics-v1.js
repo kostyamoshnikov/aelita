@@ -12,7 +12,17 @@
     timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',
   });
   const displayDay = value => value.split('-').reverse().join('.');
-  const pause = ms => new Promise(resolve => setTimeout(resolve,ms));
+  function pause(ms, signal) {
+    return new Promise((resolve, reject) => {
+      if (signal.aborted) return reject(signal.reason);
+      const abort = () => { clearTimeout(timer); reject(signal.reason); };
+      const timer = setTimeout(() => {
+        signal.removeEventListener('abort',abort);
+        resolve();
+      },ms);
+      signal.addEventListener('abort',abort,{once:true});
+    });
+  }
 
   function verify(ok) {
     if (!ok) throw Error(malformed);
@@ -84,13 +94,13 @@
       time:showTime.format(new Date(row.start)),
       orders:print(row.orders),
       tickets:row.ordersWithoutTickets ? print(row.tickets)+' (частично)' : print(row.tickets),
-      scanned:row.scanned ? print(row.scanned) : '—',
+      scanned:print(row.scanned),
       statuses:[...row.statuses.values()].map(item => item.title+' · '+print(item.count)).join(', ') || '—',
     }));
     const escape = root.escapeHtml;
     const code = [
       ['События',result.sessions.length], ['Заказы',totals.orders],
-      ['Билеты в ответе API',totals.tickets], ['Билеты с отметкой входа',totals.scanned || '—'],
+      ['Билеты в ответе API',totals.tickets], ['Билеты с отметкой входа',totals.scanned],
     ].map(([label,value]) => '<div class="stat-box"><span>'+escape(label)+'</span><strong>'+
       escape(typeof value === 'number' ? print(value) : value)+'</strong></div>').join('');
     const visibility = result.scope === 'public' ? 'Публичные события' : 'Публичные, скрытые и доступные по ссылке';
@@ -140,8 +150,8 @@
     stop.addEventListener('click',() => running?.abort());
     start.addEventListener('click',async () => {
       if (!active || active !== root.getToken() || running) return;
-      if (!from.value || !to.value || from.value > to.value) {
-        status.textContent = 'Выберите даты в порядке от начала к концу.';
+      if (!from.value || !to.value || from.value > to.value || Date.parse(to.value)-Date.parse(from.value) > 365*86400000) {
+        status.textContent = 'Выберите период до 366 дней включительно.';
         return;
       }
       if (!root.ADMIN_ORDERS_URL) {
@@ -155,21 +165,25 @@
       try {
         const access = active;
         const request = async (which, params) => {
-          await pause(Math.max(0,nextAt-Date.now()));
+          await pause(Math.max(0,nextAt-Date.now()),task.signal);
           if (task.signal.aborted || access !== root.getToken()) throw Error('Обновление остановлено.');
-          nextAt = Date.now()+1150;
+
           // The extra filter keeps the older orders handler from returning its full list.
           const query = new URLSearchParams({view:which,performance_id:'__timepad_aggregate_report__'});
           for (const [key,value] of Object.entries(params)) if (value != null) query.set(key,String(value));
           const result = await fetch(root.ADMIN_ORDERS_URL+'?'+query,{
             headers:{Authorization:'Bearer '+access},signal:task.signal,cache:'no-store',
           });
-          const data = await result.json();
+          // An order page uses two Timepad requests. Space calls after each response.
+          nextAt = Date.now()+2100;
+          const data = await result.json().catch(() => null);
           if (!result.ok) {
-            throw Error(typeof data?.error === 'string' && data.error.startsWith('timepad_')
-              ? data.message : 'Сервер сводки недоступен. Проверьте вход в админку.');
+            const message = typeof data?.error === 'string' && data.error.startsWith('timepad_') && data.message;
+            throw Error(message || (result.status === 401
+              ? 'Сеанс завершён. Войдите в админку повторно.'
+              : 'Сервер сводки временно недоступен. Повторите обновление.'));
           }
-          if (data?.source !== marker) throw Error('Для обновления из API установите серверную часть выпуска v1070.');
+          if (data?.source !== marker) throw Error('В действующей серверной версии ещё нет сводки Timepad.');
           return data;
         };
         const result = await report(request,from.value,to.value,text => { if (running === task) status.textContent = text; });
@@ -179,7 +193,8 @@
         }
       } catch (error) {
         if (running === task && active === root.getToken()) {
-          status.textContent = task.signal.aborted ? 'Обновление остановлено.' : error.message;
+          const previous = output.firstChild ? ' Показана предыдущая сводка.' : '';
+          status.textContent = (task.signal.aborted ? 'Обновление остановлено.' : error.message) + previous;
         }
       } finally {
         if (running === task) {
