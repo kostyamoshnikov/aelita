@@ -2,6 +2,7 @@ const catalog = 'https://api.aelita-production.ru/tickets/performances-list?cata
 const status = document.querySelector('#status');
 const items = document.querySelector('#events');
 const refresh = document.querySelector('#refresh');
+const ticketNotice = document.querySelector('#ticket-service-notice');
 const dateLabel = new Intl.DateTimeFormat('ru-RU', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Moscow',
 });
@@ -36,12 +37,13 @@ function element(tag, className, content) {
   return node;
 }
 
-function render(events) {
+function render(events, salesNotice) {
   items.replaceChildren(...events.map(event => {
     const card = element('li', 'entry', '');
     const meta = [event.when, event.place].filter(Boolean).join(' · ');
     const title = element('strong', 'entry-title', event.title);
-    const link = element('a', 'entry-cta', event.action);
+    const action = event.action === 'К билетам' && salesNotice !== false ? 'О событии' : event.action;
+    const link = element('a', 'entry-cta', action);
     link.href = event.url;
     link.target = '_blank';
     link.rel = 'noopener';
@@ -104,12 +106,23 @@ async function publishedEvents() {
   return result;
 }
 
+async function readSalesNotice() {
+  const page = document.createElement('template');
+  page.innerHTML = await read('/tickets-buy/', 'text');
+  return Boolean(page.content.querySelector('.ticket-sales-notice'));
+}
+
 async function agenda() {
   refresh.disabled = true;
   status.textContent = 'Загружаем афишу…';
   try {
-    const events = await liveEvents().catch(publishedEvents);
-    render(events);
+    const [events, salesNotice] = await Promise.all([
+      liveEvents().catch(publishedEvents).catch(() => null),
+      readSalesNotice().catch(() => null),
+    ]);
+    if (ticketNotice) ticketNotice.hidden = salesNotice !== true;
+    if (!events) throw new Error('agenda');
+    render(events, salesNotice);
     status.textContent = events.length ? '' : 'Ближайшие события пока не объявлены.';
   } catch {
     status.textContent = 'Откройте полную афишу или обновите список.';
@@ -118,5 +131,7 @@ async function agenda() {
   }
 }
 
-refresh.addEventListener('click', agenda);
-agenda();
+if (refresh && status && items) {
+  refresh.addEventListener('click', agenda);
+  agenda();
+}

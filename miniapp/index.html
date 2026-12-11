@@ -7,9 +7,9 @@
   <title>Афиша · АЭЛИТА ПРОДАКШЕН</title>
   <meta name="robots" content="noindex, follow">
   <link rel="icon" href="./aelita.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./mini.css">
+  <link rel="stylesheet" href="./mini.css?v=20261212-tg">
   <script id="telegram-sdk" src="https://telegram.org/js/telegram-web-app.js" async></script>
-  <script src="./mini.js" defer></script>
+  <script src="./mini.js?v=20261212-tg" defer></script>
 </head>
 <body data-app="audience">
   <header class="top shell">
@@ -23,6 +23,11 @@
         <a class="button primary" href="#agenda">Ближайшие события <span aria-hidden="true">↓</span></a>
       </div>
     </section>
+
+    <aside class="mini-sales-notice" id="ticket-service-notice" aria-labelledby="ticket-service-title" hidden>
+      <strong id="ticket-service-title">Покупка билетов временно недоступна</strong>
+      <a href="mailto:aelita.production@yandex.ru">Написать в поддержку</a>
+    </aside>
 
     <nav class="actions" aria-label="Билеты и поддержка">
       <a class="action" href="https://aelita-production.ru/account/" target="_blank" rel="noopener">
