@@ -11,7 +11,7 @@
 // синхронизирована с этим же N.
 
 const SITE_VERSION = 255;
-const MOBILE_ADDON_VERSION='mobile-m1-editor-e1-events-e2-bot-b1-crm-events-directory-r18b-v1068-smm1085-nav1-v1092-ticket-notice-20261211-checkout';
+const MOBILE_ADDON_VERSION='mobile-m1-editor-e1-events-e2-bot-b1-crm-events-directory-r18b-v1068-smm1085-nav1-v1092-ticket-notice-20261211-checkout-whiplash-20261212';
 const CACHE_NAME = `aelita-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}`;
 const STATIC_CACHE = `aelita-static-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}`;
 
