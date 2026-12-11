@@ -17,6 +17,8 @@
  const fieldNames={name:'имя',emails:'email',phones:'телефон',roles:'тип контакта',city:'город',tags:'метки',organizationIds:'организации',notes:'описание',ownerId:'ответственный',title:'название',description:'описание',status:'статус',priority:'приоритет',dueAt:'срок',contactId:'контакт',organizationId:'организация',dealId:'сделка',pipeline:'воронка',stage:'этап',amountMinor:'плановая сумма',closeDate:'дата',lostReason:'причина отказа',documentLinks:'документы',type:'тип',website:'сайт',projectId:'проект',kind:'тип проекта',startsAt:'начало',endsAt:'окончание',contactIds:'участники',hostContactId:'ведущий',venueOrganizationId:'площадка',sourceRef:'событие каталога',pageUrl:'публичная страница',publicDirectoryId:'связь с публичной карточкой',access:'права доступа'};
  const work=window.AelitaWork;
  let bootGeneration=0;
+ let incomingCrewVoice=/^#crew-voice=([0-9a-f]{64})$/.exec(location.hash)?.[1]||'';
+ if(incomingCrewVoice)history.replaceState(history.state,'',location.pathname+location.search+'#workbench');
  const state={token:'',user:null,tab:'dashboard',offset:0,items:[],lookups:{contacts:[],organizations:[],deals:[],projects:[],staff:[]},filters:{},entity:null,type:null,importItems:[],importCursor:null};
  function currentStaffToken(){
   const shared=window.AelitaStaffSession?.read()?.crmToken;
@@ -160,10 +162,18 @@
      return;
    }
    state.lookups=await api({action:'lookups'});
-   const incoming=new URLSearchParams(location.search), initialTab=incoming.get('workTab')||location.hash.slice(1);
+   const incoming=new URLSearchParams(location.search), initialTab=incomingCrewVoice?'workbench':incoming.get('workTab')||location.hash.slice(1);
+   const crewVoiceUnavailable=Boolean(incomingCrewVoice&&!(state.aiBatchReady&&r.crewVoiceDraftVersion===1));
+   if(incomingCrewVoice&&!crewVoiceUnavailable){
+     const draft=state.aiBatchDraft||={};
+     draft.crewVoiceId=incomingCrewVoice;
+     draft.open=true;
+     incomingCrewVoice='';
+   }
    state.workInitial=true;
    state.tab=work.tabValid('crm',initialTab)&&canOpenTab(initialTab)?initialTab:'dashboard';
    shell();await showTab(state.tab);
+   if(crewVoiceUnavailable)notice('Откройте ссылку под учётной записью владельца CRM с включённым импортом и подключением AELITA CREW.',true);
    if(work.recordValid(incoming.get('workType'),incoming.get('workRecord'))){
      const type=incoming.get('workType'),id=incoming.get('workRecord');
      if(canRead(type)){
