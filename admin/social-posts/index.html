@@ -16,7 +16,7 @@
   <script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021"></script>
   <script defer src="/assets/work-forms-v818.js?v=255"></script>
   <script defer src="/assets/ai-pilot-v741.js?v=255-v1018"></script>
-  <script defer src="/assets/social-posts-v1018.js?v=255-calendar"></script>
+   <script defer src="/assets/social-posts-v1018.js?v=1098"></script>
 <link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090"></head>
 <body>
   <header class="ed-header">
@@ -79,7 +79,7 @@
       <details class="ed-card social-connections" id="social-connections">
         <summary>Подключить соцсети</summary>
         <p id="social-connect-availability" class="ed-note" role="status">Проверяем доступ к настройкам…</p>
-        <form id="social-connect-form" data-work-untracked hidden>
+        <form id="social-connect-form" method="post" autocomplete="off" data-work-untracked hidden>
           <p class="ed-note">Выберите проект и площадку. Возьмите токен по инструкции ниже, затем нажмите «Проверить и подключить».</p>
           <div class="social-grid">
             <label>Проект<select id="social-connect-project" required></select></label>
@@ -97,8 +97,9 @@
             <input id="social-connect-destination" class="ym-disable-keys" maxlength="40" autocomplete="off" spellcheck="false" required>
           </label>
           <label>Токен доступа
-            <input id="social-connect-token" class="ym-disable-keys" type="password" maxlength="2048" autocomplete="off" spellcheck="false" required aria-describedby="social-connect-help">
+            <input id="social-connect-token" class="ym-disable-keys" type="password" maxlength="2048" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required disabled aria-describedby="social-connect-help social-connect-privacy">
           </label>
+          <p id="social-connect-privacy" class="ed-note">Токен вводится в это поле. После отправки или закрытия формы поле очищается.</p>
           <div class="ed-actions">
             <button id="social-connect-save" type="submit">Проверить и подключить</button>
             <button id="social-connect-check" type="button" class="ed-quiet" hidden>Проверить доступ</button>

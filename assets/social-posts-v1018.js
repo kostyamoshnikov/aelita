@@ -90,7 +90,9 @@
 
   async function api(body) {
     if (!activeToken || token() !== activeToken) throw { code: 'not_authenticated' };
+    const connectionRequest = body.action.startsWith('social_connection_');
     const response = await fetch(endpoint, { method: 'POST', cache: 'no-store', signal: AbortSignal.timeout(25000),
+      ...(connectionRequest ? { redirect:'error', credentials:'omit', referrerPolicy:'no-referrer' } : {}),
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + activeToken }, body: JSON.stringify(body) });
     const data = await response.json();
     if (activeToken !== token()) throw { code: 'not_authenticated' };
@@ -591,6 +593,7 @@
     $('connect-destination').placeholder = placeholder;
     $('connect-destination').value = row?.destination || project?.targets?.[target] || suggestedChannel;
     $('connect-token').value = '';
+    $('connect-token').disabled = !project || connectionBusy;
     $('connect-help').textContent = help;
     $('connect-docs').href = docs;
     $('connect-current').textContent = row?.connected ? 'Подключено · ' + row.label : 'Площадка ещё не подключена к этому проекту.';
@@ -607,6 +610,7 @@
     const availability = $('connect-availability');
     form.hidden = true;
     $('connect-token').value = '';
+    $('connect-token').disabled = true;
     availability.hidden = false;
     status('connect-availability', 'Проверяем доступ к настройкам…');
     try {
@@ -616,7 +620,11 @@
         status('connect-availability', 'Нет активных проектов. Проверьте проекты в настройках CREW.');
         return;
       }
-      const previous = $('connect-project').value || preferredProject;
+      const query = new URLSearchParams(location.search);
+      const selectedProject = query.get('project');
+      const shortcutProject = query.get('connect') === 'vk' && !selectedProject
+        ? connectionProjects.find(project => project.name === companySocialProject)?.id : '';
+      const previous = $('connect-project').value || selectedProject || shortcutProject || preferredProject;
       $('connect-project').replaceChildren(...connectionProjects.map(project => new Option(project.name, project.id)));
       if (connectionProjects.some(project => project.id === previous)) $('connect-project').value = previous;
       renderConnection();
@@ -633,7 +641,7 @@
 
   async function changeConnection(action) {
     const { project, platform, row } = currentConnection();
-    if (!project || connectionBusy || action !== 'save' && !row?.connected) return;
+    if ($('connect-form').hidden || !project || connectionBusy || action !== 'save' && !row?.connected) return;
     if (action === 'disconnect' && !window.confirm('Отключить ' + row.label + '? Запланированные для этого подключения записи потребуют сверки.')) return;
     const fields = ['connect-project','connect-platform','connect-destination','connect-token','connect-save','connect-check','connect-disconnect'];
     const payload = { action:'social_connection_' + action, project:project.id, platform, version:connectionVersion };
@@ -651,12 +659,15 @@
       if (action === 'save') await loadProjects(dirty || editing || busy ? $('project').value : project.id);
       else loadWorkerStatus();
     } catch (error) {
-      if (error.code === 'social_link_changed') await loadConnections(project.id);
+      if (error.code === 'social_link_changed' || error.code === 'not_authenticated' || error.code === 'social_owner_required') {
+        await loadConnections(project.id);
+      }
       status('connect-status', errorMessage(error), true);
     } finally {
       connectionBusy = false;
       for (const field of fields) $(field).disabled = false;
-      renderConnection();
+      if (!$('connect-form').hidden) renderConnection();
+      else $('connect-token').disabled = true;
     }
   }
 
@@ -821,10 +832,13 @@
     renderConnection();
     status('connect-status', '');
   });
-  if (location.hash === '#social-connections') $('connections').open = true;
+  const openVkConnection = new URLSearchParams(location.search).get('connect') === 'vk';
+  if (openVkConnection) $('connect-platform').value = 'vk';
+  if (openVkConnection || location.hash === '#social-connections') $('connections').open = true;
   $('connections').addEventListener('toggle', () => {
     if (!$('connections').open) $('connect-token').value = '';
   });
+  window.addEventListener('pagehide', () => { $('connect-token').value = ''; });
   $('manual-text').addEventListener('input', () => { status('manual-status', ''); persistWorkspace(); });
   $('discard-local').addEventListener('click', () => {
     if (busy || !preparationOnly || !window.confirm('Очистить текущий черновик публикации?')) return;
