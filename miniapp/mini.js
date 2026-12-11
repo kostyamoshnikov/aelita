@@ -91,8 +91,9 @@ async function publishedEvents() {
   const result = [];
   for (const card of template.content.querySelectorAll('article.tk-card[data-ends]')) {
     if (!(Date.parse(card.dataset.ends) >= now)) continue;
-    const title = readText(card, 'h3 a');
-    const url = card.querySelector('h3 a')?.getAttribute('href');
+    const title = readText(card, 'h3');
+    const pageLink = card.querySelector('h3 a[href]') ?? card.querySelector('a.tk-img[href]');
+    const url = pageLink?.getAttribute('href');
     if (!title || !url || !/^\/[a-z\d]+(?:-[a-z\d]+)*\/?$/.test(url)) continue;
     const time = readText(card, '.tk-badge').match(/^\d{1,2}:\d{2}/)?.[0];
     const date = readText(card, '.tk-date');
