@@ -7,7 +7,7 @@
   <meta name="robots" content="noindex, follow">
   <title>AELITA CREW</title>
   <link rel="icon" href="../aelita.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../mini.css?v=20261212-tg">
+  <link rel="stylesheet" href="../mini.css?v=20261212-crew-menu">
   <script id="telegram-sdk" src="https://telegram.org/js/telegram-web-app.js" async></script>
   <script src="../mini.js?v=20261212-tg2" defer></script>
 </head>
@@ -17,11 +17,6 @@
   </header>
   <main class="shell">
     <div class="crew-title"><h1>AELITA CREW</h1></div>
-    <section class="crew-voice" aria-labelledby="voice-title">
-      <h2 id="voice-title">Голосовое в задачу</h2>
-      <p>Отправьте голосовое до 90 секунд в личный чат CREW. Когда бот пришлёт расшифровку, откройте «Проверить задачу в CRM», проверьте текст и сохраните задачу.</p>
-      <a class="button primary" href="https://t.me/aelita_crew_bot" target="_blank" rel="noopener">Открыть чат CREW <span aria-hidden="true">→</span></a>
-    </section>
     <nav class="actions crew-actions" aria-label="Рабочие разделы">
       <a class="action" href="/admin/crm/" target="_blank" rel="noopener">
         <strong>CRM</strong><span aria-hidden="true">→</span><small>Контакты, проекты и задачи</small>
@@ -33,6 +28,14 @@
         <strong>Публикации</strong><span aria-hidden="true">→</span><small>Черновики и очередь</small>
       </a>
     </nav>
+    <details class="crew-tools">
+      <summary>Голосовое в задачу</summary>
+      <div class="crew-voice">
+        <p>Отправьте голосовое до 90 секунд в личный чат CREW. В ответе нажмите «Проверить в CRM».</p>
+        <p>Если текст не загрузился, вставьте расшифровку и укажите название. Проверьте задачу и подтвердите создание.</p>
+        <a class="crew-chat" href="https://t.me/aelita_crew_bot" target="_blank" rel="noopener">В чат CREW <span aria-hidden="true">→</span></a>
+      </div>
+    </details>
     <p class="crew-access">В рабочих разделах действует ваш доступ АЭЛИТЫ.</p>
   </main>
 </body>
