@@ -300,6 +300,27 @@ html body .checkout-consents .cb-item{font-size:0.75rem!important}
 
 body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!important}
 .paid-details{text-align:left;margin:20px 0;padding:18px;border:1px solid rgba(214,181,122,.3)}.paid-details:empty{display:none}.paid-details dl{display:grid;grid-template-columns:minmax(90px,1fr) minmax(0,2fr);gap:8px;margin:14px 0}.paid-details dd{margin:0;overflow-wrap:anywhere}.paid-ticket-links{display:flex;flex-wrap:wrap;gap:8px}.paid-ticket-links a{margin:0!important}
+
+/* Keep optional purchase guidance in the help menu so it stays accessible on demand. */
+#help-menu {
+  max-height: min(50vh, 28rem);
+  overflow-y: auto;
+}
+#help-menu #journey-purchase-info {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#help-menu #journey-purchase-info summary {
+  padding: 11px 12px;
+}
+#help-menu #journey-purchase-info details > :not(summary),
+#help-menu .vpn-note {
+  margin: 0 12px 10px !important;
+}
+body:has(#cookie-banner:not([hidden])) .cookie-settings {
+  display: none;
+}
 </style>
 <!-- pack-v715: версия для слабовидящих — общий режим сайта (у страницы свой шаблон без main.js и style.css; копии собирает _tools/DesignSystem/a11y/build_a11y_standalone.py) -->
 <link rel="stylesheet" href="/assets/a11y.css?v=255">
@@ -327,7 +348,7 @@ body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!imp
 <aside class="ticket-sales-notice" aria-labelledby="ticket-sales-notice-title">
   <p class="ticket-sales-notice-title" id="ticket-sales-notice-title">Покупка билетов временно недоступна</p>
   <p>Сейчас сайт не отправляет код подтверждения почты.</p>
-  <a href="mailto:aelita.production@yandex.ru">Написать нам по вопросу о билетах</a>
+  <a href="mailto:aelita.production@yandex.ru">Написать в поддержку</a>
 </aside>
   <div id="test-banner" style="display:none" class="test-banner">Тестовый режим — реальные деньги не списываются</div>
   <h1 id="title">Загрузка…</h1>
@@ -335,7 +356,6 @@ body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!imp
   <!-- pack-v534: покупка — два шага, как в кассах МТС Live и др.: сначала
        только билеты (количество или места), потом контакты и оплата.
        Одна длинная форма со всем сразу пугала количеством полей. -->
-  <div id="journey-purchase-info" hidden aria-label="Перед покупкой"></div>
 <ol class="steps" id="steps" aria-label="Шаги покупки">
     <li id="step-l1" class="on"><span>1</span> Билеты</li>
     <li id="step-l2"><span>2</span> Контакты и оплата</li>
@@ -425,10 +445,6 @@ body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!imp
     <span id="step2-sum-text"></span>
     <button type="button" class="link-btn" onclick="goStep(1)">Изменить</button>
   </div>
-  <!-- pack-v735 (заказчик 29.10: «VPN нужно отключить при оплате»): страница
-       открывается через VPN (GitHub Pages), а заказ и оплата идут через серверы
-       в России — с VPN «Оплатить» не срабатывает. Только на шаге оплаты. -->
-  <p class="vpn-note" id="vpn-note">Перед оплатой отключите VPN — с ним оплата может не пройти.</p>
 
   <div class="form" id="form-block">
     <!-- pack-v442: кто покупает. Страница сама узнаёт, вошёл ли человек в
@@ -478,6 +494,8 @@ body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!imp
      Нажатие — меню: Telegram (ссылка несёт показ, шаг и ошибку) и почта. -->
 <div class="help-dock" id="help-dock">
   <div class="help-menu" id="help-menu" hidden>
+    <div id="journey-purchase-info" hidden aria-label="Перед покупкой"></div>
+    <p class="vpn-note" id="vpn-note">Перед оплатой отключите VPN — с ним оплата может не пройти.</p>
     <a class="help-item help-tg" id="help-tg" href="https://t.me/aelita_production_bot?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=tickets-buy" target="_blank" rel="noopener">✈️ Помощь в Telegram</a>
     <a class="help-item" href="mailto:aelita.production@yandex.ru">✉️ aelita.production@yandex.ru</a>
   </div>
@@ -2793,7 +2811,7 @@ window.addEventListener('aelita:cookie-choice', function(){ initMetrika(); });
 (function(){var dock=document.getElementById('help-dock'),bar=document.querySelector('.bar');if(!dock)return;var anchor=dock.parentNode,next=dock.nextSibling;
 function layout(){dock.classList.toggle('compact',window.scrollY>60);if(bar){document.documentElement.style.setProperty('--checkout-bar-height',bar.getBoundingClientRect().height+'px');var fit=window.innerWidth>=1050&&bar.clientWidth>700;dock.classList.toggle('in-paybar',fit);if(fit&&dock.parentNode!==bar)bar.insertBefore(dock,bar.firstChild);else if(!fit&&dock.parentNode!==anchor)anchor.insertBefore(dock,next);}}window.addEventListener('scroll',layout,{passive:true});window.addEventListener('resize',layout);if(bar&&window.ResizeObserver)new ResizeObserver(layout).observe(bar);layout();
 function avoidOverlap(){if(innerWidth>=1050||dock.classList.contains('open')){dock.classList.remove('obstructed');return;}dock.classList.remove('obstructed');var a=dock.getBoundingClientRect();var collision=Array.from(document.querySelectorAll('.form input,.f-label,h1,h2,#promo-block,#gift-block')).some(function(el){var b=el.getBoundingClientRect();return b.width>0&&b.height>0&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;});dock.classList.toggle('obstructed',collision);}window.addEventListener('scroll',avoidOverlap,{passive:true});window.addEventListener('resize',avoidOverlap);avoidOverlap();
-var vpn=document.getElementById('vpn-note'),pay=document.getElementById('buy-btn');if(vpn&&pay){var action=document.createElement('div');action.className='checkout-pay-action';pay.parentNode.insertBefore(action,pay);action.append(pay,vpn);layout();}
+var pay=document.getElementById('buy-btn');if(pay){var action=document.createElement('div');action.className='checkout-pay-action';pay.parentNode.insertBefore(action,pay);action.append(pay);layout();}
 })();
 </script></body>
 </html>
