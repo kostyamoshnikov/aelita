@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" class="admin-readable">
+<html lang="ru" data-aelita="crew-ops" class="admin-readable">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -17,13 +17,13 @@
   <script defer src="/assets/mobile-files-m1.js?v=255"></script>
   <script defer src="/assets/admin-xlsx-v1020.js?v=255"></script>
   <script defer src="/assets/crew-ops-v1020.js?v=255-v1023"></script>
-<link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090"><link rel="stylesheet" href="/assets/desk-v1099/company.css"></head>
+<link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090"><link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css"><script defer src="/assets/desk-v1100/navigation.js"></script></head>
 <body>
   <header class="ed-header"><a class="ed-brand" href="/">АЭЛИТА<small>ПРОДАКШЕН</small></a><a class="ed-back" href="/admin/">← Админка</a></header>
   <main class="ed-wrap" id="crew-ops">
-    <h1>Работа команды CREW</h1>
+    <p class="ed-kicker">АЭЛИТА · Команда</p><h1>Работа команды CREW</h1>
     <p id="crew-gate" hidden><a href="/admin/">Войдите в админку</a>, чтобы открыть рабочие проекты.</p>
-    <div id="crew-app" hidden>
+    <div id="crew-app" hidden><nav class="aw-related" aria-label="Инструменты команды"><a href="/admin/?view=desk#desk-team">Задачи CREW</a><a href="/miniapp/crew/" target="_blank" rel="noopener">Mini App CREW</a><a href="/admin/team/">Приложение команды</a></nav>
       <section class="ed-card" aria-label="Выбор проекта" data-admin-touch-section="projects">
         <div class="crew-grid">
           <label>Проекты<select id="crew-scope"><option value="active">Текущие</option><option value="archive">Архив</option></select></label>

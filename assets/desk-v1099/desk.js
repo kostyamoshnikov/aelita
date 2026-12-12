@@ -502,11 +502,17 @@ async function taskForm(t,order){
   }catch(error){if(mark===modalSeq&&current())modal('Задачи CREW',empty(crewError(error))+link('/admin/crew-ops/','Открыть CREW','white'));}
 }
 function allTools(){
+  if(window.AelitaWorkMenu?.open({
+    reload:()=>{load();toast('Обновляем данные…');},
+    exit:()=>document.getElementById('logoutBtn').click(),
+    exitAll:crmSession?()=>document.getElementById('logoutAllBtn').click():null
+  }))return;
   const sections=[
     ['Работа компании',[['Обзор','overview'],['Показы','shows'],['Заказы','orders'],['Пригласительные','invites'],['Участники','participants'],['Регистрации','events'],['Контролёры','staff'],['Входящие','inbox']]],
     ['Продажи и аналитика',[['Статистика','statistics'],['Возвраты','refunds'],['Подписки и карты','money'],['Промокоды','/admin/promocodes/']]],
-    ['Команда и CRM',[['Контакты и проекты','/admin/crm/'],['Клиенты','clients'],['Приложение команды','/admin/team/'],['Состав и расписание','/admin/crew-ops/'],['Админка бота','/admin/bot/'],['Справочник','/admin/directory/']]],
-    ['Контент',[['Мастер событий','/admin/events/'],['Автопостинг','/admin/social-posts/'],['Рассылки','news'],['Тексты писем','/admin/mail-texts/'],['Сайт','site'],['ИИ · Тест','ai']]]
+    ['Команда и CRM',[['Контакты и проекты','/admin/crm/'],['Аудитория и кастинг','/admin/crm/#audience'],['Клиенты','clients'],['Приложение команды','/admin/team/'],['Состав и расписание','/admin/crew-ops/'],['Админка бота','/admin/bot/'],['Справочник','/admin/directory/']]],
+    ['Контент',[['Мастер событий','/admin/events/'],['Автопостинг','/admin/social-posts/'],['Рассылки','news'],['Тексты писем','/admin/mail-texts/'],['Сайт','site'],['ИИ · Тест','ai']]],
+    ['Редакторы и приложения',[['Редактор сайта','/admin/editor/'],['Новые страницы','/admin/pages/'],['Меню и афиша','/admin/site-nav/'],['Модерация «Ответишь?»','/admin/oderzhimost/'],['Контроль билетов','/tickets-scan/'],['Контроль регистраций','/events-scan/'],['Mini App зрителя','/miniapp/'],['Mini App CREW','/miniapp/crew/']]]
   ];
   modal('Все разделы','<p class="sub">АЭЛИТА ПРОДАКШЕН'+(AelitaStaffSession.read()?.user?.name?' · '+esc(AelitaStaffSession.read().user.name):'')+'</p>'+
     '<div class="foot">'+btn('reload','Обновить','white')+link('/','На сайт','outline')+btn('exit','Выйти')+'</div>'+

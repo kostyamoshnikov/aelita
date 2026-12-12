@@ -3,21 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101012">
+  <meta name="theme-color" content="#100f10">
   <meta name="robots" content="noindex, follow">
   <title>AELITA CREW</title>
   <link rel="icon" href="../aelita.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../mini.css?v=20261212-crew-menu">
   <script id="telegram-sdk" src="https://telegram.org/js/telegram-web-app.js" async></script>
   <script src="../mini.js?v=20261212-tg2" defer></script>
+  <link rel="stylesheet" href="/assets/fonts.css?v=255"><link rel="stylesheet" href="/assets/desk-v1100/mini.css">
 </head>
 <body data-app="crew">
   <header class="top shell">
-    <div class="brand"><img src="../aelita.svg" alt="" width="22" height="38"><span>АЭЛИТА <small>ПРОДАКШЕН</small></span></div>
+    <div class="brand"><svg viewBox="0 0 72 20" aria-hidden="true"><path d="M1 13Q29 -2 58 11" fill="none" stroke="currentColor"/><path d="M61 0Q60 10 72 12Q60 11 58 20Q59 12 47 9Q59 11 61 0" fill="currentColor"/></svg><img src="../aelita.svg" alt="" width="22" height="38"><span>АЭЛИТА <small>ПРОДАКШЕН</small></span></div>
+    <span class="app-name">Команда</span>
   </header>
   <main class="shell">
     <div class="crew-title"><h1>AELITA CREW</h1></div>
     <nav class="actions crew-actions" aria-label="Рабочие разделы">
+      <a class="action" href="/admin/?view=desk" target="_blank" rel="noopener"><strong>Сегодня</strong><small>Афиша, заказы и работа команды</small></a>
       <a class="action" href="/admin/crm/" target="_blank" rel="noopener">
         <strong>CRM</strong><span aria-hidden="true">→</span><small>Контакты, проекты и задачи</small>
       </a>
@@ -27,6 +30,10 @@
       <a class="action" href="/admin/social-posts/" target="_blank" rel="noopener">
         <strong>Публикации</strong><span aria-hidden="true">→</span><small>Черновики и очередь</small>
       </a>
+      <a class="action" href="/admin/?view=desk#desk-team" target="_blank" rel="noopener"><strong>Задачи CREW</strong><small>Мои проекты и сроки</small></a>
+      <a class="action" href="/admin/crm/#audience" target="_blank" rel="noopener"><strong>Аудитория и кастинг</strong><small>Участники, подписчики и актёры</small></a>
+      <a class="action" href="/admin/bot/" target="_blank" rel="noopener"><strong>Админка бота</strong><small>Меню, ответы и материалы</small></a>
+      <a class="action" href="/admin/events/" target="_blank" rel="noopener"><strong>Мастер событий</strong><small>Показы и регистрации</small></a>
     </nav>
     <details class="crew-tools">
       <summary>Голосовое в задачу</summary>
