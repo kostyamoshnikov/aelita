@@ -8,6 +8,8 @@
     { id: 'vk', label: 'ВКонтакте', field: 'textVk', target: 'vk' },
     { id: 'instagram', label: 'Instagram', field: 'textIg', target: 'ig' }
   ];
+  const mediaHosts = new Set(['youtube.com', 'youtu.be', 'rutube.ru', 'vimeo.com', 'tiktok.com',
+    'vm.tiktok.com', 'vt.tiktok.com', 'vk.com', 'vk.ru', 'vkvideo.ru', 'instagram.com', 'dzen.ru', 'ok.ru']);
   const companySocialProject = 'Аэлита Продакшен · Соцсети';
   const fieldIds = { project: 'project', label: 'label', localTime: 'date', mode: 'mode', textTg: 'telegram',
     textVk: 'vk', textIg: 'instagram', photoUrl: 'photo', linkText: 'link-text', linkUrl: 'link-url' };
@@ -127,6 +129,29 @@
       ...(Object.keys(sources).length ? { sources } : {}) };
   }
 
+  function readMediaCard(value) {
+    const text = value.replace(/\r\n?/g, '\n').trim();
+    const parts = text.split(/\n[ \t]*\n+/).map(part => part.trim());
+    const last = parts.pop();
+    if (!parts[0] || !/^https:\/\/\S+$/i.test(last)) {
+      throw Error('Вставьте подпись целиком. После текста должна идти ссылка на видео.');
+    }
+    let url;
+    try { url = new URL(last); } catch (_) { throw Error('Проверьте адрес видео.'); }
+    const host = url.hostname.replace(/^(?:www\.|m\.)/, '');
+    if (!mediaHosts.has(host) || url.username || url.password || url.port || url.pathname === '/') {
+      throw Error('Укажите прямую HTTPS-ссылку на видео с поддерживаемой площадки.');
+    }
+    let videoId = '';
+    if (host === 'youtu.be') videoId = url.pathname.slice(1);
+    if (host === 'youtube.com') {
+      videoId = url.pathname === '/watch' ? url.searchParams.get('v') : url.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)\/?$/)?.[1];
+    }
+    const source = /^[\w-]{11}$/.test(videoId || '') ? 'https://www.youtube.com/watch?v=' + videoId : url.href;
+    const label = parts[0].replace(/\s+/g, ' ').slice(0, 100).replace(/[\ud800-\udbff]$/, '').trim();
+    return { label, text: [...parts, source].join('\n\n') };
+  }
+
   function workspaceScope() {
     const session = window.AelitaStaffSession?.read();
     const project = $('project').value;
@@ -237,6 +262,7 @@
   function resetDraft() {
     const project = $('project').value;
     $('form').reset();
+    if ($('media-card-status')) status('media-card-status', '');
     if (preparationOnly) $('mode').value = 'manual';
     $('project').value = project;
     $('project').disabled = busy;
@@ -755,11 +781,35 @@
   registerWorkGuard();
   if (!window.AelitaWorkForms) window.addEventListener('aelita-work-forms-ready', registerWorkGuard, { once: true });
 
-  $('form').addEventListener('input', () => {
+  $('form').addEventListener('input', event => {
+    if (event?.target === $('media-card')) { status('media-card-status', ''); return; }
     dirty = true;
     closeReview();
     if ($('form-status').classList.contains('ed-error')) status('form-status', '');
     persistWorkspace();
+  });
+  $('media-card-apply')?.addEventListener('click', () => {
+    if (busy || activeToken !== token()) return;
+    if ($('telegram').value.trim() || $('link-text').value.trim() || $('link-url').value.trim()) {
+      status('media-card-status', 'Сначала очистите текст и ссылку Telegram в текущем черновике.', true);
+      return;
+    }
+    try {
+      const card = readMediaCard($('media-card').value);
+      const limit = $('photo').value.trim() ? 1024 : 4096;
+      if (card.text.length > limit) throw Error('Сократите подпись до ' + limit + ' символов и сохраните ссылку.');
+      if (!$('label').value.trim()) $('label').value = card.label;
+      $('telegram').value = card.text;
+      delete campaignSources.telegram;
+      showSourceBindings();
+      $('media-card').value = '';
+      if ($('media-card-status')) status('media-card-status', '');
+      $('telegram').dispatchEvent(new Event('input', { bubbles: true }));
+      status('form-status', 'Карточка добавлена в черновик Telegram.');
+      $('telegram').focus();
+    } catch (error) {
+      status('media-card-status', error.message, true);
+    }
   });
   function showFirstPage() {
     queuePage = 1;

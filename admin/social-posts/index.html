@@ -16,7 +16,7 @@
   <script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021"></script>
   <script defer src="/assets/work-forms-v818.js?v=255"></script>
   <script defer src="/assets/ai-pilot-v741.js?v=255-v1018"></script>
-   <script defer src="/assets/social-posts-v1018.js?v=1098"></script>
+   <script defer src="/assets/social-posts-v1018.js?v=1100-ac26de14d3"></script>
 <link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090"><link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css"><script defer src="/assets/desk-v1100/navigation.js"></script></head>
 <body>
   <header class="ed-header">
@@ -123,6 +123,12 @@
             </label>
           </div>
           <p class="ed-note">Заполните текст для каждой площадки, на которую нужен пост.</p>
+          <details>
+            <summary>Карточка видео из MEDIA</summary>
+            <label>Подпись к видео из MEDIA<textarea id="social-media-card" class="ym-disable-keys" rows="4" placeholder="Скопируйте подпись целиком, вместе со ссылкой на видео"></textarea></label>
+            <button id="social-media-card-apply" type="button" class="ed-quiet">Вставить в черновик Telegram</button>
+            <p id="social-media-card-status" role="status"></p>
+          </details>
           <label>Telegram<textarea id="social-telegram" class="ym-disable-keys" rows="4" maxlength="4096"></textarea></label>
           <label>ВКонтакте<textarea id="social-vk" class="ym-disable-keys" rows="4" maxlength="12000"></textarea></label>
           <label>Instagram<textarea id="social-instagram" class="ym-disable-keys" rows="4" maxlength="2200"></textarea></label>
