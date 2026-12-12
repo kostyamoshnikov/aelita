@@ -69,6 +69,10 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
 .notify p{color:var(--sand);max-width:50ch;margin:0 auto 34px}
 .sub-form{display:flex;max-width:460px;margin:0 auto;gap:0}
 .sub-form input{flex:1;background:transparent;border:1px solid rgba(201,184,163,.35);border-right:none;padding:15px 18px;color:var(--bone);font-family:'Inter',sans-serif;font-size:0.875rem}
+.sub-form #subEmail{border-right:1px solid rgba(201,184,163,.35);min-width:0}
+.newsletter-choices{max-width:460px;margin:16px auto;text-align:left}
+.newsletter-choices .cb-item{align-items:flex-start;font-size:.875rem;line-height:1.55}
+.newsletter-choices .btn-gold{width:100%;justify-content:center}
 .sub-form input::placeholder{color:rgba(201,184,163,.7)}
 .sub-form button{background:var(--gold);border:none;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);padding:15px 24px}
 .sub-ok{color:var(--gold);margin-top:18px;display:none;font-size:0.875rem}
@@ -250,11 +254,14 @@ html:not(.a11y-noimg) .tk-card .tk-poster-title{
       </div>
       <div class="sub-form">
         <input class="ym-disable-keys" type="email" id="subEmail" placeholder="Ваша почта *" aria-label="Электронная почта (обязательно)" required>
+      </div>
+      <div class="newsletter-choices">
+        <label class="cb-item cb-news-left"><input type="checkbox" autocomplete="off" id="subPdConsent"><span>Согласен(на) на <a class="tl c-gold" href="/consent/">обработку персональных данных</a></span></label>
+        <label class="cb-item cb-news-left"><input type="checkbox" autocomplete="off" id="subConsent"><span>Согласен(на) получать <a class="tl c-gold" href="/consent/#rassylka">новости и анонсы AELITA PRODUCTION</a></span></label>
         <button class="btn-gold" id="subSubmit" disabled onclick="subscribe()">Подписаться</button>
       </div>
-      <label class="cb-item cb-news-combined"><input type="checkbox" id="subConsent"><span>Согласен(на) на <a class="tl c-gold" href="/consent">обработку персональных данных</a> и получение <a class="tl c-gold" href="/consent#rassylka">новостей и анонсов AELITA PRODUCTION</a></span></label>
-      <p class="sub-err" id="subErr" style="display:none"></p>
-      <p class="sub-ok" id="subOk">Почти готово — подтвердите подписку по ссылке из письма, и мы напишем о старте продаж. Письма нет — загляните в «Спам».</p>
+      <p class="sub-err" role="alert" id="subErr" style="display:none"></p>
+      <p class="sub-ok" id="subOk" role="status">Заявку получили. Чтобы подтвердить подписку, перейдите по ссылке в письме. Если письма нет, проверьте папку «Спам». Доставка может занять время.</p>
     </div>
 
     <div id="notifyBot" style="display:none">
@@ -324,7 +331,17 @@ html:not(.a11y-noimg) .tk-card .tk-poster-title{
 </footer>
 
 <script>
-  (function(){var c=document.getElementById('subConsent'),b=document.getElementById('subSubmit');function update(){b.disabled=!c.checked;}c.addEventListener('change',update);update();})();
+  const pdChoice = document.getElementById('subPdConsent');
+  const newsChoice = document.getElementById('subConsent');
+  const subscribeButton = document.getElementById('subSubmit');
+  function syncSubscribe() {
+    const err = document.getElementById('subErr');
+    if (pdChoice.checked && newsChoice.checked && err.dataset.forConsent) err.style.display = 'none';
+    subscribeButton.disabled = !pdChoice.checked || !newsChoice.checked || !!subscribeButton.dataset.busy;
+  }
+  for (const box of [pdChoice, newsChoice]) box.addEventListener('change', syncSubscribe);
+  window.addEventListener('pageshow', syncSubscribe);
+  syncSubscribe();
   async function subscribe(){
     // pack-v535: имя, телефон, почта и согласие — обязательны; раньше
     // была только почта и без согласия на обработку данных.
@@ -335,20 +352,35 @@ html:not(.a11y-noimg) .tk-card .tk-poster-title{
     const err=document.getElementById('subErr');
     const showErr=(m)=>{ err.textContent=m; err.style.display='block'; };
     err.style.display='none';
+    delete err.dataset.forConsent;
     if(!name){ showErr(EN ? 'Please enter your name.' : 'Укажите имя.'); return; }
     if(!AELITA_phoneOk(phone)){ showErr(EN ? 'Please enter your phone number.' : 'Укажите телефон.'); return; }
     if(!v||!v.includes('@')){ showErr(EN ? 'Please enter your email.' : 'Укажите почту.'); return; }
-    if(!document.getElementById('subConsent').checked){ showErr(EN ? 'Please tick the personal data consent box.' : 'Отметьте согласие на обработку персональных данных.'); return; }
-if (!(await AELITA_sendLead('Афиша — подписка на старт продаж', {
-      'Имя': name,
-      'Телефон': phone,
-      'Email': v,
-    }, { newsletter: true, combined: true }))) { AELITA_formMessage(document.getElementById('subOk'), AELITA_LEAD_FAIL.ru, AELITA_LEAD_FAIL.en); return; }
-    AELITA_formMessageClear(document.getElementById('subOk'));
-    document.getElementById('subOk').style.display='block';
-    document.getElementById('subEmail').value='';
-    document.getElementById('subName').value='';
-    document.getElementById('subPhone').value='';
+    if (!pdChoice.checked || !newsChoice.checked) {
+      err.dataset.forConsent = '1';
+      showErr(EN ? 'Please tick both consent boxes to subscribe.' : 'Для подписки отметьте оба согласия.');
+      return;
+    }
+    if (subscribeButton.dataset.busy) return;
+    document.getElementById('subOk').style.display = 'none';
+    subscribeButton.dataset.busy = '1';
+    syncSubscribe();
+    try {
+      if (!(await AELITA_sendLead('Афиша — подписка на старт продаж', {
+        'Имя': name,
+        'Телефон': phone,
+        'Email': v,
+      }, { newsletter: true }))) { AELITA_formMessage(document.getElementById('subOk'), AELITA_LEAD_FAIL.ru, AELITA_LEAD_FAIL.en); return; }
+      AELITA_formMessageClear(document.getElementById('subOk'));
+      document.getElementById('subOk').style.display='block';
+      document.getElementById('subEmail').value='';
+      document.getElementById('subName').value='';
+      document.getElementById('subPhone').value='';
+      pdChoice.checked = newsChoice.checked = false;
+    } finally {
+      delete subscribeButton.dataset.busy;
+      syncSubscribe();
+    }
   }
   // Фильтр афиши по городу. Имя filterCity (не filter) — `filter` это
   // ещё и стандартный метод массивов, а на главной этот скрипт живёт
