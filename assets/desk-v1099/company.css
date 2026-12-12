@@ -1,0 +1,21 @@
+@font-face{font-family:Scena;src:url(display.ttf) format("truetype");font-display:swap}
+html.admin-readable{--ink:#100f10;--coal:#1b191a;--bone:#f7f4ed;--sand:#e5c38e;--gold:#edc991;--accent:#edc991;--muted:#bcb6af;--line:#393536;color-scheme:dark;background:#100f10}
+html.admin-readable body{background-color:#100f10}
+body.desk-active{padding:0!important;margin:0!important;overflow-x:clip;background:#100f10}
+body.desk-active>main,body.desk-active>nav,body.desk-active>.section-nav-mobile{display:none!important}
+body.desk-dialog{overflow:hidden}
+#aelita-desk{display:block;position:relative;min-height:100dvh;color:#f8f6f1}
+#gateScreen .gate{max-width:455px;border-radius:20px;padding:clamp(20px,4vw,36px);background:#1b191a;border:1px solid #393536;margin-top:clamp(18px,7vh,88px)}
+#gateScreen .gate h1{font:400 clamp(1.7rem,5vw,2.1rem)/1.16 Montserrat,Arial,sans-serif;letter-spacing:-.05em;text-transform:none}
+#gateScreen .gate .eyebrow{letter-spacing:.14em;color:#e5c38e}
+#gateScreen .gate label{font:400 .94rem/1.5 Inter,sans-serif;text-transform:none;letter-spacing:normal;color:#e1dbd3}
+#gateScreen .gate input,#gateScreen .gate select{border-radius:9px;font-size:1rem}
+#gateScreen .gate #loginBtn{width:100%;margin:16px 0;background:#e5c38e;border-radius:9px;color:#181411;font:500 1rem Inter,sans-serif;text-transform:none;letter-spacing:0;min-height:48px}
+#gateScreen .gate summary{cursor:pointer;color:#c6c1bc;line-height:1.55}
+#gateScreen .gate a,.data-actions a[href*="view=desk"]{color:#ebc993}
+#dataScreen .ev-card,#root .record,.ed-card{border-radius:14px}
+#dataScreen .data-head h1,#root .crm-list-heading h1{letter-spacing:-.04em;text-transform:none}
+#dataScreen .mini-btn,.ed-card button,#root button{border-radius:8px}
+#dataScreen .data-actions .btn-small{min-height:44px;display:inline-flex;align-items:center}
+#dataScreen .data-actions [hidden]{display:none}
+body.desk-active>#admin-language{display:none!important}

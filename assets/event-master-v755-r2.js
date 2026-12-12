@@ -477,7 +477,27 @@ $('em-history').onclick=async()=>{$('em-history-list').textContent='Загруж
 window.addEventListener('pagehide',saveDraft);window.addEventListener('focus',()=>{if(!token())gate();});window.addEventListener('storage',e=>{if(e.key==='aelita_admin_token'&&!token())gate();});
 if (token()) {
  $('em-app').hidden=false;
- void refreshCatalogs();
+ void refreshCatalogs().then(()=>{
+   if (!token() || S.busy || S.dirty || S.id || crmEntry.id || crmEntry.event || $('em-app').hidden) return;
+   const mode=params.get('deskNew'), key=params.get('deskDraft');
+   if (!key && !['event','show'].includes(mode)) return;
+   const next=new URL(location.href);
+   ['deskNew','deskDraft','deskTitle'].forEach(k=>next.searchParams.delete(k));
+   history.replaceState(history.state,'',next);
+   if (key) {
+     const entry=Array.from($('em-drafts').options).find(o=>o.value===key);
+     if(entry){$('em-drafts').value=key;$('em-restore').click();}
+     else status('Черновик недоступен в этом сеансе.',true);
+     return;
+   }
+   $('em-new').click();
+   if(mode==='show' && S.id){
+     $('em-kind').value='show';
+     $('em-title').value=(params.get('deskTitle')||'').slice(0,120);
+     $('em-title').dispatchEvent(new Event('input',{bubbles:true}));
+   }
+   $('em-title').focus();
+ });
 } else gate();
 window.addEventListener('pageshow',e=>{if(e.persisted&&!token())gate();});
 })();

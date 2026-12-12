@@ -101,6 +101,10 @@
     };
     const labels = () => root.AelitaWork?.tabs || {};
     function section(control) {
+      if(surface==='admin' && control.getRootNode?.().host?.id==='aelita-desk'){
+        const page=control.getRootNode().host.dataset.page;
+        return ({today:'admin.overview',events:'admin.shows',event:'admin.shows',orders:'admin.orders',crm:'crm.contacts',team:'crew-ops.tasks'})[page]||'admin';
+      }
       if (Object.hasOwn(subsections, surface)) {
         const name = control.closest('[data-admin-touch-section]')?.dataset.adminTouchSection;
         return Object.hasOwn(subsections[surface], name) ? surface + '.' + name : surface;
@@ -191,7 +195,8 @@
     document.addEventListener('click', event => {
       if (!event.isTrusted) return;
       if (surface === 'access' && document.querySelector('#access-done')?.hidden !== false) return;
-      let control = event.target.closest?.(actionable);
+      const element=event.target.id==='aelita-desk'?event.composedPath?.()[0]:event.target;
+      let control = element?.closest?.(actionable);
       if (!control && surface === 'crm' && !event.defaultPrevented &&
           !event.target.closest?.('a,input,select,textarea,label,summary,[role=button],[contenteditable]') &&
           !root.getSelection()?.toString()) {

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>Админка — AELITA PRODUCTION</title>
+<title>Панель команды · АЭЛИТА ПРОДАКШЕН</title>
 <link rel="stylesheet" href="/assets/admin-ai-v1020.css?v=255">
 <script src="/assets/admin-xlsx-v1020.js?v=255"></script>
 <meta name="robots" content="noindex">
@@ -581,14 +581,15 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 <link rel="stylesheet" href="/assets/delivery-admin-v1.css?v=255"><script defer src="/assets/delivery-admin-v1.js?v=255"></script>
 <script defer src="/assets/commercial-admin-v1.js?v=255"></script><script src="/assets/staff-session-v796.js?v=255"></script><script defer src="/assets/crm-show-events-v1.js?v=255"></script>
 <link rel="stylesheet" href="/assets/work-navigation-v812.css?v=255-v1022">
-<script src="/assets/work-navigation-v812.js?v=255-v1090"></script>
+<script src="/assets/work-navigation-v812.js?v=255-v1090-ae694e1eff"></script>
 <script src="/assets/admin-external-statistics-v1.js?v=255"></script>
 <script src="/assets/admin-timepad-statistics-v1.js?v=255"></script>
 <script src="/assets/work-event-time-v829.js?v=255"></script>
 <link rel="stylesheet" href="/assets/section-navigation.css?v=255">
 <script src="/assets/section-navigation.js?v=255" defer></script>
-<link rel="stylesheet" href="/assets/mail-confirm-v813.css?v=255"><script defer src="/assets/mail-confirm-v813.js?v=255"></script><script defer src="/assets/festival-audience-v814.js?v=255"></script><link rel="stylesheet" href="/assets/admin-calm-v814.css?v=255-v1027"><script defer src="/assets/work-forms-v818.js?v=255"></script><script defer src="/assets/admin-calm-v814.js?v=255-v1023"></script><script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021"></script><link rel="stylesheet" href="/assets/admin-touch-statistics-v1011.css?v=255-v1021"><link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090">
+<link rel="stylesheet" href="/assets/mail-confirm-v813.css?v=255"><script defer src="/assets/mail-confirm-v813.js?v=255"></script><script defer src="/assets/festival-audience-v814.js?v=255"></script><link rel="stylesheet" href="/assets/admin-calm-v814.css?v=255-v1027"><script defer src="/assets/work-forms-v818.js?v=255"></script><script defer src="/assets/admin-calm-v814.js?v=255-v1023"></script><script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021-desk1099"></script><link rel="stylesheet" href="/assets/admin-touch-statistics-v1011.css?v=255-v1021"><link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090">
 <link rel="stylesheet" href="/assets/admin-navigation.css?v=255">
+<link rel="stylesheet" href="/assets/desk-v1099/company.css">
 </head>
 <body>
 
@@ -620,7 +621,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
       <label for="admin-name">Ваше имя (для журнала решений)</label>
       <select id="admin-name-choice" aria-label="Имя сотрудника"><option>Екатерина</option><option>Константин</option><option value="__other">Другое имя…</option></select><input class="ym-disable-keys" type="text" id="admin-name" maxlength="40" autocomplete="name" placeholder="Введите имя" hidden>
     </div>
-    <button class="btn" type="button" id="legacyLoginBtn">Войти по общему паролю</button></details><button class="btn" id="loginBtn">Войти →</button><p><a href="/admin/crm/">CRM и управление сотрудниками</a></p>
+    <button class="btn" type="button" id="legacyLoginBtn">Войти по общему паролю</button></details><button class="btn" id="loginBtn">Войти</button><p><a href="/admin/crm/">CRM и управление сотрудниками</a></p>
     <p class="err" id="loginErr"></p>
   </div>
 </div>
@@ -632,6 +633,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
       <h1>Админка</h1>
     </div>
     <div class="data-actions">
+      <a class="btn-small" href="/admin/?view=desk">Сегодня</a>
       <a id="workAdminTeam" class="btn-small" href="/admin/team/">Команда</a>
       <span class="adm-who" id="adminWho"></span>
       <span class="loaded-at" id="loadedAt"></span>
@@ -1762,6 +1764,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
   </div>
 </div>
 
+<script src="/assets/desk-v1099/desk.js"></script>
 <script>
 // ЗАПОЛНИТЬ после деплоя Gateway (см. _tools/Gateway/README.md) —
 // одно значение на всю систему: https://api.aelita-production.ru/admin
@@ -2739,6 +2742,7 @@ function renderAttention() {
   if (num('rv-pending')) items.push({ t: 'Отзывы на модерации: ' + num('rv-pending'), tab: 'inbox' });
   if (num('ld-new')) items.push({ t: 'Новые заявки с сайта: ' + num('ld-new'), tab: 'inbox' });
   if (num('ap-new')) items.push({ t: 'Новые заявки из бота: ' + num('ap-new'), tab: 'inbox' });
+  window.AelitaDesk?.attention(items);
   var open = fresh.length + unpaid.length + propLate.length;
   var rfOpen = document.getElementById('rf-open');
   if (rfOpen) rfOpen.textContent = open;
@@ -8146,6 +8150,14 @@ async function loadData(opts) {
     // когда их открывают (admEnsureTab). Раньше при входе уходило 12
     // запросов разом, включая тяжёлые списки заказов и продаж.
     ADM_LOADED = {};
+    // The full set of tools stays on its original routes. Only enter the desk
+    // after the existing staff and admin checks have both completed.
+    try {
+      if (window.AelitaDesk?.start()) return;
+    } catch (err) {
+      window.AelitaDesk?.stop();
+      console.warn('Не удалось открыть «Сегодня». Доступны все разделы.');
+    }
     window.AelitaExternalStatistics?.load();
     window.AelitaTimepadStatistics?.load();
     ADM_LOADED.statistics = true; loadStatistics();
@@ -8160,6 +8172,7 @@ async function loadData(opts) {
 }
 
 function showGate() {
+  window.AelitaDesk?.stop();
   nlResetSubscribers();
   window.AelitaExternalStatistics?.reset();
   window.AelitaTimepadStatistics?.reset();

@@ -173,6 +173,13 @@
    state.workInitial=true;
    state.tab=work.tabValid('crm',initialTab)&&canOpenTab(initialTab)?initialTab:'dashboard';
    shell();await showTab(state.tab);
+   if(incoming.get('deskNew')==='contact' && state.tab==='contacts' && !state.entity &&
+      canWrite('contacts') && !state.find && !state.taskDraft && !state.inviteDraft && !dialog.open) {
+     const next=new URL(location.href);
+     next.searchParams.delete('deskNew');
+     history.replaceState(history.state,'',next);
+     await guarded(()=>edit('contacts'));
+   }
    if(crewVoiceUnavailable)notice('Откройте ссылку под учётной записью владельца CRM с включённым импортом и подключением AELITA CREW.',true);
    if(work.recordValid(incoming.get('workType'),incoming.get('workRecord'))){
      const type=incoming.get('workType'),id=incoming.get('workRecord');
