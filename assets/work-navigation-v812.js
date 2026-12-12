@@ -2,7 +2,7 @@
   'use strict';
   const types = {contacts:'c', organizations:'o', projects:'p', tasks:'t', deals:'d'};
   const tabs = {
-    crm: {workbench:'Порядок в базе',dashboard:'CRM · Обзор',calendar:'Календарь',projects:'Проекты и события',contacts:'Контакты',organizations:'Организации',tasks:'Задачи',deals:'Сделки',journal:'Журнал CRM',analytics:'Отчёты CRM',segments:'Сегменты',management:'Управление CRM',team:'Сотрудники'},
+    crm: {audience:'Аудитория и кастинг',workbench:'Порядок в базе',dashboard:'CRM · Обзор',calendar:'Календарь',projects:'Проекты и события',contacts:'Контакты',organizations:'Организации',tasks:'Задачи',deals:'Сделки',journal:'Журнал CRM',analytics:'Отчёты CRM',segments:'Сегменты',management:'Управление CRM',team:'Сотрудники'},
     admin: {participants:'Участники события',overview:'Обзор админки',statistics:'Статистика',orders:'Заказы',refunds:'Возвраты',shows:'Показы',invites:'Пригласительные',staff:'Контролёры',inbox:'Входящие',ai:'ИИ · Тест',news:'Рассылка',events:'Регистрации',clients:'Клиенты',money:'Подписки и карты',site:'Сайт'},
     bot: {home:'Админка бота'},
   };
@@ -10,7 +10,7 @@
   // Stable workflow order. Personal pins take precedence, never click tracking.
   const priority={
     admin:['overview','participants','shows','orders','invites','events','refunds','inbox','clients','news','statistics','money','staff','site','ai'],
-    crm:['dashboard','tasks','contacts','organizations','deals','projects','calendar','segments','analytics','workbench','journal','management','team'],
+    crm:['dashboard','tasks','contacts','audience','organizations','deals','projects','calendar','segments','analytics','workbench','journal','management','team'],
   };
   function orderTabs(area,available,pins=[]){
     const allowed=[...new Set(available.filter(k=>tabValid(area,k)))],home=area==='crm'?'dashboard':'overview';
@@ -142,6 +142,7 @@
     if(!tabValid(area,tab)||!user||user.mustChange||!user.emailVerified)return false;
     if(area!=='crm')return user.adminAccess===true;
     if(['workbench','segments','management','team'].includes(tab)&&user.role!=='owner')return false;
+    if(tab==='audience')return user.access?.sections?.contacts!=='none';
     if(tab==='calendar')return ['tasks','deals'].some(t=>user.access?.sections?.[t]!=='none');
     return !recordSection(tab)||user.access?.sections?.[tab]!=='none';
   }

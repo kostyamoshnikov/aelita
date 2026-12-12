@@ -3,7 +3,7 @@
  const API='https://api.aelita-production.ru/crm';
  const KEY='aelita_crm_session_v1';
  const $=s=>document.querySelector(s),root=$('#root'),dialog=$('#editor');
- const labels={workbench:'Порядок в базе',projects:'Проекты и события',contacts:'Контакты',organizations:'Организации',tasks:'Задачи',deals:'Сделки',team:'Команда',dashboard:'Обзор',journal:'Журнал',management:'Управление',segments:'Сегменты рассылки',analytics:'Отчёты',calendar:'Календарь'};
+ const labels={audience:'Аудитория и кастинг',workbench:'Порядок в базе',projects:'Проекты и события',contacts:'Контакты',organizations:'Организации',tasks:'Задачи',deals:'Сделки',team:'Команда',dashboard:'Обзор',journal:'Журнал',management:'Управление',segments:'Сегменты рассылки',analytics:'Отчёты',calendar:'Календарь'};
  const roles={owner:'Владелец',manager:'Менеджер',viewer:'Просмотр'};
  const contactRoles={viewer:'Зритель',partner:'Партнёр',artist:'Участник / артист',press:'Пресса',supplier:'Подрядчик',other:'Другое'};
  let orgTypes={venue:'Площадка',partner:'Партнёр',company:'Компания',press:'Медиа',supplier:'Подрядчик',other:'Другое'};
@@ -29,7 +29,7 @@
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const rid=()=>crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):'r'+Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');
  const mutate=(action,data={},requestId=rid())=>api({action,...data,request_id:requestId});
- const canRead=t=>!Object.hasOwn(labels,t)||!['contacts','organizations','tasks','deals','projects'].includes(t)||state.user?.access?.sections?.[t]!=='none';
+ const canRead=t=>t==='audience'?canRead('contacts'):!Object.hasOwn(labels,t)||!['contacts','organizations','tasks','deals','projects'].includes(t)||state.user?.access?.sections?.[t]!=='none';
  const canWrite=(type=state.tab,row=null)=>{if(!state.user||state.user.role==='viewer')return false;const a=state.user.access;if(a&&a.sections[type]&&a.sections[type]!=='write')return false;const x=row||(state.type===type?state.entity:null);return !x||!a||a.editScope==='all'||x.ownerId===state.user.id;};
  const isOwner=()=>state.user&&state.user.role==='owner';
  const canSegments=()=>isOwner()||state.user?.access?.tools?.prepareAudience===true&&state.user?.access?.visibility==='all'&&state.user?.access?.sections?.contacts!=='none'&&state.user?.access?.externalHistory===true;
@@ -88,12 +88,12 @@
  function navPins(){try{const x=JSON.parse(localStorage.getItem('aelita-crm-pins:'+state.user.id)||'[]');return Array.isArray(x)?x.filter(k=>Object.hasOwn(labels,k)).slice(0,4):[];}catch{return state.navPins||[];}}
  const NAV_GROUPS=[
    ['Работа',['dashboard','tasks','deals','projects','calendar']],
-   ['База',['contacts','organizations']],
+   ['База',['contacts','audience','organizations']],
    ['Управление',['workbench','journal','analytics','segments','management','team']],
  ];
  function availableTabs(){
    return ['dashboard',...(state.calendarReady&&['deals','tasks'].some(canRead)?['calendar']:[]),
-     'projects','contacts','organizations','tasks','deals','journal',...((state.analyticsEnabled||isOwner())?['analytics']:[]),
+     'projects','contacts','audience','organizations','tasks','deals','journal',...((state.analyticsEnabled||isOwner())?['analytics']:[]),
      ...(workbenchAllowed()?['workbench']:[]),...(canSegments()?['segments']:[]),...(isOwner()?['management','team']:[])].filter(canRead);
  }
  function navButton(tab){
@@ -207,6 +207,7 @@
  function hasUnsavedWork(){return !!(dialog.open&&dialog.crmDirty?.()||window.AelitaWorkForms?.hasChanges()||$('#view')?.crmWorkbenchDirty?.()||state.aiBatchDraft?.raw?.trim()||$('#christmas-cms-panel')?.crmCmsDirty?.()||[...root.querySelectorAll('[data-crm-mail-editor]')].some(panel=>panel.crmMailDirty?.()));}
  function canCloseEditor(){if(dialog.dataset.forced==='1')return false;if(window.AelitaWorkForms)return AelitaWorkForms.canClose(dialog);return !dialog.crmDirty?.()||confirm('Закрыть форму без сохранения изменений?');}
  async function leaveMail(){
+   if(state.tab==='audience'&&$('#view')?.auCanLeave&&!$('#view').auCanLeave())return false;
    if(state.aiBatchDraft?.applying){notice('Дождитесь результата записи пакета CRM.',true);return false;}
    if(dialog.open){if(!canCloseEditor())return false;dialog.close();}
 
@@ -269,7 +270,12 @@
      else await showTab(route.type);
    }finally{state.workBack=false;}
  }));
- async function showTab(tab){if(!await leaveMail())return;rememberList();if(!canOpenTab(tab))tab='dashboard';state.workResume=null;state.listReturn=null;state.calendarBack=false;clearDownload();clearTimeout(state.indexTimer);state.indexView=null;state.analyticsView=null;state.segmentView=null;state.segmentEditor=null;state.relationship=null;state.viewJob=null;state.projectView=null;state.projectRefJob=null;state.editorJob=null;state.opsJob=null;state.followupJob=null;state.tab=tab;const saved=recallList(tab);state.offset=saved.offset;state.filters=saved.filters;state.entity=null;state.type=null;state.activity=null;if(!canRead(tab)){state.tab='dashboard';tab='dashboard';}shell();markWorkRoute(tab);notice('');const view=$('#view');view.innerHTML='<p role="status" data-work-loading>Загружаем раздел…</p>';try{if(tab==='dashboard')return await dashboard();if(tab==='analytics')return await analyticsOpen();if(tab==='calendar')return await calendarOpen();if(tab==='workbench'){const resumeJob=state.workbenchJob;state.workbenchJob=null;const result=window.AelitaCrmWorkbench($('#view'),{api,mutate,openSegment:openSavedSegmentRun,resumeJob,draftState:state.workbenchDraft||{},onDraft:d=>{state.workbenchDraft=d;},actor:state.user.id,openRecord:detail,refreshLookups:async()=>{state.lookups=await api({action:'lookups'});}});if(state.aiBatchReady)window.AelitaCrmAiBatch?.mount($('#view'),{api,mutate,draft:(state.aiBatchDraft||={}),requestId:rid,openRecord:(type,id)=>guarded(()=>detail(type,id))});return result;}if(tab==='segments')return await segmentList();if(tab==='team')return await team();if(tab==='journal'){state.journalView={filters:{},cursors:[''],page:0};return await renderJournal();}if(tab==='management'){state.backupView={cursors:[''],page:0};return await management();}state.workRestore=saved.scroll;return await list();}catch(error){if(state.tab!==tab||$('#view')!==view)return;view.innerHTML='<section class="panel"><h1>'+esc(labels[tab])+'</h1><p class="error" role="alert">'+esc(error.message)+'</p><button data-work-retry>Повторить загрузку</button></section>';view.querySelector('[data-work-retry]').onclick=()=>guarded(()=>showTab(tab));}}
+ async function showTab(tab){if(!await leaveMail())return;rememberList();if(!canOpenTab(tab))tab='dashboard';state.workResume=null;state.listReturn=null;state.calendarBack=false;clearDownload();clearTimeout(state.indexTimer);state.indexView=null;state.analyticsView=null;state.segmentView=null;state.segmentEditor=null;state.relationship=null;state.viewJob=null;state.projectView=null;state.projectRefJob=null;state.editorJob=null;state.opsJob=null;state.followupJob=null;state.tab=tab;const saved=recallList(tab);state.offset=saved.offset;state.filters=saved.filters;state.entity=null;state.type=null;state.activity=null;if(!canRead(tab)){state.tab='dashboard';tab='dashboard';}shell();markWorkRoute(tab);notice('');const view=$('#view');view.innerHTML='<p role="status" data-work-loading>Загружаем раздел…</p>';try{
+     if(tab==='audience')return await window.AelitaCrmAudience(view,{
+       api,mutate,ownerId:state.user.id,owner:isOwner(),editable:x=>canWrite('contacts',x),
+       requestId:rid,download:deliverFile,refresh:async()=>{state.lookups=await api({action:'lookups'});}
+     });
+     if(tab==='dashboard')return await dashboard();if(tab==='analytics')return await analyticsOpen();if(tab==='calendar')return await calendarOpen();if(tab==='workbench'){const resumeJob=state.workbenchJob;state.workbenchJob=null;const result=window.AelitaCrmWorkbench($('#view'),{api,mutate,openSegment:openSavedSegmentRun,resumeJob,draftState:state.workbenchDraft||{},onDraft:d=>{state.workbenchDraft=d;},actor:state.user.id,openRecord:detail,refreshLookups:async()=>{state.lookups=await api({action:'lookups'});}});if(state.aiBatchReady)window.AelitaCrmAiBatch?.mount($('#view'),{api,mutate,draft:(state.aiBatchDraft||={}),requestId:rid,openRecord:(type,id)=>guarded(()=>detail(type,id))});return result;}if(tab==='segments')return await segmentList();if(tab==='team')return await team();if(tab==='journal'){state.journalView={filters:{},cursors:[''],page:0};return await renderJournal();}if(tab==='management'){state.backupView={cursors:[''],page:0};return await management();}state.workRestore=saved.scroll;return await list();}catch(error){if(state.tab!==tab||$('#view')!==view)return;view.innerHTML='<section class="panel"><h1>'+esc(labels[tab])+'</h1><p class="error" role="alert">'+esc(error.message)+'</p><button data-work-retry>Повторить загрузку</button></section>';view.querySelector('[data-work-retry]').onclick=()=>guarded(()=>showTab(tab));}}
  function mountWorkSearch(){
    const host=document.createElement('details');
    host.className='work-search';
@@ -361,7 +367,7 @@
    const csv=isOwner()?'<button type="button" data-export-csv aria-label="Скачать CSV текущей выборки" '+(state.export?'disabled':'')+'>CSV · '+total+'</button>':'';
    const imports=isOwner()&&type==='contacts'?'<details class="crm-list-import"><summary>Импорт</summary><div class="actions"><button type="button" data-csv-import>Импорт CSV</button>'+(state.importEnabled?'<button type="button" data-import>Из существующих данных</button>':'')+'</div></details>':'';
    const followup=type==='deals'?'<button type="button" data-followup-kind="attention">Следующие действия</button>':'';
-   const controls=primary+csv+followup+imports;
+   const controls=primary+csv+followup+imports+(type==='contacts'?'<button type="button" data-tab="audience">Аудитория и кастинг</button>':'');
    return '<div class="crm-list-heading"><h1>'+labels[type]+'</h1>'+(controls?'<div class="actions crm-list-actions">'+controls+'</div>':'')+'</div>';
  }
  function activeListFilter(filters){

@@ -8439,11 +8439,12 @@ startStaffAdmin();
   GROUPS = AelitaWork.orderTabs('admin', GROUPS.map(function(g){return g[0];})).map(function(key){return GROUPS.find(function(g){return g[0]===key;});});
   var DIRECTORY = [
     ['Билеты и показы', ['shows','orders','promocodes','refunds','invites','participants','staff']],
-    ['Аудитория', ['inbox','clients','events','news']],
+    ['Аудитория', ['inbox','clients','audience','events','news']],
     ['Аналитика и финансы', ['overview','statistics','money']],
     ['Управление сайтом', ['site','event-editor','social-posts','ai']]
   ];
   var PAGES = {
+    audience: {head:'Аудитория и кастинг',url:'/admin/crm/#audience',hint:'Аудитория · Участники, подписчики и актёры',words:['кастинг','актеры','актёры','фестивали','подписчики','импорт']},
     promocodes: {head:'Промокоды',url:'/admin/promocodes/',hint:'Билеты и показы · Коды и скидки',words:['промокод','скидки','скидка','купон','рассылка промокодов']},
     'event-editor': {head:'Мастер событий',url:'/admin/events/',hint:'Управление сайтом · Создать событие',words:['создать событие','редактировать афишу']},
     'social-posts': {head:'Автопостинг',url:'/admin/social-posts/',hint:'Управление сайтом · Публикации',words:['соцсети','публикации','посты']}
