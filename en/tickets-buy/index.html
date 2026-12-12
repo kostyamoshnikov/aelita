@@ -325,6 +325,18 @@ body.checkout-complete #steps,body.checkout-complete #step2-sum{display:none!imp
 #help-menu .vpn-note {
   margin: 0 12px 10px !important;
 }
+@media(max-width:1049px) {
+  #step2-sum { scroll-margin-top: 14px; }
+  /* Keep help and the total clear of the consent choices. */
+  body:is(.step-1,.step-2) #help-dock {
+    position:relative; left:auto!important; bottom:auto!important;
+    margin:14px auto; width:min(calc(100% - 40px),680px);
+  }
+  #help-dock.compact #help-fab { width:auto!important; padding:0 14px!important; border-radius:22px!important; }
+  #help-dock.compact .help-fab-txt { display:inline!important; }
+  body:is(.step-1,.step-2):has(#cookie-banner:not([hidden])) { padding-bottom:0; }
+  body:is(.step-1,.step-2):has(#cookie-banner:not([hidden])) .bar { position:relative; }
+}
 body:has(#cookie-banner:not([hidden])) .cookie-settings {
   display: none;
 }
@@ -448,7 +460,7 @@ body:has(#cookie-banner:not([hidden])) .cookie-settings {
   </div>
 
   <!-- pack-v534: на втором шаге — короткая сводка выбранного вместо схемы -->
-  <div class="step2-sum" id="step2-sum">
+  <div class="step2-sum" id="step2-sum" tabindex="-1">
     <span id="step2-sum-text"></span>
     <button type="button" class="link-btn" onclick="goStep(1)">Change</button>
   </div>
@@ -474,9 +486,9 @@ body:has(#cookie-banner:not([hidden])) .cookie-settings {
     <input class="ym-disable-keys" id="f-contact" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 900 123-45-67" required>
     <!-- pack-v607/v740: код из письма — подтверждение почты при оплате или вход. -->
     <div class="acct-code" id="acct-code" hidden>
-      <div class="field-hint" id="acct-code-hint"></div>
+      <div class="field-hint" id="acct-code-hint" aria-live="polite"></div>
       <label class="f-label" for="f-code">Code from the email *</label>
-      <input class="ym-disable-keys" id="f-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      <input class="ym-disable-keys" id="f-code" aria-describedby="acct-code-hint" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
       <div class="field-hint"><a href="#" onclick="sendLoginCode(true);return false">Send the code again</a><span id="acct-code-cancel" hidden> · <a href="#" onclick="cancelLogin();return false">Cancel</a></span></div>
     </div>
     <p class="field-hint"><a href="/en/faq/#payment" target="_blank" rel="noopener">Secure payments and refunds</a></p>
@@ -1055,17 +1067,17 @@ async function sendLoginCode(resend){
     return true;
   }
   if(res && res.status === 429){
-    // Коды на эту почту уже уходили — код из последнего письма годен.
-    if(codeSentTo === email || resend){
-      msgEl.textContent = 'Several codes have already been sent to this address — a new one will come later. The code from the latest email will work.';
-    } else {
-      codeSentTo = email;
-      codeSentAt = Date.now();
-      document.getElementById('acct-code-hint').textContent = 'A code has already been sent to ' + email + ' — enter the 6 digits from the LATEST email (check Spam too).';
-      msgEl.textContent = '';
-      saveDraft();
-    }
-    return codeSentTo === email;
+    // The rate limit can be applied before a code is issued.
+    const delay = Number(out?.retryAfterMs);
+    const minutes = Number.isFinite(delay) && delay > 0 ? Math.ceil(delay / 60000) : 0;
+    if (codeSentTo !== email) codeSentAt = 0;
+    codeSentTo = email;
+    document.getElementById('acct-code-hint').textContent =
+      'Too many requests. ' + (minutes ? 'Try again in ' + minutes + ' min. ' : 'Please try again later. ') +
+      'If you already have a code, enter it below.';
+    msgEl.textContent = '';
+    document.getElementById('f-code').focus();
+    return false;
   }
   showCodeBox(false);
   msgEl.textContent = 'We could not send the code — try again in a minute or write to us: aelita.production@yandex.ru';
@@ -1224,7 +1236,7 @@ function saveDraft(){
     step: currentStep, attendanceMode: window.AelitaAttendance.mode(),
     quantity, seats: selectedSeats.map(({row, seat}) => ({row, seat})),
     name: v('f-name'), email: v('f-email'), contact: v('f-contact'),
-    code: (codeMode && codeSentTo) ? {sentTo: codeSentTo, purpose: codePurpose, at: codeSentAt} : null,
+    code: (codeMode && codeSentTo && codeSentAt > 0) ? {sentTo: codeSentTo, purpose: codePurpose, at: codeSentAt} : null,
   });
 }
 function clearDraft(){ customerDrafts.remove(draftKey); }
@@ -2432,7 +2444,13 @@ function goStep(n, opts){
   } else if(was === 2 && !opts.fromPop && history.state && history.state.aelitaStep === 2){
     history.back();
   }
-  if(!opts.silent) window.scrollTo(0, 0);
+  if (!opts.silent) {
+    if (n === 2 && !opts.fromPop && window.innerWidth < 1050) {
+      const summary = document.getElementById('step2-sum');
+      summary.focus({preventScroll:true});
+      summary.scrollIntoView({block:'start'});
+    } else window.scrollTo(0, 0);
+  }
   saveDraft();
 }
 window.addEventListener('popstate', function(e){
