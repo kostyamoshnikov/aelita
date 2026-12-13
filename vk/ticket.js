@@ -49,12 +49,12 @@ async function catalogue(){
   }
   for(const item of printed){
     if(byId.has(item.id)||item.master&&ok||list.some(x=>x.url.replace(/\/$/,'')===item.url.replace(/\/$/,'')&&x.start===item.start))continue;
-    if(item.master||item.start<Date.now()||!ok)item.buy='';
+    if(item.master||item.start<Date.now())item.buy='';
     list.push(item);
   }
   const paused=checkout?.querySelector('.ticket-sales-notice');
   if(paused||!checkout)list.forEach(x=>x.buy='');
-  return {list:list.sort((a,b)=>a.start-b.start),notice:paused?'Покупка билетов временно недоступна.':!checkout||!ok?'Доступность билетов уточняйте на странице события.':''};
+  return {list:list.sort((a,b)=>a.start-b.start),notice:paused?'Покупка билетов временно недоступна.':!checkout?'Доступность билетов уточняйте на странице события.':''};
 }
 const movie=e=>e.url.replace(/\/$/,'')==='/razgovor-o-kino-oderzhimost';
 const schedule=e=>[e.day,e.clock&&e.clock+' МСК'].filter(Boolean).join(' · ');
@@ -69,7 +69,7 @@ function agendaHTML(list,notice){
     (film?'<p class="actor">Катя Абдулова</p>':'')+'<h1>'+esc(e.title.replace(/[«»]/g,''))+'</h1>'+
     meta(film?'Авторский киноразбор':e.info||city||'Аэлита Продакшен')+'</div></article>'+
     '<div class="buy"><div><strong>'+esc(schedule(e))+'</strong>'+muted(city)+'</div>'+eventButton(e,0)+'</div>'+
-    (notice?muted(notice):'')+'<div class="foot">'+link(e.url,'О событии','quiet')+button('share','Поделиться','quiet')+'</div>'+
+    (notice?muted(notice):'')+'<div class="foot">'+(e.buy||e.free?link(e.url,'О событии','quiet'):'')+button('share','Поделиться','quiet')+'</div>'+
     list.slice(1).map((v,i)=>'<div class="entry">'+meta(schedule(v))+'<h3>'+esc(v.title)+'</h3>'+muted(v.venue)+'<div class="foot">'+eventButton(v,i+1)+(v.buy?link(v.url,'Подробнее','quiet'):'')+'</div></div>').join('')+
     menu(['wallet','news'])+link('/tickets/','Вся афиша')+button('refresh','Обновить','quiet');
 }
@@ -83,16 +83,32 @@ async function agenda(n){
 async function checkout(i){
   const e=events[i];if(!e?.buy)return;
   const n=seq;
-  popup('Билеты',muted('Проверяем афишу…'));const revision=modalRevision;
+  popup('Билеты',muted('Проверяем наличие в кассе…'));const revision=modalRevision;
   try{
-    const {list}=await catalogue();
+    // Published legacy performances may be absent from the master catalogue.
+    // Ask the same read-only endpoint as checkout before showing format links.
+    const [{list},info]=await Promise.all([catalogue(),
+      request('/tickets/availability?performance_id='+encodeURIComponent(e.id))]);
     if(n!==seq||!modal.open||revision!==modalRevision)return;
     const fresh=list.find(x=>x.id===e.id&&x.start===e.start&&x.buy===e.buy&&x.url===e.url);
-    if(!fresh)throw Error('changed');
-    const hybrid=movie(e)&&e.id==='oderzhimost-2026-12-20';
-    const choose=hybrid?link(e.buy+'&attendance=offline','В зал · Калуга','solid wide')+link(e.buy+'&attendance=online','Онлайн · Телемост','outline wide'):link(e.buy,'К выбору билетов','solid wide');
-    popup(e.title,meta(schedule(e))+'<div class="foot">'+choose+'</div>'+muted('Наличие, цена и оплата — в кассе АЭЛИТЫ.')+link('/ticket-refund/','Условия возврата','quiet'));
-  }catch{if(n===seq&&modal.open&&revision===modalRevision)popup('Афиша обновилась',muted('Проверьте доступность на странице события.')+link(e.url,'О событии','solid'));}
+    if(!fresh||info.isTest||info.salesOpen===false||!['general','assigned','redirect'].includes(info.seating)||
+      info.datetime&&Date.parse(info.datetime)!==e.start)throw Error('changed');
+    const hybrid=info.seating==='general'&&info.attendance?.enabled&&!info.attendance.dedicated;
+    const sold=info.seating==='general'&&info.left===0;
+    if(sold&&!hybrid)return popup('Билеты',muted('Свободных мест сейчас нет.')+link(e.url,'О событии','outline'));
+    let choose=link(e.buy,'К выбору билетов','solid wide');
+    if(hybrid){
+      choose=(sold?muted('Места в зале закончились.'):link(e.buy+'&attendance=offline',movie(e)?'В зал · Калуга':'В зал','solid wide'))+
+        link(e.buy+'&attendance=online','Онлайн · Телемост',sold?'solid wide':'outline wide');
+    }
+    const price=info.seating==='general'&&Number.isSafeInteger(info.price)&&info.price>0?' · '+new Intl.NumberFormat('ru-RU').format(info.price)+' ₽':'';
+    popup(e.title,meta(schedule(e)+price)+'<div class="foot">'+choose+'</div>'+muted('Выбор билетов и оплата — в кассе АЭЛИТЫ.')+link('/ticket-refund/','Условия возврата','quiet'));
+  }catch(err){
+    if(n!==seq||!modal.open||revision!==modalRevision)return;
+    const reason={sales_closed:'Продажи закрыты.',not_on_sale:'Продажи пока не открыты.',performance_canceled:'Событие отменено.',changed:'Условия изменились. Обновите афишу.'}[err.message];
+    const dest=movie(e)&&!reason?e.url+'#wc-tickets':e.url;
+    popup('Билеты',muted(reason||'Не удалось проверить наличие мест. Уточните доступность на странице события.')+link(dest,reason?'О событии':'К билетам на сайте','solid'));
+  }
 }
 async function projects(n){
   const data=await request('/content/home-v1.json',{local:true});
