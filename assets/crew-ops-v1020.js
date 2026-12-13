@@ -24,6 +24,10 @@
   const panels = ['tasks','schedule','people'];
   let seq = 0, paneSeq = 0, dialogSeq = 0, current = null, day = null;
   let pane = 'tasks', taskPage = 1, draftDirty = false, saving = false, upload = null;
+  // Only UI destinations can be requested. Roles, project data and authorization stay server-side.
+  const entry = new URL(location.href);
+  let launch = panels.includes(entry.searchParams.get('crewPane')) ? entry.searchParams.get('crewPane') : '';
+  const compose = launch === 'tasks' && entry.searchParams.get('compose') === 'task';
   let peopleChecked = 0, peopleRequest = null;
   const timestamp = new Intl.DateTimeFormat('ru-RU', {dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'});
 
@@ -169,6 +173,10 @@
       if (ticket !== seq) return;
       $('project').replaceChildren(...projects.map(project => new Option(project.name,project.id)));
       $('project').disabled = !projects.length;
+      if (launch && !preferred && scope === 'active') {
+        const first=projects.find(p=>!p.archived && (launch==='people' || p[launch]));
+        if(first) preferred=first.id;
+      }
       if (projects.some(project => project.id === preferred)) $('project').value = preferred;
       if (projects.length) await loadProject();
       else status('status',scope === 'archive' ? 'Архив пока пуст.' : 'Текущих проектов пока нет.');
@@ -209,8 +217,26 @@
         control.hidden = control.dataset.crewPane === 'tasks' ? !result.project.tasks :
           control.dataset.crewPane === 'schedule' ? !result.project.schedule : false;
       }
+      const target = launch;
+      if (target) {
+        launch = '';
+        pane = target;
+        const clean=new URL(location.href);
+        clean.searchParams.delete('crewPane');
+        clean.searchParams.delete('compose');
+        history.replaceState(history.state,'',clean);
+      }
       if (pane === 'tasks' && !result.project.tasks || pane === 'schedule' && !result.project.schedule) pane = 'people';
       switchPane(pane);
+      if (target) {
+        if (pane !== target) {
+          status('status',(target==='schedule'?'Расписание':'Задачи')+' для этого проекта недоступны. Выберите другой проект.');
+        } else if (compose && pane==='tasks' && !result.project.archived && !$('dialog').open) {
+          newTask();
+        } else {
+          document.querySelector('[data-crew-pane="'+pane+'"]')?.scrollIntoView({block:'center'});
+        }
+      }
     } catch (err) {
       if (ticket !== seq) return;
       status('status',errorText(err),true);
@@ -322,6 +348,7 @@
     }
     if (names.childElementCount === 1) names.append(el('p','У проекта пока нет участников с уникальными именами.'));
     editor('tasks', task ? 'Редактирование задачи' : 'Новая задача', [
+      el('p','Проект · '+owner.project.name,'ed-note'),
       input('Название','title',task?.title,{ required:true,max:3000 }),
       input('Описание','description',task?.description,{ type:'textarea',max:30000 }),
       select('Приоритет','priority',owner.priorities,task?.priority || 'Средний'),
