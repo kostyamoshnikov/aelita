@@ -7,7 +7,7 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
   const button=(key,title,style='')=>'<button type="button" class="'+style+'" data-au="'+key+'">'+esc(title)+'</button>';
   const labels=['Участники','Подписчики событий','Актёры и кастинг'];
   const selected=new Set(),pictures=new Map();
-  let active=0,all=[],visible=[],group=[],page=0,busy=false,stopped=false,pending=[],editing=null,dirty=false;
+  let active=new URLSearchParams(location.search).get('group')==='casting'?2:0,all=[],visible=[],group=[],page=0,busy=false,stopped=false,pending=[],editing=null,dirty=false;
   const size=30;
   const $=s=>view.querySelector(s);
   const scope=()=>view.isConnected&&!!$('.au');

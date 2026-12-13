@@ -38,6 +38,11 @@
       ['Mini App зрителя','/miniapp/'],['Mini App CREW','/miniapp/crew/']
     ]]
   ];
+  sections.unshift(['Рабочий кабинет',[
+    ['Сегодня',desk],['Заказы и доставка',desk+'#desk-orders'],['Контакты и касания',desk+'#desk-crm'],
+    ['Задачи CREW',desk+'#desk-team'],['Финансы',desk+'#desk-finance'],['Медиа',desk+'#desk-media'],
+    ['Актёры и кастинг',crm+'?workTab=audience&group=casting#audience'],['Полный режим',full('overview')]
+  ]]);
   const paths = {
     today:'M3 5h7v7H3z M14 5h7v4h-7z M3 16h7v4H3z M14 13h7v7h-7z',
     events:'M4 5h16v16H4z M4 10h16M8 3v4m8-4v4M8 14h2m4 0h2M8 17h2',
@@ -56,7 +61,7 @@
     const tab = !url.startsWith('/');
     return '<a '+(tab?'data-tab="'+url+'" ':'')+'href="'+(tab?full(url):url)+'">'+name+'</a>';
   }).join('')+'</section>').join('');
-  root.innerHTML = '<link rel="stylesheet" href="/assets/desk-v1100/navigation.css">'+
+  root.innerHTML = '<link rel="stylesheet" href="/assets/desk-v1100/navigation.css?v=1102">'+
     '<aside hidden>'+brand+'<nav aria-label="Рабочие разделы Аэлиты">'+nav+'</nav>'+
     '<button class="more" type="button" aria-haspopup="dialog">'+icon('menu')+'Меню</button></aside>'+
     '<dialog aria-labelledby="heading"><header><h2 id="heading">Все разделы</h2><button class="close" type="button" aria-label="Закрыть">'+icon('close')+'</button></header>'+
@@ -130,6 +135,9 @@
       const target=document.querySelector('[data-adm-tab-btn="'+a.dataset.tab+'"]');
       if(target){e.preventDefault();target.click();window.scrollTo(0,0);sync();return;}
     }
+    if(page==='main'&&document.body.classList.contains('desk-active')&&dest.pathname==='/admin/'&&dest.search==='?view=desk'){
+      if(window.AelitaDesk?.navigate?.(dest.hash)){e.preventDefault();return;}
+    }
     if(dest.pathname===location.pathname && dest.search===location.search && dest.hash!==location.hash){
       if(page==='crm' && dest.hash==='#audience'){e.preventDefault();location.assign(crm+'?workTab=audience#audience');}
       else if(page==='main' && a.dataset.tab){e.preventDefault();location.assign('/admin/#'+a.dataset.tab);}
@@ -138,6 +146,45 @@
   dialog.addEventListener('close',()=>{actions=null;});
   $('link').onload=()=>{ready=true;sync();};
   document.body.append(host);
+  // Переходы к штатным инструментам. Не заменяем формы, сессии и подтверждения.
+  function jumps(container,items){
+    const mount=document.querySelector(container);
+    if(!mount)return;
+    const bar=document.createElement('nav');
+    bar.setAttribute('aria-label','Перейти к разделу');bar.className='aw-jump';
+    const targets=[];
+    for(const [text,selector] of items){
+      if(selector.startsWith('/')){
+        const a=document.createElement('a');a.textContent=text;a.href=selector;bar.append(a);continue;
+      }
+      const node=document.querySelector(selector);if(!node)continue;
+      node.classList.add('aw-destination');
+      const b=document.createElement('button');b.type='button';b.textContent=text;
+      const syncButton=()=>{b.hidden=node.hidden;};
+      new MutationObserver(syncButton).observe(node,{attributes:true,attributeFilter:['hidden']});
+      syncButton();
+      b.onclick=()=>{
+        if(node.hidden)return;
+        if(node.tagName==='DETAILS')node.open=true;
+        node.scrollIntoView({block:'start'});if(!node.matches('input,select,button,textarea,[tabindex]'))node.tabIndex=-1;
+        node.focus({preventScroll:true});
+      };
+      bar.append(b);targets.push(node);
+    }
+    if(bar.childElementCount)mount.prepend(bar);
+  }
+  if(page==='social-posts')jumps('#social-app',[
+    ['Календарь','.social-calendar'],['Написать пост','#social-form'],['Очередь','[data-admin-touch-section="queue"]'],
+    ['Согласование','#social-review'],['Площадки','#social-connections'],['Помощник','#social-ai-panel']
+  ]);
+  if(page==='main')jumps('#nlBlock',[
+    ['Кампании','#nl2'],['Простое письмо','#nlV1Box'],['Тексты писем','/admin/mail-texts/'],['Медиа',desk+'#desk-media']
+  ]);
+  if(page==='bot')jumps('#ba-app',[
+    ['Найти раздел','#ba-screen-search'],['Редактор','.ba-tabs'],['Проверка и публикация','.ba-tools']
+  ]);
+
+
   const observer=new MutationObserver(sync);
   for(const el of [document.body,document.getElementById('dataScreen'),document.getElementById('social-admin-back')]){
     if(el)observer.observe(el,{attributes:true,attributeFilter:['class','style','hidden']});

@@ -9,6 +9,8 @@ const icon=k=>'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentCo
 
 const pages={today:'Сегодня',events:'Афиша',orders:'Заказы',crm:'CRM',team:'Команда'};
 paths.today=paths.home;
+paths.sun='M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1';
+paths.moon='M19 16a9 9 0 0 1-11-12 9 9 0 1 0 11 12';
 paths.menu='M3 6h18M3 12h18M3 18h18';
 paths.refresh='M20 5v6h-6 M4 19v-6h6 M19 10a8 8 0 0 0-15-1 M5 14a8 8 0 0 0 15-1';
 const brand=`<button class="brand" data-c="go:today" aria-label="Аэлита Продакшен — сегодня">АЭЛИТА<small>ПРОДАКШЕН</small><svg viewBox="0 0 72 20" aria-hidden="true"><path d="M1 13Q29 -2 58 11" fill="none" stroke="currentColor"/><path d="M61 0Q60 10 72 12Q60 11 58 20Q59 12 47 9Q59 11 61 0" fill="currentColor"/></svg></button>`;
@@ -60,8 +62,8 @@ const status=e=>AelitaWorkEventTime.status(e);
 const active=e=>status(e).group==='current'&&(status(e).priority!==3||day(e.datetime)===day(Date.now()));
 const nearest=events=>AelitaWorkEventTime.sorted(events.filter(e=>!isTest(e)&&active(e))).find(e=>status(e).priority<3);
 const codeOf=locationHash=>locationHash==='#today'?'today':locationHash.replace(/^#desk-/,'');
-const validPage=p=>Object.hasOwn(pages,p)||p==='event';
-const initial=()=>({page:'today',tab:0,guest:0,event:'',filter:'all',search:'',limit:50,offset:0,taskPage:1});
+const validPage=p=>Object.hasOwn(pages,p)||p==='event'||Object.hasOwn(deskTitles,p);
+const initial=()=>({page:'today',tab:0,guest:0,event:'',filter:'all',search:'',limit:50,offset:0,taskPage:1,choice:'',detail:false,pane:0,restoreY:0,taskTab:0,mediaTab:0,mediaPage:1,channel:''});
 const incomingHandoff=location.hash.startsWith('#handoff=');
 let host,root,dlg,session,crmSession,abort,clock,toastTimer,crmTimer,group,screen,cache,stamp,editDirty,saving,portrait=false;
 let jobs=0,crmSeq=0,crewSeq=0,guestSeq=0,modalSeq=0;
@@ -74,6 +76,7 @@ function toast(message){
   toastTimer=setTimeout(()=>{if(root)$('#live').textContent='';},3500);
 }
 function stop(){
+  resetFocus();seats.clear();snapshots.clear();route=0;++mediaSeq;
   ++jobs;++crmSeq;++crewSeq;++guestSeq;++modalSeq;
   clearTimeout(crmTimer);clearTimeout(toastTimer);clearInterval(clock);abort?.abort();
   document.body.classList.remove('desk-active','desk-dialog');
@@ -93,12 +96,12 @@ function start(){
   if(hash&&validPage(codeOf(hash)))screen.page=codeOf(hash)==='event'?'events':codeOf(hash);
   host=document.createElement('div');host.id='aelita-desk';host.hidden=true;
   root=host.attachShadow({mode:'open'});
-  root.innerHTML='<link rel="stylesheet" href="'+base+'workspace.css"><div class="shell"><aside>'+brand+
+  root.innerHTML='<link rel="stylesheet" href="'+base+'workspace.css?v=1102"><div class="shell"><aside>'+brand+
     '<nav aria-label="Рабочие разделы"></nav><div class="aside-foot"><div class="quick">'+btn('reload','Обновить','link')+btn('exit','Выйти','link')+'</div>'+
     btn('menu',icon('menu')+'Все разделы','more')+'</div></aside><main><header><div><p class="date"></p><h1 tabindex="-1"></h1></div><div class="actions">'+
-    btn('issues',bell+'<b hidden></b>','inbox','aria-label="На контроле"')+btn('new',icon('add')+'<span>Создать</span>','add','aria-label="Создать"')+
+    btn('theme',icon('sun'),'inbox','aria-label="Светлая тема"')+btn('issues',bell+'<b hidden></b>','inbox','aria-label="На контроле"')+btn('new',icon('add')+'<span>Создать</span>','add','aria-label="Создать"')+
     '</div></header><div id="content"></div></main></div><dialog aria-labelledby="title"><div id="modal"></div></dialog><div id="live" role="status"></div>';
-  dlg=$('dialog');
+  dlg=$('dialog');applyTheme();
   const owner=host;
   $('link').onload=()=>{if(host===owner&&current()){host.hidden=false;document.body.classList.add('desk-active');}};
   $('link').onerror=()=>{if(host===owner){stop();location.replace(legacy('overview'));}};
@@ -108,7 +111,7 @@ function start(){
   dlg.addEventListener('cancel',e=>{e.preventDefault();closeModal();});
   dlg.addEventListener('click',e=>{if(e.target===dlg)closeModal();});
   document.body.append(host);
-  history.replaceState({desk:true,page:screen.page},'',location.href);
+  history.scrollRestoration='manual';history.replaceState({desk:true,page:screen.page,step:0},'',location.href);
   stamp=day(Date.now());
   clock=setInterval(()=>{
     if(!current()){stop();return;}
@@ -127,7 +130,7 @@ function attention(items){
 function attentionLinks(){
   return (cache.attention||[]).map(x=>link(legacy(x.tab),icon(x.tab==='refunds'?'bill':'mail')+'<span>'+esc(x.t)+'</span>','')).join('');
 }
-window.AelitaDesk={start,stop,attention};
+window.AelitaDesk={start,stop,attention,navigate(hash){const p=hash?codeOf(hash):'today';if(!current()||!validPage(p))return false;go(p);return true;}};
 window.addEventListener('aelita-staff-session-changed',stop);
 window.addEventListener('storage',e=>{if(host&&(!e.key||e.key==='aelita_admin_token')&&e.newValue!==session)stop();});
 window.addEventListener('beforeunload',e=>{if(editDirty||saving){e.preventDefault();e.returnValue='';}});
@@ -136,6 +139,12 @@ window.addEventListener('popstate',e=>{
   if(!host||!current())return;
   if(!closeModal()){history.pushState({desk:true,page:screen.page,event:screen.event},'',stateKey());return;}
   if(!e.state?.desk){location.reload();return;}
+  const saved=snapshots.get(e.state.step);
+  if(saved){
+    resetFocus();clearTimeout(crmTimer);group=saved.group;
+    screen={...saved.screen,restoreY:0};loadCrew();hydrate();
+    render();restorePosition(saved.y);return;
+  }
   const page=e.state.page||'today';
   go(page==='event'&&!e.state.event?'events':page,{event:e.state.event||''},false);
 });
@@ -170,7 +179,9 @@ const crew=(action,fields)=>request(ADMIN_SITE_EDIT_URL,{action,...fields});
 function load(){
   const n=++jobs;
   abort?.abort();abort=new AbortController();++crmSeq;++guestSeq;++crewSeq;
-  cache={events:null,orders:null,projects:null,tasks:null,people:null,guests:null};
+  resetFocus();++mediaSeq;
+  cache={events:null,orders:null,projects:null,tasks:null,people:null,guests:null,queue:null,links:cache?.links||new Map()};
+  screen.pane=0;
   render();
   async function part(key,read){
     try{
@@ -179,7 +190,7 @@ function load(){
       if(!Array.isArray(data))throw Error('shape');
       cache[key]=data;
     }catch{if(n!==jobs||!current())return;cache[key]=false;}
-    if(['today','event'].includes(screen.page)||screen.page===key)render();
+    if(['today','event','finance','team'].includes(screen.page)||screen.page===key)render();
   }
   part('events',async()=>{
     const r=await request(ADMIN_ORDERS_URL+'?view=participant_events');
@@ -192,19 +203,20 @@ function load(){
   });
   loadCrew();
   loadRefunds();loadReviewsAdmin();loadAppsAdmin();loadLeadsAdmin();
-  if(screen.page==='crm')loadContacts();
-  if(screen.page==='event'&&screen.tab===3)loadGuests();
+  hydrate();
 }
 function go(page,changes={},push=true){
   if(!validPage(page)||!closeModal())return;
   clearTimeout(crmTimer);
-  const old=screen.page;
-  screen={...initial(),page,...changes};
-  if(push&&old!==page)history.pushState({desk:true,page,event:screen.event},'',stateKey());
-  if(page==='crm')loadContacts();
-  if(page==='team'||old==='team')loadCrew();
-  render();window.scrollTo(0,0);
-  $('h1').focus({preventScroll:true});
+  if(push)savePosition();
+  resetFocus();++mediaSeq;
+  const oldTasks=isTasks();
+  const next={...initial(),page,...changes};
+  const restore=push&&!Object.keys(changes).length?seats.get(scope(next)):null;
+  screen=restore?{...restore.screen,detail:false}:next;
+  if(push)advance();
+  if(oldTasks||isTasks())loadCrew();
+  hydrate();render();restorePosition(restore?.y||0);$('h1').focus({preventScroll:true});
 }
 function notice(data,name){
   return data===null?empty('Загружаем…'):data===false?'<div class="summary">'+empty('Не удалось загрузить '+name+'.')+btn('reload','Повторить','link')+'</div>':'';
@@ -283,28 +295,22 @@ async function loadGuests(){
   }catch{if(id!==guestSeq||!current())return;cache.guests=false;}
   render();
 }
-function guests(e){
-  const data=cache.guests;
-  const jump=link(legacy('participants','&workEvent='+url(e.ref)),'Управление участниками','outline');
-  if(!data)return notice(data,'гостей')+jump;
-  const V=AelitaParticipantsView,groups=['ticket','invite','registration'].map(basis=>V.select(data,{basis,status:'expected'}));
-  const rows=groups[screen.guest];
-  return tabs(['По билетам','Приглашённые','Регистрации'].map((t,i)=>t+' · '+groups[i].length),screen.guest,'guest')+
-    (data.partial?'<p class="warning">Список неполный. Проверьте источники в разделе участников.</p>':'')+jump+
-    (rows.slice(0,screen.limit).map(p=>'<div class="row"><span class="flex">'+esc(p.name)+'<small>'+esc(V.modeLabel[p.mode])+'</small></span>'+tag(V.stateLabel(p,{}))+'</div>').join('')||empty('В этом списке пока нет гостей.'))+
-    (rows.length>screen.limit?btn('more','Показать ещё'):'');
-}
 function eventPage(){
   const e=eventItem();
   let body=btn('go:events','К афише','back');
   if(!e)return body+(notice(cache.events,'событие')||empty('Событие больше не найдено в афише.'));
-  body+=tabs(['Обзор','Статистика','Заказы','Гости'],screen.tab);
+  body=eventNav(e);
+  if(screen.tab===4)return body+taskWorkspace();
+  if(screen.tab===5)return body+mediaPage();
   const orders=eventOrders(e),sold=orders&&orders.filter(paid);
   const salesAvailable=e.kind==='tickets'&&!e.external;
-  if(screen.tab===3)return body+guests(e);
+  if(screen.tab===3)return body+guestPage(e);
   if(screen.tab===0){
     const style=whiplash(e)?'<div class="space">'+top('Обложка в админке')+'<div class="swatch">'+['Свет','Портрет'].map((s,i)=>btn('cover:'+i,s,i===Number(portrait)?'selected':'','aria-pressed="'+(i===Number(portrait))+'"')).join('')+'</div></div>':'';
-    return body+'<div class="grid">'+hero(e)+'<section class="panel">'+top('О событии')+line('Начало',when(e.datetime))+
+    return body+'<div class="grid"><section class="panel">'+top('Сейчас в работе')+
+      (salesAvailable?(notice(orders,'заказы')||row('sales:issues','Заказы на контроле','Оплаченные заказы с ошибками',tag(String(orders.filter(problem).length),'warn'))):'')+
+      row('tab:3','Гости','Билеты, приглашения и регистрации',icon('next'))+row('tab:4','Задачи','Проект CREW',icon('next'))+row('tab:5','Медиа','Очередь проекта',icon('next'))+
+      '</section><section class="panel">'+top('О событии')+line('Начало',when(e.datetime))+
       (e.endsAt?line('Окончание',when(e.endsAt)):'')+line('Площадка',e.venue||'Уточняется')+
       line('Формат',eventType(e))+(whiplash(e)?line('Ведущая','Катя Абдулова'):'')+style+'</section></div>'+
       (salesAvailable?'<div class="grid">'+sales(orders)+issues(orders)+'</div>':'');
@@ -317,19 +323,82 @@ function eventPage(){
     line('Вход по билету',sold.reduce((n,o)=>n+issued(o).filter(t=>t.redeemedAt).length,0))+
     btn('tab:2','Проверить заказы','link'))+'</section></div>';
 }
-const filters={all:'Все заказы',issues:'На контроле',paid:'Оплачено',pending_payment:'Ожидают оплаты',week:'Оплаты за 7 дней',offline:'Зал · 7 дней',online:'Онлайн · 7 дней'};
+const filters={all:'Все',issues:'На контроле',paid:'Оплачено',pending_payment:'Ожидают оплаты',week:'Оплаты за 7 дней',offline:'Зал · 7 дней',online:'Онлайн · 7 дней'};
 function searchInput(placeholder){
   return '<input id="query" type="search" autocomplete="off" maxlength="160" class="ym-disable-keys" aria-label="'+placeholder+'" placeholder="'+placeholder+'" value="'+esc(screen.search)+'">';
 }
-function orderView(orders){
-  if(!orders)return notice(orders,'заказы');
-  const list=Object.entries(filters).concat(week([],Date.now()).dates.map(d=>[d,calendar(d)]));
-  return '<div class="tools">'+searchInput('Номер, имя или почта')+'<select id="filter" aria-label="Фильтр заказов">'+opts(list,screen.filter)+'</select></div><div id="results">'+orderList(orders)+'</div>'+
-    '<div class="info"><p class="sub">Суммы оплат до возвратов. Тестовые заказы исключены.</p>'+link(legacy('orders'),'Все инструменты')+'</div>';
+// Состояние списков живёт только в текущем сеансе. В history нет имён, запросов и почты.
+const narrow=matchMedia('(max-width: 899px)');
+const snapshots=new Map(), seats=new Map();
+let route=0, recordSeq=0, mailReader=null;
+const deskTitles={finance:'Финансы',media:'Медиа'};
+function scope(p=screen){return [p.page,p.event,p.tab,p.guest].join('|');}
+function savePosition(){
+  if(!screen)return;
+  const snapshot={screen:{...screen},group,y:window.scrollY};
+  if(history.state?.desk)snapshots.set(history.state.step,snapshot);
+  if(!screen.detail)seats.set(scope(),snapshot);
+  if(snapshots.size>100)snapshots.delete(snapshots.keys().next().value);
 }
-function orderList(orders){
+function advance(){
+  history.pushState({desk:true,page:screen.page,event:screen.event,from:history.state?.step,step:++route},'',stateKey());
+}
+function restorePosition(y=0){
+  const view=screen;
+  function move(){if(current()&&screen===view){window.scrollTo(0,y);view.restoreY=window.scrollY+2<y?y:0;}}
+  move();requestAnimationFrame(move);
+}
+function resetFocus(){
+  if(cache?.record?.waiting)cache.record=null;
+  if(cache?.mail?.view?.busy)cache.mail=null;
+  ++recordSeq;
+  mailReader?.close();mailReader=null;
+}
+function forgetSelection(){
+  resetFocus();
+  Object.assign(screen,{choice:'',detail:false,pane:0,restoreY:0});
+}
+function focusRecord(key){
+  savePosition();resetFocus();
+  screen.choice=String(key);screen.pane=0;
+  if(narrow.matches&&!screen.detail){screen.detail=true;advance();}
+  render();
+  if(narrow.matches)restorePosition();
+  $('.sheet')?.focus({preventScroll:true});
+  if(!narrow.matches&&$('.sheet')?.getBoundingClientRect().top<0) $('.sheet').scrollIntoView({block:'start'});
+}
+function closeRecord(){
+  resetFocus();
+  if(history.state?.step&&snapshots.has(history.state.from)&&window.self===window.top){history.back();return;}
+  screen.detail=false;screen.pane=0;render();restorePosition(seats.get(scope())?.y);
+}
+function choice(rows,key){
+  const selected=rows.find(x=>String(key(x))===screen.choice);
+  if(!selected){screen.detail=false;screen.pane=0;screen.choice=rows.length?String(key(rows[0])):'';}
+  return selected||rows[0];
+}
+function split(list,detail,title){
+  const open=screen.detail&&!!detail;
+  return '<div class="duo'+(open?' inspect':'')+'"><div class="rail">'+list+'</div>'+
+    (detail?'<section class="sheet" tabindex="-1" aria-label="Подробности"><div class="return">'+btn('return','‹ '+esc(title),'link')+tag('АЭЛИТА')+'</div>'+detail+'</section>':'')+'</div>';
+}
+function ticketAmount(n){
+  const k=n%100;
+  return n+' '+(k>=11&&k<=14?'билетов':n%10===1?'билет':n%10>=2&&n%10<=4?'билета':'билетов');
+}
+const shortTitle=o=>'№ '+(o.orderNumber||o.orderId);
+const fullOrder=o=>legacy('orders','&workOrder='+url(o.orderId));
+const buyer=o=>o.buyerName||'Покупатель не указан';
+const modeName=o=>({online:'Онлайн',offline:'Зал'})[o.attendanceMode]||'';
+function avatar(name){return '<span class="avatar" aria-hidden="true">'+esc((name||'А').trim().split(/\s+/).slice(0,2).map(p=>p.charAt(0)).join('').toUpperCase())+'</span>';}
+function entry(action,x,label,meta,summary='',stat='',tone='',face=false){
+  return btn(action,(face?avatar(label):'')+'<span class="flex">'+esc(label)+'<small>'+esc(meta)+'</small></span>'+
+    (summary||stat?'<span class="total">'+esc(summary)+'<small class="'+tone+'">'+esc(stat)+'</small></span>':'')+icon('next'),
+    'row entry'+(x?' picked':''),x?'aria-current="true"':'');
+}
+function ordersMatching(orders){
   const q=screen.search.trim().replace(/^[№#]\s*/,'').toLowerCase(),f=screen.filter,dates=week([],Date.now()).dates;
-  const rows=orders.filter(o=>{
+  return orders.filter(o=>{
     if(q&&![o.orderId,o.orderNumber,o.buyerName,o.buyerEmail,o.productionTitle].some(s=>String(s??'').toLowerCase().includes(q)))return false;
     if(f==='all')return true;
     if(f==='issues')return !!problem(o);
@@ -338,48 +407,380 @@ function orderList(orders){
     if(f==='paid')return true;
     if(f==='week')return dates.includes(orderDay(o));
     if(f==='offline'||f==='online')return dates.includes(orderDay(o))&&countMode(o,f)>0;
+    if(f==='hall'||f==='remote')return countMode(o,f==='hall'?'offline':'online')>0;
     return orderDay(o)===f;
   });
-  const sum=rows.reduce((n,o)=>n+(paid(o)?Number(o.totalAmount||0):0),0);
-  return top('Заказы · '+rows.length,'<span>'+rub(sum)+'</span>')+(rows.slice(0,screen.limit).map(o=>{
-    const format=o.attendanceMode==='online'?'Онлайн':o.attendanceMode==='offline'?'Зал':'';
-    return row('order:'+cache.orders.indexOf(o),'№ '+(o.orderNumber||o.orderId)+' · '+(o.productionTitle||'Заказ'),
-      [when(o.paidAt||o.createdAt),format,rub(o.totalAmount)].filter(Boolean).join(' · '),tag(problem(o)||upper(ORDER_STATUS_LABELS[o.status]||o.status||'Статус уточняется'),problem(o)?'warn':paid(o)?'ok':''));
-  }).join('')||empty('Подходящих заказов нет.'))+(rows.length>screen.limit?btn('more','Показать ещё'):'');
 }
-function orderDetail(i){
-  const o=cache.orders[i],id=o.orderId;
-  const tickets=issued(o);
-  modal('Заказ № '+(o.orderNumber||id),'<p class="sub">'+esc(o.productionTitle)+' · '+esc(when(o.eventDatetime))+'</p>'+
-    '<div class="steps">'+line('Покупатель',o.buyerName||'Не указан')+line('Статус',ORDER_STATUS_LABELS[o.status]||o.status,paid(o)?'ok':'warn')+
-    line(paid(o)?'Оплачено':'Сумма',rub(o.totalAmount))+(o.paidAt?line('Дата оплаты',when(o.paidAt)):'')+
-    line('Фискальный чек',({registered:'Зарегистрирован',pending:'В обработке',failed:'Ошибка чека'})[o.receiptStatus]||'Нет данных от кассы')+
-    line('Действующие билеты',paid(o)?tickets.length:'—')+(paid(o)&&tickets.length?'<details><summary>Номера билетов</summary>'+tickets.map(t=>line('№ '+t.ticketNumber,t.redeemedAt?'Вход отмечен':t.attendanceMode==='online'?'Онлайн':t.attendanceMode==='offline'?'В зале':'Формат не указан')).join('')+'</details>':'')+
-    (problem(o)?'<p class="warning space">'+esc(problem(o))+'</p>':'')+'</div>'+
-    '<div class="foot">'+link(legacy('orders','&workOrder='+url(id)),'Открыть заказ','white')+
-    (paid(o)?btn('delivery:'+i,'Проверить доставку'):'')+btn('orderTask:'+i,'Создать задачу')+
-    (o.buyerEmail?btn('customer:'+i,'Найти в CRM'):'')+'</div><p class="sub space" role="status" id="order-status"></p>');
+function orderView(orders){
+  if(!orders)return notice(orders,'заказы');
+  const list=Object.entries(filters).concat([['hall','Зал · весь период'],['remote','Онлайн · весь период']],week([],Date.now()).dates.map(d=>[d,calendar(d)]));
+  const rows=ordersMatching(orders),visible=rows.slice(0,screen.limit),chosen=choice(visible,o=>o.orderId);
+  const sum=rows.reduce((n,o)=>n+(paid(o)?Number(o.totalAmount||0):0),0);
+  const filtersBar=[['all','Все',orders.length],['issues','На контроле',orders.filter(problem).length],['hall','Зал'],['remote','Онлайн']];
+  const head=top('Заказы · '+rows.length,'<span class="amount">'+esc(rub(sum))+'</span>')+
+    '<div class="searchbox">'+searchInput('Номер, имя или почта')+'<select id="filter" aria-label="Фильтр заказов">'+opts(list,screen.filter)+'</select></div>'+
+    '<div class="tabs choices">'+filtersBar.map(([k,t,n])=>btn('filter:'+k,t+(n==null?'':' <small>'+n+'</small>'),screen.filter===k?'active':'','aria-pressed="'+(screen.filter===k)+'"')).join('')+'</div>';
+  const entries=visible.map(o=>{
+    const issue=problem(o),mode=modeName(o);
+    return entry('order:'+cache.orders.indexOf(o),chosen===o,buyer(o),[shortTitle(o),mode,screen.page==='event'?(paid(o)?ticketAmount(o.ticketsCount||issued(o).length):''):o.productionTitle].filter(Boolean).join(' · '),
+      rub(o.totalAmount),issue||upper(ORDER_STATUS_LABELS[o.status]||o.status||'Нет статуса'),issue?'warn':paid(o)?'ok':'',true);
+  }).join('');
+  return split(head+(entries||empty('По этим условиям заказов нет.')+btn('clearOrders','Сбросить фильтры'))+
+    (rows.length>screen.limit?btn('more','Показать ещё'):'')+
+    '<div class="info"><p class="sub">Сумма оплат до возвратов, без тестовых заказов.</p>'+link(screen.page==='event'?legacy('orders','&crmOrders='+url(eventItem().sourceId)):legacy('orders'),'Все инструменты')+'</div>',
+    chosen?orderCard(chosen):'','Заказы');
+}
+function statusStrip(o){
+  const item=(t,v,c='')=>'<div><small>'+t+'</small><span class="'+c+'">'+esc(v)+'</span></div>';
+  const mail={delivered:'Доставлено',accepted:'Принято почтой',sent:'Отправлено',failed:'Ошибка',pending:'Ожидает',queued:'В очереди'};
+  return '<div class="strip">'+item('Оплата',paid(o)?'Прошла':ORDER_STATUS_LABELS[o.status]||'Уточнить',paid(o)?'ok':'')+
+    item('Чек',({registered:'Готов',pending:'В обработке',failed:'Ошибка'})[o.receiptStatus]||'Нет данных',o.receiptStatus==='registered'?'ok':o.receiptStatus==='failed'?'warn':'')+
+    item('Письмо',mail[o.deliveryStatus]||'Нет данных',o.deliveryStatus==='failed'?'warn':o.deliveryStatus==='delivered'?'ok':'')+'</div>';
+}
+function orderCard(o){
+  const i=cache.orders.indexOf(o),tickets=issued(o),issue=problem(o);
+  const title='<p class="cap">'+esc([o.productionTitle,modeName(o)].filter(Boolean).join(' · ')||'АЭЛИТА')+'</p>'+
+    top('Заказ '+shortTitle(o),'<span class="amount">'+esc(rub(o.totalAmount))+'</span>')+
+    tabs(['Заказ','Контакт CRM','История',...(paid(o)?['Доставка']:[])],screen.pane,'pane');
+  const person=btn('pane:1',avatar(buyer(o))+'<span class="flex">'+esc(buyer(o))+'<small>'+esc(o.buyerEmail||'Почта не указана')+'</small></span>'+icon('next'),'row person');
+  const all=link(fullOrder(o),'Полный заказ','outline');
+  if(screen.pane===1)return title+crmBlock(o);
+  if(screen.pane===2){
+    const events=[[o.createdAt,'Заказ оформлен'],[o.paidAt,'Оплата получена · '+rub(o.totalAmount)],
+      ...((o.tickets||[]).flatMap(t=>[[t.redeemedAt,'Вход · билет № '+t.ticketNumber],[t.refundedAt,'Билет аннулирован · № '+t.ticketNumber]]))];
+    const visible=events.filter(([at])=>at&&day(at)).sort(([a],[b])=>Date.parse(b)-Date.parse(a));
+    return title+(visible.map(([at,text])=>line(when(at),text)).join('')||empty('У заказа нет записанных дат.'))+
+      '<div class="foot">'+(paid(o)?btn('pane:3','История доставки'):'')+all+'</div>';
+  }
+  if(screen.pane===3&&paid(o))return title+mailPanel(o,i);
+  const hints={'Ошибка доставки':'Проверьте получателя и последнюю попытку отправки.','Ошибка чека':'Проверьте ответ кассы. Повторно оплачивать заказ не нужно.',
+    'Конфликт мест':'Сверьте места в полном заказе перед выдачей билетов.','Проверить выдачу билета':'Сверьте количество и номера билетов в полном заказе.'};
+  const related=linkedTasks(o);
+  return title+person+statusStrip(o)+
+    '<div class="prompt'+(issue?' attentionBox':'')+'"><h3>'+esc(issue||upper(ORDER_STATUS_LABELS[o.status]||o.status||'Уточните статус'))+'</h3>'+
+    (issue?'<p>'+esc(hints[issue])+'</p>':'')+
+    '<div class="foot">'+(paid(o)?btn('pane:3','Проверить доставку',issue&&issue!=='Ошибка доставки'?'outline':'white'):'')+
+    btn('orderTask:'+i,'Передать задачу','outline')+'</div></div>'+
+    related+line('Показ',when(o.eventDatetime))+(o.paidAt?line('Оплачено',when(o.paidAt)):'')+
+    (paid(o)&&tickets.length?'<details><summary>Действующие билеты · '+tickets.length+'</summary>'+tickets.map(t=>line('№ '+t.ticketNumber,t.redeemedAt?'Вход отмечен':modeName(t)||modeName(o)||'Без формата')).join('')+'</details>':line('Действующие билеты',paid(o)?'0':'—'))+
+    '<div class="foot">'+all+btn('pane:2','История заказа','link')+'</div>';
+}
+// Только штатная проверка read-only. Повторная отправка остаётся в диалоге с подтверждением.
+function mailPanel(o,i){
+  const d=cache.mail?.id===o.orderId?cache.mail.view:null;
+  const data=d?.data;
+  return '<div aria-live="polite">'+(data?
+    line('Получатель',data.policy?.recipient||'Не проверен')+line('Проверено',when(data.checkedAt))+
+    data.rows.map(r=>'<div class="log">'+line(({after_show:'После показа','online-reminder':'Онлайн-напоминание','offline-reminder':'Офлайн-напоминание'})[r.type]||'Билеты',
+      r.confirmation==='legacy_application_marker'?'Старая отметка':AelitaDeliveryAdmin.STATES[r.state]||'Нет данных',r.state==='failed'?'warn':'')+
+      '<p class="sub">'+esc(AelitaDeliveryAdmin.REASONS[r.reason]||'')+'</p>'+(r.attemptedAt?'<small>'+esc(when(r.attemptedAt))+'</small>':'')+'</div>').join(''):
+    empty(d?.status||(d?.busy?'Проверяем доставку…':'Нажмите «Обновить», чтобы проверить доставку.')))+'</div>'+
+    '<div class="foot">'+(!d?.busy?btn('refreshMail','Обновить','link'):'')+
+    (data?btn('delivery:'+i,'Детали и повторная отправка'):'')+link(fullOrder(o),'Полный заказ')+'</div>';
+}
+function readMail(o){
+  resetFocus();
+  const seq=recordSeq;
+  if(!o||!paid(o))return;
+  function update(view){
+    if(!view||seq!==recordSeq||!current())return;
+    cache.mail={id:o.orderId,view};
+    if(screen.choice===String(o.orderId)&&screen.pane===3)render();
+  }
+  if(!window.AelitaDeliveryAdmin?.createController){update({status:'Откройте полный заказ для проверки доставки.'});return;}
+  mailReader=AelitaDeliveryAdmin.createController({getToken,onView:update,onUnauthorized(){clearToken();showGate();},
+    transport:async(body,{token,signal})=>{
+      if(!['delivery_capabilities','delivery_read'].includes(body.action)||body.mode!=='view')throw Error('action');
+      const r=await fetch(ADMIN_RESEND_URL,{method:'POST',signal:AbortSignal.any([signal,AbortSignal.timeout(25000)]),cache:'no-store',referrerPolicy:'no-referrer',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      if(r.status===401)throw {code:'not_authenticated'};
+      const data=await r.json();if(!r.ok||data.error)throw {code:data.error};return data;
+    }});
+  mailReader.open(o.orderId);
 }
 function delivery(i){
   const o=cache.orders[i];
-  if(!window.AelitaDeliveryAdmin){$('#order-status').textContent='Откройте полный заказ для проверки доставки.';return;}
-  closeModal();
+  if(!o||!paid(o)||!window.AelitaDeliveryAdmin)return;
   AelitaDeliveryAdmin.open({orderId:o.orderId,orderNumber:o.orderNumber,apiURL:ADMIN_RESEND_URL,getToken,onUnauthorized(){clearToken();showGate();}});
 }
-function customer(i){
-  const email=window.AelitaHandoff?.cleanEmail(cache.orders[i].buyerEmail);
-  if(!email){$('#order-status').textContent='Проверьте почту в заказе.';return;}
-  const result=AelitaHandoff.open('/admin/crm/','crm_find',email);
-  $('#order-status').textContent=result.ok?'CRM открыта в новой вкладке':AelitaHandoff.reason(result.reason);
+
+const crmCall=fields=>request('https://api.aelita-production.ru/crm',fields,true);
+const normalMail=v=>String(v||'').trim().toLowerCase();
+const profileURL=c=>'/admin/crm/?workType=contacts&workRecord='+url(c.id);
+function currentOrder(){
+  if(screen.page==='orders'||(screen.page==='event'&&screen.tab===2))return cache.orders?.find?.(o=>String(o.orderId)===screen.choice);
+}
+function contactPreview(){
+  return cache.people?.items?.find(c=>String(c.id)===screen.choice);
+}
+function contactKey(o,c){return o?'order/'+o.orderId:'person/'+c?.id;}
+function crmBlock(o,c){
+  if(!crmSession)return empty('Для работы с контактами нужен личный вход в CRM.')+link('/admin/crm/','Войти в CRM','white');
+  const view=cache.record?.key===contactKey(o,c)?cache.record:null;
+  if(o&&!o.buyerEmail)return empty('В заказе нет адреса для поиска.')+link('/admin/crm/','Открыть CRM');
+  const more=o?btn('lookup','Поиск в CRM','link'):link(profileURL(c),'Полная карточка','link');
+  if(view?.message)return empty(view.message)+'<div class="foot">'+more+btn('loadRecord','Обновить','link')+'</div>';
+  if(view?.waiting)return empty('Открываем контакт…');
+  const item=view?.item||c;
+  if(!item)return empty('Контакт не загружен.')+btn('loadRecord','Найти по почте');
+  const fields=[...(item.emails||[]).map(v=>['Почта',v]),...(item.phones||[]).map(v=>['Телефон',v])];
+  const summary=top(item.name||'Контакт',avatar(item.name))+fields.map(([name,value])=>'<div class="personField"><div><small>'+name+'</small><p>'+esc(value)+'</p></div>'+btn('copy:'+url(value),'Копировать','link')+'</div>').join('')+
+    (item.city?line('Город',item.city):'')+'<div class="foot">'+link(profileURL(item),'Полная карточка','outline')+(o?btn('pane:0','К заказу','link'):'')+'</div>';
+  if(!view)return summary+btn('loadRecord','Журнал касаний','link');
+  const labels={created:'Карточка создана',updated:'Изменения',note_added:'Заметка',note:'Заметка',archived:'В архиве',restored:'Восстановление'};
+  return summary+'<div class="space">'+top('Журнал касаний',view.edit?btn('recordNote','+ Записать','link'):'')+
+    (view.logs.map(e=>'<div class="log"><small>'+esc([when(e.at),e.actorName].filter(Boolean).join(' · '))+'</small><p class="note">'+esc(e.note||labels[e.kind]||'Изменение в CRM')+'</p></div>').join('')||empty('Записей пока нет.'))+
+    (view.next!=null?btn('older','Ещё записи','link'):'')+btn('loadRecord','Обновить','link')+'</div>';
+}
+async function loadRecord(older=false){
+  const o=currentOrder(),c=screen.page==='crm'?contactPreview():null;
+  if(!crmSession||(!o&&!c))return;
+  const key=contactKey(o,c),prior=older&&cache.record?.key===key?cache.record:null;
+  const seq=++recordSeq;
+  const valid=()=>current()&&seq===recordSeq;
+  cache.record={key,waiting:true};render();
+  try{
+    const me=await crmCall({action:'me'}),u=me.user;
+    if(!valid())return;
+    if(me.accessVersion!==1||!u||u.mustChange||u.smmProject||me.identityVersion>=796&&!u.emailVerified||u.access?.sections?.contacts==='none')throw Error('access');
+    let id=c?.id;
+    const email=normalMail(o?.buyerEmail);
+    if(o){
+      if(!email)throw Error('unmatched');
+      const list=await crmCall({action:'find_email',email});
+      if(!valid())return;
+      if(list.items.length>1||list.total>1)throw Error('duplicates');
+      if(!list.items[0]?.id||list.items[0].archived)throw Error('unmatched');
+      id=list.items[0].id;
+    }
+    const {entity:item}=await crmCall({action:'get',type:'contacts',id});
+    if(!valid())return;
+    if(!item||item.id!==id||item.mergedInto||item.archived||item.archivedAt||o&&!item.emails?.some(v=>normalMail(v)===email)||prior&&prior.item.id!==id)throw Error('unmatched');
+    const result=await crmCall({action:'timeline',type:'contacts',id,offset:prior?.next||0});
+    if(!valid())return;
+    if(!Array.isArray(result.items))throw Error('shape');
+    const access=u.access;
+    const edit=u.role!=='viewer'&&(!access||((!access.sections?.contacts||access.sections.contacts==='write')&&(access.editScope==='all'||item.ownerId===u.id)));
+    cache.record={key,item,edit,logs:[...(prior?.logs||[]),...result.items],next:result.next};
+  }catch(err){
+    if(!valid())return;
+    cache.record={key,message:({unmatched:'Нет однозначного совпадения. Проверьте контакт в CRM.',duplicates:'Для этого адреса нужно выбрать контакт вручную.',access:'Проверьте доступ к контактам в CRM.'})[err.message]||'Не удалось открыть карточку. Проверьте вход в CRM.'};
+  }
+  render();
+}
+function noteForm(){
+  const view=cache.record;
+  if(!view?.edit||!crmSession||view.key!==contactKey(currentOrder(),contactPreview()))return;
+  const item=view.item,ref=currentOrder(),prefix=ref?'Заказ '+shortTitle(ref)+' · ':'';
+  const mark=modal('Запись в CRM','<p class="sub">'+esc(prefix+(item.name||'Контакт'))+'</p><form><label>Итог разговора<textarea class="ym-disable-keys" name="text" rows="5" required maxlength="'+(4000-prefix.length)+'"></textarea></label><p class="warning" role="alert"></p><div class="foot"><button class="white" type="submit">Сохранить заметку</button>'+btn('close','Отмена')+'</div></form>');
+  const form=$('#modal form'),submit=form.querySelector('button');
+  let last='',requestId;
+  form.onsubmit=async ev=>{
+    ev.preventDefault();if(!current()||saving||mark!==modalSeq)return;
+    const value=form.elements.text.value.trim();
+    if(!value){form.elements.text.focus();return;}
+    if(last!==value){last=value;requestId=crypto.randomUUID().replace(/-/g,'');}
+    submit.disabled=saving=true;
+    try{
+      await crmCall({action:'note_add',type:'contacts',id:item.id,text:prefix+value,request_id:requestId});
+      if(!current()||mark!==modalSeq)return;
+      editDirty=saving=false;closeModal();toast('Заметка сохранена в CRM');loadRecord();
+    }catch{if(current()&&mark===modalSeq)form.querySelector('[role=alert]').textContent='Нет подтверждения записи. Проверьте журнал до повтора.';}
+    finally{if(mark===modalSeq){saving=submit.disabled=false;}}
+  };
 }
 function contactResults(){
   const data=cache.people,roles={viewer:'Зритель',partner:'Партнёр',artist:'Артист',press:'Пресса',supplier:'Подрядчик',other:'Другое'};
   if(!crmSession)return empty('Для контактов нужен личный вход в CRM.')+link('/admin/crm/','Войти в CRM','white');
-  if(!data)return notice(data,'контакты CRM');
-  return top('Контакты · '+data.total)+
-    (data.items.map((c,i)=>row('contact:'+i,c.name||'Без имени',[(c.roles||[]).map(r=>roles[r]||r).join(', '),c.city,c.emails?.[0]||c.phones?.[0]].filter(Boolean).join(' · '))).join('')||empty('Совпадений нет.'))+
-    pagination(screen.offset>0,screen.offset+data.items.length<data.total);
+  const head='<div class="searchbox">'+searchInput('Имя, почта или метка')+'</div>';
+  if(!data)return head+notice(data,'контакты CRM');
+  const selected=choice(data.items,c=>c.id);
+  return split(top('Контакты · '+data.total)+head+data.items.map((c,i)=>entry('contact:'+i,c===selected,c.name||'Без имени',
+    [(c.roles||[]).map(r=>roles[r]||r).join(', '),c.city,c.emails?.[0]||c.phones?.[0]].filter(Boolean).join(' · '),'','','',true)).join('')+
+    (!data.items.length?empty('Совпадений нет.'):'')+pagination(screen.offset>0,screen.offset+data.items.length<data.total),
+    selected?crmBlock(null,selected):'','Контакты');
 }
+function crmPage(){
+  return '<div class="jump">'+link('/admin/crm/?workTab=contacts&deskNew=contact','Новый контакт','outline')+
+    link('/admin/crm/?workTab=audience&group=casting#audience','Актёры и кастинг','outline')+link('/admin/crm/#audience','Аудитория','outline')+
+    link('/admin/crm/','Вся CRM','outline')+'</div><div id="results">'+contactResults()+'</div>';
+}
+function guestPage(e){
+  const data=cache.guests,jump=link(legacy('participants','&workEvent='+url(e.ref)),'Все инструменты участников','outline');
+  if(!data||data.event.ref!==e.ref)return notice(data||data===null?null:false,'гостей')+jump;
+  const V=AelitaParticipantsView,groups=['ticket','invite','registration'].map(basis=>V.select(data,{basis,status:'expected'}));
+  const rows=groups[screen.guest].filter(p=>!screen.search||V.norm([p.name,...p.sources.map(x=>x.label)].join(' ')).includes(V.norm(screen.search)));
+  const shown=rows.slice(0,screen.limit),chosen=choice(shown,p=>p.id??data.rows.indexOf(p));
+  const items=shown.map((p,i)=>entry('guestInfo:'+data.rows.indexOf(p),p===chosen,p.name||'Гость',V.modeLabel[p.mode],V.stateLabel(p,{}),'','',true)).join('');
+  return tabs(['По билетам','Приглашённые','Регистрации'].map((t,i)=>t+' · '+groups[i].length),screen.guest,'guest')+
+    (data.partial?'<p class="warning">Список неполный. Проверьте источники в разделе участников.</p>':'')+
+    split('<div class="searchbox">'+searchInput('Имя гостя или основание')+'</div>'+(items||empty('В этом списке пока нет гостей.'))+
+      (rows.length>screen.limit?btn('more','Показать ещё'):'')+'<div class="foot">'+jump+'</div>',
+      chosen?top(chosen.name||'Гость',avatar(chosen.name))+line('Формат',V.modeLabel[chosen.mode])+line('Статус',V.stateLabel(chosen,{}))+
+        (chosen.arrivalLabel?line('Вход',chosen.arrivalLabel):'')+chosen.sources.map(x=>line('Основание',V.sourceLabel(x))).join('')+
+        (chosen.possibleDuplicate||chosen.identityConflict?'<p class="warning">Проверьте совпадение имён в списке участников.</p>':'')+'<div class="foot">'+jump+'</div>':'','Гости');
+}
+
+function linkedTasks(o){
+  const href=location.origin+fullOrder(o),items=new Map();
+  for(const t of cache.tasks?.items||[]){
+    if(t.description?.split('\n').includes(href))items.set(t.id,t);
+  }
+  for(const t of cache.links.get(o.orderId)||[])if(!items.has(t.id))items.set(t.id,t);
+  const links=[...items.values()];
+  return links.length?'<div class="space">'+top('Связанные задачи')+links.map(t=>row('related:'+url(t.id),t.title,t.status||'Открыть в CREW',icon('next'))).join('')+'</div>':'';
+}
+function originOrder(t){
+  if(!cache.orders)return;
+  const lines=String(t.description||'').split('\n');
+  return cache.orders.find(o=>lines.includes(location.origin+fullOrder(o))||cache.links.get(o.orderId)?.some(link=>link.id===t.id));
+}
+async function relatedTask(id){
+  const o=currentOrder(),t=(cache.links.get(o?.orderId)||[]).find(t=>t.id===id)||cache.tasks?.items?.find(t=>t.id===id);
+  if(!t||!o)return;
+  const mark=modal('Задача CREW',empty('Открываем задачу…'));
+  try{
+    const r=await crew('crew_task',{id,project:t.project||group});
+    if(!current()||mark!==modalSeq)return;
+    const task=r.task;
+    if(task.id!==id)throw Error('mismatch');
+    const list=cache.links.get(o.orderId)||[];
+    cache.links.set(o.orderId,[task,...list.filter(v=>v.id!==id)]);
+    render();
+    modal(task.title,taskInfo(task)+'<div class="foot">'+btn('close','К заказу','white')+btn('editRelated','Изменить')+'</div>');
+    $('[data-c="editRelated"]').onclick=()=>taskForm(task);
+  }catch{if(current()&&mark===modalSeq)modal('Задача CREW',empty('Не удалось открыть задачу.')+link('/admin/crew-ops/','Открыть CREW'));}
+}
+function taskInfo(t){
+  return line('Статус',t.status)+line('Исполнители',t.assignees?.join(', ')||'Не назначены')+
+    line('Срок',t.deadline?calendar(t.deadline)+' '+t.deadline.slice(0,4):'Без срока',t.deadline&&t.deadline<day(Date.now())&&!['Готово','Отменена'].includes(t.status)?'warn':'')+
+    line('Приоритет',t.priority||'Не задан')+
+    '<p class="note">'+esc(String(t.description||'').split('\n').filter(a=>!a.startsWith(location.origin+'/admin/?view=full&workOrder=')).join('\n'))+'</p>';
+}
+function taskWorkspace(){
+  const data=cache.tasks;
+  const picker=cache.projects?.length?'<select id="group" aria-label="Проект CREW">'+opts(cache.projects.map(p=>[p.id,p.name]),group)+'</select>':'';
+  const event=screen.page==='event'?eventItem():null;
+  const header=top('Задачи CREW',btn('newTask','Новая задача','link'))+'<div class="tools">'+picker+link('/admin/crew-ops/','Состав и расписание','outline')+'</div>'+
+    tabs(['В работе','Завершены','Все задачи'],event?screen.taskTab:screen.tab,event?'taskTab':'tab');
+  if(!data)return header+notice(data,'задачи CREW');
+  const chosen=choice(data.items,t=>t.id);
+  const list=data.items.map((t,i)=>entry('pickTask:'+i,t===chosen,t.title,(t.assignees||[]).join(', ')||'Без исполнителя',t.deadline?calendar(t.deadline):'',t.status,
+    ['Готово','Отменена'].includes(t.status)?'ok':t.deadline&&t.deadline<day(Date.now())?'warn':'')).join('')||empty('В этом списке пока нет задач.');
+  let card='';
+  if(chosen){
+    const i=data.items.indexOf(chosen),o=originOrder(chosen),done=['Готово','Отменена'].includes(chosen.status);
+    card=top(chosen.title)+taskInfo(chosen)+(o?btn('origin:'+cache.orders.indexOf(o),'‹ Заказ '+esc(shortTitle(o)),'link'):'')+
+      '<div class="foot">'+btn('check:'+i,done?'Вернуть в работу':'Завершить задачу','white')+btn('task:'+i,'Изменить')+'</div>';
+  }
+  return header+(event?'<p class="sub context">Все задачи выбранного проекта. В новую задачу подставим событие «'+esc(showTitle(event))+'».</p>':'')+
+    split(list+pagination(data.page>1,data.page<data.pages),card,'К задачам');
+}
+let mediaSeq=0;
+function isMedia(){return screen.page==='media'||screen.page==='event'&&screen.tab===5;}
+async function loadMedia(){
+  const seq=++mediaSeq;
+  cache.queue=null;
+  try{
+    if(!cache.channels){
+      const projects=await crew('social_projects');
+      if(!current()||seq!==mediaSeq||!isMedia())return;
+      if(!Array.isArray(projects.projects))throw Error('shape');
+      cache.channels=projects.projects;
+    }
+    if(!cache.channels.some(p=>p.id===screen.channel))screen.channel=cache.channels[0]?.id;
+    const data=screen.channel?await crew('social_list',{project:screen.channel,view:['queue','review','history','all'][screen.mediaTab],page:screen.mediaPage}):{posts:[],page:1,pages:1};
+    if(!current()||seq!==mediaSeq||!isMedia())return;
+    if(!Array.isArray(data.posts))throw Error('shape');
+    cache.queue=data;
+  }catch{if(!current()||seq!==mediaSeq||!isMedia())return;cache.queue=false;}
+  render();
+}
+function mediaPage(){
+  const data=cache.queue;
+  const target='/admin/social-posts/'+(screen.channel?'?project='+url(screen.channel):'');
+  const nav='<div class="jump">'+(cache.channels?.length?'<select id="channel" aria-label="Проект публикаций">'+opts(cache.channels.map(p=>[p.id,p.name]),screen.channel)+'</select>':'')+
+    link(target+'#social-form','Редактор публикаций','outline')+link(legacy('news'),'Рассылки','outline')+link('/admin/mail-texts/','Тексты писем','outline')+link('/admin/bot/','Админка бота','outline')+'</div>';
+  if(!data)return nav+notice(data,'публикации');
+  const header=tabs(['В очереди','На сверке','История','Все'],screen.mediaTab,'mediaTab');
+  const names={telegram:'Telegram',vk:'ВКонтакте',instagram:'Instagram'};
+  const channels=p=>Object.keys(names).filter(k=>p.platforms?.[k]);
+  const label=p=>p.status==='published'?'Опубликовано':p.status==='skipped'?'Отменено':p.status==='imported'?'Из прежней очереди':
+    Object.values(p.delivery?.channels||{}).some(s=>s.state==='review')?'Нужна сверка':p.awaitingApproval?'Ждёт подтверждения':channels(p).some(k=>p.publishedAt?.[k])?'Частично опубликовано':p.approvedAt?'Подтверждено':'В очереди';
+  const post=choice(data.posts,p=>p.id);
+  const list=data.posts.map((p,i)=>entry('post:'+i,p===post,p.label||'Публикация',when(p.scheduledAt),channels(p).map(k=>names[k]).join(' · '),label(p),p.awaitingApproval?'warn':'')).join('')||empty('Нет публикаций в этом разделе.');
+  const detail=post?'<p class="cap">'+esc(when(post.scheduledAt))+'</p>'+top(post.label||'Публикация')+tag(label(post))+
+    channels(post).map(k=>'<div class="space">'+top(names[k])+'<p class="note">'+esc(post.platforms[k].text||'Без текста')+'</p></div>').join('')+
+    '<div class="foot">'+link(target+'&deskView='+['queue','review','history','all'][screen.mediaTab]+'&deskPage='+Number(data.page||1)+'&deskPost='+url(post.id),'Открыть в очереди','white')+'</div>':'';
+  return nav+header+(screen.page==='event'?'<p class="sub context">Публикации всего выбранного проекта.</p>':'')+split(list+pagination(data.page>1,data.page<data.pages),detail,'К публикациям');
+}
+function financePage(){
+  const orders=cache.orders;
+  const header='<div class="jump">'+link(legacy('statistics'),'Статистика и Timepad','outline')+link(legacy('refunds'),'Возвраты','outline')+
+    link(legacy('money'),'Подписки и карты','outline')+link('/admin/promocodes/','Промокоды','outline')+'</div>';
+  if(!orders)return header+notice(orders,'продажи');
+  const paidOrders=orders.filter(paid),byEvent=new Map();
+  for(const o of paidOrders){
+    const id=o.performanceId||o.productionTitle||'Без названия';
+    const item=byEvent.get(id)||{name:o.productionTitle||'Без названия',source:o.performanceId,sum:0,count:0};
+    item.sum+=Math.round(Number(o.totalAmount||0)*100);item.count++;byEvent.set(id,item);
+  }
+  return header+'<div class="grid">'+sales(orders)+'<section class="panel">'+top('За весь период')+
+    line('Сумма оплат',rub(paidOrders.reduce((n,o)=>n+Math.round(Number(o.totalAmount||0)*100),0)/100))+
+    line('Оплаченные заказы',paidOrders.length)+line('Ошибки чеков',paidOrders.filter(o=>o.receiptStatus==='failed').length)+
+    '<div class="foot">'+btn('sales:paid','К оплатам','white')+btn('sales:issues','На контроле')+'</div></section></div>'+
+    '<div class="space">'+top('По показам')+'<p class="sub context">Оплаты АЭЛИТЫ до возвратов, без тестовых заказов. Внешние продажи — в статистике.</p>'+
+    ([...byEvent.values()].slice(0,screen.limit).map(p=>{
+      const event=cache.events?.findIndex?.(e=>e.kind==='tickets'&&e.sourceId===p.source);
+      return event>=0?row('paidFor:'+event,p.name,'Оплачено заказов · '+p.count,tag(rub(p.sum/100))):line(p.name+' · '+p.count,rub(p.sum/100));
+    }).join('')||empty('Нет оплаченных заказов.'))+(byEvent.size>screen.limit?btn('more','Показать ещё'):'')+'</div>';
+}
+function sections(){
+  return '<div class="jump fast">'+btn('go:finance',icon('bill')+'Финансы')+btn('go:media',icon('mail')+'Медиа')+
+    link('/admin/crm/?workTab=audience&group=casting#audience','Актёры и кастинг','outline')+
+    link(legacy('news'),'Рассылки','outline')+link('/admin/bot/','Админка бота','outline')+
+    link(legacy('overview'),'Полный режим','link')+'</div>';
+}
+function eventNav(e){
+  const art=whiplash(e)?(portrait?'portrait':'light'):'';
+  return '<div class="eventNav">'+btn('go:events','‹ Афиша','link')+btn('manage','Управление событием','link')+'</div>'+
+    '<div class="ribbon '+art+'">'+(art?'<img alt="" src="'+(portrait?'/images/katya-abdulova-club-chair.jpg':base+'cover.webp')+'">':'')+'<p class="cap">'+esc(eventType(e))+'</p><h2>'+esc(showTitle(e))+'</h2><p>'+esc(when(e.datetime))+'</p></div>'+
+    tabs(['Обзор','Статистика','Заказы','Гости','Задачи','Медиа'],screen.tab);
+}
+function applyTheme(toggle=false){
+  let light=host.hasAttribute('data-light');
+  if(toggle)light=!light;
+  try{if(toggle)localStorage.setItem('aelita:desk:theme',light?'light':'dark');else light=localStorage.getItem('aelita:desk:theme')==='light';}catch{}
+  host.toggleAttribute('data-light',light);
+  const button=$('[data-c="theme"]');
+  button.innerHTML=icon(light?'moon':'sun');
+  button.title=light?'Тёмная тема':'Светлая тема';
+  button.setAttribute('aria-label',button.title);
+}
+function isTasks(){return screen.page==='team'||screen.page==='event'&&screen.tab===4;}
+function hydrate(){
+  if(screen.page==='crm')loadContacts();
+  if(screen.page==='event'&&screen.tab===3)loadGuests();
+  if(isMedia())loadMedia();
+}
+function selectTab(i,isGuest=false){
+  const leavingTasks=isTasks();
+  savePosition();resetFocus();clearTimeout(crmTimer);
+  const next={...initial(),page:screen.page,event:screen.event,tab:isGuest?screen.tab:i,guest:isGuest?i:0};
+  const saved=seats.get(scope(next));
+  screen=saved?{...saved.screen,detail:false}:next;
+  if(isTasks()||leavingTasks)loadCrew();
+  hydrate();render();restorePosition(saved?.y);
+}
+function viewPane(i){
+  if(!currentOrder())return;
+  resetFocus();screen.pane=i;
+  if(i===1)loadRecord();
+  if(i===3)readMail(currentOrder());
+  render();
+  if(narrow.matches)restorePosition();
+}
+
+
 function pagination(prev,next){
   return prev||next?'<div class="foot">'+(prev?btn('prev','Назад'):'')+(next?btn('next','Далее'):'')+'</div>':'';
 }
@@ -393,21 +794,8 @@ async function loadContacts(){
     if(!Array.isArray(result.items))throw Error('shape');
     cache.people=result;
   }catch{if(!current()||id!==crmSeq)return;cache.people=false;}
-  if(screen.page==='crm'&&$('#results'))$('#results').innerHTML=contactResults();
+  if(screen.page==='crm')render();
 }
-function contact(i){
-  const c=cache.people.items[i],target='/admin/crm/?workType=contacts&workRecord='+url(c.id);
-  const contacts=[...(c.emails||[]).map(v=>['Почта',v]),...(c.phones||[]).map(v=>['Телефон',v])];
-  modal(c.name||'Контакт',line('Город',c.city||'Не указан')+
-    contacts.map(([k,v])=>line(k,v)+btn('copy:'+url(v),'Копировать','link')).join('')+
-    '<div class="foot">'+link(target,'Карточка и журнал касаний','white')+'</div>');
-}
-function crmPage(){
-  return top('База компании',link('/admin/crm/?workTab=contacts&deskNew=contact','Новый контакт'))+
-    '<div class="tools">'+searchInput('Имя, почта или метка')+link('/admin/crm/#audience','Аудитория и кастинг','outline')+link('/admin/crm/','Вся CRM','outline')+'</div><div id="results">'+contactResults()+'</div>';
-}
-
-
 async function loadCrew(){
   const n=++crewSeq;
   cache.tasks=null;
@@ -418,13 +806,13 @@ async function loadCrew(){
       cache.projects=response.projects.filter(p=>p.tasks&&!p.archived);
       if(!cache.projects.some(p=>p.id===group))group=cache.projects[0]?.id;
     }
-    const team=screen.page==='team';
-    const result=group?await crew('crew_tasks',{project:group,view:team?['open','done','all'][screen.tab]:'open',page:team?screen.taskPage:1}):{items:[],pages:0,total:0};
+    const team=isTasks(),taskTab=screen.page==='event'?screen.taskTab:screen.tab;
+    const result=group?await crew('crew_tasks',{project:group,view:team?['open','done','all'][taskTab]:'open',page:team?screen.taskPage:1}):{items:[],pages:0,total:0};
     if(n!==crewSeq||!current())return;
     if(!Array.isArray(result.items))throw Error('shape');
     cache.tasks=result;
   }catch{if(n!==crewSeq||!current())return;cache.tasks=false;}
-  if(['team','today'].includes(screen.page))render();
+  if(isTasks()||['today','orders','event'].includes(screen.page))render();
 }
 function taskRows(home=false){
   const data=cache.tasks;
@@ -439,11 +827,6 @@ function taskRows(home=false){
       (!home?tag(t.status):'')+'</div>';
   }).join('');
   return (html||empty('В этом списке пока нет задач.'))+(!home?pagination(data.page>1,data.page<data.pages):'');
-}
-function teamPage(){
-  const projectPicker=cache.projects?.length?'<select id="group" aria-label="Проект CREW">'+opts(cache.projects.map(p=>[p.id,p.name]),group)+'</select>':'';
-  return top('Задачи CREW',btn('newTask','Новая задача','link'))+'<div class="tools">'+projectPicker+
-    link('/admin/crew-ops/','Состав и расписание','outline')+'</div>'+tabs(['В работе','Завершены','Все задачи'],screen.tab)+taskRows();
 }
 function crewError(err){
   return ({crew_task_conflict:'Задачу уже изменили. Обновите список перед правкой.',crew_task_locked:'Задачи доступны только для чтения.',
@@ -470,12 +853,19 @@ async function taskForm(t,order){
   const project=t?.project||group||'_team';
   const mark=modal(t?'Задача CREW':'Новая задача',empty('Загружаем исполнителей…'));
   try{
+    if(t&&typeof t.description!=='string'){
+      const detail=await crew('crew_task',{id:t.id,project});
+      if(mark!==modalSeq||!current())return;
+      if(detail.task?.id!==t.id)throw Error('mismatch');
+      t=detail.task;
+    }
     const owner=await crew('crew_project',{project});
     if(mark!==modalSeq||!current())return;
     if(!owner.project?.tasks||owner.project.archived)throw Error('crew_task_locked');
     const names=[...new Set([...(t?.assignees||[]),...owner.participants.filter(p=>p.assignable).map(p=>p.name)])];
+    const event=screen.page==='event'?eventItem():null;
     const title=order?(problem(order)||'Проверить заказ')+' · № '+(order.orderNumber||order.orderId):t?.title||'';
-    const note=order?[order.productionTitle,when(order.eventDatetime),location.origin+legacy('orders','&workOrder='+url(order.orderId))].filter(Boolean).join('\n'):t?.description||'';
+    const note=order?[order.productionTitle,when(order.eventDatetime),location.origin+legacy('orders','&workOrder='+url(order.orderId))].filter(Boolean).join('\n'):t?(t.description||''):(event?showTitle(event)+' · '+when(event.datetime):'');
     const formId=modal(t?'Задача CREW':'Новая задача','<form><p class="sub">'+esc(owner.project.name)+(t?' · '+esc(t.status):'')+'</p>'+
       '<label>Задача<input maxlength="3000" name="title" value="'+esc(title)+'" required></label>'+
       '<label>Срок по Москве<input type="date" name="deadline" value="'+esc(t?t.deadline:day(Date.now()))+'"></label>'+
@@ -495,7 +885,17 @@ async function taskForm(t,order){
           deadline:fd.get('deadline'),priority:fd.get('priority'),assignees:fd.getAll('person'),description:fd.get('description').trim()});
         if(formId!==modalSeq||!current())return;
         saving=editDirty=false;closeModal();toast('Сохранено в CREW');
-        if(!t)go('team');else loadCrew();
+        if(order){
+          const links=cache.links.get(order.orderId)||[];
+          cache.links.set(order.orderId,[{id,project,title:name},...links]);render();loadCrew();
+        }else{
+          if(t)for(const [key,links] of cache.links)cache.links.set(key,links.map(x=>x.id===t.id?{...x,title:name}:x));
+          if(!t&&!isTasks())go('team');
+          else{
+            if(!t){if(screen.page==='event')screen.taskTab=0;else screen.tab=0;screen.taskPage=1;screen.choice=id;}
+            loadCrew();render();
+          }
+        }
       }catch(error){if(formId===modalSeq&&current())form.querySelector('[role=alert]').textContent=crewError(error);}
       finally{if(form.isConnected){saving=false;form.querySelector('[type=submit]').disabled=false;}}
     };
@@ -521,7 +921,7 @@ function allTools(){
 }
 function home(){
   const selected=cache.projects?.find(p=>p.id===group);
-  return '<div class="grid">'+hero(cache.events&&nearest(cache.events))+sales(cache.orders)+'</div><div class="grid">'+issues(cache.orders)+
+  return sections()+'<div class="grid">'+hero(cache.events&&nearest(cache.events))+sales(cache.orders)+'</div><div class="grid">'+issues(cache.orders)+
     '<section class="work">'+top('Задачи CREW',btn('go:team','Вся команда','link'))+(selected&&group!=='_team'?'<small>'+esc(selected.name)+'</small>':'')+taskRows(true)+'</section></div><div class="attention" id="attention">'+attentionLinks()+'</div>';
 }
 function render(){
@@ -532,32 +932,38 @@ function render(){
   $('nav').innerHTML=Object.entries(pages).map(([k,t])=>btn('go:'+k,icon(k)+t,target===k?'active':'',target===k?'aria-current="page"':'')).join('');
   const n=cache.orders&&cache.orders.filter(problem).length;
   $('.inbox b').hidden=!n;$('.inbox b').textContent=n||'';
-  $('.inbox').setAttribute('aria-label','На контроле'+(typeof n==='number'?' · '+n:''));
+  $('[data-c="issues"]').setAttribute('aria-label','На контроле'+(typeof n==='number'?' · '+n:''));
   $('.date').textContent=upper(format(Date.now(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/ г\.$/,''));
-  $('h1').textContent=pages[page]||(eventItem()?showTitle(eventItem()):'Событие');
-  $('#content').innerHTML=({today:home,events:eventsPage,orders:()=>orderView(cache.orders),crm:crmPage,team:teamPage,event:eventPage})[page]();
+  $('h1').textContent=pages[page]||deskTitles[page]||(eventItem()?showTitle(eventItem()):'Событие');
+  $('#content').innerHTML=({today:home,events:eventsPage,orders:()=>orderView(cache.orders),crm:crmPage,team:taskWorkspace,event:eventPage,media:mediaPage,finance:financePage})[page]();
+  host.toggleAttribute('data-open',!!$('.inspect'));
+  host.toggleAttribute('data-event',page==='event'&&!!eventItem());
+  if(screen.restoreY>0)restorePosition(screen.restoreY);
   if(wasInput&&$('#query')){$('#query').focus({preventScroll:true});$('#query').setSelectionRange(cursor,cursor);}
 }
 function openSales(filter){
   if(screen.page==='event'&&filter!=='global'){
-    screen.tab=2;screen.filter=filter;screen.search='';screen.limit=50;render();window.scrollTo(0,0);
+    go('event',{event:screen.event,tab:2,filter});
   }else go('orders',{filter:filter==='global'?'issues':filter});
 }
 function inputs(e){
   if(!current())return;
   if(e.target.closest('form'))editDirty=true;
   if(e.target.id!=='query')return;
-  screen.search=e.target.value;screen.limit=50;screen.offset=0;
+  forgetSelection();screen.search=e.target.value;screen.limit=50;screen.offset=0;
   if(screen.page==='crm'){
-    clearTimeout(crmTimer);++crmSeq;cache.people=null;
-    $('#results').innerHTML=empty('Поиск…');crmTimer=setTimeout(loadContacts,300);
-  }else $('#results').innerHTML=orderList(screen.page==='event'?eventOrders(eventItem()):cache.orders);
+    clearTimeout(crmTimer);++crmSeq;cache.people=null;crmTimer=setTimeout(loadContacts,300);
+  }
+  render();
 }
+function setFilter(value){forgetSelection();screen.filter=value;screen.limit=50;render();}
 function change(e){
   if(!current())return;
-  if(e.target.id==='filter'){screen.filter=e.target.value;screen.limit=50;$('#results').innerHTML=orderList(screen.page==='event'?eventOrders(eventItem()):cache.orders);}
-  if(e.target.id==='group'){group=e.target.value;screen.taskPage=1;loadCrew();render();}
+  if(e.target.id==='filter')setFilter(e.target.value);
+  if(e.target.id==='group'){group=e.target.value;screen.taskPage=1;forgetSelection();loadCrew();render();}
+  if(e.target.id==='channel'){screen.channel=e.target.value;screen.mediaPage=1;forgetSelection();loadMedia();render();}
 }
+narrow.addEventListener('change',()=>{if(current()){screen.detail=false;render();}});
 async function click(e){
   const control=e.target.closest('button[data-c]');
   if(!control||!current()||saving)return;
@@ -571,12 +977,25 @@ async function click(e){
     case 'issues':openSales('global');break;
     case 'sales':openSales(v);break;
     case 'event':go('event',{event:cache.events[i].ref});break;
-    case 'tab':
-      screen.tab=i;screen.search='';screen.filter='all';screen.guest=0;screen.limit=50;screen.taskPage=1;
-      if(screen.page==='team')loadCrew();
-      if(screen.page==='event'&&i===3)loadGuests();
-      render();break;
-    case 'guest':screen.guest=i;screen.limit=50;render();break;
+    case 'tab':selectTab(i);break;
+    case 'guest':selectTab(i,true);break;
+    case 'guestInfo':focusRecord(cache.guests.rows[i].id??i);break;
+    case 'mediaTab':screen.mediaTab=i;screen.mediaPage=1;forgetSelection();loadMedia();render();break;
+    case 'post':focusRecord(cache.queue.posts[i].id);break;
+    case 'taskTab':screen.taskTab=i;screen.taskPage=1;forgetSelection();loadCrew();render();break;
+    case 'pickTask':focusRecord(cache.tasks.items[i].id);break;
+    case 'related':relatedTask(decodeURIComponent(v));break;
+    case 'theme':applyTheme(true);break;
+    case 'filter':setFilter(v);break;
+    case 'clearOrders':screen.search='';setFilter('all');break;
+    case 'return':closeRecord();break;
+    case 'pane':viewPane(i);break;
+    case 'refreshMail':readMail(currentOrder());break;
+    case 'loadRecord':loadRecord();break;
+    case 'older':loadRecord(true);break;
+    case 'recordNote':noteForm();break;
+    case 'lookup':go('crm',{search:currentOrder()?.buyerEmail||''});break;
+    case 'paidFor':go('event',{event:cache.events[i].ref,tab:2,filter:'paid'});break;
     case 'manage':management(eventItem());break;
     case 'cover':
       portrait=!!i;
@@ -589,10 +1008,18 @@ async function click(e){
       break;
     }
     case 'more':screen.limit+=50;render();break;
-    case 'order':orderDetail(i);break;
-    case 'customer':customer(i);break;
+    case 'origin':case 'order':{
+      const o=cache.orders[i];
+      if(!o)break;
+      if(cmd==='origin'){
+        const prev=[...seats.values()].reverse().find(x=>x.screen.choice===String(o.orderId)&&(x.screen.page==='orders'||x.screen.page==='event'&&x.screen.tab===2));
+        if(prev)go(prev.screen.page,{...prev.screen,detail:false,pane:0});
+        else go('orders',{search:String(o.orderNumber||o.orderId),choice:String(o.orderId)});
+      }
+      focusRecord(o.orderId);break;
+    }
     case 'delivery':delivery(i);break;
-    case 'contact':contact(i);break;
+    case 'contact':focusRecord(cache.people.items[i].id);loadRecord();break;
     case 'copy':try{await navigator.clipboard.writeText(decodeURIComponent(v));control.textContent='Скопировано';}catch{control.textContent='Выделите значение выше';}break;
     case 'check':toggleTask(i);break;
     case 'task':taskForm(cache.tasks.items[i]);break;
@@ -603,8 +1030,9 @@ async function click(e){
         link('/admin/events/?deskNew=event','<span class="symbol warn">'+icon('events')+'</span><span class="flex">Событие<small>Черновик в мастере событий</small></span>','row')+
         link('/admin/crm/?workTab=contacts&deskNew=contact','<span class="symbol warn">'+icon('crm')+'</span><span class="flex">Контакт<small>Карточка в CRM</small></span>','row'));break;
     case 'prev':case 'next':{
-      const k=cmd==='prev'?-1:1;
+      forgetSelection();const k=cmd==='prev'?-1:1;
       if(screen.page==='crm'){screen.offset=Math.max(0,screen.offset+50*k);loadContacts();}
+      else if(isMedia()){screen.mediaPage=Math.max(1,screen.mediaPage+k);loadMedia();}
       else{screen.taskPage=Math.max(1,screen.taskPage+k);loadCrew();}
       render();window.scrollTo(0,0);break;
     }

@@ -426,6 +426,22 @@
       if (job !== listRequest) return;
       queuePage = data.page || 1;
       $('queue').replaceChildren(...data.posts.map(postRow));
+      const entry=new URLSearchParams(location.search);
+      if(entry.has('deskPost')&&entry.get('project')===project){
+        const index=data.posts.findIndex(post=>String(post.id)===entry.get('deskPost'));
+        const card=$('queue').children[index];
+        const replace=new URL(location.href);
+        for(const name of ['deskPost','deskPage','deskView'])replace.searchParams.delete(name);
+        history.replaceState(history.state,'',replace);
+        if(card){
+          card.classList.add('aw-picked');card.tabIndex=-1;
+          card.querySelectorAll('details.social-copy').forEach(el=>el.open=true);
+          card.scrollIntoView({block:'center'});card.focus({preventScroll:true});
+        }else{
+          const warning=node('p','Запись переместилась или изменилась. Найдите публикацию в очереди проекта.','ed-note');
+          $('queue').before(warning);warning.scrollIntoView({block:'center'});
+        }
+      }
       for (const option of $('queue-view').options) {
         const count = data.counts?.[option.value];
         option.textContent = queueViews[option.value] + (Number.isInteger(count) ? ' (' + count + ')' : '');
@@ -992,6 +1008,13 @@
       const requested = preferredProject || new URLSearchParams(location.search).get('project');
       if (requested && projects.some(project => project.id === requested)) $('project').value = requested;
       if (initial) restoreWorkspace();
+      const entry=new URLSearchParams(location.search);
+      const focusPost=initial&&entry.get('project')===$('project').value&&entry.get('deskPost');
+      if(focusPost&&Object.hasOwn(queueViews,entry.get('deskView'))){
+        $('queue-view').value=entry.get('deskView');
+        const page=Number(entry.get('deskPage'));
+        queuePage=Number.isSafeInteger(page)&&page>=1&&page<=10000?page:1;
+      }
       showProject();
       loadWorkerStatus();
       $('preview').disabled = !projects.length;

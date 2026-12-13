@@ -11,20 +11,20 @@ html[data-aelita] body.aw-shell #root .crm-navbox:not(.crm-directory){top:var(--
   body.aw-shell>#aelita-work-nav{inset:0 auto auto 0}
 }
 html[data-aelita]:not(.a11y){
-  --ink:#100f10;--coal:#1b191a;--card:#1b191a;--bone:#f7f4ed;--sand:#d3c6b6;--gold:#edc991;
-  --line:#393536;--work-line:#3b3838;--work-surface:#1b191a;--ed-line:#413b38;--accent:#edc991;
+  --ink:#101113;--coal:#1a1b1f;--card:#1a1b1f;--bone:#f7f4ed;--sand:#d3c6b6;--gold:#c8dcec;
+  --line:#33353a;--work-line:#3b3838;--work-surface:#1a1b1f;--ed-line:#413b38;--accent:#c8dcec;
   --admin-control-surface:#201e1e;--admin-control-primary:#393028;--admin-control-selected:#393024;
-  --admin-control-line:#554e49;--admin-control-active-line:#d5b680;--admin-control-text:#f9f5ee;
+  --admin-control-line:#50535c;--admin-control-active-line:#d5b680;--admin-control-text:#f9f5ee;
   --work-nav-fill:#1c1a1b;--work-nav-raised:#302b29;--work-nav-active:#332b21;--work-nav-text:#faf6ee;
   --work-nav-hint:#c1b9b1;--work-nav-edge:#443e3a;--work-nav-focus:#e3c18d;
-  color-scheme:dark;background:#100f10
+  color-scheme:dark;background:#101113
 }
 html[data-aelita]:not(.a11y) body:not(.desk-active){
-  color:#f6f3ed;background:radial-gradient(76% 450px at 48% -15%,#35261655,transparent) no-repeat,#100f10;
+  color:#f6f3ed;background:radial-gradient(76% 450px at 48% -15%,#35261655,transparent) no-repeat,#101113;
   min-height:100vh;min-height:100dvh;font:400 16px/1.53 Inter,system-ui,sans-serif
 }
 html[data-aelita]:not(.a11y) #dataScreen{
- --adm-nav-surface:#1b191a;--adm-nav-hover:#332c25;--adm-nav-border:#45403d;
+ --adm-nav-surface:#1a1b1f;--adm-nav-hover:#332c25;--adm-nav-border:#45403d;
  --adm-nav-muted:#c6bdb5;--adm-nav-text:#f5f2eb;--adm-nav-focus:#ecc991
 }
 html[data-aelita]:not(.a11y) body :is(.ed-wrap,.wrap,.wc-shell,main.team,header.ed-header,#root,#view){min-width:0;box-sizing:border-box}
@@ -39,20 +39,20 @@ html[data-aelita]:not(.a11y) body :is(.ed-wrap,.team,.wc-shell,#root,#dataScreen
   text-transform:none;letter-spacing:-.028em;line-height:1.24;font-weight:500;overflow-wrap:anywhere
 }
 html[data-aelita]:not(.a11y) body :is(.ed-wrap,.team,#view) h2:not(:where(.ba-preview *,#ba-sim-preview *,#ed-preview-box *)){font-size:clamp(1.2rem,1.8vw,1.52rem)}
-html[data-aelita]:not(.a11y) body :is(.ed-kicker,.eyebrow,.team-brand){color:#eac898;letter-spacing:.13em;font-weight:500}
-html[data-aelita]:not(.a11y) body :is(.ed-intro,.ed-note,.team-link small,.crm-person,.ed-help){color:#c6c0b9;line-height:1.48}
+html[data-aelita]:not(.a11y) body :is(.ed-kicker,.eyebrow,.team-brand){color:#c8dcec;letter-spacing:.13em;font-weight:500}
+html[data-aelita]:not(.a11y) body :is(.ed-intro,.ed-note,.team-link small,.crm-person,.ed-help){color:#b8bac2;line-height:1.48}
 html[data-aelita]:not(.a11y) body .ed-intro{font-size:1rem;margin-top:8px;margin-bottom:24px}
 html[data-aelita]:not(.a11y) body :is(.ed-card,.team-link,.team-install,.work-team-group,.touch-statistics,.editor-box,.crm-list-card,.crm-list-filters,.au-filters,.au-row,.au-card,.social-calendar,.crew-item),
 html[data-aelita]:not(.a11y) body #root :is(.panel,.record,.crm-table-wrap,.crm-card,.work-card,.analytics-card,.column),
 html[data-aelita]:not(.a11y) body #dataScreen :is(.section,.panel,.cust-item,.ev-card,.stat-card,.stat,.stat-box,.adm-shortcuts a,.adm-attention-card,.work-card,.co-card){
-  color:#f7f4ee;background-color:#1b191a;border:1px solid #393636;border-radius:16px;box-shadow:none
+  color:#f7f4ee;background-color:#1a1b1f;border:1px solid #33353a;border-radius:16px;box-shadow:none
 }
 html[data-aelita]:not(.a11y) body .ed-card{padding:clamp(15px,2.1vw,28px);margin-block:18px}
-html[data-aelita]:not(.a11y) body :is(.ed-card,.panel,.ev-card,.record) :is(.ed-card,.panel,.ev-card,.record){background-color:#171617;border-radius:11px}
+html[data-aelita]:not(.a11y) body :is(.ed-card,.panel,.ev-card,.record) :is(.ed-card,.panel,.ev-card,.record){background-color:#16181b;border-radius:11px}
 html[data-aelita]:not(.a11y) body :is(.ed-wrap,#root,#dataScreen) :is(.panel,.ed-card,.ev-card,.record):is(.selected,.active,[aria-selected=true]){border-color:var(--gold)}
 html[data-aelita]:not(.a11y) body :is(.ed-actions,.crew-nav,.ed-bottom,.crm-editor-actions,.ed-page-head,.data-actions){flex-wrap:wrap;row-gap:9px}
 html[data-aelita]:not(.a11y) body :is(input:not([type=button],[type=submit],[type=checkbox],[type=radio],[type=range],[type=file],[type=color]),textarea,select):not(:where(#ba-preview-buttons *,#ba-sim-buttons *)){
-  color:#fcf9f2;background-color:#121112;border-color:#554e49;border-radius:9px;
+  color:#fcf9f2;background-color:#101113;border-color:#50535c;border-radius:9px;
   min-height:44px;font-size:1rem;max-width:100%;min-width:0;box-sizing:border-box;accent-color:var(--gold)
 }
 html[data-aelita]:not(.a11y) body :is(input,textarea)::placeholder{color:#aaa39d;opacity:1}
@@ -63,18 +63,18 @@ html[data-aelita]:not(.a11y) body :is(button,a.ed-button,.team-action,.mini-btn,
   border-radius:9px;min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere
 }
 html[data-aelita]:not(.a11y) body :is(.primary,button[type=submit],.btn:not(.btn-ghost),#loginBtn,#ba-save,#em-check,#pb-check,#sn-check,#mt-save,#team-install,#social-preview,#crew-task-new):not(:where(.danger,.ed-danger,[aria-pressed],#ba-preview-buttons *,#ba-sim-buttons *)){
- --admin-button-bg:#e8c793;--admin-button-text:#1b1511;--admin-button-line:#e8c793;font-weight:520
+ --admin-button-bg:#e7edf1;--admin-button-text:#1b1511;--admin-button-line:#e7edf1;font-weight:520
 }
 html[data-aelita]:not(.a11y) body :is(.danger,.ed-danger,.btn-danger){--admin-button-bg:#392020;--admin-button-text:#ffc1b7;--admin-button-line:#995e52}
 html[data-aelita]:not(.a11y) body :is(button,a,summary):is([aria-current=true],[aria-current=page],[aria-selected=true],[aria-pressed=true],.on,.active):not(:where(#ba-preview-buttons *,#ba-sim-buttons *)){
- --admin-button-bg:#382e23;--admin-button-text:#f2d4a9;--admin-button-line:#a8895f
+ --admin-button-bg:#24303a;--admin-button-text:#c8dcec;--admin-button-line:#9bbacf
 }
-html[data-aelita]:not(.a11y) dialog:not(.ba-flow-dialog){background-color:#1b191a;color:#faf6f0;border-color:#504941;border-radius:16px;max-width:96vw;box-sizing:border-box}
+html[data-aelita]:not(.a11y) dialog:not(.ba-flow-dialog){background-color:#1a1b1f;color:#faf6f0;border-color:#504941;border-radius:16px;max-width:96vw;box-sizing:border-box}
 html[data-aelita]:not(.a11y) dialog::backdrop{background:#070708b8;backdrop-filter:blur(4px)}
 html[data-aelita]:not(.a11y) body .work-table-scroll{border-radius:11px;max-width:100%}
-html[data-aelita]:not(.a11y) body :is(.ed-wrap,#dataScreen,#root) table th{color:#e5ca9e}
+html[data-aelita]:not(.a11y) body :is(.ed-wrap,#dataScreen,#root) table th{color:#c8dcec}
 html[data-aelita]:not(.a11y) body :is(.ed-wrap,#dataScreen,#root) table :is(td,th){border-color:#403b39}
-html[data-aelita]:not(.a11y) body :is(.ed-wrap,#dataScreen,#root) a:not([class]){color:#f0d1a2;text-underline-offset:.2em}
+html[data-aelita]:not(.a11y) body :is(.ed-wrap,#dataScreen,#root) a:not([class]){color:#c8dcec;text-underline-offset:.2em}
 html[data-aelita]:not(.a11y) body :is(.ed-header,.nav-in,.crm-brand-block) :is(.logo,.ed-brand,.brand){color:#f6f2e9;letter-spacing:.18em;font-weight:400}
 html[data-aelita]:not(.a11y) body .ed-header{border-color:var(--line)}
 html[data-aelita] body.aw-shell .ed-header{padding-block:8px}
@@ -121,7 +121,7 @@ html[data-aelita=team] body .team-link small{font-size:.9rem}
 html[data-aelita=team] body .team-link>span[aria-hidden]{color:var(--gold)}
 html[data-aelita=team] body :is(.work-team-group,.touch-statistics,.team-install){padding:18px;margin-top:18px}
 html[data-aelita=team] body .team-install .team-link{background:none;border:0}
-html[data-aelita=access] body .panel.gate{border:1px solid var(--line);background:#1b191a;padding:clamp(18px,4vw,36px);border-radius:18px}
+html[data-aelita=access] body .panel.gate{border:1px solid var(--line);background:#1a1b1f;padding:clamp(18px,4vw,36px);border-radius:18px}
 html[data-aelita=oderzhimost] body .wc-shell{max-width:1050px;margin-inline:auto;padding-top:24px}
 html[data-aelita=oderzhimost] .wc-shell>h1{font-family:Scena,Georgia,serif;font-size:clamp(2.6rem,6vw,4.6rem);margin-block:24px}
 @media(hover:hover){
@@ -148,8 +148,8 @@ html[data-aelita] .aw-related{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 
 html[data-aelita] .aw-related a{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:9px;padding:8px 13px;color:var(--gold);font-size:.94rem;text-decoration:none;min-height:44px;background:var(--card)}
 html[data-aelita] .aw-related a:hover{border-color:var(--gold)}
 html[data-aelita=team] body .team-sections .team-link[hidden]{display:none}
-html[data-aelita=social-posts] body .social-queue>li{padding:16px;background-color:#171617;border:1px solid #3d3634;border-radius:12px;margin:10px 0}
-html[data-aelita=crew-ops] #crew-new-task{--admin-button-bg:#e8c793;--admin-button-text:#1b1511;--admin-button-line:#e8c793}
+html[data-aelita=social-posts] body .social-queue>li{padding:16px;background-color:#16181b;border:1px solid #33353a;border-radius:12px;margin:10px 0}
+html[data-aelita=crew-ops] #crew-new-task{--admin-button-bg:#e7edf1;--admin-button-text:#1b1511;--admin-button-line:#e7edf1}
 html[data-aelita=crm] body.aw-shell>header{min-height:0;gap:6px 12px;flex-wrap:wrap;padding-block:6px}
 html[data-aelita=crm] body.aw-shell>header .crm-brand-block{display:flex;flex-flow:row wrap;align-items:center;gap:0 12px;flex:1 1 auto}
 html[data-aelita=crm] body.aw-shell>header .brand{display:none}
@@ -170,3 +170,44 @@ html[data-aelita=crm] body.aw-shell>header #identity{max-width:100%;flex-wrap:wr
  html[data-aelita=crm] body #root>:is(.work-search,.crm-nav-settings):not([open]){display:inline-block;vertical-align:top;max-width:100%;margin-right:8px}
  html[data-aelita=crm] body #root>:is(.work-search,.crm-nav-settings)>summary{font-size:.875rem;line-height:1.45;min-height:44px}
 }
+
+/* 1102 · Сотрудники, CRM, касса и редакторы */
+html[data-aelita]:not(.a11y){--gold:#c8dcec;--accent:#c8dcec;--bone:#f7f5f0;--ink:#101113;--card:#1a1b1f;--coal:#1a1b1f;--sand:#b8bac2;--line:#33353a;--muted:#b8bac2;--work-surface:#1a1b1f;--work-line:#33353a;--work-nav-text:#f7f5f0;--work-nav-raised:#272b32;--work-nav-active:#24303a;--work-nav-fill:#1a1b1f;--work-nav-focus:#c8dcec;--admin-control-primary:#24303a;--admin-control-selected:#24303a;--admin-control-surface:#222429;--admin-control-active-line:#aecbe2;--admin-control-line:#50535c}
+html[data-aelita]:not(.a11y) body:not(.desk-active){background:#101113}
+html[data-aelita]:not(.a11y) #dataScreen{--adm-nav-surface:#1a1b1f;--adm-nav-hover:#272b32;--adm-nav-border:#33353a;--adm-nav-muted:#b8bac2;--adm-nav-text:#f7f5f0;--adm-nav-focus:#c8dcec}
+html[data-aelita]:not(.a11y) body :is(.ed-actions,.adm-actions,.au-actions,.nl2-tabs,.ba-tabs,.crew-nav):not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+html[data-aelita]:not(.a11y) body :is(.nl2-tabs,.ba-tabs,.au-tabs,.crew-nav) button{font-size:.96rem;line-height:1.35;padding:9px 14px}
+html[data-aelita]:not(.a11y) body :is(.ed-page-head,.crm-list-heading,.au-top,.au-title,.nl2-nav){flex-wrap:wrap;row-gap:10px}
+html[data-aelita]:not(.a11y) #root .au-person{background:#1a1b1f;border-color:#33353a;border-radius:12px;padding:18px;overflow-wrap:anywhere;min-width:0}
+html[data-aelita]:not(.a11y) #root .au-person h2{letter-spacing:-.03em;font-size:1.18rem;line-height:1.3}
+html[data-aelita]:not(.a11y) #root .au-person .au-sub{color:#b8bac2;line-height:1.46}
+html[data-aelita]:not(.a11y) #root .au-person .au-actions{margin-top:16px}
+html[data-aelita]:not(.a11y) :is(.social-queue>li,#ba-workspace,#crew-work,.au-title,.au-filters,.nl2-tab,.crm-list-card,.nl2-nav) {min-width:0;overflow-wrap:anywhere}
+html[data-aelita]:not(.a11y) :is(.social-copy pre,.crew-text,.au-sub){white-space:pre-wrap;overflow-wrap:anywhere}
+html[data-aelita]:not(.a11y) .aw-jump{display:flex;flex-flow:row wrap;gap:8px;margin:12px 0 18px}
+html[data-aelita]:not(.a11y) .aw-jump button:not([hidden]),html[data-aelita]:not(.a11y) .aw-jump a{display:inline-flex;align-items:center;flex:none;min-height:44px;background:#1a1b1f;border:1px solid #444850;color:#c8dcec;padding:9px 14px;font:400 .94rem/1.26 Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;border-radius:8px;box-sizing:border-box}
+html[data-aelita]:not(.a11y) .aw-jump :is(button,a):hover{background:#24303a}
+html[data-aelita]:not(.a11y) :is(.aw-destination,.social-queue li:focus){scroll-margin-block-start:132px}
+html[data-aelita]:not(.a11y) .social-queue>li.aw-picked{border-color:#c8dcec;background:#242c34}
+html[data-aelita]:not(.a11y) #nlBlock .nl2-nav:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:9px}
+html[data-aelita]:not(.a11y) #nlBlock textarea{font-size:1rem;line-height:1.55}
+@media(min-width:1000px){
+  html[data-aelita=crm] [data-au-list]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr));gap:14px;align-items:start}
+  html[data-aelita=crm] [data-au-list] .au-person{margin:0}
+  html[data-aelita=bot] #ba-workspace:not([hidden]){display:grid;grid-template-columns:minmax(230px,30%) minmax(0,1fr);column-gap:24px;align-items:start}
+  html[data-aelita=bot] #ba-workspace>:is(#ba-local,.ba-tools,.ed-bottom,#ba-dirty,.ba-tabs,#ba-selector-status){grid-column:1/-1}
+  html[data-aelita=bot] #ba-workspace>:is(#ba-text-pane,#ba-menu-pane,#ba-media-pane){grid-column:1/-1}
+  html[data-aelita=bot] #ba-workspace .ba-selectors{margin-top:0}
+  html[data-aelita=crew-ops] #crew-app:not([hidden]){display:grid;grid-template-columns:minmax(260px,31%) minmax(0,1fr);align-items:start;gap:0 20px}
+  html[data-aelita=crew-ops] #crew-app>#crew-import-section{grid-column:1/-1}
+  html[data-aelita=crew-ops] #crew-work{padding-top:18px}
+}
+@media(max-width:680px){
+  html[data-aelita]:not(.a11y) .aw-jump{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+  html[data-aelita]:not(.a11y) #nlBlock .nl2-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  html[data-aelita]:not(.a11y) #nlBlock .nl2-tabs>button{padding-inline:6px;min-width:0;font-size:.93rem}
+  html[data-aelita]:not(.a11y) #root .au-person{padding:14px}
+  html[data-aelita]:not(.a11y) body :is(.ba-tabs,.au-tabs,.crew-nav) button{font-size:.9rem;flex:1 1 98px}
+  html[data-aelita]:not(.a11y) body :is(.ed-card,.panel,.au-person) :is(input,textarea,select){min-width:0;max-width:100%}
+}
+@media print{.aw-jump{display:none!important}}
