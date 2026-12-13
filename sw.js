@@ -11,7 +11,7 @@
 // синхронизирована с этим же N.
 
 const SITE_VERSION = 255;
-const MOBILE_ADDON_VERSION='desk-v1100-mobile-m1-editor-e1-events-e2-bot-b1-crm-events-directory-r18b-v1068-smm1085-nav1-v1092-ticket-notice-20261211-checkout-whiplash-20261212-miniapps-agenda-channel-crew-menu-notice-off-20261212';
+const MOBILE_ADDON_VERSION='desk-v1100-vk1101-mobile-m1-editor-e1-events-e2-bot-b1-crm-events-directory-r18b-v1068-smm1085-nav1-v1092-ticket-notice-20261211-checkout-whiplash-20261212-miniapps-agenda-channel-crew-menu-notice-off-20261212';
 const CACHE_NAME = `aelita-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}`;
 const STATIC_CACHE = `aelita-static-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}`;
 
@@ -66,6 +66,11 @@ self.addEventListener('fetch', event => {
 
   // Рабочая область и запросы записи не обслуживаются публичным кэшем.
   if (url.origin !== location.origin || request.method !== 'GET') return;
+  // VK launch parameters must never be stored in public caches.
+  if (url.pathname === '/vk' || url.pathname.startsWith('/vk/')) {
+    event.respondWith(fetch(request, {cache: 'no-store'}));
+    return;
+  }
   if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
     event.respondWith(fetch(request, {cache: 'no-store'}));
     return;
