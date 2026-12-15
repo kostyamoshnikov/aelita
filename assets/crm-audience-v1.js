@@ -13,10 +13,38 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
   const scope=()=>view.isConnected&&!!$('.au');
   const notify=(s,bad=false)=>{if(!scope())return;const el=$('[data-au-note]');el.textContent=s;el.classList.toggle('error',bad)};
   const tabs=labels.map((n,i)=>button('group'+i,n)).join('');
+  // Only spreadsheet tab links belong here. Google Drive enforces file access.
+  function festivalLinks(){
+    if(!owner)return '';
+    const book='https://docs.google.com/spreadsheets/d/1ftaSzKeuS9i9MT8aJNWqSqi2k3vkIY5dwcuseV2F2o0/edit#gid=';
+    const item=([name,gid])=>'<a href="'+book+gid+'" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">'+esc(name)+'</a>';
+    const genres=[
+      ['Кино',57264383],
+      ['Музыка',648078433],
+      ['Театр',1382959578],
+      ['Танец и перформанс',1770683993],
+      ['Лекции и дискуссии',1266628675],
+      ['Искусство и дизайн',1791769190],
+      ['Литература и чтения',864254652],
+      ['Мастер-классы',465937839],
+      ['Семейная программа',2118759306],
+      ['Креативные индустрии',1360283436]
+    ];
+    return '<section class="au-fest" data-au-fest aria-label="Аудитория фестивалей">'+
+      '<div class="au-title"><h2>Фестивали · Timepad</h2><span>2023–2026</span></div>'+
+      '<div class="au-fest-grid au-fest-main">'+[
+        ['«Одержимость»',753679891],['Статистика',1584935675],['Сводка',1038482228]
+      ].map(item).join('')+'</div>'+
+      '<details open><summary>Аудитория по жанрам и форматам</summary>'+
+      '<div class="au-fest-grid">'+genres.map(item).join('')+'</div></details>'+
+      '<div class="au-fest-foot">'+item(['Все записи Timepad',1454228732])+item(['Сверка контактов',169086423])+'</div>'+
+      '<p class="au-sub">Списки открываются в закрытой Google Таблице. Для доступа войдите в аккаунт владельца.</p>'+
+      '</section>';
+  }
   view.innerHTML='<section class="au">'+
     '<div class="au-top"><h1>Аудитория и кастинг</h1><div>'+button('reload','Обновить')+(owner?button('import','Импорт Excel','primary'):'')+'</div></div>'+
     '<div class="au-tabs" aria-label="Группы">'+tabs+'</div><p data-au-note role="status">Загружаем контакты…</p>'+
-    '<div data-au-import hidden></div><div data-au-browser hidden>'+
+    '<div data-au-import hidden></div><div data-au-browser hidden>'+festivalLinks()+
     '<div class="au-filters"><label>Поиск<input class="ym-disable-keys" type="search" placeholder="Имя, почта, навык, код" data-au-search></label>'+
     '<label>Фестиваль или проект<select data-au-project></select></label><label><span data-au-caption>Событие</span><select data-au-event></select></label>'+
     '<label><span data-au-state>Основание</span><select data-au-filter></select></label></div>'+
@@ -75,6 +103,8 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
     search.value='';project.value=event.value=filter.value='';facets();
   }
   function changeGroup(i){
+    const festival=$('[data-au-fest]');
+    if(festival)festival.hidden=i!==0;
     active=i;selected.clear();editing=null;dirty=false;editor.hidden=true;editor.replaceChildren();browser.hidden=false;importBox.hidden=true;importBox.replaceChildren();pending=[];
     group=all.filter(x=>M.groupOf(x)===i).flatMap(expand);
     labels.forEach((v,n)=>{
