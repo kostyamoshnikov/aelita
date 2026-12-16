@@ -157,11 +157,16 @@ function validTicket(u,order){
 function showQR(x,name,isOrder){
   const film=isOrder&&window.AelitaFilm201226?.paid(x,!!window.AelitaUI?.en);
   if(film){popup(name,'');$('#body').append(film);return;}
-  if(x.status==='online'&&/^https:\/\/aelita-production\.ru\/matrix-online\/#access=[\w.-]+$/.test(x.accessUrl))return popup(name,link(x.accessUrl.slice(company.length),'Открыть трансляцию','solid'));
+  if(x.status==='online'&&/^https:\/\/aelita-production\.ru\/matrix-online\/#access=[\w.-]+$/.test(x.accessUrl)){
+    popup(name,link(x.accessUrl.slice(company.length),'Открыть трансляцию','solid'));
+    if(window.AelitaTicketFollow)$('#body').append(window.AelitaTicketFollow(!!window.AelitaUI?.en,false));
+    return;
+  }
   if(x.status!=='valid'||!x.qrToken||x.isTest||x.checkedInAt||x.transitionPending)
     return popup(name,muted('Вход по QR-коду сейчас недоступен. Проверьте статус в личном кабинете.')+accountLink());
   const qr=qrcode(0,'M');qr.addData(x.qrToken);qr.make();
   popup(name,meta(when(x.datetime))+'<div class="qr">'+qr.createSvgTag({cellSize:4,margin:4,scalable:true})+'</div>'+muted('Покажите код на входе.'));
+  if(window.AelitaTicketFollow)$('#body').append(window.AelitaTicketFollow(!!window.AelitaUI?.en,false));
 }
 async function showPass(kind,i,j){
   const n=seq;if(!session)return;

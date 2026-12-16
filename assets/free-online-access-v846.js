@@ -29,7 +29,9 @@
   const valid = /^evt-[a-f0-9]{32}$/.test(eventId || '') && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(registrationId || '');
   const token = () => {try {return localStorage.getItem(KEY) || '';} catch (_) {return '';}};
   let epoch = 0, controller, handoffRequest, suspended = document.hidden, timeout;
+  let follow=null;
   function clear(message = '') {
+    if(follow){follow.remove();follow=null;}
     epoch++; controller?.abort(); controller = undefined; clearTimeout(timeout);
     join.hidden = true; join.disabled = false; join.removeAttribute('href');
     refresh.disabled = false;
@@ -62,6 +64,10 @@
       if (!response.ok) throw Object.assign(Error('access_failed'), {code: data.error || data.reason || data.state});
       if (!Object.hasOwn(messages, data.state)) throw Error('invalid_access_state');
       status.textContent = messages[data.state];
+      if(window.AelitaTicketFollow && ['ready','scheduled','preparing'].includes(data.state)){
+        follow=window.AelitaTicketFollow(en,false);
+        refresh.after(follow);
+      }
       if (data.startsAt && Number.isFinite(Date.parse(data.startsAt))) {
         when.textContent = new Intl.DateTimeFormat(en ? 'en-GB' : 'ru-RU', {dateStyle: 'long', timeStyle: 'short', timeZone: 'Europe/Moscow'}).format(new Date(data.startsAt)) + (en ? ' MSK' : ' МСК');
         when.hidden = false;

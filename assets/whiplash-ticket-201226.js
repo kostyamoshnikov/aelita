@@ -51,6 +51,10 @@
       .code{width:42%;min-width:116px;background:white;flex:none}
       svg{display:block;width:100%;height:auto;shape-rendering:crispEdges}
       .hint{margin-top:7%;color:#191918} .hint a{color:#9e211c;font-weight:bold}
+      .follow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px;border-top:1px solid #d3cec4;margin:0 6.25%;padding:3.2% 0;font-size:clamp(12px,3cqw,15px);line-height:1.55;color:#403c37}
+      .follow span{display:flex;flex-wrap:wrap;gap:4px 10px}
+      .follow a{font-weight:bold;color:#191918;text-decoration:underline;text-decoration-color:#c5b9ae}
+      .follow>a{color:#a52118;text-decoration-color:#e8ada6}
       footer{flex-wrap:wrap;font-size:clamp(11px,3cqw,15px);background:#f1efe9;color:#474645;padding:4% 6.25%;line-height:1.5}
       a{color:inherit;text-underline-offset:2px}
       @container(max-width:290px){.stub{flex-direction:column;align-items:stretch}.code{align-self:center;width:78%;margin:12px auto}.when{flex-wrap:wrap}}
@@ -60,7 +64,7 @@
     <section><header><span></span><b></b></header>
     <div class="when"><span></span><span>17:00–20:00 <small></small></span></div>
     <i></i><div class="place"></div><div class="note"></div>
-    <div class="stub"><aside></aside><div class="code" role="img"></div></div></section><footer></footer></article>`;
+    <div class="stub"><aside></aside><div class="code" role="img"></div></div></section><div class="follow"></div><footer></footer></article>`;
     const get = s => root.querySelector(s);
     const tr = (ru,eng) => en ? eng : ru;
     const put = (parent,tag,value) => {const e=document.createElement(tag);e.textContent=value;parent.appendChild(e);return e;};
@@ -85,6 +89,18 @@
     }else hint.textContent=online?tr('Не передавайте QR-код другим.','Keep your QR code private.'):tr('Покажите QR-код на входе.','Show the QR code at the door.');
     get('.code').setAttribute('aria-label',online?tr('QR-код онлайн-доступа','Personal access QR'):tr('QR-код для входа','Admission QR'));
     get('.code').innerHTML=qr.createSvgTag({cellSize:4,margin:16,scalable:true});
+    const follow=get('.follow'), socials=put(follow,'span','');
+    put(socials,'span',tr('Подписывайтесь на нас','Follow us'));
+    function social(name,url,tag){
+      const a=put(socials,'a',name);
+      a.target='_blank';a.rel='noopener noreferrer';
+      a.href=url+'?utm_source=aelita&utm_medium=ticket&utm_campaign=oderzhimost_20261220&utm_content='+
+        [guest?'guest':'paid',online?'online':'offline',tag].join('_');
+    }
+    social(tr('ВКонтакте','VK'),'https://vk.com/aelita_production','vk');
+    social('Telegram','https://t.me/aelita_production','telegram');
+    put(follow,'a',tr('Делитесь отзывами','Share feedback')).href='mailto:aelita.production@yandex.ru?subject='+
+      encodeURIComponent(tr('Отзыв о киноразборе «Одержимость»','Feedback on Whiplash'));
     const foot=get('footer');put(foot,'span',tr('ООО «АЭЛИТА ПРОДАКШЕН»','AELITA PRODUCTION LLC'));
     const support=put(foot,'a',tr('Поддержка','Help'));support.href='mailto:aelita.production@yandex.ru';
     return host;

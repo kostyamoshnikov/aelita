@@ -187,8 +187,9 @@ body{max-width:100vw}
 <link rel="stylesheet" href="/assets/customer-events.css?v=255">
 <link rel="stylesheet" href="/assets/free-online-cabinet-v844.css?v=255">
 <script src="/assets/customer-events-model.js?v=255"></script>
-<script src="/assets/whiplash-ticket-201226.js"></script>
-<script src="/assets/customer-events.js?v=201226-1"></script>
+<script src="/assets/ticket-follow.js"></script>
+<script src="/assets/whiplash-ticket-201226.js?v=2"></script>
+<script src="/assets/customer-events.js?v=201226-2"></script>
 <link rel="stylesheet" href="/assets/customer-journey.css?v=255">
 <script src="/assets/customer-journey.js?v=255"></script>
 </head>
@@ -834,6 +835,7 @@ body{max-width:100vw}
       }
       return '<div class="reg-item">' +
         '<div class="reg-qr-group">' + qrBlocks + '</div>' +
+        (window.AelitaTicketFollow ? window.AelitaTicketFollow(document.documentElement.lang==='en',false).outerHTML : '') +
         '<span><span class="name">' + title + '</span><br><span class="date">' + fmtDateTime(r.datetime) + (venue ? ' · ' + venue : '') + '</span>' +
           '<span class="reg-hint">' + t.showQrAtEntrance + '</span>' + (calLink ? '<br>' + calLink : '') + '</span>' +
         '<span class="reg-actions">' +

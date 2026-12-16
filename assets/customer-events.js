@@ -22,6 +22,7 @@
       if(typeof qrcode==='function'){
         try{var qr=qrcode(0,'M');qr.addData(value);qr.make();var box=el('div',null,'customer-qr');box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});d.append(box);}catch(_){d.append(el('p',T.failed));}
       }else d.append(el('p',T.failed));
+      if(window.AelitaTicketFollow)d.append(window.AelitaTicketFollow(en,!!invitation));
       }
       d.append(button(T.close,closeDialog));d.addEventListener('close',function(){if(dialog===d)closeDialog();});
       document.body.append(d);if(d.showModal)d.showModal();else d.setAttribute('open','');

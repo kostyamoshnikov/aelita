@@ -53,8 +53,9 @@
       var opened = filmCard && filmCard.open;
       if (filmCard) filmCard.remove();
       filmCard = null; filmData = null;
-      if (!data || !window.AelitaFilm201226) return;
-      var card = window.AelitaFilm201226.stream(data, token, invitation, en);
+      if (!data) return;
+      var card = window.AelitaFilm201226 && window.AelitaFilm201226.stream(data, token, invitation, en);
+      if (!card && window.AelitaTicketFollow) card = window.AelitaTicketFollow(en,invitation);
       if (!card) return;
       filmData = data; filmCard = card; card.open = !!opened;
       controls.after(card);
