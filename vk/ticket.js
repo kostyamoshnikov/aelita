@@ -132,7 +132,13 @@ async function wallet(n){
   const cards=(list,isOrder)=>list.map((x,i)=>{
     const expired=!future(x),closed=x.canceled||x.cancelled||expired;
     const tickets=isOrder?x.ticketPages||[]:x.tickets?.length?x.tickets:[x];
-    const actions=closed?'':tickets.map((t,j)=>isOrder?validTicket(t)&&button('pass:'+i+':'+j,'Билет '+(j+1),'solid'):t.checkedInAt?muted('Вход отмечен'):t.qrToken&&button('reg:'+i+':'+j,'QR-код '+(j+1),'solid')).filter(Boolean).join('');
+    let actions=closed?'':tickets.map((t,j)=>isOrder?validTicket(t,x)&&button('pass:'+i+':'+j,'Билет '+(j+1),'solid'):t.checkedInAt?muted('Вход отмечен'):t.qrToken&&button('reg:'+i+':'+j,'QR-код '+(j+1),'solid')).filter(Boolean).join('');
+    if(isOrder&&!closed&&window.AelitaFilm201226?.matchesOrder(x)){
+      (x.onlineTickets||[]).forEach(t=>{
+        if(t.mode==='online'&&window.AelitaFilm201226.remoteUrl(t.accessUrl,false))
+          actions+=link(t.accessUrl.slice(company.length),(window.AelitaUI?.en?'Online ticket ':'Онлайн-билет ')+t.ticketNumber,'solid');
+      });
+    }
     return {start:Date.parse(x.datetime)||0,expired,html:'<article class="entry">'+meta(when(x.datetime)||'Дата уточняется')+'<h3>'+esc((window.AelitaUI?.en&&x.titleEn)||x.title||'Встреча')+'</h3>'+muted([x.venueName||x.venue,x.canceled||x.cancelled?'Отменено':isOrder?'Заказ'+(x.orderNumber?' № '+x.orderNumber:''):'Регистрация'].filter(Boolean).join(' · '))+
       (actions?'<div class="foot">'+actions+'</div>':!closed?link('/account/dashboard/','Подробнее в кабинете','quiet'):'')+'</article>'};
   });
@@ -145,8 +151,12 @@ async function wallet(n){
     (history?'<details><summary>Прошедшие события</summary>'+history+'</details>':'')+
     accountLink()+link('/account/subscription/','Подписка')+link('/ticket-refund/','Вернуть билет');
 }
-function validTicket(u){return typeof u==='string'&&/^https:\/\/aelita-production\.ru\/ticket\/\?t=[A-Za-z0-9_.-]{20,400}$/.test(u);}
-function showQR(x,name){
+function validTicket(u,order){
+  if(window.AelitaFilm201226?.matchesOrder(order)&&typeof u==='string'&&/^https:\/\/aelita-production\.ru\/ticket\/\?t=[A-Za-z0-9_.-]{20,400}&lang=en$/.test(u))return true;
+  return typeof u==='string'&&/^https:\/\/aelita-production\.ru\/ticket\/\?t=[A-Za-z0-9_.-]{20,400}$/.test(u);}
+function showQR(x,name,isOrder){
+  const film=isOrder&&window.AelitaFilm201226?.paid(x,!!window.AelitaUI?.en);
+  if(film){popup(name,'');$('#body').append(film);return;}
   if(x.status==='online'&&/^https:\/\/aelita-production\.ru\/matrix-online\/#access=[\w.-]+$/.test(x.accessUrl))return popup(name,link(x.accessUrl.slice(company.length),'Открыть трансляцию','solid'));
   if(x.status!=='valid'||!x.qrToken||x.isTest||x.checkedInAt||x.transitionPending)
     return popup(name,muted('Вход по QR-коду сейчас недоступен. Проверьте статус в личном кабинете.')+accountLink());
@@ -158,9 +168,9 @@ async function showPass(kind,i,j){
   popup('Билет',muted('Проверяем билет…'));const revision=modalRevision;
   try{
     if(kind==='pass'){
-      const u=orders[i]?.ticketPages?.[j];if(!validTicket(u))throw Error();
+      const u=orders[i]?.ticketPages?.[j];if(!validTicket(u,orders[i]))throw Error();
       const x=await request('/tickets/resend-ticket?t='+encodeURIComponent(new URL(u).searchParams.get('t')));
-      if(seq===n&&modal.open&&revision===modalRevision)showQR(x,orders[i].title);
+      if(seq===n&&modal.open&&revision===modalRevision)showQR(x,orders[i].title,true);
     }else{
       const current=regs[i],list=(await request('/events/my',{token:session.token})).registrations;
       const r=list.find(x=>x.eventId===current.eventId&&x.datetime===current.datetime);

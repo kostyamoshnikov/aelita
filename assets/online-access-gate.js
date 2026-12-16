@@ -48,7 +48,18 @@
     remember(context);
     var seq = 0, abort = null, hidden = false;
     function session() { try { return localStorage.getItem('aelita_account_token') || ''; } catch (_) { return ''; } }
-    function clear() { lastSchedule=null; link.hidden = true; link.removeAttribute('href'); when.replaceChildren(); when.hidden = true; }
+    var filmCard = null, filmData = null;
+    function updateFilmCard(data) {
+      var opened = filmCard && filmCard.open;
+      if (filmCard) filmCard.remove();
+      filmCard = null; filmData = null;
+      if (!data || !window.AelitaFilm201226) return;
+      var card = window.AelitaFilm201226.stream(data, token, invitation, en);
+      if (!card) return;
+      filmData = data; filmCard = card; card.open = !!opened;
+      controls.after(card);
+    }
+    function clear() { updateFilmCard(null); lastSchedule=null; link.hidden = true; link.removeAttribute('href'); when.replaceChildren(); when.hidden = true; }
     function cancel() { seq++; if (abort) abort.abort(); clear(); refresh.disabled = false; }
     function button(text, fn) { var b = document.createElement('button'); b.type = 'button'; b.className = 'btn-outline'; b.textContent = text; b.addEventListener('click', fn); return b; }
     function recoveryControls() {
@@ -93,6 +104,7 @@
         if (title && (data.title || data.titleEn)) title.textContent = en ? data.titleEn || data.title : data.title;
         if (data.eventRef && data.document && /^(tickets|invitations):[A-Za-z0-9_-]{1,150}$/.test(data.eventRef) && /^[A-Za-z0-9_:-]{1,180}$/.test(data.document)) remember({kind:kind,eventRef:data.eventRef,document:String(data.document)});
         if (data.state === 'ready') { var url = telemost(data.joinUrl); if (!url) throw Error('unexpected_url'); link.href = url; link.hidden = false; }
+        updateFilmCard(data);
         status.textContent = kind === 'program' && data.state === 'scheduled' && Date.parse(data.releaseAt) === Date.parse(data.startsAt)
           ? (en ? 'Your access is confirmed. The meeting link will open at the start.' : 'Доступ подтверждён. Ссылка на встречу появится в момент начала.')
           : T[data.state];
@@ -374,6 +386,7 @@
         }
         if(lastSchedule){
           schedule(lastSchedule);
+          if (filmData) updateFilmCard(filmData);
           if(title&&lastSchedule.title)title.textContent=en?lastSchedule.titleEn||lastSchedule.title:lastSchedule.title;
         }
       });

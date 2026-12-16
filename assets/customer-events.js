@@ -13,12 +13,16 @@
     function alive(stamp,owner){return !dead&&stamp===generation&&!!owner&&owner===token();}
     function closeDialog(){if(!dialog)return;var d=dialog;dialog=null;try{d.close();}catch(_){}d.replaceChildren();d.remove();}
     function noteAt(at){return T.checked+(M.date(at,en)||'—')+(navigator.onLine===false?' '+T.offlineWarning:'');}
-    function openQr(value,title,at){
+    function openQr(value,title,at,invitation){
       closeDialog();dialog=el('dialog',null,'customer-event-dialog ym-hide-content');var d=dialog;
+      var film = invitation && window.AelitaFilm201226 && window.AelitaFilm201226.invite(invitation, en);
+      if(film) { d.setAttribute('aria-label',title); d.append(film,el('p',noteAt(at))); }
+      else {
       d.append(el('h3',title),el('p',noteAt(at)));
       if(typeof qrcode==='function'){
         try{var qr=qrcode(0,'M');qr.addData(value);qr.make();var box=el('div',null,'customer-qr');box.innerHTML=qr.createSvgTag({cellSize:4,margin:0,scalable:true});d.append(box);}catch(_){d.append(el('p',T.failed));}
       }else d.append(el('p',T.failed));
+      }
       d.append(button(T.close,closeDialog));d.addEventListener('close',function(){if(dialog===d)closeDialog();});
       document.body.append(d);if(d.showModal)d.showModal();else d.setAttribute('open','');
     }
@@ -68,7 +72,7 @@
         if(d.unavailable)box.append(el('p',T.unavailable));
         if(d.visited)box.append(el('p',T.visited));
         if(d.seats&&d.seats.length)box.append(el('p',d.seats.join(', ')));else if(d.seatsLater)box.append(el('p',T.later));
-        if(d.qrToken&&!g.past&&!g.canceled)actions.append(button(T.qr,function(){openQr(d.qrToken,T.invitation+d.number+' · '+g.title,d.checkedAt||doc.checkedAt);}));
+        if(d.qrToken&&!g.past&&!g.canceled)actions.append(button(T.qr,function(){openQr(d.qrToken,T.invitation+d.number+' · '+g.title,d.checkedAt||doc.checkedAt,d);}));
         var u=M.privateUrl(d.accessUrl,'invitation');if(u&&!g.past&&!g.canceled)actions.append(link(T.stream,u,true));
         if(d.canDownload){var b=button(T.download,function(){downloadInvitation(d,b,msg);});b.disabled=pending.has(d.ref);actions.append(b);}
       }
