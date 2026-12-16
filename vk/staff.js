@@ -36,7 +36,7 @@ async function boot(){
     go(sections[0][0]);
   }catch(e){if(n===seq)root.innerHTML=title('Доступ')+muted(errorText(e))+'<div class="foot">'+button('boot','Повторить')+full()+'</div>';}
 }
-function leave(){return !busy&&(!dirty||confirm('Закрыть несохранённый черновик?'));}
+function leave(){return !busy&&(!dirty||confirm(window.AelitaUI?.en?'Close the unsaved draft?':'Закрыть несохранённый черновик?'));}
 function go(next,reset=true){
   if(!session||!current())return;
   if(reset){view=next;tab='';offset=0;dirty=false;}

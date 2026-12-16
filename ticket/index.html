@@ -45,6 +45,7 @@ body{max-width:100vw;margin:0;background:#0B0B0D;color:#E8E6E1;font-family:'Inte
 <body>
 <main class="tk">
   <div class="tk-brand">AELITA PRODUCTION</div>
+  <a id="tkLanguage" class="tk-btn" href="?lang=en" lang="en">EN</a>
   <div id="tkBody"><p class="tk-meta" id="tkLoading">…</p></div>
   <p class="tk-note" id="tkOffline"></p>
   <button class="tk-btn tk-hide" id="tkInstall"></button>
@@ -57,6 +58,12 @@ body{max-width:100vw;margin:0;background:#0B0B0D;color:#E8E6E1;font-family:'Inte
   var TOKEN = qs.get('t') || '';
   var EN = qs.get('lang') === 'en';
   if (EN) document.documentElement.lang = 'en';
+  var switcher = document.getElementById('tkLanguage');
+  var next = new URL(location.href);
+  switcher.lang = EN ? 'ru' : 'en';
+  switcher.textContent = switcher.lang.toUpperCase();
+  next.searchParams.set('lang',switcher.lang);
+  switcher.href = next.pathname + next.search + next.hash;
   var API = 'https://api.aelita-production.ru/tickets/resend-ticket?t=';
   var CACHE_KEY = 'aelita_ticket_' + TOKEN.slice(-24);
   var T = EN ? {

@@ -65,7 +65,7 @@ button.secondary{background:transparent;border:1px solid var(--sand);color:var(-
 </style>
 <meta name="robots" content="noindex, follow">
 <link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=255">
-<link rel="stylesheet" href="/assets/fonts.css?v=255"><link rel="stylesheet" href="/assets/desk-v1100/scan.css"></head>
+<link rel="stylesheet" href="/assets/fonts.css?v=255"><link rel="stylesheet" href="/assets/desk-v1100/scan.css"><link rel="stylesheet" href="/assets/scan-locale.css"><script defer src="/assets/scan-locale.js"></script></head>
 <body>
 <div id="gate">
   <div class="scan-brand">АЭЛИТА<span>ПРОДАКШЕН</span></div>
@@ -152,7 +152,7 @@ requestWakeLock();
 function getQueue(){ try{ return JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]'); }catch(e){ return []; } }
 function saveQueue(arr){ localStorage.setItem(QUEUE_KEY, JSON.stringify(arr)); updateBadge(arr); }
 function updateBadge(arr){ const el=document.getElementById('queue-badge'), bad=arr.filter(x=>x.rejected).length, pending=arr.length-bad; el.textContent=(pending?'Ожидают отправки: '+pending:'')+(pending&&bad?' · ':'')+(bad?'Отклонены сервером: '+bad+' — проверьте с администратором':''); el.style.display=arr.length?'block':'none'; document.getElementById('queue-clear-rejected').hidden=!bad; }
-document.getElementById('queue-clear-rejected').addEventListener('click',()=>{if(confirm('Вы проверили с администратором все отклонённые отметки?')) saveQueue(getQueue().filter(x=>!x.rejected));});
+document.getElementById('queue-clear-rejected').addEventListener('click',()=>{if(confirm(window.AelitaUI?.en?"Have you reviewed all rejected check-ins with the administrator?":'Вы проверили с администратором все отклонённые отметки?')) saveQueue(getQueue().filter(x=>!x.rejected));});
 let queueFlushing=false;
 
 class NetworkError extends Error {}

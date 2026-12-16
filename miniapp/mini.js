@@ -3,7 +3,7 @@ const status = document.querySelector('#status');
 const items = document.querySelector('#events');
 const refresh = document.querySelector('#refresh');
 const ticketNotice = document.querySelector('#ticket-service-notice');
-const dateLabel = new Intl.DateTimeFormat('ru-RU', {
+const dateLabel = () => new Intl.DateTimeFormat(window.AelitaUI?.en?'en-GB':'ru-RU', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Moscow',
 });
 
@@ -74,9 +74,9 @@ async function liveEvents() {
     .sort((first, second) => Date.parse(first.datetime) - Date.parse(second.datetime))
     .slice(0, 30)
     .map(event => ({
-      title: event.title,
-      when: `${dateLabel.format(new Date(event.datetime))} МСК`,
-      place: event.venue?.city,
+      title: window.AelitaUI?.en ? event.titleEn || event.title : event.title,
+      when: `${dateLabel().format(new Date(event.datetime))} ${window.AelitaUI?.en?"MSK":"МСК"}`,
+      place: window.AelitaUI?.en ? event.venue?.cityEn || event.venue?.city : event.venue?.city,
       action: event.accessKind === 'free' ? 'Об участии' : event.salesOpen === true ? 'К билетам' : 'О событии',
       url: `/${event.slug}/`,
     }));
@@ -85,7 +85,7 @@ async function liveEvents() {
 async function publishedEvents() {
   // Read the same public cards the ticket page serves when its API is unavailable.
   const template = document.createElement('template');
-  template.innerHTML = await read('/tickets/', 'text');
+  template.innerHTML = await read(window.AelitaUI?.en?'/en/tickets/':'/tickets/', 'text');
   const now = Date.now();
   const readText = (card, selector) => card.querySelector(selector)?.textContent.trim() ?? '';
   const result = [];
@@ -93,12 +93,12 @@ async function publishedEvents() {
     if (!(Date.parse(card.dataset.ends) >= now)) continue;
     const title = readText(card, 'h3');
     const pageLink = card.querySelector('h3 a[href]') ?? card.querySelector('a.tk-img[href]');
-    const url = pageLink?.getAttribute('href');
+    const url = pageLink?.getAttribute('href')?.replace(/^\/en\//, '/');
     if (!title || !url || !/^\/[a-z\d]+(?:-[a-z\d]+)*\/?$/.test(url)) continue;
     const time = readText(card, '.tk-badge').match(/^\d{1,2}:\d{2}/)?.[0];
     const date = readText(card, '.tk-date');
     result.push({
-      title, when: [date, time && `${time} МСК`].filter(Boolean).join(', '),
+      title, when: [date, time && `${time} ${window.AelitaUI?.en?"MSK":"МСК"}`].filter(Boolean).join(', '),
       place: readText(card, '.tk-formats') ? [...card.querySelectorAll('.tk-formats span')]
         .map(format => format.textContent.trim()).filter(Boolean).join(' / ') : readText(card, '.tk-city'),
       action: 'О событии', url,
@@ -113,7 +113,9 @@ async function readSalesNotice() {
   return Boolean(page.content.querySelector('.ticket-sales-notice'));
 }
 
+let agendaRequest = 0;
 async function agenda() {
+  const requestId = ++agendaRequest;
   refresh.disabled = true;
   status.textContent = 'Загружаем афишу…';
   try {
@@ -121,18 +123,21 @@ async function agenda() {
       liveEvents().catch(publishedEvents).catch(() => null),
       readSalesNotice().catch(() => null),
     ]);
+    if (requestId !== agendaRequest) return;
     if (ticketNotice) ticketNotice.hidden = salesNotice !== true;
     if (!events) throw new Error('agenda');
     render(events, salesNotice);
     status.textContent = events.length ? '' : 'Ближайшие события пока не объявлены.';
   } catch {
+    if (requestId !== agendaRequest) return;
     status.textContent = 'Откройте полную афишу или обновите список.';
   } finally {
-    refresh.disabled = false;
+    if (requestId === agendaRequest) refresh.disabled = false;
   }
 }
 
 if (refresh && status && items) {
+  window.addEventListener('aelita-locale',agenda);
   refresh.addEventListener('click', agenda);
   agenda();
 }

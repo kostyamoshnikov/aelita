@@ -113,7 +113,7 @@ button.action:disabled{opacity:.5}
 </style>
 <meta name="robots" content="noindex, follow">
 <link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=255">
-<link rel="stylesheet" href="/assets/fonts.css?v=255"><link rel="stylesheet" href="/assets/desk-v1100/scan.css"></head>
+<link rel="stylesheet" href="/assets/fonts.css?v=255"><link rel="stylesheet" href="/assets/desk-v1100/scan.css"><link rel="stylesheet" href="/assets/scan-locale.css"><script defer src="/assets/scan-locale.js"></script></head>
 <body>
 <div id="gate">
   <div class="scan-brand">АЭЛИТА<span>ПРОДАКШЕН</span></div>
@@ -903,7 +903,7 @@ function offlineHelp(ctx){
 
 function unverifiedPass(ctx){
   if(paidOfflineBlocked(ctx)) return;
-  if(!confirm('Пропустить без проверки? Билет проверится, когда вернётся связь; если он недействителен — администратор увидит предупреждение.')) return;
+  if(!confirm(window.AelitaUI?.en?"Admit without verification? The ticket will be checked when online. An invalid ticket will trigger an administrator warning.":'Пропустить без проверки? Билет проверится, когда вернётся связь; если он недействителен — администратор увидит предупреждение.')) return;
   const item = enqueue(Object.assign({}, ctx, {data: {name: 'билет без проверки'}}));
   if(item){
     const arr = getQueue().map((x)=>x.id === item.id ? Object.assign({}, x, {unverified: true}) : x);

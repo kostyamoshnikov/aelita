@@ -16,12 +16,12 @@ const readPage=async path=>{
 };
 function printCard(card){
   const read=q=>card.querySelector(q)?.textContent.trim()||'';
-  const url=card.querySelector('h3 a[href],.tk-img[href]')?.getAttribute('href');
+  const url=card.querySelector('h3 a[href],.tk-img[href]')?.getAttribute('href')?.replace(/^\/en\//,'/');
   const end=Date.parse(card.dataset.ends),badge=read('.tk-badge'),day=read('.tk-date');
   const clock=badge.match(/\b\d{1,2}:\d\d/)?.[0], hour=clock?.padStart(5,'0');
   const id=card.dataset.masterEvent||card.querySelector('[data-performance-id]')?.dataset.performanceId||card.dataset.coverSlot?.replace(/^performance:/,'');
   const start=hour?Date.parse(card.dataset.ends.slice(0,10)+'T'+hour+':00+03:00'):end;
-  const buy=card.querySelector('.tk-actions a[href^="/tickets-buy/?performance="]')?.getAttribute('href');
+  const buy=card.querySelector('.tk-actions a[href^="/tickets-buy/?performance="],.tk-actions a[href^="/en/tickets-buy/?performance="]')?.getAttribute('href')?.replace(/^\/en\//,'/');
   if(!localPage(url)||!(end>Date.now())||!read('h3'))return;
   return {id,url,start,end,master:!!card.dataset.masterEvent,title:read('h3'),day,clock,age:badge.match(/\d+\+/)?.[0],
     venue:read('.tk-city')||[...card.querySelectorAll('.tk-formats span')].map(n=>n.textContent.split('·').pop().trim()).join(' / '),
@@ -30,7 +30,7 @@ function printCard(card){
 async function catalogue(){
   const [live,listing,checkout]=await Promise.all([
     request('/tickets/performances-list?catalog=1').catch(()=>null),
-    readPage('/tickets/').catch(()=>null),readPage('/tickets-buy/').catch(()=>null)
+    readPage(window.AelitaUI?.en?'/en/tickets/':'/tickets/').catch(()=>null),readPage('/tickets-buy/').catch(()=>null)
   ]);
   const ok=live?.schema==='aelita.public-event-list/v1'&&Array.isArray(live.events);
   if(!listing&&!ok)throw Error('catalog');
@@ -42,7 +42,7 @@ async function catalogue(){
     if(!e.title||!e.slug||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(e.slug)||!Number.isFinite(Date.parse(e.datetime))||
        ['canceled','cancelled','draft','hidden','archived'].includes(e.status)||e.isTest||/^(?:test[-_])/i.test(e.id)||Date.parse(e.datetime)<Date.now())continue;
     const url='/'+e.slug+'/',base=printed.find(x=>x.id===e.id);
-    list.push({...base,url,id:e.id,start:Date.parse(e.datetime),end:Date.parse(e.endsAt||e.datetime),title:e.title,
+    list.push({...base,url,id:e.id,start:Date.parse(e.datetime),end:Date.parse(e.endsAt||e.datetime),title:window.AelitaUI?.en?(e.titleEn||base?.title||e.title):e.title,
       day:date(e.datetime),clock:time(e.datetime),venue:base?.venue||e.venue?.city||e.venue?.name||'',
       art:base?.art||picture(e.image),free:e.accessKind==='free',
       buy:e.salesOpen===true&&e.accessKind!=='free'&&!e.external?'/tickets-buy/?performance='+encodeURIComponent(e.id):''});
@@ -57,7 +57,7 @@ async function catalogue(){
   return {list:list.sort((a,b)=>a.start-b.start),notice:paused?'Покупка билетов временно недоступна.':!checkout?'Доступность билетов уточняйте на странице события.':''};
 }
 const movie=e=>e.url.replace(/\/$/,'')==='/razgovor-o-kino-oderzhimost';
-const schedule=e=>[e.day,e.clock&&e.clock+' МСК'].filter(Boolean).join(' · ');
+const schedule=e=>[e.day,e.clock&&e.clock+(window.AelitaUI?.en?' MSK':' МСК')].filter(Boolean).join(' · ');
 function eventButton(e,i){
   return e.buy?button('buy:'+i,'Билеты','solid buy-btn'):link(e.url,e.free?'Участвовать':'О событии','outline');
 }
@@ -133,7 +133,7 @@ async function wallet(n){
     const expired=!future(x),closed=x.canceled||x.cancelled||expired;
     const tickets=isOrder?x.ticketPages||[]:x.tickets?.length?x.tickets:[x];
     const actions=closed?'':tickets.map((t,j)=>isOrder?validTicket(t)&&button('pass:'+i+':'+j,'Билет '+(j+1),'solid'):t.checkedInAt?muted('Вход отмечен'):t.qrToken&&button('reg:'+i+':'+j,'QR-код '+(j+1),'solid')).filter(Boolean).join('');
-    return {start:Date.parse(x.datetime)||0,expired,html:'<article class="entry">'+meta(when(x.datetime)||'Дата уточняется')+'<h3>'+esc(x.title||'Встреча')+'</h3>'+muted([x.venueName||x.venue,x.canceled||x.cancelled?'Отменено':isOrder?'Заказ'+(x.orderNumber?' № '+x.orderNumber:''):'Регистрация'].filter(Boolean).join(' · '))+
+    return {start:Date.parse(x.datetime)||0,expired,html:'<article class="entry">'+meta(when(x.datetime)||'Дата уточняется')+'<h3>'+esc((window.AelitaUI?.en&&x.titleEn)||x.title||'Встреча')+'</h3>'+muted([x.venueName||x.venue,x.canceled||x.cancelled?'Отменено':isOrder?'Заказ'+(x.orderNumber?' № '+x.orderNumber:''):'Регистрация'].filter(Boolean).join(' · '))+
       (actions?'<div class="foot">'+actions+'</div>':!closed?link('/account/dashboard/','Подробнее в кабинете','quiet'):'')+'</article>'};
   });
   const all=[...cards(orders,true),...cards(regs,false)].sort((a,b)=>a.start-b.start);
@@ -197,7 +197,7 @@ function enquiry(kind){
     if(previous!==key){previous=key;clientId='l'+Date.now().toString(36)+'-'+crypto.randomUUID().replaceAll('-','').slice(0,20);}
     btn.disabled=true;warn(f,'');
     try{
-      const r=await request('/leads',{plain:true,body:{form,fields,lang:'ru',page:location.pathname,client_id:clientId,pd_consent:true,...(news?{newsletter_consent:true}:{})}});
+      const r=await request('/leads',{plain:true,body:{form,fields,lang:window.AelitaUI?.en?'en':'ru',page:location.pathname,client_id:clientId,pd_consent:true,...(news?{newsletter_consent:true}:{})}});
       if(f.isConnected)root.innerHTML=title(news?'Подписка':'Заявка принята')+muted(news?(r.newsletter==='subscribed'?'Подписка действует.':'Подтвердите подписку по ссылке из письма.'):'Спасибо. Команда АЭЛИТЫ получила вашу заявку.')+button('go:agenda','К афише','solid');
     }catch(e){if(f.isConnected)warn(f,errorText(e));}finally{btn.disabled=false;}
   };
@@ -219,7 +219,7 @@ async function render(){
 }
 async function share(){
   if(!events.length)return;
-  const url=company+events[0].url;
+  const url=company+(window.AelitaUI?.en?'/en':'')+events[0].url;
   try{
     if(embedded&&vkBridge.supports('VKWebAppShare'))await vkBridge.send('VKWebAppShare',{link:url});
     else if(navigator.share)await navigator.share({title:events[0].title,url});
@@ -243,3 +243,5 @@ run(()=>{
   });
   render();
 });
+
+window.addEventListener('aelita-locale',()=>{if(frameOK()&&!modal.open&&['agenda','tickets','projects'].includes(page))render()});

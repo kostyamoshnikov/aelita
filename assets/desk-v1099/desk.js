@@ -18,10 +18,10 @@ const bell=`<svg class="ic" viewBox="0 0 24 24" stroke="currentColor" stroke-wid
 const plays=[['ИОВ:материал','Современная мистерия','Катя Абдулова','/images/iov-card-1.jpg','История второго рождения. Что остаётся у человека, когда он потерял всё? В основе спектакля — книга Иова и тексты Кьеркегора, Кафки и Достоевского.'],['Сюжеты. О земном и небесном','Пластический спектакль','Юлия Бычкова и компания «Короче»',base+'stage.jpg','Как выразить в движении лёгкость и тяжесть? В спектакле танец соединяет современную хореографию и традиции ручной вышивки.'],['Послушайте!','Танцевальный спектакль','Юлия Бычкова',base+'listen.jpg','Зрители становятся участниками спектакля и следят за тем, как меняются их чувства.']];
 
 const msk='Europe/Moscow';
-const format=(d,options)=>new Date(d).toLocaleString('ru-RU',{timeZone:msk,...options});
+const format=(d,options)=>new Date(d).toLocaleString(window.AelitaAdminLanguage?.locale||'ru-RU',{timeZone:msk,...options});
 const day=d=>Number.isFinite(+new Date(d))&&d!=null?new Date(+new Date(d)+10800000).toISOString().slice(0,10):'';
 const calendar=d=>format(d+'T09:00:00+03:00',{day:'numeric',month:'long'});
-const when=d=>d&&day(d)?format(d,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+' МСК':'Дата уточняется';
+const when=d=>d&&day(d)?format(d,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+(window.AelitaAdminLanguage?.language==='en'?' MSK':' МСК'):'Дата уточняется';
 const upper=s=>s[0].toLocaleUpperCase('ru')+s.slice(1);
 const url=encodeURIComponent;
 const btn=(action,body,cls='outline',attr='')=>'<button type="button" class="'+cls+'" data-c="'+esc(action)+'" '+attr+'>'+body+'</button>';
@@ -87,8 +87,8 @@ function stop(){
 }
 function start(){
   const q=new URLSearchParams(location.search),hash=location.hash;
-  if(!getToken()||incomingHandoff||document.documentElement.lang==='en'&&q.get('view')!=='desk'||q.get('view')==='full'||(hash&&!validPage(codeOf(hash)))||
-      [...q.keys()].some(k=>k!=='view')||window.AELITA_checkoutMailFocus)return false;
+  if(!getToken()||incomingHandoff||q.get('view')==='full'||(hash&&!validPage(codeOf(hash)))||
+      [...q.keys()].some(k=>k!=='view'&&k!=='lang')||window.AELITA_checkoutMailFocus)return false;
   stop();
   session=getToken();crmSession=staffSessionToken();group='_team';
   try{portrait=localStorage.getItem('aelita:desk:whiplash-cover')==='portrait';}catch{}

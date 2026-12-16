@@ -29,9 +29,9 @@ function button(key,text,cls='outline'){
   return '<button type="button" class="'+cls+'" data-act="'+esc(key)+'">'+esc(text)+'</button>';
 }
 const opts=(entries,val)=>entries.map(([key,label])=>'<option value="'+esc(key)+'"'+(String(val)===String(key)?' selected':'')+'>'+esc(label)+'</option>').join('');
-const fmt=(x,opt)=>Number.isFinite(Date.parse(x))?new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',...opt}).format(new Date(x)):'';
+const fmt=(x,opt)=>Number.isFinite(Date.parse(x))?new Intl.DateTimeFormat(window.AelitaUI?.en?'en-GB':'ru-RU',{timeZone:'Europe/Moscow',...opt}).format(new Date(x)):'';
 const date=x=>fmt(x,{day:'numeric',month:'long'}), time=x=>fmt(x,{hour:'2-digit',minute:'2-digit'});
-const when=x=>[date(x),time(x)&&time(x)+' МСК'].filter(Boolean).join(' · ');
+const when=x=>[date(x),time(x)&&time(x)+(window.AelitaUI?.en?' MSK':' МСК')].filter(Boolean).join(' · ');
 const msk=(x=Date.now())=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow'}).format(new Date(x));
 const stamp=x=>date(x+'T12:00:00+03:00');
 const muted=t=>'<p class="muted">'+esc(t)+'</p>';
