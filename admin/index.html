@@ -5395,8 +5395,13 @@ async function loadNewsletter() {
     return;
   }
   renderNlStats(); renderNlCampaigns(); renderNlList();
-  nlLoadTgCount();
-  nl2Load(); // pack-v731: рассылка v2
+  NL2.registryCount = null;
+  nl2Load().then(function () {
+    if (!current()) return;
+    if (!nlOwn()) { nlLoadTgCount(); return; }
+    renderNlStats();
+    if (NL2.tab !== 'state') nlRegistryRefresh();
+  });
   // Идёт рассылка, а вкладка свободна — показать ход (сам ход ведёт фон).
   var live = ((NL.ov && NL.ov.campaigns) || []).filter(function (c) { return c.status === 'sending'; })[0];
   if (live && !NL.running) nlWatch(live);
@@ -5430,14 +5435,16 @@ async function nlNudge() {
 function renderNlStats() {
   var ov = NL.ov; if (!ov) return;
   var c = ov.counts || {}, m = ov.mail || {};
-  document.getElementById('nl-active').textContent = c.active || 0;
-  document.getElementById('nl-tg-count').textContent = typeof NL.tg === 'number' ? ', Telegram: ' + NL.tg : '';
+  var allowed = Number.isInteger(NL2.registryCount) ? NL2.registryCount : '…';
+  document.getElementById('nl-active').textContent = nlOwn() ? allowed + ' для рассылки' : (c.active || 0);
+  document.getElementById('nl-tg-count').textContent = !nlOwn() && typeof NL.tg === 'number' ? ', Telegram: ' + NL.tg : '';
   document.getElementById('nl-limit').textContent = ov.dailyLimit;
   var tg = typeof NL.tg === 'number' ? '<b>' + NL.tg + '</b><span>подписаны в Telegram-боте</span>'
     : NL.tg === 'off' ? '<b>—</b><span>Telegram: у функции нет BOT_APPLICATIONS_SECRET</span>'
     : NL.tg === 'old' ? '<b>—</b><span>Telegram: бот ещё не обновлён — выложите бота v728</span>'
     : NL.tg === 'err' ? '<b>?</b><span>' + escapeHtml(NL.tgErr || 'Бот не ответил') + '</span>'
     : '<b>…</b><span>подписаны в Telegram-боте</span>';
+  if (nlOwn()) tg = '<b>' + allowed + '</b><span>подтвердили адрес и согласие на рассылку</span>';
   document.getElementById('nlStats').innerHTML =
     '<div class="nl-stat"><b>' + (c.confirmed || 0) + '</b><span>подтвердили адрес' + (c.unconfirmed ? ' · ещё ' + c.unconfirmed + ' не подтверждали' : '') + (c.en ? ' · EN ' + c.en : '') + '</span></div>' +
     '<div class="nl-stat"><b>' + (c.pending || 0) + '</b><span>ждут подтверждения' + (ov.confirmQueue ? ' · писем в очереди: ' + ov.confirmQueue : '') + '</span></div>' +
@@ -6037,7 +6044,7 @@ var NL2 = { cap: null, tab: 'campaigns', campaigns: [], drafts: [], segments: []
   dirty: false, saving: false, again: false, saveTimer: null, editSeq: 0, conflict: null, offline: false, lastSavedAt: null, audience: null, review: null,
   reqId: null, thumbs: {}, segEdit: null, poll: null, nudgedAt: 0, audPoll: null, pages: {} };
 var NL2_STATUS = { scheduled: 'запланирована', sending: 'идёт', pausing: 'ставим на паузу', paused: 'пауза', stopped: 'остановлена', done: 'обработка завершена', cancelled: 'отменена' };
-var NL2_REASON = {recent_campaign:'Письмо в выбранной кампании уже принято',consent_missing:'нет отдельного согласия',crm_outside_segment:'вне расчёта CRM',invalid_subscriber:'некорректная запись подписчика', unsubscribed: 'отписались', complained: 'пожаловались', unconfirmed: 'не подтвердили адрес', undeliverable: 'адрес недоступен', deleted: 'контакт удалён',
+var NL2_REASON = {recent_campaign:'Письмо в выбранной кампании уже принято',consent_missing:'нет полного подтверждения согласия',crm_outside_segment:'вне расчёта CRM',invalid_subscriber:'некорректная запись подписчика', unsubscribed: 'отписались', complained: 'пожаловались', unconfirmed: 'не подтвердили адрес', undeliverable: 'адрес недоступен', deleted: 'контакт удалён',
   manual_exclusion: 'исключены вручную', filter_mismatch: 'не подходят под фильтр', locale_unavailable: 'нет варианта на их языке', not_subscribed: 'отписались в боте',
   blocked: 'заблокировали бота', chat_not_found: 'чат недоступен', response_lost: 'ответ не получен', smtp_unknown: 'почта не ответила', smtp_rejected: 'почта отказала',
   smtp_temporary: 'временный отказ', provider_error: 'ошибка отправителя', tg_rate_limited: 'Telegram просил паузу', tg_bad_request: 'Telegram отклонил',
@@ -6092,8 +6099,8 @@ function nlRegistryHtml(r) {
   }).join('');
   return '<h4>Подписки «Аэлиты»</h4>' +
     '<p class="nl2-meta">Сверено ' + nl2E(nl2Msk(r.checkedAt)) + ' · До применения фильтров кампании</p>' +
-    '<div class="nl2-sum">' + metric(c.eligible,'могут получать письма') + metric(c.site,'через сайт') +
-    metric(c.checkout,'при покупке') + metric(c.total-c.eligible,'исключено') + '</div>' +
+    '<div class="nl2-sum">' + metric(c.eligible,'с подтверждённой подпиской') + metric(c.site,'через сайт') +
+    metric(c.checkout,'с отдельным согласием при покупке') + metric(c.total-c.eligible,'исключено') + '</div>' +
     '<p class="nl-line">Русский · ' + nl2E(c.ru) + ' &nbsp; English · ' + nl2E(c.en) + '</p>' +
     (reasons ? '<details><summary>Причины исключения</summary><ul class="nl2-list">' + reasons + '</ul></details>' : '') +
     '<p class="nl2-meta">Зритель отдельно соглашается получать новости и подтверждает адрес по ссылке. Покупка билета сама по себе подписку не создаёт.</p>' +
@@ -6107,11 +6114,20 @@ function nlRegistryHtml(r) {
 }
 async function nlRegistryRefresh() {
   var el = nl2$('nl-own-registry');
-  if (!el || !nlOwn()) return;
+  if (!nlOwn()) return;
+  var owner = getToken(), job = NL.subsJob;
   try {
     var r = await nl2Call({action:'nl_consent_registry'});
-    if (nlOwn() && el.isConnected) el.innerHTML = nlRegistryHtml(r);
-  } catch(e) { el.textContent = 'Не удалось сверить реестр. Обновите состояние.'; }
+    if (!nlOwn() || owner !== getToken() || job !== NL.subsJob) return;
+    NL2.registryCount = r.counts.eligible;
+    renderNlStats();
+    if (el && el.isConnected) el.innerHTML = nlRegistryHtml(r);
+  } catch(e) {
+    if (owner !== getToken() || job !== NL.subsJob) return;
+    NL2.registryCount = null;
+    renderNlStats();
+    if (el) el.textContent = 'Не удалось сверить реестр. Обновите состояние.';
+  }
 }
 function nl2Write() { return !!(NL2.cap && NL2.cap.flags && NL2.cap.flags.write); }
 function nl2Send() { return !!(NL2.cap && NL2.cap.flags && NL2.cap.flags.send); }
@@ -6838,7 +6854,7 @@ async function nl2RenderState() {
   var el = nl2$('nl2-p-state'); if (!el || !NL2.cap) return;
   var c = NL2.cap, f = c.flags, t = c.telegram;
   var flag = function (on, name) { return '<span class="nl2-badge ' + (on ? 'ok' : 'muted') + '">' + name + (on ? ': вкл' : ': выкл') + '</span>'; };
-  el.innerHTML = (nlOwn() ? '<div class="nl2-card" id="nl-own-registry" aria-live="polite">Сверяем подписки…</div>' : '') + '<p>' + flag(f.write, 'черновики') + flag(f.send, 'отправка') + flag(f.schedule, 'расписание') + '</p>' +
+  el.innerHTML = (nlOwn() ? '<div class="nl2-card" id="nl-own-registry" aria-live="polite">Сверяем подписки…</div>' : '') + '<p>' + flag(f.write, 'черновики') + flag(f.send, nlOwn() ? 'модуль отправки' : 'отправка') + flag(f.schedule, 'расписание') + '</p>' +
     '<p class="nl-line">Протокол v' + nl2E(c.protocol.v2) + ', рендер ' + nl2E(c.renderVersion) + '. Почта: ' + nl2E(c.mail.configured ? (NL_PROVIDER[c.mail.provider] || c.mail.provider) + ' · ' + c.mail.from + ' · до ' + c.mail.dailyLimit + ' писем за 24 часа (рассылкам — ' + c.mail.campaignLimit + ')' : 'не настроена' + (c.mail.error ? ': ' + c.mail.error : '')) + '.</p>' +
     '<p class="nl-line">Бот: ' + nl2E(t.v2Ready ? 'поддерживает рассылку v2, заходил ' + nlAgo(t.botSeenAt) : t.botProto >= 2 ? 'давно не заходил (' + (t.botSeenAt ? nlAgo(t.botSeenAt) : 'ни разу') + ')' : 'старой версии — Telegram в рассылке v2 недоступен, выложите бота v731') + '.</p>' +
     '<div class="nl2-card"><h4>Telegram для тестов</h4>' + (t.testChat ? '<p class="nl-line">Привязан: ' + nl2E(t.testChat.name || 'чат администратора') + ' (' + nl2E(nl2Msk(t.testChat.linkedAt)) + '). Тесты Telegram приходят только туда.</p><div class="nl2-row"><button type="button" class="mini-btn" data-nl2="tg-link">Привязать другой</button><button type="button" class="mini-btn mini-btn-danger" data-nl2="tg-unlink">Отвязать</button></div>'
