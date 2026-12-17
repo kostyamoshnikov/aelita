@@ -833,11 +833,9 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
     </div>
     <div id="perfBlock"><p class="empty-state">Нажмите «Обновить», чтобы получить замеры.</p></div>
 
-    <!-- pack-v719: посещаемость по собственному счётчику без cookie — считает всех
-         посетителей, а не только нажавших «Принять» (Метрика). Только счётчики:
-         ни IP, ни устройств, ни визитов по людям. Tickets/lib/site-hits.js,
-         Admin/tickets-orders.js ?view=hits. -->
+    <!-- Site hits are aggregated only after analytics consent. -->
     <p class="sec-title sec-gap">Посещаемость сайта</p>
+    <p class="scope-label">Только просмотры с согласием на аналитику. Один человек может открыть несколько страниц.</p>
     <div class="statistics-controls">
       <label for="hitsDays">Период <select id="hitsDays"><option value="1">Сегодня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select></label>
       <button type="button" class="mini-btn" id="hitsReloadBtn">Обновить</button>
@@ -1361,7 +1359,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
         <div><button class="btn-small" id="paLinksBtn" disabled>Показать ссылки и переходы</button> <button class="btn-small btn-ghost" id="paDraftBtn" disabled>Черновик рассылки «Старт продаж»</button></div>
         <div id="paLinks"></div>
         <p class="editor-result" id="paLinksResult" aria-live="polite"></p>
-        <details class="adm-more"><summary>Подробнее</summary><p>Ссылки собираются из каталога по одной схеме: метка источника — кто публикует (партнёр, площадка, команда), отдельная — у QR для печати. Переходы — входы на сайт по этим ссылкам за последние 45 дней (счётчик без cookie); покупки по ссылкам не считаются — заказ не хранит, откуда пришёл человек. Черновик рассылки берёт название, дату, площадку, возраст, цену и ссылку на покупку из каталога; пару фраз о событии и фото допишите сами — без них черновик не пройдёт проверку перед отправкой. Создание черновика ничего не отправляет.</p></details>
+        <details class="adm-more"><summary>Подробнее</summary><p>Ссылки собираются из каталога по одной схеме: метка источника — кто публикует (партнёр, площадка, команда), отдельная — у QR для печати. За последние 45 дней здесь учтены входы по ссылкам с согласием на аналитику. Для проверки заказов по каналам используйте отчёты Метрики. Черновик рассылки берёт название, дату, площадку, возраст, цену и ссылку на покупку из каталога; пару фраз о событии и фото допишите сами — без них черновик не пройдёт проверку перед отправкой. Создание черновика ничего не отправляет.</p></details>
       </div>
 
       <div class="field">
@@ -4250,7 +4248,7 @@ async function loadHits() {
       var formatDay = value => value.split('-').reverse().join('.');
       period.textContent = (first === last ? formatDay(first) : formatDay(first) + ' — ' + formatDay(last)) + ' · МСК';
     }
-    if (!d.views) { el.innerHTML = '<div class="empty-state">Просмотров пока нет — счётчик начинает считать после выкладки сайта и функций.</div>'; return; }
+    if (!d.views) { el.innerHTML = '<div class="empty-state">За этот период нет учтённых просмотров.</div>'; return; }
     var dev = d.devices || {}, langs = d.langs || {};
     el.innerHTML =
       '<div class="sales-line"><b>' + d.views + '</b> просмотров · <b>' + d.entries + '</b> входов на сайт · телефон ' + Math.round((dev.mobile || 0) * 100 / d.views) + '% · английская версия ' + (langs.en || 0) + ' · страница «не найдено» ' + (d.notFoundViews || 0) + '</div>' +
@@ -4262,7 +4260,7 @@ async function loadHits() {
       hitsTable('Самые просматриваемые страницы', d.pages, 'Страница', 'Просмотров') +
       hitsTable('Не найдено (404) — старые и битые ссылки', d.notFound, 'Адрес', 'Просмотров') +
       hitsTable('Старые адреса, переведённые на новые', d.oldLinks, 'Старый адрес', 'Переходов') +
-      '<div class="sales-line">«Вход» — просмотр, пришедший не с нашего сайта: это примерное число визитов. Считаются все посетители, без cookie и без данных о людях; боты отсекаются. Поведение и Вебвизор — в Метрике, у тех, кто нажал «Принять».</div>';
+      '<div class="sales-line">«Вход» — открытие страницы извне или без известного источника. Число входов приблизительное и может отличаться от числа визитов в Метрике.</div>';
   } catch (e) {
     if(current())el.innerHTML = '<p class="empty-state" role="status">Не удалось загрузить сводку. Нажмите «Обновить».</p>';
   }
@@ -6276,7 +6274,7 @@ async function nl2Report(id, refresh) {
         '<button type="button" class="mini-btn" data-nl2-rep="xlsx" data-ch="' + ch + '" data-id="' + nl2E(id) + '">Excel</button></div><div id="nl2l-' + nl2E(id) + '-' + ch + '"></div>';
     });
     var v = r.visits || {};
-    html += '<p class="nl-line">' + (v.error ? 'Переходы: счётчик сайта недоступен.' : 'Переходы на сайт по меткам рассылки (входы, счётчик без cookie, ' + (v.days || 0) + ' ' + nl2Pl(v.days || 0, 'день', 'дня', 'дней') + '): из писем — ' + (v.email || 0) + ', из Telegram — ' + (v.telegram || 0) + '. Это входы на сайт, не люди и не продажи.') + '</p>';
+    html += '<p class="nl-line">' + (v.error ? 'Переходы: счётчик сайта недоступен.' : 'Переходы на сайт по меткам рассылки (входы, с согласия на аналитику, ' + (v.days || 0) + ' ' + nl2Pl(v.days || 0, 'день', 'дня', 'дней') + '): из писем — ' + (v.email || 0) + ', из Telegram — ' + (v.telegram || 0) + '. Это входы на сайт, не люди и не продажи.') + '</p>';
     html += '<p class="nl-line">' + nl2E(r.sales && r.sales.note) + '</p>';
     html += '<div class="nl2-row"><button type="button" class="mini-btn" data-nl2-rep="refresh" data-id="' + nl2E(id) + '">Пересчитать</button><span class="nl2-meta">' + (r.cached ? 'данные до минуты назад' : 'пересчитано ' + nl2Hm(r.builtAt)) + '</span></div>';
     box.innerHTML = html;

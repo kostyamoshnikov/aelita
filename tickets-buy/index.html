@@ -558,7 +558,20 @@ body:has(#cookie-banner:not([hidden])) .cookie-settings {
 var YM_ID = 104681911;
 // pack-v460 (WP-1 R1.9): инициализация вынесена в функцию — её зовёт и
 // проверка согласия при загрузке, и кнопка «Принять» в баннере ниже.
+// Wait for the existing availability response or the stored order on return.
+window.AELITA_checkoutExcluded = true;
+function isTestCheckout(record) {
+  return !!(record && (record.isTest || record.is_test ||
+    /^\s*\[(?:ТЕСТ|TEST)\]/i.test(record.title || '') ||
+    /^\s*\[(?:ТЕСТ|TEST)\]/i.test(record.titleEn || ''))) ||
+    /^test(?:-|$)/i.test(performanceId || '');
+}
+function setCheckoutAnalytics(record) {
+  window.AELITA_checkoutExcluded = !record || isTestCheckout(record);
+  try { initMetrika(); } catch (_) {} // Analytics must not interrupt an order.
+}
 function initMetrika(){
+  if (window.AELITA_checkoutExcluded) return;
   if (!window.AelitaCookies || !window.AelitaCookies.hasConsent() || window.__checkoutMetrikaLoaded) return;
   window.__checkoutMetrikaLoaded = true;
   // pack-v540: контейнер электронной торговли — до инициализации счётчика.
@@ -578,9 +591,8 @@ function initMetrika(){
        url: location.href
   });
 }
-initMetrika();
 </script>
-<script src="/assets/analytics-events.js?v=255"></script>
+<script src="/assets/analytics-events.js?v=255-seo1217"></script>
 <!-- payments.js подключён здесь НЕ ради AELITA_pay (эта страница ходит
      в _tools/Tickets/, не в _tools/Payments/, у неё свой submitOrder()
      ниже) — а ради общих helper'ов валидации (pack-v235):
@@ -1471,6 +1483,7 @@ async function init(){
     return;
   }
   data = freshData;
+  setCheckoutAnalytics(data);
   if(data.error === 'performance_canceled'){ showError('Этот показ отменён, продажа билетов закрыта.'); return; }
   // pack-v640: показ уже прошёл (старые ссылки, QR на афишах) — не «закрыты», а «прошёл» и куда идти.
   if(data.error === 'sales_closed' && data.datetime && Date.parse(data.datetime) < Date.now()){ showError('Этот показ уже прошёл — спасибо всем, кто был! Ближайшие события — в афише: aelita-production.ru/tickets'); return; }
@@ -1528,7 +1541,6 @@ async function init(){
 
   PERF_LOG = data.perfLogEnabled !== false;
   renderTitle(data);
-  try{if(window.AELITA_track)AELITA_track('ticket_step_selection',{performance:performanceId});}catch(_){}
   if(data.isTest){ document.getElementById('test-banner').style.display = 'block'; }
   const eventDate = data.datetime ? new Date(data.datetime) : null;
   const dt = eventDate ? eventDate.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'long',timeZone:'Europe/Moscow'}) + ' · ' + eventDate.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Moscow'}) : 'Дата уточняется';
@@ -2379,9 +2391,22 @@ function fillStep2Summary(){
 function ecomQty(){
   return data && data.seating === 'assigned' ? selectedSeats.length : (quantity || 1);
 }
-function trackCheckoutStage(goal){try{if(window.AELITA_track)window.AELITA_track(goal,{performance:performanceId,attendance:window.AelitaAttendance?window.AelitaAttendance.mode():undefined});}catch(_){}}
+let visibleAnalyticsStep = 0;
+const recordedSteps = new Set();
+function trackVisibleStep() {
+  try {
+    if (!visibleAnalyticsStep || recordedSteps.has(visibleAnalyticsStep) ||
+        window.AELITA_checkoutExcluded || !window.AelitaCookies?.canTrack() ||
+        typeof window.ym !== 'function' || typeof window.AELITA_track !== 'function') return;
+    const steps = document.getElementById('form-block');
+    if (!steps || steps.style.display === 'none') return;
+    recordedSteps.add(visibleAnalyticsStep);
+    trackCheckoutStage(visibleAnalyticsStep === 1 ? 'ticket_step_selection' : 'ticket_step_contacts');
+  } catch (_) {}
+}
+function trackCheckoutStage(goal){try{if(!window.AELITA_checkoutExcluded && window.AELITA_track)window.AELITA_track(goal,{performance:performanceId,attendance:window.AelitaAttendance?window.AelitaAttendance.mode():undefined});}catch(_){}}
 function ecomPurchase(orderId, amount, qty, title){
-  if(!orderId || amount == null || !window.AELITA_ecomPurchase) return;
+  if(window.AELITA_checkoutExcluded || !orderId || amount == null || !window.AELITA_ecomPurchase) return;
   qty = Number(qty) || 1;
   try{
     window.__confirmedCheckoutOrders=window.__confirmedCheckoutOrders||new Set();if(!window.__confirmedCheckoutOrders.has(orderId)){window.__confirmedCheckoutOrders.add(orderId);trackCheckoutStage('ticket_payment_confirmed');}
@@ -2397,6 +2422,8 @@ function goStep(n, opts){
   }
   const was = currentStep;
   currentStep = n;
+  visibleAnalyticsStep = n;
+  trackVisibleStep();
   document.body.classList.remove('step-1', 'step-2');
   document.body.classList.add('step-' + n);
   document.getElementById('step-l1').classList.toggle('on', n === 1);
@@ -2412,7 +2439,6 @@ function goStep(n, opts){
     // pack-v540: цель воронки — дошёл до контактов и оплаты. Вместе с
     // ticket_checkout_click («Оплатить») и ticket_purchase видно, на
     // каком шаге уходят.
-    if(was !== 2 && !opts.fromPop){ try{ if(window.AELITA_track) window.AELITA_track('ticket_step_contacts', { performance: performanceId }); }catch(e){} }
     // «Назад» в браузере/телефоне возвращает к выбору билетов, а не
     // уводит со страницы.
     if(!opts.fromPop && was !== 2) history.pushState({aelitaStep: 2}, '');
@@ -2569,6 +2595,7 @@ async function submitOrder(){
       window.AELITA_savePhone?.(contact, orderToken);
       saveNameToProfile(name, email, orderToken);
     }
+    if (isTestCheckout(out)) window.AELITA_checkoutExcluded = true;
     if(out.zero_amount){
       // pack-v278: скидка (промокод + подарочная карта) покрыла всю
       // сумму — ЮKassa вообще не вызывалась, create-order.js уже
@@ -2607,7 +2634,7 @@ async function submitOrder(){
       // обратно — это тот же таб браузера, не новая сессия.
       // pack-v540: + сумма, число билетов и название — для электронной
       // торговли Метрики после подтверждения оплаты (AELITA_ecomPurchase).
-      customerDrafts.write(orderKey, checkoutOwner, {orderId: out.order_id, paymentId: out.payment_id, amount: out.amount, qty: ecomQty(), title: pickTitle(data), holdUntil: out.hold_expires_at || null});
+      customerDrafts.write(orderKey, checkoutOwner, {orderId: out.order_id, paymentId: out.payment_id, amount: out.amount, qty: ecomQty(), title: pickTitle(data), isTest: isTestCheckout(data) || isTestCheckout(out), holdUntil: out.hold_expires_at || null});
       if(out.hold_expires_at){
         // pack-v196: раньше человек нигде не видел, что на оплату есть
         // ограниченное время — только README упоминал 10 минут, нигде
@@ -2724,6 +2751,7 @@ async function pollOrderStatus(){
 
   const token = accountToken();
   const stored = token && checkoutActive() ? customerDrafts.read(orderKey, checkoutOwner, DRAFT_TTL) : null;
+  setCheckoutAnalytics(stored);
   try{ sessionStorage.removeItem('aelita-order-' + performanceId); }catch(e){}
   if(!stored || !stored.orderId || !stored.paymentId){
     showPaymentUnconfirmed(null);
@@ -2739,12 +2767,13 @@ async function pollOrderStatus(){
     }catch(e){ out = null; }
     if(!checkoutActive())return;
 
+    if (isTestCheckout(out)) window.AELITA_checkoutExcluded = true;
     if(out && out.status === 'paid'){
       customerDrafts.remove(orderKey);
       // pack-v515: цель «билет оплачен» — подтверждённый order-status,
       // не клик. Своей серверной конверсии у билетной системы нет (у
       // _tools/Payments она есть), поэтому хотя бы так.
-      try{ if(window.AELITA_track) window.AELITA_track('ticket_purchase', { performance: performanceId }); }catch(e){}
+      try{ if(!window.AELITA_checkoutExcluded && window.AELITA_track) window.AELITA_track('ticket_purchase', { performance: performanceId }); }catch(e){}
       ecomPurchase(stored.orderId, stored.amount, stored.qty, stored.title);
       showSuccess('Заказ подтверждён. Откройте билеты ниже или в кабинете.');
       showAfterPay(stored.orderId);
@@ -2752,7 +2781,7 @@ async function pollOrderStatus(){
     }
     if(out && out.status === 'seat_conflict'){
       customerDrafts.remove(orderKey);
-      try{ if(window.AELITA_track) window.AELITA_track('ticket_purchase', { performance: performanceId, seat_conflict: 1 }); }catch(e){}
+      try{ if(!window.AELITA_checkoutExcluded && window.AELITA_track) window.AELITA_track('ticket_purchase', { performance: performanceId, seat_conflict: 1 }); }catch(e){}
       ecomPurchase(stored.orderId, stored.amount, stored.qty, stored.title);
       showSeatHelp(false);
       return;
@@ -2797,7 +2826,7 @@ init();
      иначе первый (и часто единственный) просмотр терялся бы. -->
 <script>
 function acceptCookies() { if (window.AelitaCookies) window.AelitaCookies.accept(); }
-window.addEventListener('aelita:cookie-choice', function(){ initMetrika(); });
+window.addEventListener('aelita:cookie-choice', function(){ initMetrika(); trackVisibleStep(); });
 </script>
 <script src="/assets/phone-prefix.js?v=255"></script>
 <script src="/assets/outage.js?v=255" defer></script>

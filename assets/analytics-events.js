@@ -1,10 +1,5 @@
-// === Отслеживание конверсионных действий (AELITA PRODUCTION) ===
-// Событие уходит в Яндекс.Метрику (reachGoal) — без необходимости
-// заранее создавать цели в интерфейсе. С pack-v149 то же имя цели
-// дублируется и в пиксель VK Рекламы (window._tmr, reachGoal), если
-// он подключён (см. VK_PIXEL_ID в main.js) — см. функцию track()
-// ниже, единая точка входа для обеих систем.
-//
+// JavaScript goals use exact identifiers in the site counter.
+// Only track after consent. Test checkouts do not enter the sales funnel.
 // ⚠️ pack-v101: расширено с 4 категорий кликов до полного покрытия
 // кнопок сайта (карточки спектаклей, спикеров, партнёров; внешние
 // ссылки на билеты и cuire-fest.ru; PWA-установка; Google Drive).
@@ -27,7 +22,7 @@
   let ownFlushTimer = null;
 
   function ownConsent() {
-    return !!(window.AelitaCookies && window.AelitaCookies.canTrack());
+    return !window.AELITA_checkoutExcluded && !!(window.AelitaCookies && window.AelitaCookies.canTrack());
   }
 
   function sessionId() {
@@ -98,6 +93,7 @@
   window.AELITA_initOwnStats = function () {
     if (!ownConsent()) return;
     ownTrack('pageview', {});
+    trackEventView();
   };
   // Сама инициализация — не здесь, а из main.js (см. вызовы
   // window.AELITA_initOwnStats() рядом с loadMetrika()) — та же схема,
@@ -110,7 +106,20 @@
   });
   window.addEventListener('pagehide', function () { ownFlush(true); });
 
-  document.addEventListener('DOMContentLoaded',function(){var all=Array.from(document.querySelectorAll('[data-performance-id]')),link=all[0];if(link&&new Set(all.map(function(x){return x.dataset.performanceId;})).size===1&&!/^\/(?:en\/)?(?:tickets\/?)?$/.test(location.pathname)&&!/tickets-buy/.test(location.pathname))track('ticket_event_view',{performance:link.dataset.performanceId});});
+  var eventViewSent = false;
+  function trackEventView() {
+    // When consent is granted after DOMContentLoaded, main.js also calls
+    // this function after queueing init. Never replay previous interactions.
+    if (eventViewSent || !ownConsent() || typeof window.ym !== 'function') return;
+    if (/^\/(?:en\/)?(?:tickets(?:-buy)?\/?)?$/.test(location.pathname)) return;
+    var links = Array.from(document.querySelectorAll('[data-performance-id]'));
+    if (!links.length || new Set(links.map(function (el) { return el.dataset.performanceId; })).size !== 1) return;
+    var id = links[0].dataset.performanceId;
+    if (!id || /^test(?:-|$)/i.test(id)) return;
+    eventViewSent = true;
+    track('ticket_event_view', { performance: id });
+  }
+  document.addEventListener('DOMContentLoaded', trackEventView);
   function track(goal, params) {
     if (!ownConsent()) return;
     params = params || {};
@@ -223,6 +232,7 @@
       //     только /tickets, а не /tickets-buy.
       if (href.indexOf('/tickets-buy') !== -1) {
         var perf = (href.match(/performance=([^&#]+)/) || [])[1] || '';
+        if (/^test(?:-|$)/i.test(perf)) return;
         track('own_tickets_click', { link_url: href, performance: perf, page: location.pathname });
         return;
       }

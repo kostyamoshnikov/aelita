@@ -19,8 +19,10 @@
   <link rel="stylesheet" href="/assets/fonts.css?v=255">
   <link rel="stylesheet" href="/assets/rozhdestvo-v960/landing.css?v=1046">
   <link rel="stylesheet" href="/assets/a11y.css?v=255">
-  <script defer src="/assets/a11y.js?v=255"></script>
+  <script defer src="/assets/analytics-events.js?v=255-seo1217"></script>
+  <script defer src="/assets/main.js?v=255"></script>
   <script defer src="/assets/rozhdestvo-v960/landing.js?v=1007"></script>
+<link rel="stylesheet" href="/assets/consent-standalone.css?v=1217">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -127,7 +129,7 @@
       </div>
       <div class="enquiry" id="enquiry">
         <h2>Let’s plan your evening</h2><p>Tell us about your company and preferred date. We’ll get in touch to agree on the details.</p>
-        <form class="enquiry-form" method="dialog" aria-describedby="required-note" data-feedback="Enter a valid phone number." data-copied="Enquiry copied.">
+        <form class="enquiry-form ym-hide-content" method="dialog" aria-describedby="required-note" data-feedback="Enter a valid phone number." data-copied="Enquiry copied.">
           <p class="sr-only" id="required-note">Required fields are marked with an asterisk.</p>
           <label>Name *<input class="ym-disable-keys" name="name" type="text" autocomplete="name" minlength="2" maxlength="100" required></label>
           <label>Company<input class="ym-disable-keys" name="company" type="text" autocomplete="organization" maxlength="180" required></label>
@@ -163,5 +165,8 @@
     <div><a href="/en/">Main website</a><a href="/en/privacy/">Privacy</a></div>
   </div>
 </footer>
+<div id="cookie-banner" class="standalone-choice" hidden>
+  <p></p><div class="cookie-actions"></div>
+</div>
 </body>
 </html>

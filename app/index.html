@@ -126,6 +126,7 @@ body :is(.btn-gold,.buy-btn,.promo-apply):disabled{opacity:.45!important;cursor:
 .nav-right{display:flex;align-items:center;margin-left:auto}
 </style>
 <link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=255">
+<link rel="stylesheet" href="/assets/consent-standalone.css?v=1217">
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -258,6 +259,9 @@ body :is(.btn-gold,.buy-btn,.promo-apply):disabled{opacity:.45!important;cursor:
 <footer>
   <p>© 2026 AELITA PRODUCTION · <a href="/">aelita-production.ru</a> · <a href="/privacy">Политика обработки персональных данных</a></p>
 </footer>
+<div id="cookie-banner" class="standalone-choice" hidden>
+  <p></p><div class="cookie-actions"></div>
+</div>
 
 <script>
   // pack-v673: установка — под конкретный телефон и браузер.
@@ -323,11 +327,7 @@ body :is(.btn-gold,.buy-btn,.promo-apply):disabled{opacity:.45!important;cursor:
     navigator.serviceWorker.register('/sw.js');
   }
 </script>
-<!-- pack-v515: main.js — ради счётчика Метрики. Без него на /app не
-     грузилась Метрика вовсе, и цель pwa_install_click (analytics-events.js)
-     уходила в никуда. Баннера cookies на странице нет: счётчик встаёт,
-     только если согласие уже дано на другой странице сайта. -->
-<script src="/assets/analytics-events.js?v=255"></script>
+<script src="/assets/analytics-events.js?v=255-seo1217"></script>
 <script src="/assets/main.js?v=255"></script>
 </body>
 </html>

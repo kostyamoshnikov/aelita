@@ -353,7 +353,7 @@ footer p{color:var(--sand);font-size:0.875rem}
 @media(max-width:375px){.eyebrow{font-size:0.75rem;letter-spacing:.26em} section{padding:50px 0}}
 @media(max-width:760px){.foot-grid{grid-template-columns:1fr 1fr;gap:28px} footer h4{margin-bottom:12px}}
 </style>
-<script type="application/ld+json">
+<script type="application/ld+json" data-schedule-schema>
 {
   "@context": "https://schema.org",
   "@graph": [
@@ -383,53 +383,55 @@ footer p{color:var(--sand);font-size:0.875rem}
     },
     {
       "@type": "Event",
-      "name": "Фестиваль «Точка Кюри»",
-      "description": "Фестиваль современного искусства в ЦСИ «Быль». 22–25 октября 2026, Старый Оскол.",
-      "startDate": "2026-10-22",
-      "endDate": "2026-10-25",
+      "@id": "https://aelita-production.ru/razgovor-o-kino-oderzhimost/#event",
+      "name": "«Одержимость» — авторский киноразбор с Катей Абдуловой",
+      "description": "Киноразбор «Одержимости» Дэмьена Шазелла с Катей Абдуловой. 20 декабря 2026 в 17:00 МСК, Калуга, лофт «Креативного бюро», и онлайн. 1 000 ₽, 16+.",
+      "url": "https://aelita-production.ru/razgovor-o-kino-oderzhimost/",
+      "inLanguage": "ru",
+      "startDate": "2026-12-20T17:00:00+03:00",
+      "endDate": "2026-12-20T20:00:00+03:00",
       "eventStatus": "https://schema.org/EventScheduled",
-      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+      "eventAttendanceMode": "https://schema.org/MixedEventAttendanceMode",
+      "image": "https://aelita-production.ru/images/whiplash-poster-og-v839.jpg",
       "location": {
         "@type": "Place",
-        "name": "ЦСИ «Быль»",
+        "name": "Лофт «Креативного бюро»",
         "address": {
           "@type": "PostalAddress",
-          "addressLocality": "Старый Оскол",
+          "streetAddress": "ул. Билибина, 33",
+          "addressLocality": "Калуга",
           "addressCountry": "RU"
         }
       },
       "organizer": {
         "@type": "Organization",
         "name": "AELITA PRODUCTION",
-        "url": "https://aelita-production.ru"
+        "url": "https://aelita-production.ru/",
+        "legalName": "ООО «АЭЛИТА ПРОДАКШЕН»"
       },
-      "url": "https://aelita-production.ru/tochkacuire"
-    },
-    {
-      "@type": "TheaterEvent",
-      "@id": "https://aelita-production.ru/iov/#event",
-      "name": "«ИОВ:материал»",
-      "startDate": "2026-11-26T13:00:00+03:00",
-      "eventStatus": "https://schema.org/EventScheduled",
-      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-      "url": "https://aelita-production.ru/iov/",
-      "image": "https://aelita-production.ru/images/iov-card-1.jpg",
-      "location": {
-        "@type": "Place",
-        "name": "ЦСИ «Быль»",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Старый Оскол",
-          "streetAddress": "мкр. Жукова, 38",
-          "addressCountry": "RU"
+      "performer": {
+        "@type": "Person",
+        "name": "Катя Абдулова",
+        "url": "https://aelita-production.ru/katya-abdulova/",
+        "jobTitle": "Режиссёр и продюсер"
+      },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Билет в зал",
+          "price": "1000",
+          "priceCurrency": "RUB",
+          "url": "https://aelita-production.ru/tickets-buy/?performance=oderzhimost-2026-12-20&attendance=offline"
+        },
+        {
+          "@type": "Offer",
+          "name": "Онлайн-билет",
+          "price": "1000",
+          "priceCurrency": "RUB",
+          "url": "https://aelita-production.ru/tickets-buy/?performance=oderzhimost-2026-12-20&attendance=online"
         }
-      },
-      "organizer": {
-        "@type": "Organization",
-        "name": "AELITA PRODUCTION",
-        "url": "https://aelita-production.ru"
-      },
-      "endDate": "2026-11-26T14:35:00+03:00"
+      ],
+      "typicalAgeRange": "16-"
     }
   ]
 }
@@ -507,22 +509,14 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
     <div class="up-wrap">
       <div class="up-rail">
 <!-- AFISHA:BEGIN -->
-    <article class="up-card reveal" data-city="osk" data-ends="2026-11-26T14:35:00+03:00" data-cover-slot="performance:iov-2026-11-25">
-      <a class="up-img" href="/iov" tabindex="-1" aria-hidden="true"><img src="/images/iov-card-1.jpg" alt="" loading="lazy" data-cover-default-image="/images/iov-card-1.jpg" data-cover-default-mode="cover" data-cover-base="PGltZyBzcmM9Ii9pbWFnZXMvaW92LWNhcmQtMS5qcGciIGFsdD0iIiBsb2FkaW5nPSJsYXp5IiBkYXRhLWNvdmVyLWRlZmF1bHQtaW1hZ2U9Ii9pbWFnZXMvaW92LWNhcmQtMS5qcGciIGRhdGEtY292ZXItZGVmYXVsdC1tb2RlPSJjb3ZlciI+"></a>
-      <p class="up-when"><span class="up-date">26 ноября</span><span class="up-city">Старый Оскол</span></p>
-      <h3><a href="/iov">«ИОВ:материал»</a></h3>
-      <p class="up-venue"><svg class="pin" viewBox="0 0 10 14" aria-hidden="true"><path d="M5 13.2S1 8.6 1 5.2a4 4 0 0 1 8 0c0 3.4-4 8-4 8z"/><circle cx="5" cy="5.2" r="1.4"/></svg>мкр. Жукова, 38</p>
-      <span class="up-badge">13:00 МСК · Спектакль · 16+</span>
-      <span class="up-buy up-off">Ссылка на билеты появится позже</span>
-    </article>
     <article class="up-card up-card--poster reveal" data-city="kaluga" data-ends="2026-12-20T20:00:00+03:00" data-cover-slot="performance:oderzhimost-2026-12-20">
-      <a class="up-img" href="/razgovor-o-kino-oderzhimost/" aria-label="«Одержимость»"><img src="/images/whiplash-poster-v839.jpg" alt="" loading="lazy" style="object-position:50% 50%" data-cover-default-image="/images/whiplash-poster-v839.jpg" data-cover-default-mode="cover" data-cover-base="PGltZyBzcmM9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBhbHQ9IiIgbG9hZGluZz0ibGF6eSIgc3R5bGU9Im9iamVjdC1wb3NpdGlvbjo1MCUgNTAlIiBkYXRhLWNvdmVyLWRlZmF1bHQtaW1hZ2U9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBkYXRhLWNvdmVyLWRlZmF1bHQtbW9kZT0iY292ZXIiPg=="></a>
+      <a class="up-img" href="/razgovor-o-kino-oderzhimost/" aria-label="«Одержимость»"><img src="/images/whiplash-poster-v839.jpg" alt="«Одержимость» — киноразбор с Катей Абдуловой" loading="lazy" style="object-position:50% 50%" data-cover-default-image="/images/whiplash-poster-v839.jpg" data-cover-default-mode="cover" data-cover-base="PGltZyBzcmM9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBhbHQ9IiIgbG9hZGluZz0ibGF6eSIgc3R5bGU9Im9iamVjdC1wb3NpdGlvbjo1MCUgNTAlIiBkYXRhLWNvdmVyLWRlZmF1bHQtaW1hZ2U9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBkYXRhLWNvdmVyLWRlZmF1bHQtbW9kZT0iY292ZXIiPg=="></a>
       <a class="up-buy up-buy--poster" href="/tickets-buy/?performance=oderzhimost-2026-12-20" data-performance-id="oderzhimost-2026-12-20"><span>Купить билет</span><span class="up-price">1 000 ₽</span><svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a>
       <p class="up-when"><span class="up-date">20 декабря</span></p>
       <p class="up-formats"><span>Офлайн · Калуга</span><span>Онлайн · Телемост</span></p>
       <span class="up-badge">17:00 · Киноразбор · 16+</span>
     </article>
-    <p class="afisha-empty" data-afisha-empty hidden>Ближайших показов пока нет — репертуар компании ниже.</p>
+    <p class="afisha-empty" data-afisha-empty hidden data-nosnippet>Ближайших показов пока нет — репертуар компании ниже.</p>
     <!-- AFISHA:END -->
 <!-- EVENT-MASTER:BEGIN -->
 <!-- EVENT-MASTER:END -->
@@ -834,9 +828,9 @@ function upd(){b.hidden=r.scrollWidth<=r.clientWidth+4;b.classList.toggle('back'
 b.addEventListener('click',function(){var c=r.querySelector('.up-card');var st=c?c.getBoundingClientRect().width+28:r.clientWidth;if(b.classList.contains('back'))r.scrollTo({left:0,behavior:'smooth'});else r.scrollBy({left:st,behavior:'smooth'});});
 r.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize',upd);upd();})();
 </script>
-<script src="/assets/analytics-events.js?v=255"></script>
+<script src="/assets/analytics-events.js?v=255-seo1217"></script>
 <script src="/assets/main.js?v=255"></script>
-<script src="/assets/afisha-links.js"></script>
+<script src="/assets/afisha-links.js?v=seo1217"></script>
 
 <script>
   if ('serviceWorker' in navigator) {
