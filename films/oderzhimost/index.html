@@ -60,6 +60,9 @@
 }
 </script>
 <link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=255">
+<link rel="stylesheet" href="/assets/visitor-dec17.css">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://aelita-production.ru/"},{"@type":"ListItem","position":2,"name":"Разговоры о кино","item":"https://aelita-production.ru/razgovory-o-kino/"},{"@type":"ListItem","position":3,"name":"Одержимость","item":"https://aelita-production.ru/films/oderzhimost/"}]}</script>
 </head>
 
 <body class="cinema-page">
@@ -72,7 +75,7 @@
       <a href="/community">Community</a>
       <a href="/faq">Помощь</a>
     </div>
-    <a class="nav-account" href="/account">Мои события</a>
+    <a class="nav-account" href="/account">Мои билеты</a>
     <a class="lang-switch" href="/en/films/oderzhimost/" title="English version">EN</a>
     <button class="burger" aria-label="Меню" onclick="toggleMenu()">
       <span></span><span></span><span></span>
@@ -82,7 +85,8 @@
 
 <main id="main" class="cinema-landing">
 <div class="wrap">
-<header class="cinema-hero">
+<div role="navigation" aria-label="Навигация по разделам"><ol class="crumbs"><li><a href="/">Главная</a></li><li><a href="/razgovory-o-kino/">Разговоры о кино</a></li><li aria-current="page">Одержимость</li></ol></div>
+  <header class="cinema-hero">
   <div class="cinema-hero-text">
     <p class="cinema-label">Фильм · 2014</p>
     <h1>Одержимость</h1>
@@ -122,7 +126,7 @@
         <a href="/tickets">Афиша</a>
         <a href="/projects">Проекты</a>
         <a href="/shop">Магазин</a>
-        <a href="/account">Личный кабинет</a>
+        <a href="/account">Мои билеты</a>
       </div>
       <div>
         <h4>Продукты</h4>

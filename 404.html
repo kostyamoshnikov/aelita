@@ -62,15 +62,29 @@ p{color:var(--sand);font-size:0.9375rem;margin-bottom:40px;max-width:40ch;margin
 footer{padding:24px 0;border-top:1px solid rgba(232,230,225,.07);text-align:center}
 footer p{color:rgba(201,184,163,.7);font-size:0.75rem}
 .nf+.nf{margin-top:56px;padding-top:40px;border-top:1px solid rgba(232,230,225,.07)}
-.nf-alt .code{display:none}
-.nf-alt h1{font-size:clamp(16px,2.4vw,22px)}
-.nf-alt p{margin-bottom:28px}
+.nf-lang{font:400 13px Montserrat,sans-serif;letter-spacing:.14em;color:var(--sand);padding:12px;background:none;border:0;cursor:pointer}
+a:focus-visible,button:focus-visible{outline:2px solid var(--bone);outline-offset:3px}
+html,body{height:auto}
+main{padding:42px 20px}
+.code{margin:0 0 22px;color:var(--gold);font-size:clamp(64px,11vw,120px)}
+h1{font-weight:300;letter-spacing:.1em;line-height:1.32;text-wrap:balance}
+.nf p{line-height:1.55;text-wrap:pretty;margin-bottom:28px}
+.nf[hidden],.nf-lang[hidden]{display:none}
+.nf+.nf:not(.nf-alt){margin:0;border:0;padding:0}
+.btn{letter-spacing:.14em;min-height:46px}
+footer p{margin-bottom:0}
+@media(max-width:620px){.links{flex-direction:column;gap:12px;max-width:320px;margin:auto}}
 </style>
 <link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=255">
+<link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32x32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 </head>
 <body>
 <nav><div class="wrap nav-in">
   <a class="logo" href="/">АЭЛИТА<small>ПРОДАКШЕН</small></a>
+  <button type="button" class="nf-lang" hidden>EN</button>
 </div></nav>
 
 <main>
@@ -81,21 +95,21 @@ footer p{color:rgba(201,184,163,.7);font-size:0.75rem}
     <div class="nf" lang="ru" id="nf-ru">
       <div class="code">404</div>
       <h1>Страница не найдена</h1>
-      <p>Возможно, страница была перемещена или её никогда не существовало.</p>
+      <p>Возможно, ссылка устарела. Ближайшие события и билеты вы найдёте в афише.</p>
       <div class="links">
-        <a class="btn btn-gold" href="/">На главную</a>
-        <a class="btn btn-outline" href="/tickets">Афиша</a>
-        <a class="btn btn-outline" href="/projects">Проекты</a>
+        <a class="btn btn-gold" href="/tickets/">Афиша и билеты</a>
+        <a class="btn btn-outline" href="/projects/">Проекты</a>
+        <a class="btn btn-outline" href="/">На главную</a>
       </div>
     </div>
     <div class="nf nf-alt" lang="en" id="nf-en">
       <div class="code">404</div>
       <h1>Page not found</h1>
-      <p>The page may have moved, or it never existed.</p>
+      <p>This link may be out of date. Our calendar lists upcoming events and tickets.</p>
       <div class="links">
-        <a class="btn btn-gold" href="/en/">Home</a>
-        <a class="btn btn-outline" href="/en/tickets">What’s on</a>
-        <a class="btn btn-outline" href="/en/projects">Projects</a>
+        <a class="btn btn-gold" href="/en/tickets/">Events and tickets</a>
+        <a class="btn btn-outline" href="/en/projects/">Projects</a>
+        <a class="btn btn-outline" href="/en/">Home</a>
       </div>
     </div>
   </div>
@@ -106,18 +120,23 @@ footer p{color:rgba(201,184,163,.7);font-size:0.75rem}
 </div></footer>
 
 <script>
-  // pack-v540: язык — по адресу, по которому не попали (/en/… → английский первым).
   (function () {
-    var en = /^\/en(\/|$)/.test(location.pathname);
-    if (en) {
-      var w = document.getElementById('nf-wrap'), ru = document.getElementById('nf-ru'), eng = document.getElementById('nf-en');
-      w.insertBefore(eng, ru);
-      eng.classList.remove('nf-alt'); ru.classList.add('nf-alt');
-      document.documentElement.lang = 'en';
-      document.title = 'Page not found — AELITA PRODUCTION';
+    var ru=document.getElementById('nf-ru'), eng=document.getElementById('nf-en');
+    var toggle=document.querySelector('.nf-lang'), logo=document.querySelector('.logo');
+    function show(en) {
+      ru.hidden=en;
+      eng.hidden=!en;
+      eng.classList.remove('nf-alt');
+      document.documentElement.lang=en?'en':'ru';
+      document.title=(en?'Page not found':'Страница не найдена')+' — AELITA PRODUCTION';
+      logo.href=en?'/en/':'/';
+      logo.innerHTML=en?'AELITA<small>PRODUCTION</small>':'АЭЛИТА<small>ПРОДАКШЕН</small>';
+      toggle.hidden=false;
+      toggle.textContent=en?'RU':'EN';
+      toggle.setAttribute('aria-label',en?'Перейти на русский':'Switch to English');
     }
-    // Автоматический переход на главную своего языка через 10 секунд.
-    setTimeout(function () { window.location.href = en ? '/en/' : '/'; }, 10000);
+    show(location.pathname.split('/')[1]==='en');
+    toggle.addEventListener('click',function(){show(!ru.hidden);});
   })();
 </script>
 <!-- pack-v540: у 404 не было счётчика, а это единственное место, где

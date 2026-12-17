@@ -24,12 +24,17 @@
 <meta property="og:site_name" content="AELITA PRODUCTION">
 <meta property="og:title" content="Афиша и билеты — AELITA PRODUCTION">
 <meta property="og:description" content="Афиша AELITA PRODUCTION: ближайшие спектакли, даты, города и билеты. Полное расписание показов и премьер.">
-<meta property="og:image" content="https://aelita-production.ru/images/og-default.jpg">
+<meta property="og:image" content="https://aelita-production.ru/images/share-dec17/tickets.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="Афиша и билеты · Ближайшие события · AELITA PRODUCTION">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Афиша и билеты — AELITA PRODUCTION">
 <meta name="twitter:description" content="Афиша AELITA PRODUCTION: ближайшие спектакли, даты, города и билеты. Полное расписание показов и премьер.">
-<meta name="twitter:image" content="https://aelita-production.ru/images/og-default.jpg">
+<meta name="twitter:image" content="https://aelita-production.ru/images/share-dec17/tickets.jpg">
+<meta name="twitter:image:alt" content="Афиша и билеты · Ближайшие события · AELITA PRODUCTION">
 <link rel="stylesheet" href="/assets/fonts.css?v=255">
 <link rel="stylesheet" href="/assets/style.css?v=255">
 <style>body{max-width:100vw}
@@ -99,10 +104,6 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
 .tk-city{color:var(--sand)}
 .tk-card h3{font-family:'Montserrat',sans-serif;font-weight:300;font-size:1.1875rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.35;margin:0 0 10px}
 .tk-card h3 a{color:var(--bone);text-decoration:none}
-html:not(.a11y-noimg) .tk-card .tk-poster-title{
-  position:absolute;width:1px;height:1px;margin:-1px;padding:0;
-  overflow:hidden;clip-path:inset(50%);white-space:nowrap;
-}
 .tk-venue{display:flex;align-items:flex-start;gap:8px;color:var(--sand);font-size:0.875rem;line-height:1.55;margin:0 0 6px}
 .tk-venue a{color:var(--sand)}
 .pin{width:10px;height:14px;fill:none;stroke:var(--gold);stroke-width:1.1;flex:none;margin-top:3px}
@@ -184,6 +185,10 @@ html:not(.a11y-noimg) .tk-card .tk-poster-title{
 <link rel="stylesheet" href="/assets/newsletter-invite-v742-r3.css">
 <script defer src="/assets/newsletter-invite-v742-r3.js"></script>
 <!-- NEWSLETTER_INVITE:END -->
+<link rel="stylesheet" href="/assets/visitor-dec17.css">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<link rel="stylesheet" href="/assets/listings-dec17.css">
+<script defer src="/assets/schedule-filter-dec17.js"></script>
 </head>
 <body class="customer-journey-page">
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -196,7 +201,7 @@ html:not(.a11y-noimg) .tk-card .tk-poster-title{
       <a href="/community">Community</a>
       <a href="/faq">Помощь</a>
     </div>
-    <a class="nav-account" href="/account">Мои события</a>
+    <a class="nav-account" href="/account">Мои билеты</a>
     <a class="lang-switch" href="/en/tickets/" title="English version">EN</a>
     <button class="burger" aria-label="Меню" onclick="toggleMenu()">
       <span></span><span></span><span></span>
@@ -216,23 +221,22 @@ html:not(.a11y-noimg) .tk-card .tk-poster-title{
 <section style="padding:60px 0 100px">
   <div class="wrap">
 <!-- AFISHA:BEGIN -->
-    <div class="filters reveal">
+    <div class="filters reveal" data-schedule-filters role="group" aria-label="Фильтры афиши" hidden>
       <button class="filter-btn active" onclick="filterCity('all',this)">Все города</button>
       <button class="filter-btn" onclick="filterCity('kaluga',this)">Калуга</button>
     </div>
     <div class="tk-grid">
-    <article class="tk-card reveal" data-city="kaluga" data-ends="2026-12-20T20:00:00+03:00" data-cover-slot="performance:oderzhimost-2026-12-20">
-      <a class="tk-img" href="/razgovor-o-kino-oderzhimost/" tabindex="-1" aria-hidden="true"><img src="/images/whiplash-poster-v839.jpg" alt="«Одержимость» — киноразбор с Катей Абдуловой" loading="lazy" style="object-position:50% 50%" data-cover-default-image="/images/whiplash-poster-v839.jpg" data-cover-default-mode="cover" data-cover-base="PGltZyBzcmM9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBhbHQ9IsKr0J7QtNC10YDQttC40LzQvtGB0YLRjMK7IOKAlCDQutC40L3QvtGA0LDQt9Cx0L7RgCDRgSDQmtCw0YLQtdC5INCQ0LHQtNGD0LvQvtCy0L7QuSIgbG9hZGluZz0ibGF6eSIgc3R5bGU9Im9iamVjdC1wb3NpdGlvbjo1MCUgNTAlIiBkYXRhLWNvdmVyLWRlZmF1bHQtaW1hZ2U9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBkYXRhLWNvdmVyLWRlZmF1bHQtbW9kZT0iY292ZXIiPg=="></a>
+    <article class="tk-card reveal film-slot" data-city="kaluga" data-online="true" data-ends="2026-12-20T20:00:00+03:00" data-cover-slot="performance:oderzhimost-2026-12-20">
+      <a class="tk-img" href="/razgovor-o-kino-oderzhimost/" tabindex="-1" aria-hidden="true"><img src="/images/whiplash-poster-v839.jpg" alt="«Одержимость» — киноразбор с Катей Абдуловой" loading="eager" fetchpriority="high" decoding="async" width="1200" height="1200" srcset="/images/whiplash-poster-v839-480.webp 480w, /images/whiplash-poster-v839-768.webp 768w, /images/whiplash-poster-v839-1200.webp 1200w" sizes="(max-width:760px) calc(100vw - 32px), (max-width:1240px) 52vw, 650px" style="object-position:50% 50%" data-cover-default-image="/images/whiplash-poster-v839.jpg" data-cover-default-mode="cover" data-cover-base="PGltZyBzcmM9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBhbHQ9IsKr0J7QtNC10YDQttC40LzQvtGB0YLRjMK7IOKAlCDQutC40L3QvtGA0LDQt9Cx0L7RgCDRgSDQmtCw0YLQtdC5INCQ0LHQtNGD0LvQvtCy0L7QuSIgbG9hZGluZz0ibGF6eSIgc3R5bGU9Im9iamVjdC1wb3NpdGlvbjo1MCUgNTAlIiBkYXRhLWNvdmVyLWRlZmF1bHQtaW1hZ2U9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBkYXRhLWNvdmVyLWRlZmF1bHQtbW9kZT0iY292ZXIiPg=="></a>
       <div class="tk-body">
-        <p class="tk-when"><span class="tk-date">20 декабря</span></p>
-        <h3 class="tk-poster-title">«Одержимость»</h3>
-        <p class="tk-formats"><span>Офлайн · Калуга</span><span>Онлайн · Телемост</span></p>
-        <p class="tk-fest">Киноразбор с Катей Абдуловой</p>
-        <span class="tk-badge">17:00 МСК · 16+</span>
+      <p class="tk-when"><time class="tk-date" datetime="2026-12-20T17:00:00+03:00">20 декабря · 17:00 МСК · 16+</time></p>
+      <h3><a href="/razgovor-o-kino-oderzhimost/">«Одержимость»</a></h3>
+      <p class="film-about">Киноразбор с Катей Абдуловой</p>
+      <p class="tk-formats"><span>Калуга</span><span>Онлайн в Телемосте</span></p>
         <div class="tk-actions"><a class="btn-gold" href="/tickets-buy/?performance=oderzhimost-2026-12-20" data-performance-id="oderzhimost-2026-12-20">Купить билет · 1 000 ₽</a><a class="btn-outline" href="/razgovor-o-kino-oderzhimost/" aria-label="Подробнее о киноразборе «Одержимость»">Подробнее</a></div>
       </div>
     </article>
-    <p class="afisha-empty" data-afisha-empty hidden data-nosnippet>Ближайших показов пока нет — репертуар компании ниже.</p>
+    <p class="afisha-empty" data-afisha-empty hidden data-nosnippet>Здесь появятся новые даты. Подпишитесь ниже, чтобы узнать о старте продаж.</p>
     </div>
     <!-- AFISHA:END -->
     <section class="cinema-notices" aria-labelledby="schedule-notices">
@@ -268,8 +272,8 @@ html:not(.a11y-noimg) .tk-card .tk-poster-title{
         <button class="btn-gold" id="subSubmit" disabled onclick="subscribe()">Подписаться</button>
       </div>
       <label class="cb-item cb-news-combined"><input type="checkbox" id="subConsent"><span>Согласен(на) на <a class="tl c-gold" href="/consent">обработку персональных данных</a> и получение <a class="tl c-gold" href="/consent#rassylka">новостей и анонсов AELITA PRODUCTION</a></span></label>
-      <p class="sub-err" id="subErr" style="display:none"></p>
-      <p class="sub-ok" id="subOk">Почти готово — подтвердите подписку по ссылке из письма, и мы напишем о старте продаж. Письма нет — загляните в «Спам».</p>
+      <p class="sub-err" id="subErr" role="alert" style="display:none"></p>
+      <p class="sub-ok" id="subOk" role="status" aria-live="polite">Почти готово — подтвердите подписку по ссылке из письма, и мы напишем о старте продаж. Письма нет — загляните в «Спам».</p>
     </div>
 
     <div id="notifyBot" style="display:none">
@@ -318,7 +322,7 @@ html:not(.a11y-noimg) .tk-card .tk-poster-title{
         <a href="/tickets">Афиша</a>
         <a href="/projects">Проекты</a>
         <a href="/shop">Магазин</a>
-        <a href="/account">Личный кабинет</a>
+        <a href="/account">Мои билеты</a>
       </div>
       <div>
         <h4>Продукты</h4>
@@ -339,7 +343,7 @@ html:not(.a11y-noimg) .tk-card .tk-poster-title{
 </footer>
 
 <script>
-  (function(){var c=document.getElementById('subConsent'),b=document.getElementById('subSubmit');function update(){b.disabled=!c.checked;}c.addEventListener('change',update);update();})();
+  (function(){var c=document.getElementById('subConsent'),b=document.getElementById('subSubmit');function update(){b.disabled=!!b.dataset.busy||!c.checked;}c.addEventListener('change',update);update();})();
   async function subscribe(){
     // pack-v535: имя, телефон, почта и согласие — обязательны; раньше
     // была только почта и без согласия на обработку данных.
@@ -354,16 +358,30 @@ html:not(.a11y-noimg) .tk-card .tk-poster-title{
     if(!AELITA_phoneOk(phone)){ showErr(EN ? 'Please enter your phone number.' : 'Укажите телефон.'); return; }
     if(!v||!v.includes('@')){ showErr(EN ? 'Please enter your email.' : 'Укажите почту.'); return; }
     if(!document.getElementById('subConsent').checked){ showErr(EN ? 'Please tick the personal data consent box.' : 'Отметьте согласие на обработку персональных данных.'); return; }
-if (!(await AELITA_sendLead('Афиша — подписка на старт продаж', {
+    const button=document.getElementById('subSubmit'), ok=document.getElementById('subOk');
+    if(button.dataset.busy)return;
+    const label=button.textContent;
+    button.dataset.busy='1'; button.disabled=true; button.setAttribute('aria-busy','true');
+    button.textContent=EN?'Sending…':'Отправляем…';
+    ok.style.display='none';
+    try {
+    let result={};
+    if (!(await AELITA_sendLead('Афиша — подписка на старт продаж', {
       'Имя': name,
       'Телефон': phone,
       'Email': v,
-    }, { newsletter: true, combined: true }))) { AELITA_formMessage(document.getElementById('subOk'), AELITA_LEAD_FAIL.ru, AELITA_LEAD_FAIL.en); return; }
+    }, { newsletter: true, combined: true, onSuccess:function(r){ result=r||{}; } }))) { AELITA_formMessage(document.getElementById('subOk'), AELITA_LEAD_FAIL.ru, AELITA_LEAD_FAIL.en); return; }
     AELITA_formMessageClear(document.getElementById('subOk'));
-    document.getElementById('subOk').style.display='block';
+    ok.textContent=result.newsletter==='subscribed' ? (EN?'Your subscription is active.':'Подписка уже действует.') :
+      (EN?'Check your email and follow the link to confirm your subscription. If needed, check Spam.':'Подтвердите подписку по ссылке из письма. Если письма нет, проверьте папку «Спам».');
+    ok.style.display='block';
     document.getElementById('subEmail').value='';
     document.getElementById('subName').value='';
     document.getElementById('subPhone').value='';
+    } finally {
+      button.textContent=label;button.removeAttribute('aria-busy');delete button.dataset.busy;
+      button.disabled=!document.getElementById('subConsent').checked;
+    }
   }
   // Фильтр афиши по городу. Имя filterCity (не filter) — `filter` это
   // ещё и стандартный метод массивов, а на главной этот скрипт живёт

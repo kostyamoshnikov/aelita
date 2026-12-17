@@ -110,6 +110,9 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
 <link rel="stylesheet" href="/assets/newsletter-invite-v742-r3.css">
 <script defer src="/assets/newsletter-invite-v742-r3.js"></script>
 <!-- NEWSLETTER_INVITE:END -->
+<link rel="stylesheet" href="/assets/visitor-dec17.css">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<style>main:has([data-iov-archive] [data-event-review-cta][href*="reviews"]) #fest-prompt-iov{display:none}</style>
 </head>
 <body class="customer-journey-page">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -121,7 +124,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
       <a href="/en/community">Community</a>
       <a href="/en/faq">Help</a>
     </div>
-    <a class="nav-account" href="/en/account">My events</a>
+    <a class="nav-account" href="/en/account">My tickets</a>
     <a class="lang-switch" href="https://aelita-production.ru/iov/" title="Русская версия">RU</a>
     <button class="burger" aria-label="Menu" onclick="toggleMenu()">
       <span></span><span></span><span></span>
@@ -132,7 +135,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
 <main id="main">
 
 <!-- HERO + ТИЗЕР (видео-фон без изменений; вёрстка поверх — pack-v681, макет заказчика) -->
-<div class="hero iv-hero">
+<div class="hero iv-hero" data-iov-archive>
   <!-- Тизер как фон -->
   <div class="hero-video-bg">
     <video autoplay muted loop playsinline preload="auto" id="hero-video" poster="https://res.cloudinary.com/kostyamoshnikov/video/upload/so_0/v1784385407/IOV:material%20TEASER.jpg">
@@ -147,7 +150,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
       <p class="iv-sub">A contemporary mystery play</p>
       <p class="iv-meta">Director — <a href="/en/katya-abdulova">Katya Abdulova</a><br>1 hr 35 min, no interval</p>
       <div class="hero-btns hero-cta">
-        <a class="iv-btn gold" href="#afisha" data-event-review-cta>Performance details <svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a>
+        <a class="iv-btn gold" href="#afisha" data-event-review-cta>Past performances <svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a>
       </div>
       <p class="iv-hero-links"><a class="iv-textlink" href="#about">About the production</a><a class="iv-textlink" href="/en/press#iov-25-november-2026">For press</a></p>
     </div>
@@ -179,7 +182,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
           <div class="fact-row"><span class="fl">Original production</span><span class="fv">AELITA PRODUCTION</span></div>
         </div>
         <span class="fp-badge">Available with Pushkin Card</span>
-        <a class="btn-gold fp-cta" href="/en/#subscribe">Be the first to hear about it</a>
+        <a class="btn-gold fp-cta" href="/en/#subscribe">Get performance announcements</a>
       </div>
     </div>
   </div>
@@ -372,7 +375,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
         <a href="/en/tickets">Schedule</a>
         <a href="/en/projects">Productions</a>
         <a href="/en/shop">Shop</a>
-        <a href="/en/account">Account</a>
+        <a href="/en/account">My tickets</a>
       </div>
       <div>
         <h4>Products</h4>
