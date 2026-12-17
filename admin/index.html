@@ -5460,7 +5460,7 @@ function renderNlStats() {
   document.getElementById('nl-test-to').placeholder = m.testTo || '';
   document.getElementById('nlLegacyWrap').hidden = !c.unconfirmed;
   document.getElementById('nl-legacy-n').textContent = c.unconfirmed || 0;
-  document.getElementById('nlReconfirmBtn').hidden = !c.unconfirmed;
+  document.getElementById('nlReconfirmBtn').hidden = !c.unconfirmed || !!nlOwn();
   nlUpdateRecipients();
 }
 function nlRecipientCount(lang, legacy) {
@@ -5642,6 +5642,7 @@ function renderNlList() {
   el.innerHTML = shown.map(function (s) {
     var src = nlSrcText(s), meta = ['с ' + fmtGcDate(s.subscribedAt)];
     if (s.lang === 'en') meta.push('EN');
+    if (nlOwn() && s.consentAt) meta.push('согласие ' + fmtGcDate(s.consentAt) + (s.consentChannel === 'site' ? ' на сайте' : ''));
     if (src.length) meta.push(src[src.length - 1]);
     if (s.confirmedAt) meta.push('адрес подтверждён ' + fmtGcDate(s.confirmedAt) + (s.confirmedVia === 'admin' ? ' (отметкой в админке)' : ''));
     if (s.status === 'pending') meta.push(s.confirmSentAt ? 'письмо со ссылкой — ' + fmtGcDate(s.confirmSentAt) + (s.confirmSends > 1 ? ' (' + s.confirmSends + '-е)' : '') : 'письмо со ссылкой ждёт отправки');
@@ -6082,6 +6083,36 @@ function nl2Set(obj, path, val) {
   for (var i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {}; o = o[ks[i]]; }
   o[ks[ks.length - 1]] = val;
 }
+function nlOwn() { return typeof NL2 !== 'undefined' && NL2 && NL2.cap && NL2.cap.emailPolicy === 'aelita_email_v1'; }
+function nlRegistryHtml(r) {
+  var c = r.counts, h = r.health;
+  var metric = function(n,label) { return '<div><b>' + nl2E(n) + '</b><span>' + nl2E(label) + '</span></div>'; };
+  var reasons = Object.keys(c.excluded).map(function(k){
+    return '<li>' + nl2E(NL2_REASON[k] || k) + ' · ' + nl2E(c.excluded[k]) + '</li>';
+  }).join('');
+  return '<h4>Подписки «Аэлиты»</h4>' +
+    '<p class="nl2-meta">Сверено ' + nl2E(nl2Msk(r.checkedAt)) + ' · До применения фильтров кампании</p>' +
+    '<div class="nl2-sum">' + metric(c.eligible,'могут получать письма') + metric(c.site,'через сайт') +
+    metric(c.checkout,'при покупке') + metric(c.total-c.eligible,'исключено') + '</div>' +
+    '<p class="nl-line">Русский · ' + nl2E(c.ru) + ' &nbsp; English · ' + nl2E(c.en) + '</p>' +
+    (reasons ? '<details><summary>Причины исключения</summary><ul class="nl2-list">' + reasons + '</ul></details>' : '') +
+    '<p class="nl2-meta">Зритель отдельно соглашается получать новости и подтверждает адрес по ссылке. Покупка билета сама по себе подписку не создаёт.</p>' +
+    '<p><a class="mini-btn" href="/#subscribe" target="_blank" rel="noopener">Открыть форму подписки</a></p>' +
+    '<h4>Отправка за 24 часа</h4><div class="nl2-sum">' +
+    metric(h.used,'учтено попыток') + metric(h.reserve,'резерв') + metric(h.waiting,'в очереди кампаний') +
+    metric(h.confirmations,'подтверждений в очереди') + metric(h.available,'остаток для кампаний') + '</div>' +
+    h.problems.map(function(p){return '<p class="nl-line nl-err">' + nl2E(p) + '</p>';}).join('') +
+    '<p class="nl2-meta">Возвраты и отписки · ' + nl2E(h.imapAt ? nl2Msk(h.imapAt) : 'нет проверки') +
+    '<br>Последний отчёт Postbox · ' + nl2E(h.postboxAt ? nl2Msk(h.postboxAt) : 'ещё не поступал') + '</p>';
+}
+async function nlRegistryRefresh() {
+  var el = nl2$('nl-own-registry');
+  if (!el || !nlOwn()) return;
+  try {
+    var r = await nl2Call({action:'nl_consent_registry'});
+    if (nlOwn() && el.isConnected) el.innerHTML = nlRegistryHtml(r);
+  } catch(e) { el.textContent = 'Не удалось сверить реестр. Обновите состояние.'; }
+}
 function nl2Write() { return !!(NL2.cap && NL2.cap.flags && NL2.cap.flags.write); }
 function nl2Send() { return !!(NL2.cap && NL2.cap.flags && NL2.cap.flags.send); }
 function nl2V1Open(open) { var b = nl2$('nlV1Box'); if (b) b.open = open; }
@@ -6117,6 +6148,14 @@ async function nl2Load() {
     return;
   }
   off.hidden = true; box.hidden = false; nl2V1Open(!nl2Write());
+  ['nlV1Box','nlAddBtn','nlImportBtn','nlSyncBtn'].forEach(function(id){
+    var el = nl2$(id); if (el) el.hidden = !!nlOwn();
+  });
+  if (nlOwn()) {
+    var more = nl2$('nlBounceBtn')?.closest('details')?.querySelector('summary');
+    if (more) more.textContent = 'Проверка возвратов и отписок';
+    nl2$('nlReconfirmBtn').hidden = true;
+  }
   document.querySelectorAll('[data-nl2-tab="drafts"],[data-nl2-tab="segments"]').forEach(function (b) { b.hidden = !nl2Write(); });
   nl2ShowTab(NL2.tab);
   nl2Poll();
@@ -6154,6 +6193,21 @@ function nl2ShowTab(tab) {
   if (tab === 'state') nl2RenderState();
 }
 async function nl2Nudge() {
+  if (nlOwn()) {
+    if (NL2.stepping || NL2.cap.permissions?.send === false || !nl2Send()) return;
+    var active = NL2.campaigns.find(function(c) {
+      var m = c.channels.email;
+      return c.status === 'sending' && m && !m.done && !m.hold?.active && !m.inFlight && !m.leased;
+    });
+    if (!active) return;
+    NL2.stepping = true;
+    try {
+      var reply = await nl2Call({action:'nl_v2_step',id:active.id});
+      if (reply.campaign && nlOwn()) nl2PutCampaign(reply.campaign);
+    } catch (e) { /* Reload signed campaign state on the next poll. No create retry. */ }
+    finally { NL2.stepping = false; }
+    return;
+  }
   if (Date.now() - NL2.nudgedAt < 30000) return;
   NL2.nudgedAt = Date.now();
   try { await nlNudge(); } catch (e) { /* фон зайдёт сам */ }
@@ -6216,7 +6270,7 @@ function nl2CampaignCard(c) {
 }
 function nl2RenderCampaigns() {
   var el = nl2$('nl2-p-campaigns'); if (!el) return;
-  var head = '<div class="nl2-row">' + (nl2Write() ? '<button type="button" class="btn-small" data-nl2="new">Новая рассылка</button>' : '') + '<button type="button" class="btn-small btn-ghost" data-nl2="reload">Обновить</button></div>';
+  var head = (nlOwn() ? '<div class="nl2-card"><h4>Почтовые рассылки «Аэлиты»</h4><p class="nl2-meta">Состав аудитории и причины исключений видны перед запуском. Общий реестр подписок и лимиты доступны во вкладке «Состояние».</p></div>' : '') + '<div class="nl2-row">' + (nl2Write() ? '<button type="button" class="btn-small" data-nl2="new">Новая рассылка</button>' : '') + '<button type="button" class="btn-small btn-ghost" data-nl2="reload">Обновить</button></div>';
   var open = {};
   el.querySelectorAll('.nl2-report:not([hidden])').forEach(function (r) { open[r.id] = r.innerHTML; });
   el.innerHTML = head + (NL2.campaigns.length ? NL2.campaigns.map(nl2CampaignCard).join('')
@@ -6420,7 +6474,7 @@ function nl2Input(path, label, value, opts) {
 function nl2ContentHtml() {
   var d = NL2.local, pairs = nl2Pairs();
   if (!NL2.variant || pairs.indexOf(NL2.variant) < 0) NL2.variant = pairs[0] || null;
-  var head = '<div class="nl2-row">' + nl2Check('channels.email', 'Письмо', d.channels.email) + nl2Check('channels.telegram', 'Telegram', d.channels.telegram) + '</div>' +
+  var head = '<div class="nl2-row">' + nl2Check('channels.email', 'Письмо', d.channels.email) + (nlOwn() && !d.channels.telegram ? '' : nl2Check('channels.telegram', 'Telegram', d.channels.telegram)) + '</div>' +
     '<div class="nl2-row"><span class="nl2-meta">Языки:</span>' + ['ru', 'en'].map(function (lg) {
       return '<label class="nl-check"><input type="checkbox" data-nl2-lang="' + lg + '"' + (d.audience.filter.langs.indexOf(lg) >= 0 ? ' checked' : '') + '> ' + (lg === 'ru' ? 'Русский' : 'English') + '</label>';
     }).join('') + '</div>' +
@@ -6601,14 +6655,16 @@ function nl2AudienceHtml() {
   var segs = NL2.segments || [];
   var recent=NL2.campaigns||[];
   var recentHtml='<details class="nl2-card"><summary>Кому уже писали</summary><p class="nl2-meta">Исключить из email тех, чьё письмо в выбранной кампании принято почтовым сервером. После изменения пересоберите аудиторию и подтвердите её заново. Telegram не меняется; неизвестный результат не считается принятой отправкой.</p>'+recent.slice(0,30).map(function(c){return '<label><input type="checkbox" data-nl2-exclude-campaign="'+nl2E(c.id)+'" '+((f.excludeCampaignIds||[]).includes(c.id)?'checked':'')+'> '+nl2E(c.title)+' · '+nl2E(nl2Msk(Date.parse(c.createdAt)))+'</label>';}).join('')+(!recent.length?'<p>Откройте «Кампании», чтобы загрузить историю.</p>':'')+'</details>';
-  var html = '<div id="festival-audience-v814"></div>'+crmNotice+'<p class="nl2-meta">Только подписанные с подтверждённым адресом (почта) и подписчики бота (Telegram). Сегмент — фильтр среди них, а не новое согласие. Языки: ' + f.langs.map(function (l) { return NL2_LG[l]; }).join(', ') + ' (меняются на шаге «Содержание»).</p>' +
+  var html = '<div id="festival-audience-v814"></div>'+crmNotice+'<p class="nl2-meta">' + (nlOwn() ? 'Только подтверждённые подписки «Аэлиты». Фильтры сужают аудиторию. Перед отправкой система ещё раз проверит отписки.' : 'Сегмент применяется к подписчикам выбранных каналов.') + ' Языки: ' + f.langs.map(function (l) { return NL2_LG[l]; }).join(', ') + ' (меняются на шаге «Содержание»).</p>' +
     (segs.length ? '<div class="nl2-row"><label class="nl2-meta" for="nl2-seg">Сегмент</label><select id="nl2-seg"><option value="">—</option>' + segs.map(function (s) { return '<option value="' + nl2E(s.id) + '"' + (d.audience.segmentId === s.id ? ' selected' : '') + '>' + nl2E(s.name) + '</option>'; }).join('') + '</select><button type="button" class="mini-btn" data-nl2="seg-apply">Применить фильтр сегмента</button></div>' : '') +
     '<div data-nl2-filter="draft">' + nl2FilterHtml('nl2a', f) + '</div>' +recentHtml+
     '<div class="inv-row"><div class="field inv-w2"><label for="nl2-excl">Исключить по почте</label><input class="ym-disable-keys" id="nl2-excl" type="email" maxlength="254"></div></div><div class="nl2-row"><button type="button" class="mini-btn" data-nl2="exclude">Исключить</button>' + ((f.excludeIds || []).length ? '<button type="button" class="mini-btn" data-nl2="exclude-clear">Очистить исключения</button>' : '') + '</div>' +
-    '<div class="nl2-legacy"'+(f.crm?' hidden':'')+'>' + nl2Check('audience.legacyUnconfirmed', 'Включить подписчиков до 28.10, не подтвердивших адрес (по умолчанию — нет)', d.audience.legacyUnconfirmed) +
+    '<div class="nl2-legacy"'+(f.crm || (nlOwn() && !d.audience.legacyUnconfirmed) ? ' hidden':'')+'>' + nl2Check('audience.legacyUnconfirmed', 'Включить подписчиков до 28.10, не подтвердивших адрес (по умолчанию — нет)', d.audience.legacyUnconfirmed) +
     '<p class="nl2-meta">Старый режим совместимости. Будет виден при утверждении. Яндекс просит слать только подтверждённым адресам.</p></div>' +
     '<div class="nl2-row"><button type="button" class="btn-small" data-nl2="prepare">Подготовить снимок аудитории</button><button type="button" class="mini-btn" data-nl2="seg-save">Сохранить фильтр как сегмент</button></div>' +
     '<p class="nl2-status" id="nl2-ares" role="status" aria-live="polite"></p>';
+  if (a && a.sourceCount) html += '<p class="nl-line">Исходная группа · ' + nl2E(a.sourceCount) +
+    '. После проверки подписок, покупок, прошлых попыток и фильтров осталось ' + nl2E(a.channels.email.count) + '.</p>';
   if (a) html += nl2AudienceResult(a);
   return html;
 }
@@ -6782,16 +6838,21 @@ async function nl2RenderState() {
   var el = nl2$('nl2-p-state'); if (!el || !NL2.cap) return;
   var c = NL2.cap, f = c.flags, t = c.telegram;
   var flag = function (on, name) { return '<span class="nl2-badge ' + (on ? 'ok' : 'muted') + '">' + name + (on ? ': вкл' : ': выкл') + '</span>'; };
-  el.innerHTML = '<p>' + flag(f.write, 'черновики') + flag(f.send, 'отправка') + flag(f.schedule, 'расписание') + '</p>' +
+  el.innerHTML = (nlOwn() ? '<div class="nl2-card" id="nl-own-registry" aria-live="polite">Сверяем подписки…</div>' : '') + '<p>' + flag(f.write, 'черновики') + flag(f.send, 'отправка') + flag(f.schedule, 'расписание') + '</p>' +
     '<p class="nl-line">Протокол v' + nl2E(c.protocol.v2) + ', рендер ' + nl2E(c.renderVersion) + '. Почта: ' + nl2E(c.mail.configured ? (NL_PROVIDER[c.mail.provider] || c.mail.provider) + ' · ' + c.mail.from + ' · до ' + c.mail.dailyLimit + ' писем за 24 часа (рассылкам — ' + c.mail.campaignLimit + ')' : 'не настроена' + (c.mail.error ? ': ' + c.mail.error : '')) + '.</p>' +
     '<p class="nl-line">Бот: ' + nl2E(t.v2Ready ? 'поддерживает рассылку v2, заходил ' + nlAgo(t.botSeenAt) : t.botProto >= 2 ? 'давно не заходил (' + (t.botSeenAt ? nlAgo(t.botSeenAt) : 'ни разу') + ')' : 'старой версии — Telegram в рассылке v2 недоступен, выложите бота v731') + '.</p>' +
     '<div class="nl2-card"><h4>Telegram для тестов</h4>' + (t.testChat ? '<p class="nl-line">Привязан: ' + nl2E(t.testChat.name || 'чат администратора') + ' (' + nl2E(nl2Msk(t.testChat.linkedAt)) + '). Тесты Telegram приходят только туда.</p><div class="nl2-row"><button type="button" class="mini-btn" data-nl2="tg-link">Привязать другой</button><button type="button" class="mini-btn mini-btn-danger" data-nl2="tg-unlink">Отвязать</button></div>'
       : '<p class="nl-line">Не привязан. Тест Telegram приходит только в привязанный чат администратора — чужой чат из браузера указать нельзя.</p><div class="nl2-row"><button type="button" class="btn-small" data-nl2="tg-link">Привязать Telegram для тестов</button></div>') +
     '<div id="nl2-tglink"></div></div><div class="nl2-card"><h4>События Postbox</h4><div id="nl2-fb"><p class="nl-line">Загружаем…</p></div></div>';
   try {
+    if (nlOwn()) {
+      var testCard = nl2$('nl2-tglink')?.closest('.nl2-card');
+      if (testCard) testCard.hidden = true;
+      nlRegistryRefresh();
+    }
     var fb = await nl2Call({ action: 'nl_feedback_status' });
     var tot = fb.totals || {};
-    nl2$('nl2-fb').innerHTML = '<p class="nl-line">' + (fb.lastBatchAt ? 'Последние события — ' + nlAgo(fb.lastBatchAt) + '. Учтено ' + (tot.processed || 0) + ', повторов ' + (tot.duplicates || 0) + ', в диагностике ' + (tot.diagnostics || 0) + '.' : 'Событий не было: поток Postbox ещё не подключён (POSTBOX.md, «События о доставке»). Пока доставка в отчёте — «нет данных».') + '</p>' +
+    nl2$('nl2-fb').innerHTML = '<p class="nl-line">' + (fb.lastBatchAt ? 'Последние события — ' + nlAgo(fb.lastBatchAt) + '. Учтено ' + (tot.processed || 0) + ', повторов ' + (tot.duplicates || 0) + ', в диагностике ' + (tot.diagnostics || 0) + '.' : 'События Postbox ещё не поступали. Данных о доставке пока нет.') + '</p>' +
       ((fb.attention || []).length ? '<ul class="nl2-list">' + fb.attention.map(function (x) { return '<li>' + nl2E(x.eventType + ' · ' + (x.detail || x.state) + (x.campaignId ? ' · ' + x.campaignId : '') + ' · ' + nlAgo(Date.parse(x.receivedAt))) + '</li>'; }).join('') + '</ul>' : '');
   } catch (e) { nl2$('nl2-fb').innerHTML = '<p class="nl-line nl-err">' + nl2E(e.message) + '</p>'; }
 }
