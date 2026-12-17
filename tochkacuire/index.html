@@ -699,10 +699,11 @@ a.fp-card .fp-name{color:var(--bone)}
           <div class="field"><label for="sub-name">Имя *</label><input class="ym-disable-keys" type="text" id="sub-name" placeholder="Ваше имя" required></div>
           <div class="field"><label for="sub-email">Email *</label><input class="ym-disable-keys" type="email" id="sub-email" placeholder="email@example.com"></div>
           <div class="field"><label for="sub-phone">Телефон *</label><input class="ym-disable-keys" type="tel" id="sub-phone" inputmode="tel" autocomplete="tel" placeholder="+7 900 123-45-67" required></div>
-          <label class="cb-item cb-news-combined"><input type="checkbox" id="sub-consent"><span>Согласен(на) на <a class="tl c-gold" href="/consent">обработку персональных данных</a> и получение <a class="tl c-gold" href="/consent#rassylka">новостей и анонсов AELITA PRODUCTION</a></span></label>
+          <label class="cb-item cb-news-left"><input type="checkbox" autocomplete="off" id="sub-pd-consent"><span>Согласен(на) на <a class="tl c-gold" href="/consent/">обработку персональных данных</a></span></label>
+          <label class="cb-item cb-news-left"><input type="checkbox" autocomplete="off" id="sub-consent"><span>Согласен(на) получать <a class="tl c-gold" href="/consent/#rassylka">новости и анонсы AELITA PRODUCTION</a></span></label>
           <button class="btn-gold" id="subSubmit" disabled onclick="subscribe()">Подписаться на новости →</button>
         </div>
-        <div class="form-ok" id="subOk">✓ Почти готово! Мы отправили письмо со ссылкой — подтвердите подписку, и мы напишем о новых показах AELITA PRODUCTION и о следующей «Точке Кюри». Письма нет — загляните в «Спам».</div>
+        <div class="form-ok" id="subOk" role="status">Заявку получили. Чтобы подтвердить подписку, перейдите по ссылке в письме. Если письма нет, проверьте папку «Спам». Доставка может занять время.</div>
       </div>
     </div>
 
@@ -968,7 +969,20 @@ a.fp-card .fp-name{color:var(--bone)}
   })();
 
   // Подписка
-  (function(){var c=document.getElementById('sub-consent'),b=document.getElementById('subSubmit');function update(){b.disabled=!c.checked;}c.addEventListener('change',update);update();})();
+  const pdChoice = document.getElementById('sub-pd-consent');
+  const newsChoice = document.getElementById('sub-consent');
+  const subscribeButton = document.getElementById('subSubmit');
+  function syncSubscribe() {
+    const err = document.getElementById('subOk__msg');
+    if (pdChoice.checked && newsChoice.checked && err?.dataset.forConsent) {
+      err.hidden = true;
+      delete err.dataset.forConsent;
+    }
+    subscribeButton.disabled = !pdChoice.checked || !newsChoice.checked || !!subscribeButton.dataset.busy;
+  }
+  for (const box of [pdChoice, newsChoice]) box.addEventListener('change', syncSubscribe);
+  window.addEventListener('pageshow', syncSubscribe);
+  syncSubscribe();
   async function subscribe(){
     const email = document.getElementById('sub-email').value.trim();
     const name = document.getElementById('sub-name').value.trim();
@@ -976,16 +990,28 @@ a.fp-card .fp-name{color:var(--bone)}
     const phone = document.getElementById('sub-phone').value.trim();
     if(!AELITA_phoneOk(phone)){AELITA_formMessage(document.getElementById('subOk'), 'Укажите телефон', 'Please enter your phone number');return;}
     if(!email || !email.includes('@')){AELITA_formMessage(document.getElementById('subOk'), 'Укажите email', 'Please enter your email');return;}
-    if(!document.getElementById('sub-consent').checked){AELITA_formMessage(document.getElementById('subOk'), 'Отметьте согласие на обработку персональных данных', 'Please tick the personal data consent box');return;}
-await addNewsletterContact(name, email);
-    if (!(await AELITA_sendLead('Точка Кюри — уведомить о продажах', {
-      'Имя': name,
-      'Телефон': phone,
-      'Email': email,
-    }, { newsletter: true, combined: true }))) { AELITA_formMessage(document.getElementById('subOk'), AELITA_LEAD_FAIL.ru, AELITA_LEAD_FAIL.en); return; }
-    AELITA_formMessageClear(document.getElementById('subOk'));
-    document.getElementById('subscribeForm').style.display='none';
-    document.getElementById('subOk').style.display='block';
+    if (!pdChoice.checked || !newsChoice.checked) {
+      AELITA_formMessage(document.getElementById('subOk'), 'Для подписки отметьте оба согласия.', 'Please tick both consent boxes to subscribe.');
+      document.getElementById('subOk__msg').dataset.forConsent = '1';
+      return;
+    }
+    if (subscribeButton.dataset.busy) return;
+    subscribeButton.dataset.busy = '1';
+    syncSubscribe();
+    try {
+      if (!(await AELITA_sendLead('Точка Кюри — уведомить о продажах', {
+        'Имя': name,
+        'Телефон': phone,
+        'Email': email,
+      }, { newsletter: true }))) { AELITA_formMessage(document.getElementById('subOk'), AELITA_LEAD_FAIL.ru, AELITA_LEAD_FAIL.en); return; }
+      AELITA_formMessageClear(document.getElementById('subOk'));
+      document.getElementById('subscribeForm').style.display='none';
+      document.getElementById('subOk').style.display='block';
+      pdChoice.checked = newsChoice.checked = false;
+    } finally {
+      delete subscribeButton.dataset.busy;
+      syncSubscribe();
+    }
   }
 
   // Reveal
