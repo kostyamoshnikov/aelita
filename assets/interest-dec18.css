@@ -62,3 +62,62 @@ html.a11y :is(.aw-inline,.aw-hint,.aw-sheet) :is(a,button){text-decoration:under
 #notifySite .sub-consents input[type=checkbox]{flex-shrink:0;width:19px;height:19px;margin:2px 0;accent-color:#e3c28c}
 #notifySite .sub-consents a{font:inherit;text-decoration:underline;text-underline-offset:2px}
 .aw-sheet .aw-field select{display:block;width:100%;margin:6px 0 12px;color:var(--aw-ink);background:#1a1b1b;border:1px solid #7d7568;padding:10px;font-size:16px;min-height:44px;text-overflow:ellipsis}
+
+/* Saved, alerts and channel choice */
+.aw-hint,.aw-sheet,.aw-inline,.aw-signup{
+ --aw-gold:#e0c393;--aw-ink:#f2eee7;--aw-dim:#c8c3bc;--aw-rule:#ffffff2b;--aw-bg:#151515;--aw-paper:#f0e9dd
+}
+.aw-status{position:fixed;z-index:60;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:85vw;border-radius:7px;box-shadow:0 6px 24px #0005;padding:10px 15px;background:#eee7dc;color:#171614;font:500 14px/1.35 Inter,Arial,sans-serif;text-align:center;pointer-events:none}
+.aw-status:empty,.aw-signup [hidden]{display:none!important}
+html:not(.a11y) button.aw-heart.aw-corner{border:0;background:#1111119e;inset:8px auto auto 8px;box-shadow:none;color:#f4efe6;backdrop-filter:blur(8px)}
+html:not(.a11y) button.aw-heart.aw-corner[aria-pressed=true]{color:#f5d399;background:#161412df}
+html:not(.a11y) button.aw-heart.aw-corner svg{stroke-width:1.55;width:19px;height:19px}
+html:not(.a11y) .cinema-card.aw-host button.aw-heart{background:none}
+html:not(.a11y) main .aw-host .aw-more::after{content:'→';display:inline-block;transform:rotate(-40deg);font:400 .9em/1 Arial;color:#c4b397;margin-left:.35em}
+html:not(.a11y) .aw-inline .aw-link,html:not(.a11y) .aw-sheet .aw-soft{color:var(--aw-dim);text-decoration:none;font-weight:450}
+html:not(.a11y) .aw-inline .aw-link:hover,html:not(.a11y) .aw-sheet .aw-soft:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.aw-inline .aw-open::after{content:'';display:block;width:7px;height:7px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg);margin:0 3px 0 12px}
+.aw-tools.aw-inline{margin:18px 0 0}
+.bio-info>.aw-inline{border-top:1px solid var(--aw-rule);margin:0}
+.bio-info>.aw-inline .aw-open{width:100%;justify-content:space-between;min-height:46px;color:var(--aw-dim)}
+.whiplash-hero .aw-line{grid-column:1/-1;width:100%;margin:12px 0 0}
+.whiplash-hero .aw-inline{margin:0}
+.aw-sheet .aw-choices{margin:22px 0 0}
+.aw-sheet .aw-choices .aw-link{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;padding:12px 0;border-top:1px solid var(--aw-rule);color:var(--aw-ink);text-align:left;font-size:15px}
+.aw-sheet .aw-choices .aw-link:after{content:'→';padding-left:12px;font-family:Arial;color:var(--aw-dim)}
+.aw-sheet .aw-choices .aw-link:hover{color:var(--aw-gold)}
+.aw-sheet .aw-choices .aw-note{font-size:13px}
+.aw-sheet .aw-switch button.aw-link{flex:1}
+.aw-sheet .aw-switch button.aw-link[aria-pressed=true]{color:var(--aw-paper)}
+.aw-sheet .aw-in h2{text-wrap:balance}
+.aw-sheet,.aw-hint{border-radius:11px}
+.aw-sheet .aw-in :is(input:not([type=checkbox]),select){border-radius:6px;border-color:#706c66}
+html:not(.a11y) .aw-sheet .aw-primary:not(:disabled),html:not(.a11y) .aw-hint .aw-primary,html:not(.a11y) .aw-signup .aw-primary,html:not(.a11y) main .aw-inline .aw-important{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 19px;font:550 14.5px/1.35 Inter,Arial,sans-serif;text-align:center;letter-spacing:normal;text-decoration:none;text-transform:none;
+ box-sizing:border-box;border:0;border-radius:7px;background:var(--aw-paper);color:#161512;
+}
+.aw-sheet .aw-primary:disabled{background:#393938;color:#c1bdb7;border:0;border-radius:7px}
+.aw-signup .wrap{max-width:530px;text-align:left;margin-inline:auto}
+.aw-signup .aw-switch{display:flex;gap:26px;margin:18px auto;border-bottom:1px solid var(--aw-rule)}
+.aw-signup .aw-switch .aw-link{cursor:pointer;min-height:44px;min-width:44px;background:transparent;color:var(--aw-dim);border:0;border-bottom:2px solid transparent;padding:8px 0;letter-spacing:0;font:450 15px/1.35 Inter,Arial,sans-serif;text-transform:none}
+.aw-signup .aw-switch .aw-link[aria-pressed=true]{border-color:currentColor;color:var(--aw-paper)}
+html:not(.a11y) main #subscribe.aw-signup .wrap :is(h2,p,.eyebrow){text-align:left;margin-inline:0;max-width:100%}
+html:not(.a11y) main #subscribe.aw-signup h2{font:400 clamp(23px,3vw,30px)/1.23 Montserrat,Arial,sans-serif!important;text-transform:none!important;letter-spacing:-.02em!important;margin:0 0 10px}
+html:not(.a11y) main #subscribe.aw-signup .wrap>.eyebrow{display:none}
+#subscribe.aw-signup .sub-form{display:block;max-width:100%;margin:0}
+#subscribe.aw-signup .sub-form #subEmail{background:#ffffff05;color:var(--aw-ink);width:100%;padding:12px 14px;font:400 16px/1.35 Inter,Arial,sans-serif;border:1px solid #736d66!important;border-radius:6px!important;min-height:46px;box-sizing:border-box}
+#subscribe.aw-signup .sub-consents{display:grid;gap:12px;max-width:100%;margin:16px 0 20px}
+#subscribe.aw-signup .sub-consents label.cb-item{display:flex;align-items:flex-start;gap:10px;color:var(--aw-dim);margin:0;text-align:left;letter-spacing:0;font:400 14px/1.45 Inter,Arial,sans-serif!important;text-transform:none}
+#subscribe.aw-signup .sub-consents input[type=checkbox]{flex-shrink:0;width:19px;height:19px;margin:1px 0;accent-color:var(--aw-paper)}
+#subscribe.aw-signup .sub-consents a{font:inherit;color:inherit!important;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c8c3bc77}
+#subscribe.aw-signup .aw-foot{margin:12px 0 0;color:var(--aw-dim);font:400 13px/1.5 Inter,Arial,sans-serif!important}
+html:not(.a11y) body main #subscribe.aw-signup #subSubmit{cursor:pointer;width:auto}
+html:not(.a11y) body main #subscribe.aw-signup #subSubmit:disabled{cursor:default;background:#393938!important;color:#c1bdb7!important;opacity:1!important}
+#subscribe.aw-signup .aw-ticket-request{justify-content:flex-start;border-top:1px solid var(--aw-rule);margin-top:24px;padding-top:8px}
+#subscribe.aw-signup :is(input,button,a):focus-visible,.aw-sheet :is(input,select,button,a):focus-visible,.aw-hint :is(button,a):focus-visible{outline:2px solid #f3cb8f;outline-offset:3px}
+@media(max-width:540px){.aw-sheet .aw-choices .aw-link{font-size:14px}.aw-sheet .aw-switch{margin:6px 0 12px}.aw-sheet .aw-form .aw-foot{font-size:12px}}
+@media(forced-colors:active){.aw-sheet button,.aw-signup button,.aw-inline button{border:1px solid ButtonText}}
+.ap-view .hm-up .hm-mob:has(.aw-tools){display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.ap-view .hm-up .hm-mob .aw-tools{margin:0}
+@media(min-width:601px){.ap-view .hm-up .hm-mob:has(.aw-tools)>.hm-btn-line{display:none}}
+@media(max-width:600px){.ap-view .hm-up .hm-mob:has(.aw-tools)>.hm-btn-line{width:auto}}

@@ -35,7 +35,7 @@
   }
   if(!here||!$('main')||!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;
   const css=document.createElement('link');
-  css.rel='stylesheet';css.href='/assets/interest-dec18.css';
+  css.rel='stylesheet';css.href='/assets/interest-dec18.css?view1';
   css.onload=mount;document.head.append(css);
  }
  const el=(tag,cls='',txt='')=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt)x.textContent=txt;return x};
@@ -79,8 +79,8 @@
   const city=why==='city', name=title(k);
   const h=({dates:t('Когда следующий показ?','When is the next show?'),seats:t('Если появятся места','If seats open up'),actor:t('Следить за проектами','Follow new projects'),first:t('Узнавать о старте продаж','Hear about ticket releases'),onSale:t('Напомнить о старте продаж','Ticket release news'),gift:t('Киноподборки «Аэлиты»','AELITA film picks'),save:t('Новости из избранного','Updates on a saved event')})[why]||label(why);
   const box=modal(h,(city||why==='personal')&&['tickets','projects','home'].includes(k)?'':name);
-  const intro=t('Выберите, как получать новости «Аэлиты». Мы учтём ваш интерес при подготовке анонсов.','Choose how to get AELITA news. Your choice helps us plan our announcements.');
-  box.append(el('p','aw-note',city?t('В каком городе вы хотели бы увидеть проект? Собираем пожелания зрителей для гастролей.','Where would you like to see this project? Your requests help us plan our tours.'):why==='seats'?t('Сообщите о своём интересе. Место за вами не бронируется.','Let us know you’re interested. This does not reserve a seat.'):why==='first'?t('Запишем ваш интерес к предпродажам. Ранний доступ зависит от события.','Register interest in presales. Early access depends on the event.'):intro));
+  const intro=t('Учтём ваш выбор в анонсах «Аэлиты».','Your choice helps us plan our announcements.');
+  box.append(el('p','aw-note',city?t('Укажите город, чтобы мы учли его при планировании гастролей.','Your city helps us plan future tours.'):why==='seats'?t('Сообщите о своём интересе. Место за вами не бронируется.','Let us know you’re interested. This does not reserve a seat.'):why==='first'?t('Запишем ваш интерес к предпродажам. Ранний доступ зависит от события.','Register interest in presales. Early access depends on the event.'):intro));
   const channels=el('div','aw-switch'),form=el('form','aw-form'),tg=el('div','aw-tg');
   const emailTab=button(t('По почте','Email'),()=>tab(false)),tgTab=button('Telegram',()=>tab(true));
   function tab(isTg){
@@ -139,93 +139,163 @@
   });
  }
 
- let kept=[];
- const hearts=[],lists=[];
+ let kept=[],flash;
+ const hearts=[],hubs=[];
+ const listing=['home','projects','tickets'].includes(here);
  function loadKept(){
   const raw=read(FAV);
   if(Array.isArray(raw))kept=[...new Set(raw.filter(k=>typeof k==='string'&&Object.hasOwn(pages,k)))].slice(0,60)
  }
  function savedList(){
-  const box=modal(t('Избранное','Saved'),t('На этом устройстве. Подписку можно оформить отдельно для каждого проекта.','Saved on this device. Choose updates separately for each project.'));
-  if(!kept.length)box.append(el('p','aw-note',t('Пока пусто. Нажмите на сердце в афише или на странице проекта.','Tap a heart on a project or calendar card to save it here.')));
+  const box=modal(t('Избранное','Saved'),kept.length?t('Сохранено на этом устройстве.','Saved on this device.'):t('Нажмите на сердце рядом с проектом, чтобы сохранить его здесь.','Tap the heart on a project to save it here.'));
   for(const k of kept){
-   const item=el('div','aw-item'),actions=el('div','aw-inline');
+   const item=el('div','aw-item'),actions=row();
    const a=link(title(k),base+pages[k][0]+'/','aw-name');
-   actions.append(button(t('Получать новости','Get updates'),()=>offer(k,'save')),button(t('Убрать','Remove'),()=>{toggle(k,false);savedList()}));
+   actions.append(button(t('Получать новости','Get updates'),()=>offer(k,'save')),button(t('Убрать','Remove'),()=>{toggle(k);savedList()}));
    item.append(a,actions);box.append(item);
   }
+  box.append(button(t('К выбору подписки','Choose updates'),options,'aw-soft'));
  }
  function paint(){
    for(const [b,k] of hearts){
     const checked=kept.includes(k),txt=checked?t('Убрать из избранного','Remove from saved'):t('В избранное','Save');
     b.setAttribute('aria-pressed',String(checked));b.title=txt;b.setAttribute('aria-label',txt+' · '+title(k));
    }
-   for(const b of lists)b.textContent=t('Избранное','Saved')+(kept.length?' · '+kept.length:'');
+   for(const b of hubs){
+    b.textContent=b.dataset.label+(kept.length?' · '+kept.length:'');
+   }
  }
- function toggle(k,prompt){
+ function toggle(k){
+   stop();
    const add=!kept.includes(k);
    kept=add?[k,...kept]:kept.filter(x=>x!==k);
    const saved=write(FAV,kept);paint();
-   if(add&&prompt&&!suppress()){
-    const box=modal(saved?t('В избранном','Saved'):t('Сохранено до обновления страницы','Saved for this page only'),title(k));
-    box.append(el('p','aw-note',t('Узнавать об изменениях и новых датах этого проекта?','Would you like news about changes and new dates for this project?')),button(t('Выбрать уведомления','Choose updates'),()=>offer(k,'save'),'aw-primary'),button(t('Просто сохранить','Save only'),()=>sheet.close(),'aw-soft'));
+   const status=$('#aw-status');
+   if(status&&!sheet?.open){
+    status.textContent=!saved?t('Изменения действуют до обновления страницы','Changes apply until reload'):add?t('В избранном','Saved'):t('Убрано из избранного','Removed from saved');
+    clearTimeout(flash);flash=setTimeout(()=>status.textContent='',1750);
    }
+   return saved
  }
- function heart(k,place){
-   const b=button('',()=>toggle(k,true),'aw-heart'+(place?' aw-corner':''));
+ function heart(k){
+   const b=button('',()=>toggle(k),'aw-heart aw-corner');
    b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.25 3.9 12.5C-1 7.3 5.3 0.3 10.6 5.5L12 7l1.4-1.5c5.3-5.2 11.6 1.8 6.7 7Z"/></svg>';
    hearts.push([b,k]);return b
  }
- function listButton(){const b=button('',savedList);lists.push(b);return b}
- function cta(k,why,text){return button(text||label(why),()=>offer(k,why))}
  function row(){return el('div','aw-inline')}
- function subStrip(){
-  const strip=el('div','aw-line'),r=row();
-  r.append(cta('tickets','month',t('Получать афишу на месяц','Get the monthly calendar')),listButton(),cta('tickets','city'));
-  strip.append(r);return strip
- }
- function syncSales(card,k,action){
-  function set(){
-   const unavailable=$('.is-soldout',card),closed=$('.is-closed',card);
-   const sales=closed&&/ещ[её] не началась|not yet open/i.test(closed.textContent);
-   const intent=unavailable?'seats':sales?'onSale':'dates';
-   action.textContent=unavailable?t('Сообщить о новых местах','Notify me about seats'):sales?t('Напомнить о старте продаж','Notify me when sales start'):t('Сообщить о новых датах','Notify me of new dates');
-   action.onclick=()=>offer(k,intent)
+ function cta(k,why,text){return button(text||label(why),()=>offer(k,why))}
+ function options(){
+  const box=modal(listing?t('Избранное и подписки','Saved and updates'):title(here));
+  const links=el('div','aw-choices');
+  if(listing){
+   links.append(cta('tickets','month',t('Афиша на месяц','Monthly calendar')),cta('tickets','personal',t('Новости проекта','Project updates')),cta('tickets','city'));
+  }else{
+   const type=pages[here][1];
+   if(type==='artist')links.append(cta(here,'actor',t('Следить за проектами','Follow projects')));
+   else{
+    const why=here==='salon'?'onSale':type==='project'?'project':'dates';
+    links.append(cta(here,why,why==='project'?t('Следить за проектом','Follow this project'):why==='onSale'?t('Узнать о старте продаж','Hear when tickets go on sale'):t('Узнать о новых датах','Get new dates')),cta(here,'city'));
+   }
+   const save=button('',()=>{
+    const stored=toggle(here);sync();
+    note.textContent=stored?t('Изменения сохранены на этом устройстве.','Updated on this device.'):t('Только до обновления страницы.','For this page only.');
+   });
+   const note=el('p','aw-note');note.setAttribute('role','status');
+   function sync(){save.textContent=kept.includes(here)?t('Убрать из избранного','Remove from saved'):t('В избранное','Save on this device')}
+   sync();links.append(save,note);
   }
-  set();
+  links.append(button(t('Открыть избранное','View saved'),savedList));
+  box.append(links)
+ }
+ function hub(){
+  const r=row(),b=button('',options,'aw-link aw-open');
+  b.dataset.label=t('Избранное и подписки','Saved and updates');b.setAttribute('aria-haspopup','dialog');
+  hubs.push(b);r.append(b);return r
+ }
+ // Do not suggest extra dates beside an available ticket. Only add an alert if sales change.
+ function watchSales(card,k,where){
+  const anchors=all('a[data-performance-id],a[href*="tickets-buy"]',card);
+  if(!anchors.length)return;
+  const r=row(),action=button('',()=>offer(k,action.dataset.reason));r.append(action);
+  function set(){
+   const unavailable=anchors.some(a=>a.matches('.is-soldout'));
+   const pending=anchors.some(a=>a.matches('.is-closed')&&/ещ[её] не началась|not yet open/i.test(a.textContent));
+   if(!unavailable&&!pending){r.remove();return}
+   action.dataset.reason=unavailable?'seats':'onSale';
+   action.textContent=unavailable?t('Узнать о новых местах','Notify me about seats'):t('Узнать о старте продаж','Notify me when sales start');
+   if(!r.isConnected)where.append(r)
+  }
   const o=new MutationObserver(set);
-  all('a[data-performance-id],a[href*="tickets-buy"]',card).forEach(b=>o.observe(b,{attributes:true,attributeFilter:['class','aria-disabled'],childList:true}))
+  anchors.forEach(a=>o.observe(a,{attributes:true,attributeFilter:['class','aria-disabled'],childList:true,subtree:true,characterData:true}));set()
+ }
+ function signup(native){
+  const wrap=$('.wrap',native),field=$('#subEmail',native),submit=$('#subSubmit',native),consents=$('.sub-consents',native);
+  if(!wrap||!field?.closest('.sub-form')||!submit||!consents||!$('#subOk',native)||!$('#subErr',native))return;
+  const old=$('#notifyTabs',native),ticket=$('#notifyBot a',native);
+  if(old&&!ticket)return;
+  const byEmail=el('div','aw-mail'),byTg=el('div','aw-tg'),switcher=el('div','aw-switch');
+  const email=button(t('По почте','Email'),()=>choose(false)),telegram=button('Telegram',()=>choose(true));
+  function choose(tg){
+   email.setAttribute('aria-pressed',String(!tg));telegram.setAttribute('aria-pressed',String(tg));
+   byEmail.hidden=tg;byTg.hidden=!tg;
+  }
+  choose(false);switcher.append(email,telegram);
+  const title=$('h2',native);
+  if(title)title.textContent=here==='tickets'?t('Когда откроются продажи?','When do tickets go on sale?'):t('Афиша «Аэлиты»','AELITA calendar');
+  const intro=all(':scope>p:not(#subOk):not(#subErr)',wrap);
+  if(intro.length){
+   intro[0].textContent=here==='tickets'?t('Сообщим о старте продаж и новых датах.','Get ticket releases and new dates.'):t('Новые показы, города и встречи.','New shows, cities and events.');
+   intro.slice(1).forEach(p=>p.remove());
+  }
+  const area=field.closest('.sub-form');
+  const slot=$('#notifySite',native);
+  if(old)old.remove();
+  if(ticket){
+   ticket.textContent=t('Оставить заявку на билет в Telegram','Request a ticket in Telegram');
+   ticket.className='aw-link';
+   const request=row();request.classList.add('aw-ticket-request');request.append(ticket);
+   $('#notifyBot',native).replaceWith(request);
+  }
+  if(slot)slot.prepend(switcher,byEmail,byTg);else area.before(switcher,byEmail,byTg);
+  byEmail.append(area,consents,submit,$('#subErr',native),$('#subOk',native),el('p','aw-foot',t('Подтвердите адрес по ссылке из письма. Отписаться можно в каждом выпуске.','Confirm via the link in your email. Unsubscribe in any issue.')));
+  byTg.append(el('p','aw-note',t('В боте нажмите «Старт» и подтвердите подписку.','Tap Start in the bot and confirm your choice.')),bot('tickets',here==='tickets'?'onSale':'month'));
+  native.classList.add('aw-signup');
+  for(const input of [field,...all('input',consents)])input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&!submit.disabled){e.preventDefault();submit.click()}});
  }
  function mount(){
   const type=pages[here][1],main=$('main');loadKept();
   if(!main)return;
-  if(['home','projects','tickets'].includes(here)){
+  const status=el('div','aw-status');status.id='aw-status';status.setAttribute('role','status');document.body.append(status);
+  if(listing){
    const top=$('.tk-grid,.pj-featured,.up-wrap',main);
-   if(top)top.before(subStrip());
+   if(top){
+    const target=here==='tickets'?$('.cinema-notices',main)||top:top;
+    const block=hub();block.classList.add('aw-tools');
+    if(here==='home'&&target.nextElementSibling?.matches('.hm-mob'))target.nextElementSibling.append(block);
+    else target.after(block);
+   }
    for(const card of all('article.tk-card,article.up-card,article.cinema-card,.pj-feat',main)){
-    const a=$('h3 a,h2 a,.up-img,.tk-img,.pj-feat-img',card),k=a&&codeFor(a.pathname);
+    const a=$('h3 a,h2 a',card)||$('.up-img,.tk-img,.pj-feat-img',card),k=a&&codeFor(a.pathname);
     if(!k)continue;
-    card.classList.add('aw-host');card.append(heart(k,true));
-    if(card.matches('.pj-feat'))continue;
-    const r=row();
-    if(card.matches('.cinema-card'))r.append(cta(k,'onSale',t('Напомнить о старте продаж','Notify me when sales start')));
-    else{const b=el('button','aw-link');b.type='button';syncSales(card,k,b);r.append(b)}
-    ($('.tk-body',card)||card).append(r)
+    card.classList.add('aw-host');card.append(heart(k));
+    if(card.matches('.up-card')&&a.closest('h3'))a.classList.add('aw-more');
+    const details=$('.tk-actions .btn-outline',card);
+    if(details&&details.href===a.href&&a.closest('h2,h3')){
+     a.classList.add('aw-more');details.remove()
+    }
+    if(card.matches('.cinema-card')){
+     const r=row();r.append(cta(k,'onSale',t('Узнать о старте продаж','Ticket release news')));card.append(r)
+    }else if(!card.matches('.pj-feat'))watchSales(card,k,$('.tk-body',card)||card)
    }
    for(const a of all('.hm-proj-grid > a.hm-proj, .cat-section a.card',main)){
     const k=codeFor(a.pathname);if(!k)continue;
     const wrap=el('div','aw-host aw-tile');
-    a.before(wrap);wrap.append(a,heart(k,true))
+    a.before(wrap);wrap.append(a,heart(k))
    }
   }
   if(['show','project','event'].includes(type)){
     const area=$('#afisha .wrap',main),old=$('#afisha .no-shows',main);
-    const r=row();r.append(heart(here,false));
-    if(here==='whip'){
-     const b=el('button','aw-link');b.type='button';syncSales($('#wc-tickets')||main,here,b);r.append(b)
-    }else if(here==='salon')r.append(cta(here,'onSale',t('Напомнить о старте продаж','Notify me when sales start')));
-    else r.append(cta(here,type==='show'?'dates':'project',type==='show'?t('Сообщить о следующем показе','Tell me about the next show'):t('Следить за проектом','Follow this project')));
-    r.append(cta(here,'city'),listButton());
+    const r=hub();
     if(old){
      const oldLink=$('a[href*="#subscribe"]',old);
      if(oldLink)oldLink.replaceWith(r);else old.append(r);
@@ -234,27 +304,28 @@
      const host=$('#wc-tickets',main)||$('.cinema-hero,header,.hero-cta',main);
      const block=el('div','aw-line');block.append(r);if(host)host.after(block);else main.append(block);
     }
-    for(const a of all('a[href$="#subscribe"]',main)){
-     if(a.closest('#subscribe'))continue;
+    if(here==='whip'&&$('#wc-tickets'))watchSales($('#wc-tickets'),here,$('#wc-tickets'));
+    if(here==='salon'){
+     const notify=cta(here,'onSale',t('Узнать о старте продаж','Notify me when sales start'));
+     notify.classList.add('aw-important');r.prepend(notify);
+    }
+    for(const a of all('a[href$="#subscribe"]')){
+     if(a.closest('#subscribe')||!a.closest('main,#mob-cta'))continue;
      a.addEventListener('click',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey){e.preventDefault();offer(here,here==='salon'?'onSale':'dates')}})
     }
   }
-  if(type==='artist'){
-   const r=row();r.append(cta(here,'actor',t('Следить за проектами','Follow new projects')),heart(here,false),listButton());
-   ($('.bio-info',main)||main).append(r);
-  }
-  if(here==='team'||here==='rezidents'){const strip=el('div','aw-line'),r=row();r.append(cta(here,'project',t('Получать новости команды','Get team updates')),listButton());strip.append(r);main.append(strip)}
+  if(type==='artist')($('.bio-info',main)||main).append(hub());
+  if(here==='team'||here==='rezidents'){const strip=el('div','aw-line'),r=row();r.append(cta(here,'project',t('Получать новости команды','Get team updates')));strip.append(r);main.append(strip)}
   if(type==='article'||here==='cinema'||here==='whip'){
    const r=row();if(type==='article')r.append(cta(here,'read',t('Получать новые публикации','Get new articles')));
-   if(['filmw','filmm','cinema','whip'].includes(here))r.append(button(t('Три фильма после «Одержимости»','Three films after Whiplash'),guide));
-   const strip=el('div','aw-line');strip.append(r);main.append(strip)
+   if(['filmw','filmm','cinema','whip'].includes(here)){
+    const read=button(t('Три фильма после «Одержимости»','Three films after Whiplash'),guide);read.classList.add('aw-guide-link');
+    const fold=$('.ap-film',main);if(fold)fold.append(read);else r.append(read);
+   }
+   if(r.childElementCount){const strip=el('div','aw-line');strip.append(r);main.append(strip)}
   }
   const native=$('#subscribe',main);
-  if(native&&['home','tickets'].includes(here)){
-   const r=row(),a=bot('tickets',here==='tickets'?'onSale':'month');
-   a.className='aw-link';a.textContent=t('Получать новости в Telegram','Get updates in Telegram');
-   r.append(a);($('div.wrap',native)||native).append(r)
-  }
+  if(native&&['home','tickets'].includes(here))signup(native);
   paint();
   window.addEventListener('storage',e=>{if(e.key===FAV){kept=[];loadKept();paint()}if(e.key===PREF&&suppress())stop()});
   if(here==='tickets'){
@@ -305,10 +376,10 @@
   function show(why){
    if(retired||autoCard||blocked()||suppress())return;
    const box=el('aside','aw-hint');box.id='aelita-news-invite';box.setAttribute('aria-labelledby','aw-offer');
-   const close=button('×',dismiss,'aw-x');close.setAttribute('aria-label',t('Закрыть предложение','Dismiss invitation'));
+   const close=button('×',dismiss,'aw-x');close.setAttribute('aria-label',t('Закрыть предложение на 30 дней','Dismiss for 30 days'));
    const h=el('h2','',descriptions[why][0]);h.id='aw-offer';
    const r=row();
-   r.append(button(why==='gift'?t('Открыть мини-гид','Read the guide'):t('Выбрать подписку','Choose updates'),()=>why==='gift'?guide():offer(here,why),'aw-primary'),button(t('Не сейчас','Not now'),dismiss));
+   r.append(button(why==='gift'?t('Открыть мини-гид','Read the guide'):t('Выбрать подписку','Choose updates'),()=>why==='gift'?guide():offer(here,why),'aw-primary'));
    box.append(close,h,el('p','aw-note',descriptions[why][1]),r);
    box.style.visibility='hidden';document.body.append(box);
    const coords=box.getBoundingClientRect();

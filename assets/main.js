@@ -376,10 +376,16 @@ function updateFixedWidgets(){
   });
 
   var btn = document.getElementById('back-to-top');
+  var formNear = false;
+  if(document.documentElement.classList.contains('ap-view')){
+    var signup = document.getElementById('subscribe');
+    var r = signup && signup.getBoundingClientRect();
+    formNear = r && r.top < vh && r.bottom > 0;
+  }
   if(btn){
     var m = fwMargins();
     var roomR = !phone && m.right >= 24 + btn.offsetWidth + 12;   // «↑» целиком на пустом поле
-    var show = H >= vh * 4 && y > vh * 2 && !bannerOpen && (roomR || fwWantUp);
+    var show = H >= vh * 4 && y > vh * 2 && !formNear && !bannerOpen && (roomR || fwWantUp);
     if(show && fwCovers(btn, btn)) show = false;
     btn.classList.toggle('visible', show);
   }
@@ -387,7 +393,7 @@ function updateFixedWidgets(){
   var widget = document.getElementById('tg-widget');
   if(widget){
     var showTg = false;
-    if(!fwTgOff && !bannerOpen){
+    if(!fwTgOff && !bannerOpen && !formNear){
       var tb = widget.querySelector('.tg-btn');
       var roomL = !phone && tb && fwMargins().left >= 24 + tb.offsetWidth + 12;  // целиком на пустом поле
       var f = document.querySelector('footer');
@@ -977,6 +983,81 @@ window.AELITA_isEn = function () { return (document.documentElement.lang || '').
  const slug=location.pathname.replace(/\/index\.html$/,'/').replace(/^\/en(?=\/|$)/,'').replace(/^\/+|\/+$/g,'');
  if(!["iov","porfiriy","human","listen","bred","crave","jazz-dance","stories","instruction","corner","gogol","tochkacuire","budu","community","alexandra-chubenko","alexandra-gubanova","alexey-tsymlov","anastasia-silantyeva","anton-vdovichenko","ekaterina-ilyina","ivan-sachkov","katya-abdulova","konstantin-moshnikov","ksenia-shamarina","maria-pavlova","mikhail-kazmiruk","svetlana-nikiforova","valentina-bykova","vanya-dyba","viktor-ignatov","yulia-bychkova","razgovor-o-kino-oderzhimost","rozhdestvenskiy-salon-khorosho-chto-ty-est","razgovory-o-kino","films/oderzhimost","films/matritsa","","tickets","projects","press","about","team","rezidents"].includes(slug)||document.querySelector('script[src*="/assets/newsletter-invite-v742-r3.js"]'))return;
  const module=document.createElement('script');
- module.src='/assets/newsletter-invite-v742-r3.js?dec18';
+ module.src='/assets/newsletter-invite-v742-r3.js?view1';
  document.head.appendChild(module);
+})();
+
+
+// Public pages only. Keep the original links, form handlers and sales state.
+(function(){
+ 'use strict';
+ const slug=location.pathname.replace(/\/index\.html$/,'/').replace(/^\/en(?=\/|$)/,'').replace(/^\/+|\/+$/g,'');
+ if(/^(admin|account|api|crm|team\/smm|crew|desk|dashboard|app|miniapp|checkout|tickets-buy|ticket-refund|pay|order|cashier|scanner|studio|staff|auth|login|register|invite|cabinet)(\/|$)|\/(pay|checkout|admin|confirm|unsubscribe)(\/|$)/.test(slug))return;
+ const en=/^en/i.test(document.documentElement.lang);
+ function start(){
+  const main=document.querySelector('main');
+  if(!main||!document.querySelector('nav .nav-in')||document.documentElement.classList.contains('ap-view'))return;
+  document.documentElement.classList.add('ap-view');
+  // Keep the main project and the personal website directly accessible.
+  for(const bio of main.querySelectorAll('.bio-info')){
+   const primary=bio.querySelector('.hero-cta a[href]');
+   if(!primary)continue;
+   const links=Array.from(bio.querySelectorAll(':scope>a.btn-gold,:scope>a.btn-outline'));
+   const extra=[];
+   for(const a of links){
+    if(a.href===primary.href && !a.hasAttribute('download')){a.remove();continue}
+    if(a.pathname.includes('/portfolio/')||/^(личный сайт|personal (web)?site)$/i.test(a.textContent.trim())){
+     a.classList.add('ap-personal');primary.after(a);
+    }else extra.push(a);
+   }
+   if(extra.length===1){
+    extra[0].classList.add('ap-related');
+   }else if(extra.length>1){
+    const fold=document.createElement('details'),head=document.createElement('summary');
+    fold.className='ap-fold';
+    head.textContent=extra.some(a=>a.hasAttribute('download'))?(en?'Projects and CV':'Проекты и CV'):(en?'Related links':'Другие ссылки');
+    fold.append(head,...extra);bio.append(fold);
+   }
+  }
+  const press=main.querySelector('.iv-hero-links a[href*="/press#"]'),contact=main.querySelector('#contacts .iv-contact-r');
+  if(press&&contact)contact.append(press);
+  for(const a of main.querySelectorAll('.pj-feat-body>a:is(.btn-gold,.btn-outline)')){
+   const name=a.parentNode.querySelector('h2 a');
+   if(name&&name.href===a.href){
+    name.classList.add('ap-title-link');a.remove();
+   }
+  }
+  // A single native selector on narrow screens uses the same filter as desktop tabs.
+  if(slug==='projects'){
+   const bar=main.querySelector('.filter-bar');
+   const choices=bar&&Array.from(bar.querySelectorAll('button.filter-btn'));
+   if(choices?.length>2&&typeof window.filterProjects==='function'){
+    const pick=document.createElement('select');
+    pick.className='ap-categories';pick.setAttribute('aria-label',en?'Project category':'Категория проектов');
+    choices.forEach((b,i)=>{
+     pick.add(new Option(b.textContent.trim(),String(i),false,b.classList.contains('active')));
+     b.addEventListener('click',()=>pick.value=String(i));
+    });
+    pick.addEventListener('change',()=>choices[Number(pick.value)]?.click());
+    bar.before(pick);
+   }
+  }
+  if(slug==='razgovor-o-kino-oderzhimost'){
+   const group=main.querySelector('.whiplash-actions'),tickets=main.querySelector('#wc-tickets');
+   if(group&&tickets&&tickets.querySelector('.whiplash-buy')){
+    const extras=Array.from(group.querySelectorAll('a.wc-button:not([data-whiplash-buy])'));
+    if(extras.length){
+     const fold=document.createElement('details'),head=document.createElement('summary');
+     fold.className='ap-fold ap-film';head.textContent=en?'Quiz and film extras':'Тест и материалы о фильме';
+     fold.append(head,...extras);tickets.after(fold);
+     const read=main.querySelector('.aw-guide-link');
+     if(read){const row=read.closest('.aw-line');fold.append(read);if(row&&!row.querySelector('a,button'))row.remove()}
+     group.setAttribute('aria-label',en?'Tickets':'Билеты');
+    }
+    const h=tickets.querySelector('h2');
+    if(h)h.textContent=en?'Tickets':'Билеты';
+   }
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
