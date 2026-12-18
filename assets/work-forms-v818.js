@@ -55,3 +55,58 @@
  function start(){update();new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});window.dispatchEvent(new Event('aelita-work-forms-ready'));}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
+
+// Read-only breakdown in the existing authenticated Inbox. No audience export.
+;(function(){
+ 'use strict';
+ function init(){
+  const place=document.getElementById('ld-total')?.closest('p');
+  if(!place||document.getElementById('aw-insights')||typeof window.inboxCall!=='function'||typeof window.getToken!=='function')return;
+  const make=(tag,label)=>{const x=document.createElement(tag);if(label)x.textContent=label;return x};
+  const root=make('details'),head=make('summary','Интересы зрителей · почта и Telegram'),box=make('div');
+  root.id='aw-insights';root.className='editor-box';head.style.cursor='pointer';
+  const refresh=make('button','Обновить');refresh.className='mini-btn';refresh.type='button';
+  box.setAttribute('aria-live','polite');root.append(head,refresh,box);place.after(root);
+  let generation=0,monitor=null;
+  function clear(){generation++;clearInterval(monitor);box.replaceChildren();refresh.disabled=false}
+  async function load(){
+   clear();const token=getToken(),rev=generation;
+   if(!token||!root.open)return;
+   refresh.disabled=true;box.textContent='Собираем сводку…';
+   monitor=setInterval(()=>{if(!root.open||getToken()!==token){root.open=false;clear()}},1000);
+   try{
+    const [leads,apps]=await Promise.all([inboxCall({action:'leads_list'}),inboxCall({action:'apps_list'})]);
+    if(rev!==generation||getToken()!==token||!root.open)return;
+    const groups=new Map();
+    function collect(a,channel){
+     const general=/^(Главная — подписка на показы|Афиша — подписка на старт продаж)$/.test(a.form||'');
+     if(!general&&!String(a.form||'').startsWith('Подписки · '))return;
+     const val=key=>String((a.fields||[]).find(x=>x.label===key)?.value||'').trim().replace(/\s+/g,' ').slice(0,100);
+     const topic=val('Интерес')||'Афиша',purpose=val('Запрос')||'Новости',city=val('Город')||'—',src=val('Источник')||(general?(a.form.startsWith('Главная')?'Главная':'Афиша'):'—');
+     const key=JSON.stringify([topic,purpose,city,src]).toLocaleLowerCase('ru');
+     if(!groups.has(key))groups.set(key,{topic,purpose,city,src,mail:0,tg:0,confirmed:0});
+     const row=groups.get(key);row[channel]++;if(channel==='mail'&&a.newsletterStatus==='confirmed')row.confirmed++;
+    }
+    for(const a of leads.leads||[])collect(a,'mail');
+    for(const a of apps.applications||[])collect(a,'tg');
+    const frag=document.createDocumentFragment();
+    frag.append(make('p','Число заявок по темам и городам. Один зритель может оставить несколько заявок. Согласие и отписку проверяет раздел рассылок.'));
+    if(!groups.size)frag.append(make('p','Заявок по этим темам пока нет.'));
+    const wrap=make('div');wrap.style.overflowX='auto';const grid=make('table');grid.style.cssText='width:100%;text-align:left;font-size:14px;line-height:1.45;border-collapse:collapse';
+    function line(tag,vals){
+     const row=make('tr');
+     for(const v of vals){const cell=make(tag,String(v));cell.style.cssText='padding:8px;vertical-align:top;border-bottom:1px solid #8886;overflow-wrap:anywhere;min-width:100px';row.append(cell)}
+     grid.append(row);
+    }
+    if(groups.size)line('th',['Интерес','Запрос','Город','Источник','Почта','Из них с подтверждённой почтой','Telegram']);
+    for(const r of [...groups.values()].sort((a,b)=>b.mail+b.tg-a.mail-a.tg||a.topic.localeCompare(b.topic,'ru')))line('td',[r.topic,r.purpose,r.city,r.src,r.mail,r.confirmed,r.tg]);
+    wrap.append(grid);frag.append(wrap);box.replaceChildren(frag);
+   }catch{if(generation===rev)box.textContent='Не удалось получить обе части сводки. Повторите позже.'}
+   finally{if(generation===rev)refresh.disabled=false}
+  }
+  refresh.onclick=load;root.ontoggle=()=>root.open?load():clear();
+  window.addEventListener('pagehide',()=>{root.open=false;clear()});
+  window.addEventListener('storage',()=>{if(root.open){root.open=false;clear()}});
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();

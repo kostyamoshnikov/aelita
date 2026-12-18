@@ -971,3 +971,12 @@ window.AELITA_isEn = function () { return (document.documentElement.lang || '').
   document.addEventListener('visibilitychange',refresh);window.addEventListener('pageshow',refresh);
 })();
 
+
+// Optional invitation for public editorial, show and artist pages. Never runs at checkout.
+(function(){
+ const slug=location.pathname.replace(/\/index\.html$/,'/').replace(/^\/en(?=\/|$)/,'').replace(/^\/+|\/+$/g,'');
+ if(!["iov","porfiriy","human","listen","bred","crave","jazz-dance","stories","instruction","corner","gogol","tochkacuire","budu","community","alexandra-chubenko","alexandra-gubanova","alexey-tsymlov","anastasia-silantyeva","anton-vdovichenko","ekaterina-ilyina","ivan-sachkov","katya-abdulova","konstantin-moshnikov","ksenia-shamarina","maria-pavlova","mikhail-kazmiruk","svetlana-nikiforova","valentina-bykova","vanya-dyba","viktor-ignatov","yulia-bychkova","razgovor-o-kino-oderzhimost","rozhdestvenskiy-salon-khorosho-chto-ty-est","razgovory-o-kino","films/oderzhimost","films/matritsa","","tickets","projects","press","about","team","rezidents"].includes(slug)||document.querySelector('script[src*="/assets/newsletter-invite-v742-r3.js"]'))return;
+ const module=document.createElement('script');
+ module.src='/assets/newsletter-invite-v742-r3.js?dec18';
+ document.head.appendChild(module);
+})();

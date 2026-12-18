@@ -254,25 +254,23 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
   <div class="wrap reveal">
     <span class="eyebrow">Don't miss it</span>
     <h2 class="mt-14">Be the first to know when tickets go on sale</h2>
-    <p>Submit a request however you prefer — on the website or via the Telegram bot.</p>
+    <p>Enter your email and confirm the subscription from your inbox. For a ticket enquiry, select the second tab.</p>
 
     <div class="notify-tabs" id="notifyTabs">
-      <button type="button" class="notify-tab active" data-tab="site" onclick="switchNotifyTab('site', this)">Via website</button>
-      <button type="button" class="notify-tab" data-tab="bot" onclick="switchNotifyTab('bot', this)">Via Telegram bot</button>
+      <button type="button" class="notify-tab active" data-tab="site" onclick="switchNotifyTab('site', this)">Email</button>
+      <button type="button" class="notify-tab" data-tab="bot" onclick="switchNotifyTab('bot', this)">Ticket request</button>
     </div>
 
     <div id="notifySite">
-      <!-- pack-v535: имя и телефон обязательны, как во всех формах заявок -->
-      <div class="notify-fields">
-        <input class="ym-disable-keys" type="text" id="subName" placeholder="Your name *" aria-label="Name (required)" autocomplete="name" required>
-        <input class="ym-disable-keys" type="tel" id="subPhone" inputmode="tel" autocomplete="tel" placeholder="Phone *" aria-label="Phone (required)" required>
-      </div>
       <div class="sub-form">
-        <input class="ym-disable-keys" type="email" id="subEmail" placeholder="Your email *" aria-label="Email address (required)" required>
+        <input class="ym-disable-keys" type="email" id="subEmail" autocomplete="email" placeholder="Your email *" aria-label="Email address (required)" required>
         <button class="btn-gold" id="subSubmit" disabled onclick="subscribe()">Subscribe</button>
       </div>
-      <label class="cb-item cb-news-combined"><input type="checkbox" id="subConsent"><span>I consent to <a class="tl c-gold" href="/en/consent">personal data processing</a> and to receiving <a class="tl c-gold" href="/en/consent#rassylka">news and event announcements from AELITA PRODUCTION</a></span></label>
-      <p class="sub-err" id="subErr" role="alert" style="display:none"></p>
+      <div class="sub-consents">
+      <label class="cb-item"><input type="checkbox" id="subPdConsent"><span>I agree to the <a class="tl c-gold" href="/en/consent/">processing of my personal data</a></span></label>
+      <label class="cb-item"><input type="checkbox" id="subConsent"><span>I agree to receive <a class="tl c-gold" href="/en/consent/#rassylka">news and announcements from AELITA PRODUCTION</a></span></label>
+    </div>
+    <p class="sub-err" id="subErr" role="alert" style="display:none"></p>
       <p class="sub-ok" id="subOk" role="status" aria-live="polite">Almost done — confirm your subscription with the link in our email, and we’ll write when ticket sales start. No email? Check your spam folder.</p>
     </div>
 
@@ -343,46 +341,18 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
 </footer>
 
 <script>
-  (function(){var c=document.getElementById('subConsent'),b=document.getElementById('subSubmit');function update(){b.disabled=!!b.dataset.busy||!c.checked;}c.addEventListener('change',update);update();})();
+  (function(){var c=document.getElementById('subConsent'),p=document.getElementById('subPdConsent'),b=document.getElementById('subSubmit');function update(){b.disabled=!!b.dataset.busy||!c.checked||!p.checked;}c.addEventListener('change',update);p.addEventListener('change',update);update();})();
   async function subscribe(){
-    // pack-v535: имя, телефон, почта и согласие — обязательны; раньше
-    // была только почта и без согласия на обработку данных.
-    const EN = (window.AELITA_isEn&&AELITA_isEn());
-    const name=document.getElementById('subName').value.trim();
-    const phone=document.getElementById('subPhone').value.trim();
-    const v=document.getElementById('subEmail').value.trim();
-    const err=document.getElementById('subErr');
-    const showErr=(m)=>{ err.textContent=m; err.style.display='block'; };
-    err.style.display='none';
-    if(!name){ showErr(EN ? 'Please enter your name.' : 'Укажите имя.'); return; }
-    if(!AELITA_phoneOk(phone)){ showErr(EN ? 'Please enter your phone number.' : 'Укажите телефон.'); return; }
-    if(!v||!v.includes('@')){ showErr(EN ? 'Please enter your email.' : 'Укажите почту.'); return; }
-    if(!document.getElementById('subConsent').checked){ showErr(EN ? 'Please tick the personal data consent box.' : 'Отметьте согласие на обработку персональных данных.'); return; }
-    const button=document.getElementById('subSubmit'), ok=document.getElementById('subOk');
-    if(button.dataset.busy)return;
-    const label=button.textContent;
-    button.dataset.busy='1'; button.disabled=true; button.setAttribute('aria-busy','true');
-    button.textContent=EN?'Sending…':'Отправляем…';
-    ok.style.display='none';
-    try {
-    let result={};
-    if (!(await AELITA_sendLead('Афиша — подписка на старт продаж', {
-      'Имя': name,
-      'Телефон': phone,
-      'Email': v,
-    }, { newsletter: true, combined: true, onSuccess:function(r){ result=r||{}; } }))) { AELITA_formMessage(document.getElementById('subOk'), AELITA_LEAD_FAIL.ru, AELITA_LEAD_FAIL.en); return; }
-    AELITA_formMessageClear(document.getElementById('subOk'));
-    ok.textContent=result.newsletter==='subscribed' ? (EN?'Your subscription is active.':'Подписка уже действует.') :
-      (EN?'Check your email and follow the link to confirm your subscription. If needed, check Spam.':'Подтвердите подписку по ссылке из письма. Если письма нет, проверьте папку «Спам».');
-    ok.style.display='block';
-    document.getElementById('subEmail').value='';
-    document.getElementById('subName').value='';
-    document.getElementById('subPhone').value='';
-    } finally {
-      button.textContent=label;button.removeAttribute('aria-busy');delete button.dataset.busy;
-      button.disabled=!document.getElementById('subConsent').checked;
-    }
+    const email=document.getElementById('subEmail'),button=document.getElementById('subSubmit'),err=document.getElementById('subErr'),ok=document.getElementById('subOk'),en=document.documentElement.lang==='en';
+    err.style.display='none';if(!email.value.trim()||!email.validity.valid){err.textContent=en?'Check your email address.':'Проверьте адрес почты.';err.style.display='block';return;}
+    if(!document.getElementById('subPdConsent').checked||!document.getElementById('subConsent').checked){err.textContent=en?'Please tick both consent boxes.':'Отметьте оба согласия.';err.style.display='block';return;}
+    if(button.dataset.busy)return;const label=button.textContent; button.dataset.busy='1';button.disabled=true;
+    button.setAttribute('aria-busy','true'); button.textContent=en?'Sending…':'Отправляем…'; ok.style.display='none';
+    try{let result={};if(!(await AELITA_sendLead('Подписки · Старт продаж · Афиша',{Email:email.value.trim(),'Интерес':'Афиша','Запрос':'Старт продаж','Источник':'Афиша','Канал':'Email'},{newsletter:true,onSuccess:function(r){result=r||{};}}))||!['confirm_sent','pending','confirm_queued','subscribed'].includes(result.newsletter)){AELITA_formMessage(ok,AELITA_LEAD_FAIL.ru,AELITA_LEAD_FAIL.en);return;}
+    AELITA_formMessageClear(ok);ok.textContent=result.newsletter==='subscribed'?(en?'Your email is confirmed and your subscription is active.':'Почта подтверждена, подписка действует.'):(en?'Request accepted. Confirm your email using the link in the message. Check Spam or contact us if it has not arrived.':'Заявка принята. Подтвердите подписку по ссылке из письма. Если письма нет, проверьте папку «Спам».');ok.style.display='block';email.value='';
+    }finally{button.textContent=label;button.removeAttribute('aria-busy');delete button.dataset.busy;button.disabled=!document.getElementById('subPdConsent').checked||!document.getElementById('subConsent').checked;}
   }
+
   // Фильтр афиши по городу. Имя filterCity (не filter) — `filter` это
   // ещё и стандартный метод массивов, а на главной этот скрипт живёт
   // рядом с остальной логикой страницы; специфичное имя надёжнее.

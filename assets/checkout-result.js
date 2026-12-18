@@ -73,6 +73,15 @@
       (Array.isArray(order.ticketPages) ? order.ticketPages : []).forEach(function (u, i) { add(u, T.offline + ' ' + (i + 1), false); });
       (Array.isArray(order.onlineTickets) ? order.onlineTickets : []).forEach(function (t) { if (t.mode === 'online' && t.accessUrl) add(t.accessUrl, T.online + (t.ticketNumber ? ' · ' + t.ticketNumber : ''), true); });
       fragment.appendChild(links); fragment.appendChild(node('p', seen.size ? T.detail : T.none));
+      // Show a public link only after the account returned an active buyer ticket.
+      // No identity, order number or ticket credential is carried across.
+      if (seen.size && Number(order.ticketsCount)>0) {
+        const c = node('a',EN?'Tell me about similar events':'Получать анонсы похожих событий');
+        const kind=/^oderzhimost-/.test(order.performanceId)?'whip':/^iov-/.test(order.performanceId)?'iov':'tickets';
+        c.href=(EN?'/en/':'/')+'tickets/#after-'+kind;
+        c.rel='noreferrer noopener'; c.target='_blank'; c.className='retry-btn';
+        const p=node('p'); p.appendChild(c); fragment.appendChild(p);
+      }
       if (current()) box.replaceChildren(fragment);
     } catch (_) { if (current()) message(T.wait, true); }
   }
