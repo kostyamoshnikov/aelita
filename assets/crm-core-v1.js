@@ -16,6 +16,7 @@
  Object.assign(eventKinds,{christmas_prepared:'Подготовлен рождественский заказ',christmas_order_confirm:'Согласована дата рождественского вечера',christmas_order_cancel:'Отменён рождественский заказ',christmas_order_complete:'Рождественский вечер проведён'});
  const fieldNames={name:'имя',emails:'email',phones:'телефон',roles:'тип контакта',city:'город',tags:'метки',organizationIds:'организации',notes:'описание',ownerId:'ответственный',title:'название',description:'описание',status:'статус',priority:'приоритет',dueAt:'срок',contactId:'контакт',organizationId:'организация',dealId:'сделка',pipeline:'воронка',stage:'этап',amountMinor:'плановая сумма',closeDate:'дата',lostReason:'причина отказа',documentLinks:'документы',type:'тип',website:'сайт',projectId:'проект',kind:'тип проекта',startsAt:'начало',endsAt:'окончание',contactIds:'участники',hostContactId:'ведущий',venueOrganizationId:'площадка',sourceRef:'событие каталога',pageUrl:'публичная страница',publicDirectoryId:'связь с публичной карточкой',access:'права доступа'};
  const work=window.AelitaWork;
+ const mobile=window.AelitaCrmMobile;
  let bootGeneration=0;
  let incomingCrewVoice=/^#crew-voice=([0-9a-f]{64})$/.exec(location.hash)?.[1]||'';
  if(incomingCrewVoice)history.replaceState(history.state,'',location.pathname+location.search+'#workbench');
@@ -46,7 +47,7 @@
   state.downloadURL=url;a.click();state.downloadTimer=setTimeout(clearDownload,15*60000);
  }
  function notice(s,bad=false){$('#notice').textContent=s||'';$('#notice').className=bad?'error':'';}
- function clearSession(clearStored=true){state.find=null;state.taskDraft=null;state.inviteDraft=null;$('#task-draft-bar')?.remove();state.workbenchDraft=null;state.aiBatchDraft=null;state.workbenchJob=null;state.calendarFilters=null;state.calendarBack=false;clearDownload();clearTimeout(state.indexTimer);state.indexView=null;state.analyticsView=null;state.segmentView=null;state.segmentEditor=null;state.relationship=null;state.directoryJob=null;state.directoryEditor=null;state.publicDirectoryEnabled=false;if(state.backupDownload)state.backupDownload.parts.length=0;state.viewJob=null;state.projectView=null;state.projectRefJob=null;state.editorJob=null;state.opsJob=null;state.assignment=null;state.backupDownload=null;state.backupCreateJob=null;state.backupCreateRequestId=null;state.backupCheckJob=null;state.backupCheckRequests={};state.lastOperation=null;state.journalView=null;state.backupView=null;state.token='';state.user=null;state.items=[];state.entity=null;state.staff=[];state.importItems=[];state.activity=null;state.activityEnabled=false;state.export=null;state.csvImport=null;state.followupJob=null;state.lookups={contacts:[],organizations:[],deals:[],projects:[],staff:[]};if(clearStored){window.AelitaStaffSession?.clear();try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);}catch{}}if(dialog.open)dialog.close();dialog.innerHTML='';dialog.dataset.forced='';$('#identity').innerHTML='';$('#crm-person').textContent='';}
+ function clearSession(clearStored=true){state.find=null;state.taskDraft=null;state.inviteDraft=null;$('#task-draft-bar')?.remove();state.workbenchDraft=null;state.aiBatchDraft=null;state.workbenchJob=null;state.calendarFilters=null;state.calendarBack=false;clearDownload();clearTimeout(state.indexTimer);state.indexView=null;state.analyticsView=null;state.segmentView=null;state.segmentEditor=null;state.relationship=null;state.directoryJob=null;state.directoryEditor=null;state.publicDirectoryEnabled=false;if(state.backupDownload)state.backupDownload.parts.length=0;state.viewJob=null;state.projectView=null;state.projectRefJob=null;state.editorJob=null;state.opsJob=null;state.assignment=null;state.backupDownload=null;state.backupCreateJob=null;state.backupCreateRequestId=null;state.backupCheckJob=null;state.backupCheckRequests={};state.lastOperation=null;state.journalView=null;state.backupView=null;state.token='';state.user=null;state.items=[];state.entity=null;state.staff=[];state.importItems=[];state.activity=null;state.activityEnabled=false;state.export=null;state.csvImport=null;state.followupJob=null;state.lookups={contacts:[],organizations:[],deals:[],projects:[],staff:[]};if(clearStored){window.AelitaStaffSession?.clear();try{localStorage.removeItem(KEY);sessionStorage.removeItem(KEY);}catch{}}if(dialog.open)dialog.close();dialog.innerHTML='';dialog.dataset.forced='';mobile?.release();$('#identity').innerHTML='';$('#crm-person').textContent='';}
  async function api(body){
    const requestToken=state.token;
    let res,data;
@@ -113,6 +114,7 @@
  function restoreNavFocus(){
    const nav=root.querySelector('.crm-section-navigation'),current=nav?.querySelector('[aria-current=true]');
    if(current&&!current.closest('details:not([open])'))current.focus({preventScroll:true});
+   else if(document.body.classList.contains('crm-compact'))document.querySelector('[aria-controls=crm-sections]')?.focus({preventScroll:true});
    else nav?.querySelector('.crm-directory-more > summary')?.focus({preventScroll:true});
  }
  function shell(){
@@ -129,10 +131,13 @@
      state.navPins=pins;
      try{localStorage.setItem('aelita-crm-pins:'+state.user.id,JSON.stringify(pins));}catch{}
      root.querySelector('.crm-directory')?.replaceWith(document.createRange().createContextualFragment(tabs(available)));
+     mobile?.connect();
    };
+   mobile?.release();
    renderAccount();
-   if(restoreFocus)restoreNavFocus();
    mountWorkSearch();
+   mobile?.mount();
+   if(restoreFocus)restoreNavFocus();
  }
  function renderAccount(){
    const name=String(state.user.name||'').trim();
@@ -450,6 +455,7 @@
      apply:applyListFilters,reset:()=>applyListFilters({})});
    window.AelitaCrmUsability?.selectMenu(form.querySelector('[name=organizationType]'),'Тип организации');
    window.AelitaCrmUsability?.longMenus(form);
+   mobile?.list();
    if(Number.isFinite(restore))window.scrollTo({top:restore,behavior:'instant'});
    window.AelitaCrmUsability?.filterSummary(form,state.filters,key=>{
      const next={...state.filters};delete next[key];
@@ -1543,7 +1549,7 @@ function openDialog(title,body){dialog.dataset.forced='';let changed=false;dialo
  }
  document.addEventListener('click', event => {
    const account = $('#identity .crm-header-more[open]');
-   if (account && (!account.contains(event.target) || event.target.closest('.crm-header-menu button'))) account.open = false;
+   if (account && (!account.contains(event.target) || event.target.closest('.crm-header-menu > button'))) account.open = false;
  });
  $('#identity').addEventListener('keydown', event => {
    const account = event.target.closest('.crm-header-more[open]');
