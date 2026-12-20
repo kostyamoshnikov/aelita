@@ -188,7 +188,7 @@ body{max-width:100vw}
 <link rel="stylesheet" href="/assets/free-online-cabinet-v844.css?v=255">
 <script src="/assets/customer-events-model.js?v=255"></script>
 <script src="/assets/ticket-follow.js"></script>
-<script src="/assets/whiplash-ticket-201226.js?v=2"></script>
+<script src="/assets/whiplash-ticket-201226.js?v=postpone2012"></script>
 <script src="/assets/customer-events.js?v=201226-2"></script>
 <link rel="stylesheet" href="/assets/customer-journey.css?v=255">
 <script src="/assets/customer-journey.js?v=255"></script>
@@ -702,6 +702,9 @@ body{max-width:100vw}
   var MSK_MS = 3 * 3600000, DAY_MS = 86400000;
   function mskDay(ms) { return Math.floor((ms + MSK_MS) / DAY_MS); }
   // Событие «впереди» до конца своего дня по Москве.
+  function postponedFilm(o) {
+    return !o.canceled && !o.cancelled && !o.postponedFrom && (o.performanceId === "oderzhimost-2026-12-20" || o.eventRef === "tickets:oderzhimost-2026-12-20" || (Date.parse(o.datetime) === Date.parse("2026-12-20T17:00:00+03:00") && /Одержимость|Whiplash/i.test(o.title || o.titleEn || "")));
+  }
   function isUpcoming(iso) { return !iso || mskDay(Date.parse(iso)) >= mskDay(Date.now()); }
   function fmtDayIso(day) { try { return new Date(day + 'T12:00:00Z').toLocaleDateString(t.locale, { day: 'numeric', month: 'long', timeZone: 'UTC' }); } catch (e) { return day; } }
   function fmtDateTime(iso) {
@@ -917,7 +920,7 @@ body{max-width:100vw}
       : o.canceled ? '<div class="reg-meta tk-refund tk-refund-rejected">' + escapeHtml(t.canceledLine) + '</div>'
       : o.postponedFrom && !past ? '<div class="reg-meta tk-refund">' + escapeHtml(t.postponedLine(fmtDateTime(o.postponedFrom))) + '</div>' : '';
     if (o.canceled) past = true; // отменённый — без билетов, передачи и «в календарь»
-    var when = o.datetime ? fmtDateTime(o.datetime) : t.dateTBA;
+    var when = postponedFilm(o) ? (LANG === "en" ? "Postponed indefinitely. We’ll announce the new date separately." : "Киноразбор переносится на неопределённый срок. О новой дате сообщим отдельно.") : o.datetime ? fmtDateTime(o.datetime) : t.dateTBA;
     var seats = o.seats && o.seats.length ? t.seatsLabel + ' ' + o.seats.map(function (k) { return t.seat(k); }).join('; ') : (o.onlineTickets && o.onlineTickets.length ? (LANG === 'en' ? 'Format is shown for each ticket below' : 'Формат указан у каждого билета ниже') : t.freeSeating);
     var place = [o.venue, o.venueAddress].filter(Boolean).join(', ');
     var refundHref = (document.documentElement.lang === 'en' ? '/en' : '') + '/ticket-refund/?order=' + encodeURIComponent(o.orderId);
@@ -939,7 +942,7 @@ body{max-width:100vw}
         (canRefund(o) ? '<a class="contract-btn" href="' + (document.documentElement.lang === 'en' ? '/en' : '') + '/ticket-refund/?order=' + encodeURIComponent(o.orderId) + '">' + t.refundBtn + '</a>' : '');
     // pack-v694: второстепенное — строкой ссылок, чтобы кнопок у заказа было меньше.
     var links = [
-      !past && o.datetime ? '<a class="tk-link" href="' + escapeHtml(calUrl(o.title, o.datetime, place, o.durationMinutes)) + '" target="_blank" rel="noopener">' + t.toCalendar + '</a>' : '',
+      !past && !postponedFilm(o) && o.datetime ? '<a class="tk-link" href="' + escapeHtml(calUrl(o.title, o.datetime, place, o.durationMinutes)) + '" target="_blank" rel="noopener">' + t.toCalendar + '</a>' : '',
       !past && o.venueAddress ? '<a class="tk-link" href="' + escapeHtml(mapUrl(o.venueAddress)) + '" target="_blank" rel="noopener">' + t.howToGet + '</a>' : '',
       !past && o.paymentId ? '<button type="button" class="tk-link" data-payment-id="' + escapeHtml(o.paymentId) + '" onclick="onReceipt(this)">' + t.receiptBtn + '</button>' : '',
       // pack-v739: копия билетов на другую почту
@@ -982,8 +985,8 @@ body{max-width:100vw}
     }
     // pack-v694: впереди — по дате показа, ближайшие первыми; прошедшие — свёрнуты.
     // отменённые — в конце списка «впереди»: сначала то, куда идти
-    var up = orders.filter(function (o) { return isUpcoming(o.datetime); }).sort(function (a, b) { return (a.canceled ? 1 : 0) - (b.canceled ? 1 : 0) || new Date(a.datetime || 8e15) - new Date(b.datetime || 8e15); });
-    var past = orders.filter(function (o) { return !isUpcoming(o.datetime); }).sort(function (a, b) { return new Date(b.datetime) - new Date(a.datetime); });
+    var up = orders.filter(function (o) { return postponedFilm(o) || isUpcoming(o.datetime); }).sort(function (a, b) { return (a.canceled ? 1 : 0) - (b.canceled ? 1 : 0) || new Date(a.datetime || 8e15) - new Date(b.datetime || 8e15); });
+    var past = orders.filter(function (o) { return !postponedFilm(o) && !isUpcoming(o.datetime); }).sort(function (a, b) { return new Date(b.datetime) - new Date(a.datetime); });
     el.innerHTML = (up.length ? '<div class="reg-list">' + up.map(function (o) { return orderCard(o, false); }).join('') + '</div>' : '<div class="empty-state">' + t.emptyTickets + '</div>') +
       (past.length ? '<details class="acc-past"><summary>' + escapeHtml(t.pastToggle(past.length)) + '</summary><div class="reg-list">' + past.map(function (o) { return orderCard(o, true); }).join('') + '</div></details>' : '');
   }
@@ -1037,7 +1040,7 @@ body{max-width:100vw}
     // pack-v695: «ближайшее» — ещё не закончившееся (начало + 3 часа), а не весь день:
     // вечером после дневного показа карточка показывает следующий.
     var soon = function (iso) { return iso && Date.parse(iso) + 3 * 3600000 > Date.now(); };
-    NEXT.orders.forEach(function (o) { if (soon(o.datetime) && o.ticketsCount > 0 && !o.canceled) items.push({ at: o.datetime, o: o }); });
+    NEXT.orders.forEach(function (o) { if (!postponedFilm(o) && soon(o.datetime) && o.ticketsCount > 0 && !o.canceled) items.push({ at: o.datetime, o: o }); });
     NEXT.regs.forEach(function (r) { if (soon(r.datetime)) items.push({ at: r.datetime, r: r }); });
     items.sort(function (a, b) { return new Date(a.at) - new Date(b.at); });
     var n = items[0];

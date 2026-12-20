@@ -69,7 +69,7 @@ async function liveEvents() {
   const data = await read(catalog, 'json');
   if (data.schema !== 'aelita.public-event-list/v1' || !Array.isArray(data.events)) throw new Error('catalog');
   const now = Date.now();
-  return data.events.filter(event => event?.title && event.status !== 'canceled' &&
+  return data.events.filter(event => event?.title && event.id !== 'oderzhimost-2026-12-20' && event.status !== 'canceled' &&
     typeof event.slug === 'string' && /^[a-z\d]+(?:-[a-z\d]+)*$/.test(event.slug) && Date.parse(event.datetime) >= now)
     .sort((first, second) => Date.parse(first.datetime) - Date.parse(second.datetime))
     .slice(0, 30)
@@ -90,6 +90,7 @@ async function publishedEvents() {
   const readText = (card, selector) => card.querySelector(selector)?.textContent.trim() ?? '';
   const result = [];
   for (const card of template.content.querySelectorAll('article.tk-card[data-ends]')) {
+    if (card.dataset.coverSlot === 'performance:oderzhimost-2026-12-20') continue;
     if (!(Date.parse(card.dataset.ends) >= now)) continue;
     const title = readText(card, 'h3');
     const pageLink = card.querySelector('h3 a[href]') ?? card.querySelector('a.tk-img[href]');
@@ -116,6 +117,8 @@ async function readSalesNotice() {
 let agendaRequest = 0;
 async function agenda() {
   const requestId = ++agendaRequest;
+  const notice = document.getElementById("film-postponed");
+  if (notice) notice.textContent = window.AelitaUI?.en ? "The Whiplash film discussion with Katya Abdulova has been postponed indefinitely. We’ll announce the new date separately." : "Киноразбор «Одержимость» с Катей Абдуловой переносится на неопределённый срок. О новой дате сообщим отдельно.";
   refresh.disabled = true;
   status.textContent = 'Загружаем афишу…';
   try {

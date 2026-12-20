@@ -7,7 +7,7 @@
   const questionId = new URLSearchParams(location.search).get('q');
   const validId = value => /^(0[1-9]|1[0-2])$/.test(value || '');
   const href = id => base + 'otvetish/?q=' + id;
-  const buy = '<a class="wc-button wc-primary" data-whiplash-buy href="' + base + '#wc-tickets">Купить билет →</a>';
+  const buy = '<a class="wc-button wc-primary" href="' + base + '#wc-tickets">О киноразборе</a>';
 
   function questionText(text) {
     return text.charAt(0) + text.slice(1).toLocaleLowerCase('ru');
@@ -62,7 +62,7 @@
         <div class="wc-actions"><button class="wc-button wc-primary" type="submit">Ответить →</button></div>
       </form>
       <div id="wc-thanks" hidden>
-        <h3 tabindex="-1">Спасибо за ответ. Продолжим разговор 20 декабря на киноразборе «Одержимости».</h3>
+        <h3 tabindex="-1">Спасибо за ответ. Киноразбор «Одержимость» с Катей Абдуловой переносится на неопределённый срок. О новой дате сообщим отдельно.</h3>
         <div class="wc-actions">${buy}
           <a class="wc-button" href="#wc-all">Ответить на другой вопрос →</a>
           <a class="wc-button" href="#wc-public">Посмотреть ответы →</a>

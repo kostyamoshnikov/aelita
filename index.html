@@ -390,12 +390,11 @@ footer p{color:var(--sand);font-size:0.875rem}
       "@type": "Event",
       "@id": "https://aelita-production.ru/razgovor-o-kino-oderzhimost/#event",
       "name": "«Одержимость» — авторский киноразбор с Катей Абдуловой",
-      "description": "Киноразбор «Одержимости» Дэмьена Шазелла с Катей Абдуловой. 20 декабря 2026 в 17:00 МСК, Калуга, лофт «Креативного бюро», и онлайн. 1 000 ₽, 16+.",
+      "description": "Киноразбор «Одержимость» с Катей Абдуловой переносится на неопределённый срок. О новой дате сообщим отдельно.",
       "url": "https://aelita-production.ru/razgovor-o-kino-oderzhimost/",
       "inLanguage": "ru",
       "startDate": "2026-12-20T17:00:00+03:00",
-      "endDate": "2026-12-20T20:00:00+03:00",
-      "eventStatus": "https://schema.org/EventScheduled",
+      "eventStatus": "https://schema.org/EventPostponed",
       "eventAttendanceMode": "https://schema.org/MixedEventAttendanceMode",
       "image": "https://aelita-production.ru/images/whiplash-poster-og-v839.jpg",
       "location": {
@@ -420,22 +419,6 @@ footer p{color:var(--sand);font-size:0.875rem}
         "url": "https://aelita-production.ru/katya-abdulova/",
         "jobTitle": "Режиссёр и продюсер"
       },
-      "offers": [
-        {
-          "@type": "Offer",
-          "name": "Билет в зал",
-          "price": "1000",
-          "priceCurrency": "RUB",
-          "url": "https://aelita-production.ru/tickets-buy/?performance=oderzhimost-2026-12-20&attendance=offline"
-        },
-        {
-          "@type": "Offer",
-          "name": "Онлайн-билет",
-          "price": "1000",
-          "priceCurrency": "RUB",
-          "url": "https://aelita-production.ru/tickets-buy/?performance=oderzhimost-2026-12-20&attendance=online"
-        }
-      ],
       "typicalAgeRange": "16-"
     }
   ]
@@ -517,13 +500,13 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
     <div class="up-wrap">
       <div class="up-rail">
 <!-- AFISHA:BEGIN -->
-    <article class="up-card up-card--poster reveal film-slot" data-city="kaluga" data-online="true" data-ends="2026-12-20T20:00:00+03:00" data-cover-slot="performance:oderzhimost-2026-12-20">
+    <article class="up-card up-card--poster reveal film-slot" data-city="kaluga" data-online="true" data-event-status="postponed">
       <a class="up-img" href="/razgovor-o-kino-oderzhimost/" aria-label="«Одержимость»"><img src="/images/whiplash-poster-v839.jpg" alt="«Одержимость» — киноразбор с Катей Абдуловой" loading="lazy" decoding="async" width="1200" height="1200" srcset="/images/whiplash-poster-v839-480.webp 480w, /images/whiplash-poster-v839-768.webp 768w, /images/whiplash-poster-v839-1200.webp 1200w" sizes="(max-width:760px) calc(100vw - 32px), (max-width:1240px) 52vw, 650px" style="object-position:50% 50%" data-cover-default-image="/images/whiplash-poster-v839.jpg" data-cover-default-mode="cover" data-cover-base="PGltZyBzcmM9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBhbHQ9IiIgbG9hZGluZz0ibGF6eSIgc3R5bGU9Im9iamVjdC1wb3NpdGlvbjo1MCUgNTAlIiBkYXRhLWNvdmVyLWRlZmF1bHQtaW1hZ2U9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBkYXRhLWNvdmVyLWRlZmF1bHQtbW9kZT0iY292ZXIiPg=="></a>
-      <p class="up-when"><time class="up-date" datetime="2026-12-20T17:00:00+03:00">20 декабря · 17:00 МСК · 16+</time></p>
+      <p class="up-when"><span class="up-date" style="font-size:1rem;line-height:1.4;letter-spacing:normal;text-transform:none;font-weight:600">Переносится на неопределённый срок</span></p>
       <h3><a href="/razgovor-o-kino-oderzhimost/">«Одержимость»</a></h3>
       <p class="film-about">Киноразбор с Катей Абдуловой</p>
-      <p class="up-formats"><span>Калуга</span><span>Онлайн в Телемосте</span></p>
-      <a class="up-buy up-buy--poster" href="/tickets-buy/?performance=oderzhimost-2026-12-20" data-performance-id="oderzhimost-2026-12-20"><span>Купить билет</span><span class="up-price">1 000 ₽</span><svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a>
+      <p class="up-formats"><span style="white-space:normal">О новой дате сообщим отдельно.</span><span>16+</span></p>
+      
     </article>
     <p class="afisha-empty" data-afisha-empty hidden data-nosnippet>Ближайших показов пока нет — репертуар компании ниже.</p>
     <!-- AFISHA:END -->
@@ -852,6 +835,6 @@ r.addEventListener('scroll',upd,{passive:true});window.addEventListener('resize'
   }
 </script>
 <script src="/assets/phone-prefix.js?v=255"></script>
-<script src="/assets/festival.js?v=255-8cccf9d30775" defer></script>
+<script src="/assets/festival.js?v=postpone2012" defer></script>
 </body>
 </html>

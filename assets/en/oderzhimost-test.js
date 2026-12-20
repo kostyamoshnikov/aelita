@@ -26,7 +26,7 @@
   const analytics = window.WhiplashCampaign;
   const answers = [];
   let step = 0;
-  const tickets = '<a class="wc-button wc-primary" data-whiplash-buy href="' + base + '#wc-tickets">Buy a ticket →</a>';
+  const tickets = '<a class="wc-button wc-primary" href="' + base + '#wc-tickets">About the discussion</a>';
 
   function focus(id) {
     document.getElementById(id).focus({ preventScroll: true });
@@ -89,7 +89,7 @@
     ctx.strokeStyle = '#555';
     ctx.beginPath(); ctx.moveTo(78, 832); ctx.lineTo(1002, 832); ctx.stroke();
     ctx.font = '38px Arial';
-    ctx.fillText('20 DECEMBER · FILM DISCUSSION', 78, 925);
+    ctx.fillText('DISCUSSION POSTPONED', 78, 925);
     return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(Error('png')), 'image/png'));
   }
 
@@ -103,7 +103,7 @@
       <h2 id="wc-result" tabindex="-1">${category}</h2>
       <p>${description}</p>
       <p class="wc-note">${note}</p>
-      <p>When does striving for perfection become an obsession? Join us on 20 December to discuss Damien Chazelle’s film.</p>
+      <p>When does striving for perfection become an obsession? The Whiplash film discussion with Katya Abdulova has been postponed indefinitely. We’ll announce the new date separately.</p>
       <div class="wc-actions">${tickets}
         <button class="wc-button" id="wc-save">Save result card</button>
         <button class="wc-button" id="wc-share">Share</button>

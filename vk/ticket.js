@@ -37,7 +37,7 @@ async function catalogue(){
   const printed=listing?[...listing.querySelectorAll('article.tk-card[data-ends]')].map(printCard).filter(Boolean):[];
   const byId=new Map(),list=[];
   if(ok)for(const e of live.events){
-    if(!e?.id)continue;
+    if(!e?.id || e.id==='oderzhimost-2026-12-20')continue;
     byId.set(e.id,e);
     if(!e.title||!e.slug||!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(e.slug)||!Number.isFinite(Date.parse(e.datetime))||
        ['canceled','cancelled','draft','hidden','archived'].includes(e.status)||e.isTest||/^(?:test[-_])/i.test(e.id)||Date.parse(e.datetime)<Date.now())continue;
@@ -48,7 +48,7 @@ async function catalogue(){
       buy:e.salesOpen===true&&e.accessKind!=='free'&&!e.external?'/tickets-buy/?performance='+encodeURIComponent(e.id):''});
   }
   for(const item of printed){
-    if(byId.has(item.id)||item.master&&ok||list.some(x=>x.url.replace(/\/$/,'')===item.url.replace(/\/$/,'')&&x.start===item.start))continue;
+    if(item.id==='oderzhimost-2026-12-20'||byId.has(item.id)||item.master&&ok||list.some(x=>x.url.replace(/\/$/,'')===item.url.replace(/\/$/,'')&&x.start===item.start))continue;
     if(item.master||item.start<Date.now())item.buy='';
     list.push(item);
   }
@@ -77,8 +77,9 @@ async function agenda(n){
   const {list,notice}=await catalogue();
   if(n!==seq)return;
   events=list;updated=Date.now();
-  root.innerHTML=page==='tickets'?title('Билеты')+(notice?muted(notice):'')+
-    (list.map((v,i)=>'<div class="entry">'+meta(schedule(v))+'<h2>'+esc(v.title)+'</h2>'+muted(movie(v)?'Калуга / Онлайн':v.venue)+'<div class="foot">'+eventButton(v,i)+(v.buy?link(v.url,'О событии','quiet'):'')+'</div></div>').join('')||empty('Сейчас в продаже нет событий.'))+menu(['wallet','news'])+link('/tickets/','Касса АЭЛИТЫ'):agendaHTML(list,notice);
+  const postponement = window.AelitaUI?.en ? "The Whiplash film discussion with Katya Abdulova has been postponed indefinitely. We’ll announce the new date separately." : "Киноразбор «Одержимость» с Катей Абдуловой переносится на неопределённый срок. О новой дате сообщим отдельно.";
+  root.innerHTML='<p class="entry">'+esc(postponement)+'</p>'+(page==='tickets'?title('Билеты')+(notice?muted(notice):'')+
+    (list.map((v,i)=>'<div class="entry">'+meta(schedule(v))+'<h2>'+esc(v.title)+'</h2>'+muted(movie(v)?'Калуга / Онлайн':v.venue)+'<div class="foot">'+eventButton(v,i)+(v.buy?link(v.url,'О событии','quiet'):'')+'</div></div>').join('')||empty('Сейчас в продаже нет событий.'))+menu(['wallet','news'])+link('/tickets/','Касса АЭЛИТЫ'):agendaHTML(list,notice));
 }
 async function checkout(i){
   const e=events[i];if(!e?.buy)return;
@@ -139,7 +140,7 @@ async function wallet(n){
           actions+=link(t.accessUrl.slice(company.length),(window.AelitaUI?.en?'Online ticket ':'Онлайн-билет ')+t.ticketNumber,'solid');
       });
     }
-    return {start:Date.parse(x.datetime)||0,expired,html:'<article class="entry">'+meta(when(x.datetime)||'Дата уточняется')+'<h3>'+esc((window.AelitaUI?.en&&x.titleEn)||x.title||'Встреча')+'</h3>'+muted([x.venueName||x.venue,x.canceled||x.cancelled?'Отменено':isOrder?'Заказ'+(x.orderNumber?' № '+x.orderNumber:''):'Регистрация'].filter(Boolean).join(' · '))+
+    return {start:Date.parse(x.datetime)||0,expired,html:'<article class="entry">'+meta(window.AelitaFilm201226?.matchesOrder(x)?(window.AelitaUI?.en?'Postponed indefinitely':'Переносится на неопределённый срок'):when(x.datetime)||'Дата уточняется')+'<h3>'+esc((window.AelitaUI?.en&&x.titleEn)||x.title||'Встреча')+'</h3>'+muted([x.venueName||x.venue,x.canceled||x.cancelled?'Отменено':isOrder?'Заказ'+(x.orderNumber?' № '+x.orderNumber:''):'Регистрация'].filter(Boolean).join(' · '))+
       (actions?'<div class="foot">'+actions+'</div>':!closed?link('/account/dashboard/','Подробнее в кабинете','quiet'):'')+'</article>'};
   });
   const all=[...cards(orders,true),...cards(regs,false)].sort((a,b)=>a.start-b.start);

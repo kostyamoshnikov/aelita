@@ -126,12 +126,11 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
       "@type": "Event",
       "@id": "https://aelita-production.ru/razgovor-o-kino-oderzhimost/#event",
       "name": "Whiplash — a film discussion led by Katya Abdulova",
-      "description": "Discuss Damien Chazelle’s Whiplash with Katya Abdulova on 20 December 2026 at 17:00 Moscow time, at the Creative Bureau loft in Kaluga or online. 1,000 ₽, ages 16+.",
+      "description": "The Whiplash film discussion with Katya Abdulova has been postponed indefinitely. We’ll announce the new date separately.",
       "url": "https://aelita-production.ru/en/razgovor-o-kino-oderzhimost/",
       "inLanguage": "en",
       "startDate": "2026-12-20T17:00:00+03:00",
-      "endDate": "2026-12-20T20:00:00+03:00",
-      "eventStatus": "https://schema.org/EventScheduled",
+      "eventStatus": "https://schema.org/EventPostponed",
       "eventAttendanceMode": "https://schema.org/MixedEventAttendanceMode",
       "image": "https://aelita-production.ru/images/whiplash-poster-og-v839.jpg",
       "location": {
@@ -156,22 +155,6 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
         "url": "https://aelita-production.ru/en/katya-abdulova/",
         "jobTitle": "Director and producer"
       },
-      "offers": [
-        {
-          "@type": "Offer",
-          "name": "In-person",
-          "price": "1000",
-          "priceCurrency": "RUB",
-          "url": "https://aelita-production.ru/en/tickets-buy/?performance=oderzhimost-2026-12-20&attendance=offline"
-        },
-        {
-          "@type": "Offer",
-          "name": "Online",
-          "price": "1000",
-          "priceCurrency": "RUB",
-          "url": "https://aelita-production.ru/en/tickets-buy/?performance=oderzhimost-2026-12-20&attendance=online"
-        }
-      ],
       "typicalAgeRange": "16-"
     }
   ]
@@ -226,14 +209,14 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
       <button class="filter-btn" onclick="filterCity('kaluga',this)">Kaluga</button>
     </div>
     <div class="tk-grid">
-    <article class="tk-card reveal film-slot" data-city="kaluga" data-online="true" data-ends="2026-12-20T20:00:00+03:00" data-cover-slot="performance:oderzhimost-2026-12-20">
+    <article class="tk-card reveal film-slot" data-city="kaluga" data-online="true" data-event-status="postponed">
       <a class="tk-img" href="/en/razgovor-o-kino-oderzhimost/" tabindex="-1" aria-hidden="true"><img src="/images/whiplash-poster-v839.jpg" alt="Whiplash — a film talk with Katya Abdulova" loading="eager" fetchpriority="high" decoding="async" width="1200" height="1200" srcset="/images/whiplash-poster-v839-480.webp 480w, /images/whiplash-poster-v839-768.webp 768w, /images/whiplash-poster-v839-1200.webp 1200w" sizes="(max-width:760px) calc(100vw - 32px), (max-width:1240px) 52vw, 650px" style="object-position:50% 50%" data-cover-default-image="/images/whiplash-poster-v839.jpg" data-cover-default-mode="cover" data-cover-base="PGltZyBzcmM9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBhbHQ9IldoaXBsYXNoIOKAlCBhIGZpbG0gdGFsayB3aXRoIEthdHlhIEFiZHVsb3ZhIiBsb2FkaW5nPSJsYXp5IiBzdHlsZT0ib2JqZWN0LXBvc2l0aW9uOjUwJSA1MCUiIGRhdGEtY292ZXItZGVmYXVsdC1pbWFnZT0iL2ltYWdlcy93aGlwbGFzaC1wb3N0ZXItdjgzOS5qcGciIGRhdGEtY292ZXItZGVmYXVsdC1tb2RlPSJjb3ZlciI+"></a>
       <div class="tk-body">
-      <p class="tk-when"><time class="tk-date" datetime="2026-12-20T17:00:00+03:00">20 December · 17:00 MSK · 16+</time></p>
+      <p class="tk-when"><span class="tk-date" style="font-size:1rem;line-height:1.4;letter-spacing:normal;text-transform:none;font-weight:600">Postponed indefinitely</span></p>
       <h3><a href="/en/razgovor-o-kino-oderzhimost/">Whiplash</a></h3>
       <p class="film-about">A film discussion with Katya Abdulova</p>
-      <p class="tk-formats"><span>Kaluga</span><span>Online via Yandex Telemost</span></p>
-        <div class="tk-actions"><a class="btn-gold" href="/en/tickets-buy/?performance=oderzhimost-2026-12-20" data-performance-id="oderzhimost-2026-12-20">Buy a ticket · 1,000 ₽</a><a class="btn-outline" href="/en/razgovor-o-kino-oderzhimost/">Details</a></div>
+      <p class="tk-formats"><span style="white-space:normal">We’ll announce the new date separately.</span><span>16+</span></p>
+        <div class="tk-actions"><a class="btn-outline" href="/en/razgovor-o-kino-oderzhimost/">Details</a></div>
       </div>
     </article>
     <p class="afisha-empty" data-afisha-empty hidden data-nosnippet>New dates will appear here. Subscribe below for updates.</p>
@@ -466,6 +449,6 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
   }
 </script>
 <script src="/assets/phone-prefix.js?v=255"></script>
-<script src="/assets/festival.js?v=255-8cccf9d30775" defer></script>
+<script src="/assets/festival.js?v=postpone2012" defer></script>
 </body>
 </html>

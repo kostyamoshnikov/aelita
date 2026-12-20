@@ -101,6 +101,13 @@
           return;
         }
         if (!['scheduled','preparing','ready'].includes(data.state)) throw Error('invalid_state');
+        if (data.eventRef === "tickets:oderzhimost-2026-12-20" || data.eventRef === "invitations:show-oderzhimost-2026-12-20") {
+          clear();
+          if (title) title.textContent = en ? "Whiplash" : "Одержимость";
+          status.textContent = en ? "The Whiplash film discussion with Katya Abdulova has been postponed indefinitely. We’ll announce the new date separately." : "Киноразбор «Одержимость» с Катей Абдуловой переносится на неопределённый срок. О новой дате сообщим отдельно.";
+          updateFilmCard(data);
+          return;
+        }
         schedule(data);
         if (title && (data.title || data.titleEn)) title.textContent = en ? data.titleEn || data.title : data.title;
         if (data.eventRef && data.document && /^(tickets|invitations):[A-Za-z0-9_-]{1,150}$/.test(data.eventRef) && /^[A-Za-z0-9_:-]{1,180}$/.test(data.document)) remember({kind:kind,eventRef:data.eventRef,document:String(data.document)});

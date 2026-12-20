@@ -62,7 +62,7 @@
     </style>
     <article><img referrerpolicy="no-referrer" src="/assets/whiplash-201226.jpg" width="1280" height="596">
     <section><header><span></span><b></b></header>
-    <div class="when"><span></span><span>17:00–20:00 <small></small></span></div>
+    <div class="when"></div>
     <i></i><div class="place"></div><div class="note"></div>
     <div class="stub"><aside></aside><div class="code" role="img"></div></div></section><div class="follow"></div><footer></footer></article>`;
     const get = s => root.querySelector(s);
@@ -72,11 +72,9 @@
     get('header span').textContent = (guest?tr('Пригласительный билет','Invitation'):tr('Электронный билет','E-ticket'))+' · '+(online?tr('Онлайн','Online'):tr('В зал','In person'));
     const money = guest ? 0 : d.price;
     if (Number.isFinite(money) && money >= 0) get('header b').textContent = money.toLocaleString('ru-RU')+' ₽';
-    get('.when span').innerHTML = tr('20 декабря','20 December')+' <small>2026</small>';
-    get('.when span:last-child small').textContent=tr('МСК','MSK');
+    get('.when').textContent=tr('Киноразбор переносится на неопределённый срок','Film discussion postponed indefinitely');
     get('i').textContent=tr('Киноразбор «Одержимость» с Катей Абдуловой','Whiplash · Film discussion with Katya Abdulova');
-    get('.place').textContent=online?tr('Яндекс Телемост','Yandex Telemost'):tr('Калуга, ул. Билибина, 33','33 Bilibina St., Kaluga');
-    get('.note').textContent=online?tr('Персональный доступ','Personal access'):tr('Лофт «Креативного бюро» · Свободная рассадка','Kreativnoye Byuro loft · General admission');
+    get('.place').textContent=tr('О новой дате сообщим отдельно.','We’ll announce the new date separately.');
     const details=get('aside'), name=guest?d.name:d.holderName, number=guest?d.number:d.ticketNumber;
     if(name) put(details,'strong',name);
     if(number!=null) put(details,'div',(d.ticketSeries?tr('Серия ','Series ')+d.ticketSeries+' ':'')+tr('№ ','No. ')+number);
@@ -86,7 +84,7 @@
     const hint=put(details,'div','');hint.className='hint';
     if(online && !accessPage){
       const a=put(hint,'a',tr('Открыть доступ','Open access'));a.href=payload;a.rel='noreferrer noopener';
-    }else hint.textContent=online?tr('Не передавайте QR-код другим.','Keep your QR code private.'):tr('Покажите QR-код на входе.','Show the QR code at the door.');
+    }else hint.textContent=online?tr('Не передавайте QR-код другим.','Keep your QR code private.'):tr('Сохраните билет.','Keep your ticket.');
     get('.code').setAttribute('aria-label',online?tr('QR-код онлайн-доступа','Personal access QR'):tr('QR-код для входа','Admission QR'));
     get('.code').innerHTML=qr.createSvgTag({cellSize:4,margin:16,scalable:true});
     const follow=get('.follow'), socials=put(follow,'span','');

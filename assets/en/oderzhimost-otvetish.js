@@ -7,7 +7,7 @@
   const questionId = new URLSearchParams(location.search).get('q');
   const validId = value => /^(0[1-9]|1[0-2])$/.test(value || '');
   const href = id => base + 'otvetish/?q=' + id;
-  const buy = '<a class="wc-button wc-primary" data-whiplash-buy href="' + base + '#wc-tickets">Buy a ticket →</a>';
+  const buy = '<a class="wc-button wc-primary" href="' + base + '#wc-tickets">About the discussion</a>';
 
   function questionText(text) {
     return text;
@@ -62,7 +62,7 @@
         <div class="wc-actions"><button class="wc-button wc-primary" type="submit">Submit my answer →</button></div>
       </form>
       <div id="wc-thanks" hidden>
-        <h3 tabindex="-1">Thank you for your answer. Join us on 20 December to continue the conversation about Whiplash.</h3>
+        <h3 tabindex="-1">Thank you for your answer. The Whiplash film discussion with Katya Abdulova has been postponed indefinitely. We’ll announce the new date separately.</h3>
         <div class="wc-actions">${buy}
           <a class="wc-button" href="#wc-all">Answer another question →</a>
           <a class="wc-button" href="#wc-public">View answers →</a>

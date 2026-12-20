@@ -1406,6 +1406,16 @@ function showSuccess(text, title){
 }
 
 async function init(){
+  // Keep existing payment return handling available. Only the postponed date is affected.
+  if (performanceId === "oderzhimost-2026-12-20" && params.get("aelita_paid") !== "1") {
+    document.querySelector(".bar").style.display = "none";
+    document.getElementById("form-block").style.display = "none";
+    document.getElementById("title").textContent = "Киноразбор «Одержимость» с Катей Абдуловой переносится на неопределённый срок. О новой дате сообщим отдельно.";
+    const target = new URL("/razgovor-o-kino-oderzhimost/", location.origin);
+    for (const [key, val] of params) if (/^utm_(source|campaign|medium|content|term)$/.test(key)) target.searchParams.set(key, val);
+    location.replace(target.href);
+    return;
+  }
   document.body.classList.remove('checkout-complete');
   document.getElementById('error-block').style.display = 'none';
   document.getElementById('title').textContent = 'Загрузка…';
