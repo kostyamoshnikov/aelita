@@ -9,6 +9,7 @@
     crew_store_busy: 'Данные изменяются. Попробуйте ещё раз.',
     crew_project_conflict: 'Данные проекта уже изменились. Обновите состав. Черновик остался в форме.',
     crew_people_review: 'Коллега изменил состав. Сверьте актуальный список и ваш черновик.',
+    crew_not_confirmed: 'Сервер не подтвердил сохранение. Проверьте задачу в CREW перед повторной отправкой.',
     crew_task_conflict: 'Задача уже изменилась. Откройте её снова.',
     crew_task_locked: 'Задачи этого проекта доступны только для просмотра.',
     invalid_assignees: 'Проверьте исполнителей и выберите участников с уникальными именами.',
@@ -43,7 +44,15 @@
       headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + actor }, body:JSON.stringify({ action, ...data }) });
     const result = await response.json();
     if (token() !== actor) throw { code:'not_authenticated' };
-    if (!response.ok || result.error) throw { code:result.error };
+    if (!response.ok || result?.error) throw { code:result?.error };
+    if (['crew_task_create','crew_task_edit','crew_task_status'].includes(action)) {
+      const task = result?.task;
+      if (result?.ok === false || !task || task.id !== data.id || task.project !== data.project ||
+          typeof task.revision !== 'string' || !task.revision ||
+          (action === 'crew_task_status' && task.status !== data.status)) {
+        throw {code:'crew_not_confirmed'};
+      }
+    }
     return result;
   }
 

@@ -178,7 +178,18 @@ async function request(endpoint,body,crm=false){
   if(!response.ok||out.error)throw Error(out.error||'server');
   return out;
 }
-const crew=(action,fields)=>request(ADMIN_SITE_EDIT_URL,{action,...fields});
+const crew=async(action,data)=>{
+  const result=await request(ADMIN_SITE_EDIT_URL,{action,...data});
+  if (['crew_task_create','crew_task_edit','crew_task_status'].includes(action)) {
+    const task = result?.task;
+    if (result?.ok === false || !task || task.id !== data.id || task.project !== data.project ||
+        typeof task.revision !== 'string' || !task.revision ||
+        (action === 'crew_task_status' && task.status !== data.status)) {
+      throw Error('crew_not_confirmed');
+    }
+  }
+  return result;
+};
 function load(){
   const n=++jobs;
   abort?.abort();abort=new AbortController();++crmSeq;++guestSeq;++crewSeq;

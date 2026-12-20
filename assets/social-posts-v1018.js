@@ -963,10 +963,16 @@
     if (busy || !review) return;
     setBusy(true);
     const wasEditing = !!editing;
+    const pending = review;
     status('review-status', wasEditing ? 'Сохраняем изменения…' : 'Добавляем публикацию в очередь…');
     try {
       const scheduledDay = review.post.localTime.slice(0, 10);
-      await api({ action: 'social_schedule', ...review });
+      const saved = await api({ action: 'social_schedule', ...review });
+      if (review !== pending) return;
+      if (!pending.post.id || saved?.ok === false || saved?.id !== pending.post.id) {
+        actionError('review-status', 'Сервер не подтвердил запись. Черновик сохранён в форме. Проверьте очередь перед повторной отправкой.');
+        return;
+      }
       resetDraft();
       calendarDate = scheduledDay;
       persistWorkspace();
@@ -976,6 +982,7 @@
       loadCalendar();
       loadQueue();
     } catch (error) {
+      if (review !== pending) return;
       const message = messages[error.code] || 'Ответ очереди потерян. Проверьте список или повторите планирование с этого предпросмотра.';
       const expired = ['destination_changed', 'preview_required', 'schedule_passed', 'invalid_project', 'post_conflict', 'post_locked','campaign_source_changed','social_link_changed','social_link_disconnected','social_vk_photo_access'].includes(error.code);
       if (expired) closeReview();
