@@ -59,6 +59,9 @@ const showTitle=e=>whiplash(e)?'Одержимость':e.title;
 const eventType=e=>whiplash(e)?'Киноразбор · 16+':e.kind==='invites'?'По приглашениям':e.kind==='events'?'Регистрация':e.external?'Партнёрский показ':'Билеты АЭЛИТЫ';
 const isTest=e=>e.isTest||/^test[-_]/i.test(e.sourceId)||/^\[тест\]/i.test(e.title);
 const status=e=>AelitaWorkEventTime.status(e);
+const showWhen=e=>AelitaWorkEventTime.postponed?.(e)
+  ? (window.AelitaAdminLanguage?.language==='en'?'Postponed indefinitely':'Переносится на неопределённый срок')
+  : when(e.datetime);
 const active=e=>status(e).group==='current'&&(status(e).priority!==3||day(e.datetime)===day(Date.now()));
 const nearest=events=>AelitaWorkEventTime.sorted(events.filter(e=>!isTest(e)&&active(e))).find(e=>status(e).priority<3);
 const codeOf=locationHash=>locationHash==='#today'?'today':locationHash.replace(/^#desk-/,'');
@@ -232,7 +235,7 @@ function hero(e){
   return '<article class="hero '+(special?(portrait?'portrait':'light'):'general')+'"'+(!special&&photo?' style="--art:url('+photo[3]+')"':'')+'>'+
     '<div class="eyebrow">'+icon('events')+esc(label==='Предстоит'?'Ближайшее событие':label)+'</div><div class="kind">'+esc(eventType(e))+
     '</div><h2>'+esc(showTitle(e))+'</h2>'+(special?'<div class="host">с Катей Абдуловой</div>':'')+
-    '<div class="place">'+esc(when(e.datetime))+'<small>'+esc(place)+'</small></div>'+
+    '<div class="place">'+esc(showWhen(e))+'<small>'+esc(place)+'</small></div>'+
     (screen.page==='event'?btn('manage','Управление событием','ghost'):btn('event:'+cache.events.indexOf(e),'Открыть событие','ghost'))+'</article>';
 }
 function sales(orders){
@@ -272,12 +275,12 @@ function eventsPage(){
     (local.map(([key,{event,at}])=>link('/admin/events/?deskDraft='+url(key),'<span class="flex">'+esc(event.title||'Без названия')+'<small>Изменён · '+esc(when(at))+'</small></span>','row')).join('')||empty('В этой вкладке пока нет черновиков.'))+'</div>';
   if(!events)return bar+notice(events,'афишу');
   const past=screen.tab===3,rows=events.filter(e=>past?!active(e):active(e)&&e!==next);
-  return bar+(!past?hero(next):'')+(rows.length?'<div class="space">'+rows.map(e=>row('event:'+events.indexOf(e),showTitle(e),[when(e.datetime),e.venue].filter(Boolean).join(' · '),tag(status(e).label))).join('')+'</div>':past?empty('Нет прошедших событий.'):'')+
+  return bar+(!past?hero(next):'')+(rows.length?'<div class="space">'+rows.map(e=>row('event:'+events.indexOf(e),showTitle(e),[showWhen(e),e.venue].filter(Boolean).join(' · '),tag(status(e).label))).join('')+'</div>':past?empty('Нет прошедших событий.'):'')+
     (!past?'<div class="space">'+top('Спектакли',btn('tab:1','Репертуар','link'))+repertoire()+'</div>':'');
 }
 function management(e){
   const anchor=e.kind==='tickets'?legacy('shows','&crmPerformance='+url(e.sourceId)):e.kind==='events'?legacy('events','&crmRegistration='+url(e.sourceId)):legacy('invites');
-  modal(showTitle(e),'<p class="sub">'+esc(when(e.datetime))+'</p><div class="section-list">'+
+  modal(showTitle(e),'<p class="sub">'+esc(showWhen(e))+'</p><div class="section-list">'+
     link(anchor,e.kind==='tickets'?'Параметры показа':e.kind==='events'?'Регистрации':'Приглашения')+
     link(legacy('participants','&workEvent='+url(e.ref)),'Все участники')+
     (e.kind==='tickets'?link(legacy('orders','&crmOrders='+url(e.sourceId)),'Заказы и билеты'):'')+
@@ -310,7 +313,7 @@ function eventPage(){
     return body+'<div class="grid"><section class="panel">'+top('Сейчас в работе')+
       (salesAvailable?(notice(orders,'заказы')||row('sales:issues','Заказы на контроле','Оплаченные заказы с ошибками',tag(String(orders.filter(problem).length),'warn'))):'')+
       row('tab:3','Гости','Билеты, приглашения и регистрации',icon('next'))+row('tab:4','Задачи','Проект CREW',icon('next'))+row('tab:5','Медиа','Очередь проекта',icon('next'))+
-      '</section><section class="panel">'+top('О событии')+line('Начало',when(e.datetime))+
+      '</section><section class="panel">'+top('О событии')+line('Начало',showWhen(e))+
       (e.endsAt?line('Окончание',when(e.endsAt)):'')+line('Площадка',e.venue||'Уточняется')+
       line('Формат',eventType(e))+(whiplash(e)?line('Ведущая','Катя Абдулова'):'')+style+'</section></div>'+
       (salesAvailable?'<div class="grid">'+sales(orders)+issues(orders)+'</div>':'');
@@ -743,7 +746,7 @@ function sections(){
 function eventNav(e){
   const art=whiplash(e)?(portrait?'portrait':'light'):'';
   return '<div class="eventNav">'+btn('go:events','‹ Афиша','link')+btn('manage','Управление событием','link')+'</div>'+
-    '<div class="ribbon '+art+'">'+(art?'<img alt="" src="'+(portrait?'/images/katya-abdulova-club-chair.jpg':base+'cover.webp')+'">':'')+'<p class="cap">'+esc(eventType(e))+'</p><h2>'+esc(showTitle(e))+'</h2><p>'+esc(when(e.datetime))+'</p></div>'+
+    '<div class="ribbon '+art+'">'+(art?'<img alt="" src="'+(portrait?'/images/katya-abdulova-club-chair.jpg':base+'cover.webp')+'">':'')+'<p class="cap">'+esc(eventType(e))+'</p><h2>'+esc(showTitle(e))+'</h2><p>'+esc(showWhen(e))+'</p></div>'+
     tabs(['Обзор','Статистика','Заказы','Гости','Задачи','Медиа'],screen.tab);
 }
 function applyTheme(toggle=false){
@@ -921,7 +924,8 @@ function allTools(){
 }
 function home(){
   const selected=cache.projects?.find(p=>p.id===group);
-  return sections()+'<div class="grid">'+hero(cache.events&&nearest(cache.events))+sales(cache.orders)+'</div><div class="grid">'+issues(cache.orders)+
+  const postponed=cache.events?.find(e=>AelitaWorkEventTime.postponed?.(e));
+  return sections()+(postponed?'<div class="panel">'+row('event:'+cache.events.indexOf(postponed),showTitle(postponed),showWhen(postponed),tag('Перенос'))+'</div>':'')+'<div class="grid">'+hero(cache.events&&nearest(cache.events))+sales(cache.orders)+'</div><div class="grid">'+issues(cache.orders)+
     '<section class="work">'+top('Задачи CREW',btn('go:team','Вся команда','link'))+(selected&&group!=='_team'?'<small>'+esc(selected.name)+'</small>':'')+taskRows(true)+'</section></div><div class="attention" id="attention">'+attentionLinks()+'</div>';
 }
 function render(){
