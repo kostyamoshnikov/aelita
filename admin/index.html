@@ -766,6 +766,11 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
           #ymLive .ym-line b{flex-shrink:0}
           #ymLive summary{line-height:1.45;min-height:38px}
           @media(max-width:420px){#ymLive .ym-metrics{grid-template-columns:1fr 1fr}#ymLive .ym-line{font-size:13px}}
+          #ymLive [data-ym-insight]:not(:empty){border-left:2px solid currentColor;padding:4px 12px;margin:14px 0 18px;font-size:14px;line-height:1.55}
+          #ymLive [data-ym-insight] p{margin:8px 0;overflow-wrap:anywhere}
+          #ymLive .ym-action{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+          #ymLive .ym-action button{margin:0;min-height:42px}
+          #ymLive [data-ym-progress]{overflow-wrap:anywhere;line-height:1.4}
         </style>
         <h3>Яндекс Метрика</h3>
         <div class="statistics-controls">
@@ -778,6 +783,12 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
           <div class="statistics-controls"><label>Подробно по проекту<select data-ym-picker></select></label></div>
           <div data-ym-metrics class="ym-metrics"></div>
           <p data-ym-note class="scope-label"></p>
+          <div class="ym-action">
+            <button type="button" class="mini-btn" data-ym-review hidden>Разобрать динамику</button>
+            <button type="button" class="mini-btn" data-ym-download disabled>Собрать выгрузку</button>
+          </div>
+          <p data-ym-progress role="status" class="scope-label"></p>
+          <div data-ym-insight></div>
           <div data-ym-extra></div>
         </div>
       </section>
@@ -797,6 +808,184 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
         const fields=[['visits','Визиты'],['users','Посетители'],['pageviews','Просмотры'],['percentNewVisitors','Доля новых','%'],['bounceRate','Отказы','%'],['pageDepth','Глубина'],['avgVisitDurationSeconds','Время на сайте',' с']];
         const errors={auth:'Нужно обновить доступ к Метрике.',access:'У счётчика ограничен доступ.',limit:'Достигнут лимит Метрики. Повторите позже.',timeout:'Метрика не успела ответить. Обновите отчёт.'};
         let token='', data=null, current=null, selected='', ranges=null;
+        // Private comparison. The only network requests go to the existing admin API.
+        const insight=find('insight'), review=find('review'), download=find('download'), progress=find('progress');
+        const cache=new Map();
+        let batch=null, generation=0, pack=null;
+        const span=86400000, isoDay=n=>new Date(n).toISOString().slice(0,10);
+        const keyFor=(id,from,to)=>[id,from,to].join('/');
+        const signed=v=>(v>0?'+':'')+fmt(v);
+        function stopBatch(){
+          generation++;batch?.abort();batch=null;pack=null;cache.clear();
+          progress.textContent='';download.disabled=true;download.textContent='Собрать выгрузку';
+          days.disabled=picker.disabled=review.disabled=false;
+          review.hidden=true;insight.replaceChildren();
+        }
+        function cleanSeries(items){
+          const acc=new Map();
+          for(const row of items||[]){
+            if(typeof row.name!=='string'||!Number.isSafeInteger(row.visits)||row.visits<0)continue;
+            acc.set(row.name,(acc.get(row.name)||0)+row.visits);
+          }
+          return acc;
+        }
+        function getChange(one,two,n,m){
+          if(!Array.isArray(one)||!Array.isArray(two))return [];
+          const a=cleanSeries(one),b=cleanSeries(two);
+          const full=(set,total)=>[...set.values()].reduce((v,z)=>v+z,0)===total;
+          const allA=full(a,n),allB=full(b,m);
+          return [...new Set([...a.keys(),...b.keys()])].filter(k=>(allA||a.has(k))&&(allB||b.has(k))&&k!=='Скрыто')
+            .map(k=>({k,a:a.get(k)||0,b:b.get(k)||0,delta:(a.get(k)||0)-(b.get(k)||0)}))
+            .sort((l,r)=>Math.abs(r.delta)-Math.abs(l.delta));
+        }
+        function historyValues(hist,start,end){
+          if(!Array.isArray(hist))return [];
+          const samples=cleanSeries(hist),series=[];
+          if([...samples.keys()].some(s=>!/^\d{4}-\d\d-\d\d$/.test(s)||s<start||s>end))return [];
+          for(let t=Date.parse(start);t<=Date.parse(end);t+=span)series.push({day:isoDay(t),v:samples.get(isoDay(t))||0});
+          return series;
+        }
+        // k-nearest-neighbours regression with weekday and recency features.
+        // Train only on dates before the chosen week. Compare with held-out weekly errors.
+        function expectation(series){
+          if(series.length!==84||series.filter(o=>o.v>0).length<35)return null;
+          function prediction(train){
+            let next=0;
+            for(let day=0;day<7;day++){
+              const neighbors=train.map((p,i)=>{
+                const wd=Math.abs(i%7-day);
+                return {v:p.v,dist:Math.hypot(Math.min(wd,7-wd), (train.length+day-i)/42)};
+              }).sort((a,b)=>a.dist-b.dist).slice(0,6);
+              const w=t=>1/(.4+t.dist);
+              next+=neighbors.reduce((s,t)=>s+w(t)*t.v,0)/neighbors.reduce((s,t)=>s+w(t),0);
+            }
+            return next;
+          }
+          const errors=[];
+          for(let j=42;j<84;j+=7)errors.push(Math.abs(prediction(series.slice(0,j))-series.slice(j,j+7).reduce((s,t)=>s+t.v,0)));
+          const baseline=prediction(series),mae=errors.reduce((s,e)=>s+e,0)/errors.length;
+          return {baseline,mae};
+        }
+        function analyse(row,now,old,hist){
+          const output=[],a=row.now,b=row.prev;
+          if(!a||!b)return ['Не хватает данных для сравнения.'];
+          const delta=a.visits-b.visits;
+          const showC=(label,c)=>label+' '+c.k+' · '+fmt(c.b)+' → '+fmt(c.a)+' ('+signed(c.delta)+').';
+          const sources=getChange(now?.sources,old?.sources,a.visits,b.visits);
+          const pages=getChange(now?.entries,old?.entries,a.visits,b.visits);
+          const major=arr=>arr.find(c=>delta===0?c.delta!==0:c.delta*delta>0);
+          const top=major(sources),page=major(pages);
+          output.push('Визиты '+fmt(b.visits)+' → '+fmt(a.visits)+' ('+signed(delta)+'). Посетители '+fmt(b.users)+' → '+fmt(a.users)+'.');
+          if(top)output.push(showC('Источник ·',top));
+          if(page)output.push(showC('Страница входа ·',page));
+          if(a.visits&&b.visits&&Number.isFinite(a.bounceRate)&&Number.isFinite(b.bounceRate))
+            output.push('Доля отказов изменилась на '+signed(a.bounceRate-b.bounceRate)+' п. п.');
+          if(hist){
+            const est=expectation(hist);
+            output.push(est?'Модель по дням недели ожидала около '+fmt(Math.round(est.baseline))+' визитов. Средняя абсолютная ошибка на шести прошлых неделях — '+fmt(est.mae)+' визита.':
+              'Слишком мало активных дней для оценки обычной недели.');
+          }
+          if(Math.min(a.visits,b.visits)<10)output.push('Малая выборка. Для выводов сравните два периода по 30 дней.');
+          else if(top&&top.delta<0){
+            let action=/прям|не определ/i.test(top.k)?'Проверьте метки у ссылок из рассылок и мессенджеров. Прямые заходы сами по себе не показывают, где увидели ссылку.':
+              /социал|мессендж/i.test(top.k)?'Сравните публикации и UTM-метки за оба периода. Отдельно проверьте переходы на страницы событий.':
+              /поиск/i.test(top.k)?'Проверьте в Вебмастере показы и переходы по страницам, которые потеряли входы.':
+              /почт/i.test(top.k)?'Сопоставьте даты рассылок и число переходов по ссылкам с UTM-метками.':
+              'Сопоставьте даты размещений с днями снижения и проверьте ссылки на страницы входа.';
+            output.push(action);
+          }else if(top&&top.delta>0)output.push('Перед повтором размещения проверьте, выросли ли вместе с переходами визиты с достижением цели.');
+          if(a.visits>=10&&b.visits>=10&&a.bounceRate-b.bounceRate>=7)
+            output.push('Откройте наиболее посещаемые страницы на телефоне. Проверьте первый экран и переход к билетам.');
+          if(!now?.sources||!old?.sources)output.push('Одну из разбивок получить не удалось. Причина изменения по каналам не определена.');
+          return output;
+        }
+        function remember(out){
+          const row=out?.rows?.[0];
+          if(row?.id&&out.part==='details'&&out.missing?.length===0)cache.set(keyFor(row.id,out.from,out.to),out);
+        }
+        async function fetchPart(task,id,from,to){
+          const cached=cache.get(keyFor(id,from,to));if(cached)return cached;
+          const q=new URLSearchParams({part:'details',view:'metrika',performance_id:'__metrika_admin_v1__',counter:id,from,to});
+          const guard=()=>!task.signal.aborted&&task===batch&&token&&window.getToken()===token&&host.open;
+          if(!guard())throw Error('session');
+          const partial=new AbortController(),cancel=()=>partial.abort(),timer=setTimeout(cancel,26500);
+          task.signal.addEventListener('abort',cancel,{once:true});
+          try{
+            const res=await fetch(window.ADMIN_ORDERS_URL+'?'+q,{signal:partial.signal,redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+token}});
+            if(!guard())throw Error('session');
+            if([401,403].includes(res.status))throw Error('session');
+            if(!res.ok)throw Error('unavailable');
+            const out=await res.json();
+            if(!guard())throw Error('session');
+            if(out?.source!=='metrika-admin-v1'||out.part!=='details'||out.rows?.[0]?.id!==id||out.from!==from||out.to!==to||!Array.isArray(out.missing))throw Error('unavailable');
+            if(out.missing.some(x=>x==='auth'||x==='limit'))throw Error('quota');
+            remember(out);return out;
+          }finally{clearTimeout(timer);task.signal.removeEventListener('abort',cancel);}
+        }
+        function stage(enabled){
+          days.disabled=picker.disabled=review.disabled=refresh.disabled=download.disabled=enabled;
+          download.textContent=enabled?'Сбор данных…':pack?'Скачать JSON':'Собрать выгрузку';
+        }
+        function sessionOK(){return token&&token===window.getToken()&&host.open;}
+        function renderInsights(arr){
+          insight.replaceChildren();
+          const title=make('strong','Что изменилось');insight.append(title);
+          for(const line of arr)insight.append(make('p',line));
+        }
+        async function collect(everyone){
+          if(!sessionOK()||!data||batch)return;
+          if(everyone&&pack){
+            const url=URL.createObjectURL(new Blob([JSON.stringify(pack,null,2)],{type:'application/json'}));
+            const anchor=document.createElement('a');anchor.href=url;anchor.download='AELITA-Metrika-'+data.from+'_'+data.to+'.json';
+            anchor.click();setTimeout(()=>URL.revokeObjectURL(url),20000);return;
+          }
+          const task=batch=new AbortController(),rev=generation;
+          const {from,to,before,rows}=data, docs=[];
+          stage(true);
+          try{
+            if(!everyone)insight.replaceChildren();
+            const todo=everyone?rows:rows.filter(r=>r.id===picker.value);
+            for(const r of todo){
+              progress.textContent='Сравнение периодов · '+r.name+' ('+(docs.length+1)+' из '+todo.length+')';
+              const a=await fetchPart(task,r.id,from,to);
+              const b=await fetchPart(task,r.id,before[0],before[1]);
+              if(!sessionOK()||task!==batch)return;
+              const now=a.rows[0],old=b.rows[0];
+              let series=null;
+              if(!everyone&&Date.parse(to)-Date.parse(from)===6*span){
+                progress.textContent='Проверяем динамику за 12 недель…';
+                const left=isoDay(Date.parse(from)-84*span),right=isoDay(Date.parse(from)-span);
+                const hist=await fetchPart(task,r.id,left,right).catch(err=>{if(err.message==='session')throw err;return null;});
+                if(hist&&!hist.sampled)series=historyValues(hist.rows[0].daily,left,right);
+              }
+              if(!sessionOK()||task!==batch)return;
+              const points=analyse(r,now,old,series);
+              if(!everyone){
+                renderInsights(points);
+                if(a.missing.length||b.missing.length)insight.append(make('p','Сравнение неполное. Нажмите «Обновить», чтобы повторить запрос.'));
+                for(const k of ['sources','devices','entries']){
+                  const list=getChange(now[k],old[k],r.now?.visits,r.prev?.visits);
+                  if(!list.length)continue;
+                  const box=make('details','');box.append(make('summary',group[k]+' · было → стало'));
+                  for(const c of list)line(box,c.k,fmt(c.b)+' → '+fmt(c.a)+' ('+signed(c.delta)+')');
+                  insight.append(box);
+                }
+              }
+              docs.push({id:r.id,name:r.name,current:now,previous:old,missing:[a.missing,b.missing],sampled:[a.sampled,b.sampled],notes:points});
+            }
+            if(task!==batch||!sessionOK())return;
+            if(everyone){
+              pack={format:'AELITA PRODUCTION · metrika/v2',generatedAt:new Date().toISOString(),summary:data,projects:docs,definitions:group,limit:12};
+              const gaps=data.missing.length||docs.some(k=>k.missing.some(z=>z.length));
+              progress.textContent=(gaps?'Есть пропуски. ':'Готово. ')+docs.length+' проекта, два периода. Сохраните файл только на личном устройстве.';
+            }else progress.textContent='Сравнение показывает изменения. Оно не доказывает их причину.';
+          }catch(e){
+            if(rev!==generation)return;
+            if(!sessionOK()||e.message==='session'){reset();status.textContent='Сеанс завершён. Войдите заново.';return;}
+            progress.textContent=e.message==='quota'?'Проверьте лимиты и доступ к Метрике.':'Не удалось завершить сбор. Повторите запрос.';
+          }finally{if(rev===generation&&batch===task){batch=null;stage(false);}}
+        }
+        review.onclick=()=>collect(false);download.onclick=()=>collect(true);
         function period() {
           const now=new Date(Date.now()+10800000), end=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-1);
           const week=days.value==='week', last=end-(week?(now.getUTCDay()+6)%7:0)*86400000;
@@ -804,7 +993,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
           return {from:iso(last-((week?7:Number(days.value))-1)*86400000),to:iso(last)};
         }
         function clear(){
-          current?.abort();current=null;data=null;more.hidden=true;
+          stopBatch();current?.abort();current=null;data=null;more.hidden=true;
           for(const box of [all,picker,status,metrics,note,extra])box.replaceChildren();
           refresh.disabled=false;
         }
@@ -832,13 +1021,15 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
             if(!res.ok||out?.source!=='metrika-admin-v1'||out.part!==part||out.from!==ranges.from||out.to!==ranges.to||!Array.isArray(out.rows))throw Error();
             draw(out);
           }catch{if(live())box.textContent='Метрика сейчас недоступна. Нажмите «Обновить» чуть позже.';}
-          finally{clearTimeout(timer);if(current===job){current=null;refresh.disabled=false;}}
+          finally{clearTimeout(timer);if(current===job){current=null;refresh.disabled=false;if(data&&!more.hidden&&!batch){review.disabled=download.disabled=false;}}}
         }
         function showProject(){
           const row=data.rows.find(r=>r.id===picker.value);
           metrics.replaceChildren();extra.replaceChildren();note.textContent='';
-          if(!row?.now){current?.abort();note.textContent='Нет данных по этому счётчику.';return;}
+          progress.textContent='';insight.replaceChildren();review.hidden=true;
+          if(!row?.now){current?.abort();download.disabled=false;note.textContent='Нет данных по этому счётчику.';return;}
           selected=row.id;
+          download.disabled=false;review.hidden=false;
           for(const [key,label,suffix=''] of fields){
             const n=row.now[key],p=row.prev?.[key],box=make('div','');
             const pretty=x=>Number.isFinite(x)?fmt(x)+suffix:'—';
@@ -848,10 +1039,12 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
           const change=diff(row.now.visits,row.prev?.visits);
           note.textContent=(row.prev?.visits>=10&&row.now.visits<=row.prev.visits*.7?'Заметный спад. Проверьте источники и работу счётчика. ':'')+
             'Изменение визитов за период · '+change+'.';
-          if(!row.now.visits){note.textContent+=' Нет зарегистрированных визитов.';return;}
+          if(!row.now.visits){current?.abort();note.textContent+=' Нет зарегистрированных визитов.';return;}
+          review.disabled=download.disabled=true;
           extra.textContent='Загружаем источники и цели…';
           request('details',out=>{
             if(out.rows[0]?.id!==selected)throw Error();
+            remember(out);
             extra.replaceChildren();
             const info=make('p','Визиты по последнему переходу. До 12 строк в каждом разрезе, кроме динамики по дням.'+issue(out)+(out.sampled?' Данные по выборке.':''));
             info.className='scope-label';extra.append(info);
