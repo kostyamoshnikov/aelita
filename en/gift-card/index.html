@@ -233,9 +233,9 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
 <main id="main">
 <div class="pay-return" id="paymentReturnMsg" hidden>
   <div class="wrap">
-    <h2>Thank you! Payment received</h2>
-    <p>Your gift card is on its way to your inbox — forward the PDF with the code or print it. If it hasn’t arrived in a couple of minutes, check your spam folder.</p>
-    <p class="pay-return-note">Didn't pay or changed your mind? Nothing was charged. <button type="button" class="pay-return-retry" id="paymentRetryBtn">Back to the form</button></p>
+    <h2>How to check your payment</h2>
+    <p>Once YooKassa confirms payment, we’ll email the gift card and code to the address provided. Check your spam folder and <a class="tl c-gold" href="/en/account/dashboard/#buys">Purchases and gift cards in your account</a>.</p>
+    <p class="pay-return-note">If you’ve already been charged, please do not pay again. If you cancelled payment, you can return to the form. <button type="button" class="pay-return-retry" id="paymentRetryBtn">Back to the form</button></p>
     <p class="pay-return-note">Questions: <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a></p>
   </div>
 </div>
@@ -337,11 +337,11 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
     <span class="eyebrow">JOIN</span>
     <h2 class="mt-14">Get one</h2>
     <p>Enter the amount and your details — the certificate will arrive by email right after payment.</p>
-    <p style="color:var(--sand);font-size:0.875rem;margin-top:-8px;margin-bottom:24px">Enter the amount and your details — after payment we'll get in touch to arrange the certificate.</p>
+    <p style="color:var(--sand);font-size:0.875rem;margin-top:-8px;margin-bottom:24px">Choose an amount from ₽500 to ₽100,000. Pay via YooKassa.</p>
 
     <div class="join-form" id="joinForm">
       <div style="font-size:0.75rem;color:var(--sand);margin-bottom:4px">Fields marked with an asterisk (*) are required</div>
-      <div class="join-field"><label for="j-amount">Any amount from 500 to 100,000 ₽. Pay right here, via YooKassa.</label><input class="ym-disable-keys" type="number" id="j-amount" placeholder="10000" min="500" max="100000" step="1"></div>
+      <div class="join-field"><label for="j-amount">Gift amount, ₽</label><input class="ym-disable-keys" type="number" id="j-amount" placeholder="10000" min="500" max="100000" step="1"></div>
       <div class="join-field"><label for="j-name">Your full name <span class="req-mark">*</span></label><input class="ym-disable-keys" type="text" id="j-name" placeholder="John Smith" required></div>
       <div class="join-field"><label for="j-phone">Your phone <span class="req-mark">*</span></label><input class="input-clear ym-disable-keys" type="tel" id="j-phone" inputmode="tel" autocomplete="tel" placeholder="+7 900 123-45-67" required></div>
       <div class="join-field"><label for="j-email">Your email <span class="req-mark">*</span></label><input class="input-clear ym-disable-keys" type="email" id="j-email" inputmode="email" autocomplete="email" placeholder="email@example.com" required></div>
@@ -361,12 +361,12 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
           document.getElementById('j-gift-email-wrap').hidden = this.value !== 'recipient';
         });
       </script>
-      <div class="join-field"><label for="j-recipient">Your phone or Telegram</label><input class="ym-disable-keys" type="text" id="j-recipient" placeholder="Recipient's name, if you'd like to give it personally"></div>
+      <div class="join-field"><label for="j-recipient">Recipient’s name (optional)</label><input class="ym-disable-keys" type="text" id="j-recipient" placeholder="Recipient's name, if you'd like to give it personally"></div>
       <div class="join-field"><label data-gift-message-label for="j-message">Wishes — we'll pass them on if we prepare the certificate by hand</label><textarea class="ym-disable-keys" id="j-message" placeholder="For example, what to write in the greeting"></textarea></div>
       <label class="cb-item" style="margin:4px 0 14px"><input type="checkbox" id="pdConsent"><span>I agree to the <a class="tl c-gold" href="/en/consent">processing of my personal data</a></span></label>
       <p class="pay-pending-notice" id="payPendingNotice">Online payment on the site is still being connected. To arrange a gift right now — email us directly: <a class="tl c-gold" href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a>, we'll help set it up.</p>
       <div class="msg" id="payMsg_gift" style="display:none;color:#C98B6B;font-size:0.8125rem;margin-top:8px"></div>
-      <button class="btn-gold" id="payBtn_gift" onclick="AELITA_pay('gift', {name: document.getElementById('j-name').value, email: document.getElementById('j-email').value, phone: document.getElementById('j-phone').value, amount: document.getElementById('j-amount').value, comment: 'Получатель: ' + document.getElementById('j-recipient').value + ' | Сообщение: ' + document.getElementById('j-message').value + (document.getElementById('j-telegram').value ? ' | TG: ' + document.getElementById('j-telegram').value : ''), buttonEl: this, msgElId: 'payMsg_gift'})">A personal message — optional</button>
+      <button class="btn-gold" id="payBtn_gift" onclick="AELITA_pay('gift', {name: document.getElementById('j-name').value, email: document.getElementById('j-email').value, phone: document.getElementById('j-phone').value, amount: document.getElementById('j-amount').value, comment: 'Получатель: ' + document.getElementById('j-recipient').value + ' | Сообщение: ' + document.getElementById('j-message').value + (document.getElementById('j-telegram').value ? ' | TG: ' + document.getElementById('j-telegram').value : ''), buttonEl: this, msgElId: 'payMsg_gift'})">Pay →</button>
       <p class="join-note">To pay, you'll need an <a class="tl c-gold" href="/en/account">account</a> — you can sign up right before paying. Questions: <a class="tl c-gold" href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a></p>
     </div>
   </div>
