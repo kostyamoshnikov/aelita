@@ -106,7 +106,7 @@
       while (queue.length) {
         const li = queue.shift();
         const ctrl = new AbortController();
-        const stop = setTimeout(()=>ctrl.abort(),6500);
+        const stop = setTimeout(()=>ctrl.abort(),11500);
         try {
           const resp=await fetch('https://api.aelita-production.ru/reviews?slug='+encodeURIComponent(li.dataset.native),{signal:ctrl.signal,credentials:'omit'});
           if (!resp.ok) throw new Error();
@@ -117,18 +117,19 @@
           rows.forEach(r=>paint(fragment,r));
           li.appendChild(fragment);
           li.dataset.loaded='1';
-          li.hidden=!rows.length;
-        } catch (_) {li.hidden=false;}
+          li.hidden=!rows.length;li.removeAttribute('data-failed');
+        } catch (_) {li.hidden=false;li.dataset.failed='1';}
         finally {clearTimeout(stop);}
       }
     }
     try {
       await Promise.all([worker(),worker(),worker()]);
       const count = native.querySelectorAll('article').length;
-      const errors = list.some(li=>!li.dataset.loaded);
-      status.textContent=errors ? t('Часть отзывов не загрузилась. Ссылки ведут на страницы проектов.','Some reviews could not be loaded. Follow the links to the project pages.') :
-        count ? t('Опубликовано на сайте — ','Published on this site — ')+count : t('В формах на сайте пока нет опубликованных отзывов. Оставить отзыв можно на странице проекта.','The forms have no published reviews yet. Leave a review on a project page.');
-      if (!count) list.forEach(li=>{li.hidden=false;});
+      const missing = list.filter(li=>!li.dataset.loaded);
+      const errors = missing.length>0;
+      status.textContent=errors ? t('Не удалось загрузить отзывы для ' + missing.length + ' из ' + list.length + ' проектов. Можно открыть страницы по ссылкам ниже.','Reviews could not be loaded for '+missing.length+' of '+list.length+' projects. Use the project links below.') :
+        count ? t('Опубликовано на сайте — ','Published on this site — ')+count : t('В загруженных подборках пока нет опубликованных отзывов. Оставить отзыв можно на странице проекта.','No published reviews were returned. Leave a review on a project page.');
+      if (!count && !errors) list.forEach(li=>{li.hidden=false;});
     } finally {busy=false;}
   }
   native.addEventListener('toggle',loadNative);
