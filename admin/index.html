@@ -581,7 +581,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 <link rel="stylesheet" href="/assets/delivery-admin-v1.css?v=255"><script defer src="/assets/delivery-admin-v1.js?v=255"></script>
 <script defer src="/assets/commercial-admin-v1.js?v=255"></script><script src="/assets/staff-session-v796.js?v=255"></script><script defer src="/assets/crm-show-events-v1.js?v=255"></script>
 <link rel="stylesheet" href="/assets/work-navigation-v812.css?v=255-v1022">
-<script src="/assets/work-navigation-v812.js?v=255-v1090-ae694e1eff"></script>
+<script src="/assets/work-navigation-v812.js?v=15d1c47b86"></script>
 <script src="/assets/admin-external-statistics-v1.js?v=255"></script>
 <script src="/assets/admin-timepad-statistics-v1.js?v=255"></script>
 <script src="/assets/work-event-time-v829.js?v=postpone2012"></script>
@@ -590,7 +590,50 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 <link rel="stylesheet" href="/assets/mail-confirm-v813.css?v=255"><script defer src="/assets/mail-confirm-v813.js?v=255"></script><script defer src="/assets/festival-audience-v814.js?v=255"></script><link rel="stylesheet" href="/assets/admin-calm-v814.css?v=255-v1027"><script defer src="/assets/work-forms-v818.js?v=255"></script><script defer src="/assets/admin-calm-v814.js?v=255-v1023"></script><script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021-desk1099"></script><link rel="stylesheet" href="/assets/admin-touch-statistics-v1011.css?v=255-v1021"><link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090">
 <link rel="stylesheet" href="/assets/admin-navigation.css?v=255">
 
-<link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css?v=ab91e3a203"><script defer src="/assets/desk-v1100/navigation.js?v=9ba067925e"></script><script src="/assets/whiplash-ticket-201226.js"></script>
+<link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css?v=ab91e3a203"><script defer src="/assets/desk-v1100/navigation.js?v=7965e50529"></script><script src="/assets/whiplash-ticket-201226.js"></script>
+<style>
+@media(min-width:850px){#dataScreen .adm-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:849px){#dataScreen .adm-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}#dataScreen .adm-shortcuts a:last-child{grid-column:1/-1}}
+#ymHistory{--yh-line:var(--work-line,#50483d);--yh-ink:var(--bone,#f5f1ea);--yh-muted:var(--sand,#c7bcac);--yh-fill:var(--work-surface,#211f1d);color:var(--yh-ink);font:400 15px/1.5 system-ui,sans-serif;min-width:0;max-width:100%;margin:0 auto 20px;letter-spacing:normal;font-variant-numeric:tabular-nums}
+#ymHistory *{box-sizing:border-box}
+#ymHistory [hidden],#ymCompare [hidden]{display:none!important}
+#ymHistory .yh-head,#ymHistory .yh-ctrl,#ymHistory .yh-foot{display:flex;flex-wrap:wrap;align-items:end;gap:12px;justify-content:space-between;margin:14px 0}
+#ymHistory .yh-head{align-items:center;margin-top:0}
+#ymHistory .yh-kicker{font-size:11px;color:var(--yh-muted);text-transform:uppercase;letter-spacing:.11em}
+#ymHistory h2{color:inherit;line-height:1.2;font-size:clamp(21px,3vw,30px);margin:5px 0;text-transform:none;letter-spacing:-.03em}
+#ymHistory .yh-note,#ymHistory .yh-foot,#ymHistory .yh-info{color:var(--yh-muted);font:400 14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+#ymHistory .yh-ctrl label{font:500 13px/1.5 system-ui,sans-serif;color:var(--yh-muted);display:grid;min-width:0;gap:5px;flex:1 1 220px}
+#ymHistory :is(input,select,button),#ymCompare select{font:inherit;background:var(--yh-fill,#211f1d);border:1px solid var(--yh-line,#50483d);color:var(--yh-ink,#f5f1ea);border-radius:7px;min-height:42px;padding:8px 12px;max-width:100%;margin:0;text-transform:none;letter-spacing:normal}
+#ymHistory :is(input,select),#ymCompare select{width:100%;min-width:0;font-size:15px;text-overflow:ellipsis;color-scheme:dark}
+#ymHistory button,#ymHistory summary,#ymCompare summary{cursor:pointer;font-size:14px}
+#ymHistory button:hover:not(:disabled),#ymHistory :focus-visible{outline:1px solid currentColor;outline-offset:1px}
+#ymHistory button:disabled{opacity:.55;cursor:default}
+#ymHistory .yh-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--yh-line);border:1px solid var(--yh-line);border-radius:9px;overflow:hidden}
+#ymHistory .yh-kpis div{padding:12px;background:var(--yh-fill);min-width:0}
+#ymHistory .yh-kpis span{display:block;color:var(--yh-muted);font-size:13px}
+#ymHistory .yh-kpis b{font-size:clamp(18px,2.1vw,25px);font-weight:550;white-space:nowrap;letter-spacing:-.03em}
+#ymHistory .yh-trend{display:flex;align-items:end;gap:clamp(3px,.7vw,10px);margin:15px 0 20px}
+#ymHistory .yh-col{flex:1;min-width:0;display:grid;align-content:end;text-align:center;gap:5px;font:12px/1.3 system-ui,sans-serif;color:var(--yh-muted)}
+#ymHistory .yh-col i{display:block;background:#9a8b76;border-radius:3px 3px 0 0}
+#ymHistory .yh-col.peak i{background:#e8c695}
+#ymHistory .yh-col:last-child i{background:repeating-linear-gradient(130deg,#a69884 0 3px,transparent 3px 5px)}
+#ymHistory .yh-insights{border-left:2px solid #bf9c69;padding-left:14px;font-size:14px;margin:18px 0 22px}
+#ymHistory .yh-insights p{margin:6px 0}
+#ymHistory .yh-scroll{overflow:auto;max-height:min(65vh,700px);border:1px solid var(--yh-line);border-radius:8px;max-width:100%}
+#ymHistory table{border-spacing:0;border-collapse:separate;width:100%;font-size:14px;min-width:0;color:inherit;margin:0}
+#ymHistory :is(td,th){border:0;border-bottom:1px solid var(--yh-line);background:var(--yh-fill);padding:10px;text-align:right;white-space:nowrap;line-height:1.4;color:inherit}
+#ymHistory :is(td,th):first-child{position:sticky;left:0;z-index:1;min-width:150px;max-width:325px;text-align:left;overflow-wrap:anywhere;white-space:normal;border-right:1px solid var(--yh-line)}
+#ymHistory th{position:sticky;top:0;z-index:2;min-width:108px;padding:3px 5px;vertical-align:bottom}
+#ymHistory th:first-child{z-index:3}
+#ymHistory th button{border:0;font:500 13px/1.25 system-ui,sans-serif;background:transparent;padding:6px 5px;white-space:normal;text-align:inherit;color:var(--yh-muted)}
+#ymHistory .yh-total td{font-weight:650;color:#ebcc9d}
+#ymHistory .yh-info,#ymCompare{border-top:1px solid var(--yh-line,#50483d);padding:12px 0;margin-top:16px}
+#ymCompare .statistics-controls{flex-wrap:wrap}
+#ymCompare label{min-width:0;flex:1 1 230px;display:grid;gap:5px}
+#ymCompare summary{min-height:36px;font-weight:600}
+@media(max-width:900px){#ymHistory .yh-kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){#ymHistory .yh-ctrl{gap:9px}#ymHistory .yh-kpis{grid-template-columns:repeat(2,1fr)}#ymHistory .yh-kpis div{padding:9px 11px}#ymHistory :is(td,th):first-child{min-width:112px;max-width:36vw}#ymHistory .yh-col{font-size:10px}#ymHistory .yh-col:not(.peak) span{display:none}#ymHistory .yh-col:not(:first-child):not(:last-child) small{visibility:hidden}#ymHistory .yh-col:first-child small{text-align:left}#ymHistory .yh-col:last-child small{text-align:right;direction:rtl}#ymHistory .yh-col small{font-size:11px;white-space:nowrap}#ymHistory .yh-ctrl label{flex-basis:100%}#ymHistory .yh-ctrl [type=date]{max-width:100%}}
+</style>
 </head>
 <body>
 
@@ -649,6 +692,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
     <a href="/admin/#shows" data-admin-shortcut="shows"><strong>Показы</strong><small>Билеты и продажи</small></a>
     <a href="/admin/#orders" data-admin-shortcut="orders"><strong>Заказы</strong><small>Покупки и билеты</small></a>
     <a href="/admin/#statistics" data-admin-shortcut="statistics"><strong>Статистика</strong><small>Продажи и посещения</small></a>
+    <a href="/admin/?view=full#metrika" data-admin-shortcut="metrika"><strong>Метрика</strong><small>История и отчёты</small></a>
   </nav>
 
   <div id="loadingState">Загружаем данные…</div>
@@ -742,12 +786,42 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
       </div>
       <div id="participants-list"></div><button type="button" class="mini-btn" id="participants-more" aria-controls="participants-list" hidden>Показать ещё 200</button>
     </section>
-    <p class="sec-title">Статистика</p>
-    <div class="statistics-controls"><label>Период <select id="statisticsDays"><option value="1">Сегодня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select></label><button type="button" class="mini-btn" id="statisticsReload">Обновить</button></div>
-    <p id="statisticsPeriod" class="statistics-period" aria-live="polite"></p><div id="statisticsTiles" class="statistics-tiles"><p>Загружаем статистику…</p></div>
-    <div class="statistics-fees" id="statisticsFees" hidden></div>
-    <details id="externalStatistics" class="ym-hide-content" data-adm-index="Метрика и Timepad">
-      <summary>Метрика и Timepad</summary>
+    <p class="sec-title">Яндекс Метрика</p>
+    <section id="ymHistory" class="ym-hide-content" aria-label="История Метрики">
+  <div class="yh-head"><div><div class="yh-kicker">AELITA PRODUCTION · Данные для команды</div><h2>История посещений</h2></div>
+    <button type="button" class="mini-btn" data-y="archive" disabled>Все проекты · JSON</button></div>
+  <div data-y="status" role="status" class="yh-note"></div>
+  <button class="mini-btn" type="button" data-y="retry" hidden>Повторить загрузку</button>
+  <div data-y="panel" hidden>
+    <div class="yh-ctrl">
+      <label>Проект<select data-y="project"></select></label>
+      <label data-y="modebox">Данные<select data-y="mode"><option value="saved">Архив с первого визита</option><option value="online">Запросить из Метрики</option></select></label>
+    </div>
+    <div data-y="summary">
+      <p class="yh-note" data-y="dates"></p>
+      <div class="yh-kpis" data-y="cards"></div>
+      <div aria-label="Визиты по месяцам" data-y="plot" class="yh-trend"></div>
+      <div class="yh-insights" data-y="insights"></div>
+    </div>
+    <div class="yh-ctrl" data-y="period" hidden>
+      <label>Начало<input type="date" data-y="from" min="2020-01-01"></label>
+      <label>Окончание<input type="date" data-y="to" min="2020-01-01"></label>
+      <button class="mini-btn" data-y="reset" type="button">С первого визита</button>
+    </div>
+    <div class="yh-ctrl">
+      <label>Отчёт<select data-y="report"></select></label>
+      <button class="mini-btn" data-y="request" type="button" hidden>Запросить отчёт</button>
+      <label data-y="filterbox">Найти в отчёте<input class="ym-disable-keys" type="search" autocomplete="off" placeholder="Поиск по строкам" data-y="filter"></label>
+      <button class="mini-btn" data-y="csv" type="button" disabled>Скачать CSV</button>
+    </div>
+    <p class="yh-note" data-y="detail" role="status"></p>
+    <div class="yh-scroll" data-y="scroll" tabindex="0" role="region" aria-label="Таблица отчёта. Нажмите на заголовок для сортировки."><table data-y="grid"></table></div>
+    <div class="yh-foot"><span data-y="count" aria-live="polite"></span><button type="button" class="mini-btn" data-y="more" hidden>Ещё 50 строк</button></div>
+    <details class="yh-info"><summary>Как читать отчёты</summary><p>Доли считаются внутри выбранной таблицы. Данные разных счётчиков и число посетителей по строкам складывать нельзя. Прочерк означает отсутствие данных. Проценты и секунды округлены.</p><p>В архиве сохранены агрегированные отчёты. Выгрузка CSV учитывает поиск и сортировку, включая строки за пределами экрана. В JSON входят все проекты и все таблицы архива. Храните файлы в закрытом доступе.</p><p>Для оценки продаж используйте кассу. Метрика учитывает тестовые события, а часть билетных целей появилась только 21 декабря 2026 года. По этим отчётам нельзя определить источник каждого платежа.</p></details>
+  </div>
+</section>
+    <details id="ymCompare" class="ym-hide-content" data-adm-index="Сравнить периоды">
+      <summary>Сравнить периоды · 1, 7, 30 и 90 дней</summary>
       <section id="ymLive" aria-label="Яндекс Метрика" class="ym-hide-content">
         <style>
           #ymLive{margin:12px 0 20px;border-bottom:1px solid var(--work-line,rgba(185,175,160,.3));padding-bottom:12px;min-width:0}
@@ -772,7 +846,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
           #ymLive .ym-action button{margin:0;min-height:42px}
           #ymLive [data-ym-progress]{overflow-wrap:anywhere;line-height:1.4}
         </style>
-        <h3>Яндекс Метрика</h3>
+        <h3>Сравнение с предыдущим периодом</h3><p class="scope-label">В сравнении отображаются до 12 строк каждого разреза. Чтобы получить подробную таблицу, выберите «Запросить из Метрики» выше.</p>
         <div class="statistics-controls">
           <label>Период отчёта<select data-ym-days><option value="week">Прошлая неделя</option><option value="1">Вчера</option><option value="7">7 полных дней</option><option value="30">30 полных дней</option><option value="90">90 полных дней</option></select></label>
           <button type="button" data-ym-refresh class="mini-btn">Обновить</button>
@@ -795,7 +869,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
       <script>
       (() => {
         'use strict';
-        const host=document.getElementById('externalStatistics'), panel=document.getElementById('ymLive');
+        const host=document.getElementById('ymCompare'), panel=document.getElementById('ymLive');
         const find=name=>panel.querySelector('[data-ym-'+name+']');
         const picker=find('picker'), days=find('days'), status=find('status'), all=find('all'), more=find('current');
         const metrics=find('metrics'), note=find('note'), extra=find('extra'), refresh=find('refresh');
@@ -1082,6 +1156,13 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
         window.AelitaLiveMetrika={load,reset};
       })();
       </script>
+    </details>
+    <p class="sec-title">Статистика</p>
+    <div class="statistics-controls"><label>Период <select id="statisticsDays"><option value="1">Сегодня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select></label><button type="button" class="mini-btn" id="statisticsReload">Обновить</button></div>
+    <p id="statisticsPeriod" class="statistics-period" aria-live="polite"></p><div id="statisticsTiles" class="statistics-tiles"><p>Загружаем статистику…</p></div>
+    <div class="statistics-fees" id="statisticsFees" hidden></div>
+    <details id="externalStatistics" class="ym-hide-content" data-adm-index="Timepad и импорт сводок">
+      <summary>Timepad и импорт сводок</summary>
       <p class="scope-label">Сводные выгрузки со своими периодами. Файл открывается в браузере.</p>
       <div class="sec-actions">
         <input type="file" data-external-file accept=".json,application/json" hidden>
@@ -2097,7 +2178,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
   </div>
 </div>
 
-<script src="/assets/desk-v1099/desk.js?v=postpone2012"></script>
+<script src="/assets/desk-v1099/desk.js?v=50acd40dc6"></script>
 <script>
 // ЗАПОЛНИТЬ после деплоя Gateway (см. _tools/Gateway/README.md) —
 // одно значение на всю систему: https://api.aelita-production.ru/admin
@@ -2139,7 +2220,7 @@ var STORAGE_KEY = 'aelita_admin_token';
 
 var adminTokenMemory = '';
 function getToken() { try { return localStorage.getItem(STORAGE_KEY) || adminTokenMemory; } catch (e) { return adminTokenMemory; } }
-function setToken(t) { if(t!==getToken()){window.AelitaEventParticipants?.reset();window.AelitaExternalStatistics?.reset();window.AelitaTimepadStatistics?.reset();window.AelitaLiveMetrika?.reset();if(typeof nlResetSubscribers==='function')nlResetSubscribers();}adminTokenMemory=t;try { localStorage.setItem(STORAGE_KEY,t);sessionStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+function setToken(t) { if(t!==getToken()){window.AelitaEventParticipants?.reset();window.AelitaExternalStatistics?.reset();window.AelitaTimepadStatistics?.reset();window.AelitaLiveMetrika?.reset();window.AelitaMetrikaHistory?.reset();if(typeof nlResetSubscribers==='function')nlResetSubscribers();}adminTokenMemory=t;try { localStorage.setItem(STORAGE_KEY,t);sessionStorage.removeItem(STORAGE_KEY); } catch (e) {} }
 function clearToken() { window.AelitaEventParticipants?.reset(); if(typeof nlResetSubscribers==='function')nlResetSubscribers(); if(typeof stReset==='function')stReset(); if(window.AelitaStaffSession)window.AelitaStaffSession.clear(); if(window.AelitaDeliveryAdmin)window.AelitaDeliveryAdmin.close();if(window.AelitaCommercialAdmin)window.AelitaCommercialAdmin.close();adminTokenMemory='';try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}if(window.AelitaMobileFiles)window.AelitaMobileFiles.clear(); }
 window.addEventListener('storage',function(e){if((e.key===STORAGE_KEY||e.key===null)&&!e.newValue){adminTokenMemory='';if(!getToken())showGate();}});
 window.addEventListener('aelita-staff-session-changed',showGate);
@@ -8474,6 +8555,7 @@ function hideError() {
 // после входа или «Обновить»; поиск по админке догружает все разделы.
 var ADM_TAB_LOADERS = {
   participants:[function(){return window.AelitaEventParticipants.load();}],
+  metrika: [function(){if(admCurrentTab()==='metrika')window.AelitaMetrikaHistory?.load();else delete ADM_LOADED.metrika;}],
   statistics: [function(){loadStatistics();}],
   overview: [function () { loadSales(); }], // pack-v571
   orders: [function () { loadOrders(); }],
@@ -8586,7 +8668,7 @@ function showGate() {
   window.AelitaDesk?.stop();
   nlResetSubscribers();
   window.AelitaExternalStatistics?.reset();
-  window.AelitaTimepadStatistics?.reset();window.AelitaLiveMetrika?.reset();
+  window.AelitaTimepadStatistics?.reset();window.AelitaLiveMetrika?.reset();window.AelitaMetrikaHistory?.reset();
   if(window.AelitaDeliveryAdmin)window.AelitaDeliveryAdmin.close();if(window.AelitaCommercialAdmin)window.AelitaCommercialAdmin.close();
   document.getElementById('gateScreen').style.display = 'block';
   document.getElementById('dataScreen').style.display = 'none';
@@ -8834,6 +8916,161 @@ startStaffAdmin();
 </script>
 
 <link rel="stylesheet" href="/assets/event-participants-v819.css?v=255-ux1">
+<script>
+(()=>{
+'use strict';
+const h=document.getElementById('ymHistory'), $=k=>h.querySelector('[data-y="'+k+'"]');
+const offline=document.getElementById('ymOffline');
+const dimensions={monthly:'По месяцам',traffic:'По дням',weekdays:'Дни недели',hourly:'По часам',sources:'Источники',campaigns:'UTM · источник, канал, кампания',tags_utm:'UTM · источники',paths:'Источник и страница входа',byDevice:'Источник и устройство',landing:'Страницы входа',exits:'Страницы выхода',sites:'Ссылающиеся сайты',cities:'Города',geo:'Страны',devices:'Устройства',browsers:'Браузеры',os:'Операционные системы',returning:'Новые и вернувшиеся',recency:'Время с прошлого визита',depth:'Глубина просмотра',duration:'Длительность визита',goals:'Визиты по целям',audience:'Возраст',gender:'Пол',robots:'Роботы'};
+const el=(tag,text,cl)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;if(cl)a.className=cl;return a;};
+const fmt=v=>v==null?'—':typeof v==='number'?v.toLocaleString('ru-RU',{maximumFractionDigits:3}):String(v);
+const date=d=>d.split('-').reverse().join('.');
+const online=()=>$('mode').value==='online'&&!offline;
+let data,rows=[],report,project,request,visible,sort,dir,access='',period;
+function reset(){
+ request?.abort();request=null;access='';project=data=report=null;rows=[];period=null;
+ for(const k of ['cards','insights','plot','project','report','dates','status','detail','grid','count'])$(k).replaceChildren();
+ $('panel').hidden=true;$('retry').hidden=true;$('archive').disabled=true;$('csv').disabled=true;$('filter').value='';$('mode').value='saved';$('request').disabled=false;
+}
+const authorized=()=>!!offline||!!access&&access===window.getToken?.();
+async function fetchReport(part,args={}){
+ if(!authorized()){reset();return;}
+ request?.abort(); const ctrl=request=new AbortController();
+ const timer=setTimeout(()=>ctrl.abort(),26000);
+ const qs=new URLSearchParams({view:'metrika',performance_id:'__metrika_admin_v1__',part,...args});
+ try{
+  const res=await fetch(window.ADMIN_ORDERS_URL+'?'+qs,{signal:ctrl.signal,redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+access}});
+  if(request!==ctrl||!authorized())return;
+  if(res.status===401||res.status===403){reset();$('status').textContent='Требуется новый вход с правами администратора.';return;}
+  const result=await res.json();
+  if(request!==ctrl||!authorized())return;
+  if(!res.ok)throw Error(result.error||'unavailable');
+  return result;
+ }catch(e){if(request===ctrl&&authorized())throw e;}
+ finally{clearTimeout(timer);if(request===ctrl)request=null;}
+}
+async function load(){
+ if(!offline&&(!window.getToken?.()||!window.ADMIN_ORDERS_URL))return;
+ reset();access=offline?'':window.getToken();$('status').textContent='Загружаем историю четырёх проектов…';
+ try{
+  const r=offline?JSON.parse(offline.textContent):await fetchReport('archive');
+  if(!r)return;
+  if(r.source!=='aelita-metrika-archive-v1'||!r.projects?.length)throw Error();
+  data=r;$('status').textContent='';$('modebox').hidden=!!offline;
+  for(const p of r.projects)$('project').add(new Option(p.name,p.id));
+  $('panel').hidden=false;$('archive').disabled=false;choose();
+ }catch(e){$('status').textContent='Не удалось загрузить историю. Попробуйте ещё раз. Сравнение периодов доступно ниже.';$('retry').hidden=false;}
+}
+function drawSummary(){
+ const m=project.reports.find(r=>r.key==='monthly'),t=m.total;
+ $('dates').textContent='С '+date(project.first)+' по '+date(data.asOf)+' включительно · счётчик '+project.id;
+ $('cards').replaceChildren();
+ for(const [name,v] of [['Визиты',fmt(t[1])],['Посетители',fmt(t[2])],['Просмотры',fmt(t[3])],['Отказы',fmt(t[5])+'%'],['Глубина',fmt(t[6])],['Время',Math.floor(t[7]/60)+' мин '+t[7]%60+' с']]){
+  const item=el('div');item.append(el('span',name),el('b',v));$('cards').append(item);
+ }
+ const months=[...m.rows].reverse(),max=Math.max(...months.map(r=>r[1]));
+ $('plot').replaceChildren();
+ for(const [i,[month,n]] of months.entries()){
+  const a=el('div',null,'yh-col'+(n===max?' peak':'')),bar=el('i');
+  a.title=month+' · '+fmt(n)+' визитов';a.setAttribute('aria-label',a.title);bar.style.height=Math.max(2,Math.round(86*n/max))+'px';
+  a.append(el('span',fmt(n)),bar,el('small',month.slice(5)+'.'+month.slice(2,4)));$('plot').append(a);
+ }
+ const txt=el('div',null,'yh-note');txt.textContent='Визиты по месяцам · последний месяц по 21 декабря. Показаны месяцы с визитами.';
+ $('insights').replaceChildren(txt,...project.insights.map(s=>el('p',s)));
+}
+function setDates(){
+ const yesterday=new Date(Date.now()+10800000-86400000).toISOString().slice(0,10);
+ $('from').value=project.first;$('to').value=yesterday;$('from').max=$('to').max=yesterday;
+}
+function choose(){
+ const saved=$('report').value;project=data.projects.find(p=>p.id===$('project').value);
+ const live=online();$('summary').hidden=live;$('period').hidden=$('request').hidden=!live;
+ $('report').replaceChildren();
+ const opts=live?Object.entries(dimensions):project.reports.map(r=>[r.key,r.name]);
+ for(const [key,name] of opts)$('report').add(new Option(name,key));
+ if(opts.some(([key])=>key===saved))$('report').value=saved;
+ if(!live)drawSummary();else setDates();
+ selectReport();
+}
+function selectReport(){
+ request?.abort();request=null;$('request').disabled=false;report=null;rows=[];
+ $('grid').replaceChildren();$('filter').value='';$('detail').textContent='';$('count').textContent='';
+ $('scroll').hidden=$('more').hidden=$('filterbox').hidden=$('csv').disabled=true;
+ if(online()){$('detail').textContent='Выберите даты и нажмите «Запросить отчёт». Источники считаются по последнему переходу.';return;}
+ period=[project.first,data.asOf];
+ show(project.reports.find(a=>a.key===$('report').value));
+}
+async function liveReport(){
+ selectReport(); const from=$('from').value,to=$('to').value,by=$('report').value,counter=project.id;
+ if(!from||!to||from>to||!$('from').checkValidity()||!$('to').checkValidity()){$('detail').textContent='Проверьте даты. Доступны только завершённые дни.';return;}
+ $('request').disabled=true;$('detail').textContent='Запрашиваем данные у Яндекса…';
+ try{
+  const r=await fetchReport('report_'+by,{from,to,counter});
+  if(!r)return;
+  if(r.source!=='aelita-metrika-table-v1'||r.counter!==counter||r.by!==by||r.from!==from||r.to!==to||!Array.isArray(r.rows))throw Error();
+  const note=[date(from)+' – '+date(to)+'.',r.sampled?'Яндекс применил выборку.':'',r.truncated?'Показаны первые '+r.rows.length+' строк. Сократите период для полной детализации.':'',by==='goals'?'Визиты с целью не равны оплатам. Один визит может включать несколько целей.':'','Модель для источников — последний переход.'].filter(Boolean).join(' ');
+  period=[from,to];
+  show({name:dimensions[by],key:by,note,columns:[dimensions[by],'Визиты','Посетители','Просмотры','Отказы, %','Глубина','Время на сайте, с'],total:['Итого и средние',...r.total],rows:r.rows});
+ }catch(e){$('detail').textContent=e.message==='limit'?'Лимит Метрики исчерпан. Повторите позже.':'Отчёт не получен. Проверьте период или повторите запрос позже.';}
+ finally{if(!request)$('request').disabled=false;}
+}
+function show(r){
+ report=r;sort=-1;dir=1;$('detail').textContent=r.note||'';$('filterbox').hidden=false;$('scroll').hidden=false;
+ filter();
+}
+function filter(){
+ if(!report)return;
+ const q=$('filter').value.toLowerCase().trim();
+ rows=report.rows.filter(a=>!q||a.some(v=>fmt(v).toLowerCase().includes(q)));
+ if(sort>=0)rows.sort((a,b)=>{
+  const x=a[sort],y=b[sort];if(x==null||y==null)return x===y?0:x==null?1:-1;
+  return dir*(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ru',{numeric:true}));
+ });
+ visible=50;$('scroll').scrollTop=0;render();
+}
+function render(){
+ const grid=$('grid'),head=el('thead'),titles=el('tr'),body=el('tbody');
+ report.columns.forEach((v,i)=>{
+  const th=el('th'),b=el('button',v+(sort===i?(dir===1?' ↑':' ↓'):''));th.scope='col';b.type='button';
+  if(sort===i)th.setAttribute('aria-sort',dir===1?'ascending':'descending');
+  b.onclick=()=>{dir=sort===i?-dir:(i?-1:1);sort=i;filter();grid.querySelectorAll('th button')[i]?.focus({preventScroll:true});};
+  th.append(b);titles.append(th);
+ });
+ head.append(titles);
+ function add(a,cl){const tr=el('tr',null,cl);for(const v of a)tr.append(el('td',fmt(v)));body.append(tr);}
+ if(report.total&&!$('filter').value.trim())add(report.total,'yh-total');
+ for(const a of rows.slice(0,visible))add(a);
+ grid.replaceChildren(head,body);$('more').hidden=visible>=rows.length;$('csv').disabled=!rows.length;
+ $('count').textContent=rows.length?'Строк на экране — '+Math.min(rows.length,visible)+' из '+rows.length+' · нажмите заголовок для сортировки':report.rows.length?'Совпадений нет':'Нет строк за этот период';
+}
+function save(filename,type,text){
+ if(!authorized()){reset();return;}
+ const a=el('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=filename;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+}
+function cell(v){
+ let s=v==null?'':typeof v==='number'?String(v).replace('.',','):String(v);
+ if(typeof v==='string'&&/^[\s]*[=+@-]/.test(s))s="'"+s;
+ return '"'+s.replaceAll('"','""')+'"';
+}
+$('csv').onclick=()=>{
+ if(!report||!rows.length)return;
+ const lines=[['Счётчик','С','По','Данные',...report.columns],...rows.map(a=>[project.id,...period,online()?'Запрос':'Архив',...a])];
+ save('Metrika-'+project.id+'-'+report.key+'-'+period.join('_')+'.csv','text/csv;charset=utf-8','\ufeff'+lines.map(a=>a.map(cell).join(';')).join('\r\n'));
+};
+$('archive').onclick=()=>{if(data)save('AELITA-Metrika-'+data.asOf+'.json','application/json',JSON.stringify(data));};
+$('project').onchange=$('mode').onchange=choose;$('report').onchange=$('from').onchange=$('to').onchange=selectReport;
+$('request').onclick=liveReport;$('reset').onclick=()=>{setDates();selectReport();};
+$('retry').onclick=load;$('filter').oninput=filter;$('more').onclick=()=>{visible+=50;render();};
+if(offline)load();else{
+ window.AelitaMetrikaHistory={load,reset};
+ window.addEventListener('pagehide',reset);
+ window.addEventListener('pageshow',e=>{if(e.persisted&&window.admCurrentTab?.()==='metrika')load();});
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===window.STORAGE_KEY)reset();});
+}
+})();
+
+</script>
 <script src="/assets/participants-view-v819.js?v=255"></script>
 <script src="/assets/participant-person-v820.js?v=255-v1030"></script>
 <script src="/assets/event-participants-v819.js?v=255-ux1"></script>
@@ -8845,6 +9082,7 @@ startStaffAdmin();
   var GROUPS = [
     ['overview', 'Обзор', ['Обзор']],
     ['participants', 'Участники', ['Участники события']],
+    ['metrika', 'Яндекс Метрика', ['Яндекс Метрика']],
     ['statistics', 'Статистика', ['Статистика', 'Посещаемость сайта', 'Скорость покупки']],
     ['orders', 'Заказы', ['Промокоды', 'Заказы билетов', 'Незавершённые заказы']],
     // pack-v694: возвраты — своим разделом со счётчиком «ждут решения или выплаты».
@@ -8864,7 +9102,7 @@ startStaffAdmin();
   var DIRECTORY = [
     ['Билеты и показы', ['shows','orders','promocodes','refunds','invites','participants','staff']],
     ['Аудитория', ['inbox','clients','audience','events','news']],
-    ['Аналитика и финансы', ['overview','statistics','money']],
+    ['Аналитика и финансы', ['overview','statistics','metrika','money']],
     ['Управление сайтом', ['site','event-editor','social-posts','ai']]
   ];
   var PAGES = {
@@ -9250,6 +9488,10 @@ startStaffAdmin();
       if (active) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     });
+    if(previous==='metrika'&&tab!==previous){
+      document.getElementById('ymCompare').open=false;
+      window.AelitaMetrikaHistory?.reset();window.AelitaLiveMetrika?.reset();delete ADM_LOADED.metrika;
+    }
     sectionIndex(tab, c);
     try { localStorage.setItem('aelita_admin_tab', tab); } catch (e) {}
     if (window.AELITA_adminEnsureTab) window.AELITA_adminEnsureTab(tab); // pack-v695: раздел грузится при открытии

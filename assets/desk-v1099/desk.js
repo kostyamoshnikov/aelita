@@ -729,7 +729,7 @@ function mediaPage(){
 }
 function financePage(){
   const orders=cache.orders;
-  const header='<div class="jump">'+link(legacy('statistics'),'Статистика и Timepad','outline')+link(legacy('refunds'),'Возвраты','outline')+
+  const header='<div class="jump">'+link(legacy('statistics'),'Статистика и Timepad','outline')+link(legacy('metrika'),'Яндекс Метрика','outline')+link(legacy('refunds'),'Возвраты','outline')+
     link(legacy('money'),'Подписки и карты','outline')+link('/admin/promocodes/','Промокоды','outline')+'</div>';
   if(!orders)return header+notice(orders,'продажи');
   const paidOrders=orders.filter(paid),byEvent=new Map();
@@ -923,7 +923,7 @@ function allTools(){
   }))return;
   const sections=[
     ['Работа компании',[['Обзор','overview'],['Показы','shows'],['Заказы','orders'],['Пригласительные','invites'],['Участники','participants'],['Регистрации','events'],['Контролёры','staff'],['Входящие','inbox']]],
-    ['Продажи и аналитика',[['Статистика','statistics'],['Возвраты','refunds'],['Подписки и карты','money'],['Промокоды','/admin/promocodes/']]],
+    ['Продажи и аналитика',[['Статистика','statistics'],['Яндекс Метрика','metrika'],['Возвраты','refunds'],['Подписки и карты','money'],['Промокоды','/admin/promocodes/']]],
     ['Команда и CRM',[['Контакты и проекты','/admin/crm/'],['Аудитория и кастинг','/admin/crm/#audience'],['Клиенты','clients'],['Приложение команды','/admin/team/'],['Состав и расписание','/admin/crew-ops/'],['Админка бота','/admin/bot/'],['Справочник','/admin/directory/']]],
     ['Контент',[['Мастер событий','/admin/events/'],['Автопостинг','/admin/social-posts/'],['Рассылки','news'],['Тексты писем','/admin/mail-texts/'],['Сайт','site'],['ИИ · Тест','ai']]],
     ['Редакторы и приложения',[['Редактор сайта','/admin/editor/'],['Новые страницы','/admin/pages/'],['Меню и афиша','/admin/site-nav/'],['Модерация «Ответишь?»','/admin/oderzhimost/'],['Контроль билетов','/tickets-scan/'],['Контроль регистраций','/events-scan/'],['Mini App зрителя','/miniapp/'],['Mini App CREW','/miniapp/crew/']]]

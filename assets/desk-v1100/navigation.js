@@ -19,7 +19,7 @@
       ['Участники','participants'],['Регистрации','events'],['Контролёры','staff'],['Входящие','inbox']
     ]],
     ['Продажи и аналитика',[
-      ['Статистика','statistics'],['Возвраты','refunds'],['Подписки и карты','money'],['Промокоды','/admin/promocodes/']
+      ['Статистика','statistics'],['Яндекс Метрика','metrika'],['Возвраты','refunds'],['Подписки и карты','money'],['Промокоды','/admin/promocodes/']
     ]],
     ['Команда и CRM',[
       ['Контакты и проекты',crm],['Аудитория и кастинг',crm+'#audience'],['Клиенты','clients'],
@@ -74,7 +74,7 @@
   function active() {
     if (page==='main') {
       const key = location.hash.substring(1);
-      return ['orders','refunds','money','statistics'].includes(key)?'orders':['shows','events','invites','participants','staff'].includes(key)?'events':key==='clients'?'crm':'today';
+      return ['orders','refunds','money','statistics','metrika'].includes(key)?'orders':['shows','events','invites','participants','staff'].includes(key)?'events':key==='clients'?'crm':'today';
     }
     return ({'crew-ops':'team',team:'team','social-posts':'social',events:'events',promocodes:'orders',directory:'crm',crm:'crm',bot:'bot',oderzhimost:'events'})[page];
   }

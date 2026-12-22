@@ -3,13 +3,13 @@
   const types = {contacts:'c', organizations:'o', projects:'p', tasks:'t', deals:'d'};
   const tabs = {
     crm: {audience:'Аудитория и кастинг',workbench:'Порядок в базе',dashboard:'CRM · Обзор',calendar:'Календарь',projects:'Проекты и события',contacts:'Контакты',organizations:'Организации',tasks:'Задачи',deals:'Сделки',journal:'Журнал CRM',analytics:'Отчёты CRM',segments:'Сегменты',management:'Управление CRM',team:'Сотрудники'},
-    admin: {participants:'Участники события',overview:'Обзор админки',statistics:'Статистика',orders:'Заказы',refunds:'Возвраты',shows:'Показы',invites:'Пригласительные',staff:'Контролёры',inbox:'Входящие',ai:'ИИ · Тест',news:'Рассылка',events:'Регистрации',clients:'Клиенты',money:'Подписки и карты',site:'Сайт'},
+    admin: {participants:'Участники события',overview:'Обзор админки',statistics:'Статистика',metrika:'Яндекс Метрика',orders:'Заказы',refunds:'Возвраты',shows:'Показы',invites:'Пригласительные',staff:'Контролёры',inbox:'Входящие',ai:'ИИ · Тест',news:'Рассылка',events:'Регистрации',clients:'Клиенты',money:'Подписки и карты',site:'Сайт'},
     bot: {home:'Админка бота'},
   };
   const paths={crm:'/admin/crm/',admin:'/admin/',bot:'/admin/bot/'};
   // Stable workflow order. Personal pins take precedence, never click tracking.
   const priority={
-    admin:['overview','participants','shows','orders','invites','events','refunds','inbox','clients','news','statistics','money','staff','site','ai'],
+    admin:['overview','participants','shows','orders','invites','events','refunds','inbox','clients','news','statistics','metrika','money','staff','site','ai'],
     crm:['dashboard','tasks','contacts','audience','organizations','deals','projects','calendar','segments','analytics','workbench','journal','management','team'],
   };
   function orderTabs(area,available,pins=[]){
