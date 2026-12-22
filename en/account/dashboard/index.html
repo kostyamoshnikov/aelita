@@ -1576,7 +1576,7 @@ body{max-width:100vw}
 
   function signInForDashboard() {
     var account = '/en/account/';
-    if (/^#(my-events|mail-settings|buys|subscriptions)$/.test(location.hash)) {
+    if (/^#(my-events|draws|mail-settings|buys|subscriptions)$/.test(location.hash)) {
       account += '?next=' + encodeURIComponent(account + 'dashboard/' + location.hash);
     }
     location.href = account;

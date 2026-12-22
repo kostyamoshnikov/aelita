@@ -115,7 +115,7 @@ function failed(){
  p.append(button(t('Повторить','Try again'),()=>update(),'dr-link'));root.replaceChildren(p);
 }
 async function update(background=false){
- if(busy)return;
+ if(busy||mine&&!session())return;
  const run=++epoch,token=session();busy=true;current=token;
  clearTimeout(timer);timer=0;
  try{
@@ -164,8 +164,8 @@ window.addEventListener('storage',e=>{if(!e.key||e.key===key)reset()});
 window.addEventListener('aelita:account-changed',reset);
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
 if(!mine)window.addEventListener('hashchange',()=>{selectHash();render(true)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(current!==session())reset();else if(data.length)update(true)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(current!==session())reset();else if(data.some(d=>!mine||d.number))update(true)}});
 setInterval(tick,1000);
-setInterval(()=>{if(!document.hidden&&data.some(x=>x.state==='open'||(x.won&&!x.ready)))update(true)},45000);
+setInterval(()=>{if(!document.hidden&&data.some(x=>(!mine||x.number)&&(x.state==='open'||(x.won&&!x.ready))))update(true)},45000);
 selectHash();update();
 })();
