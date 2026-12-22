@@ -5,16 +5,57 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src https://functions.yandexcloud.net; font-src data:; img-src 'self' data: blob:; form-action 'none'; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-src 'self' about:; connect-src https://functions.yandexcloud.net; font-src 'self' data:; img-src 'self' data: blob:; form-action 'none'; object-src 'none'; base-uri 'none'">
 <title>Рандомайзер · АЭЛИТА ПРОДАКШЕН</title>
 <link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/assets/fonts.css?v=255">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f8f8fb;color:#17171b;font:16px/1.5 system-ui,sans-serif}
-main{width:min(90%,490px);margin:12vh auto 0;background:white;border:1px solid #e6e5ec;border-radius:22px;padding:clamp(20px,5vw,36px)}
-small{letter-spacing:.1em;font-weight:650}h1{font-size:clamp(25px,6.6vw,36px);line-height:1.2;letter-spacing:-.05em}
-p{color:#585862}a,button{font:inherit;text-decoration:none;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;display:inline-block;background:#19191c;color:white;margin:6px 6px 0 0}
-button{color:#5129c4;background:#f1eeff}[hidden]{display:none!important}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f8f8fb}
+:root{color-scheme:dark;--ink:#0b0b0d;--bone:#e8e6e1;--sand:#c9b8a3;--gold:#d6b57a;--line:#383532;--panel:#18181c}
+*{box-sizing:border-box}
+body{margin:0;color:var(--bone);background:var(--ink);font:300 16px/1.6 Inter,system-ui,sans-serif}
+[hidden]{display:none!important}
+a,button,input,textarea{font:inherit;color:inherit}
+a,button{cursor:pointer;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:none;border:1px solid var(--line);border-radius:7px;padding:10px 16px;font-size:.9rem;line-height:1.35;font-weight:400;text-align:center}
+a:hover,button:hover{border-color:var(--gold);color:var(--gold)}
+button:disabled{opacity:.5;cursor:progress}
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button.primary,button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+small,.cap,.logo{display:block;color:var(--gold);font:400 .72rem/1.6 Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase}
+h1,h2,h3{font:300 clamp(23px,3vw,36px)/1.25 Montserrat,sans-serif;letter-spacing:.05em;margin:12px 0;overflow-wrap:anywhere}
+h1{text-transform:uppercase}h2{font-size:clamp(20px,2.4vw,27px)}h3{font-size:19px}
+p{color:var(--sand);max-width:65ch;margin:8px 0 16px}
+#gate{margin:14vh auto;width:min(92%,530px);background:var(--panel);border:1px solid var(--line);padding:clamp(20px,5vw,36px);border-radius:12px}
+#gate a{background:var(--gold);color:var(--ink);margin:8px 6px 6px 0}
+#bar{border-bottom:1px solid var(--line);background:#101012}
+#bar>div,#online{width:min(1160px,91%);margin:auto}
+#bar>div,.row,.end,.spread{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#bar>div{padding:12px 0;justify-content:space-between}
+#bar a{border:none;padding-inline:5px}
+#bar .logo{color:var(--bone);letter-spacing:.29em;line-height:1.38;font-size:.92rem}
+.logo span{display:block;color:var(--sand);letter-spacing:.42em;font-size:.53rem}
+#online{padding:36px 0 90px}
+#manual{display:block;border:none;background:#0b0b0d;width:100%;height:calc(100dvh - var(--bar-height,68px))}
+body.picker{overflow:hidden}
+.spread{justify-content:space-between}.end{justify-content:flex-end}
+.panel,article{margin-top:22px;border-radius:12px;background:var(--panel);padding:clamp(18px,3vw,32px);border:1px solid var(--line);overflow-wrap:anywhere}
+.panel.empty{padding:clamp(25px,4vw,56px);background:radial-gradient(ellipse at 98% 90%,#362c1e,transparent 58%),var(--panel)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px;margin:18px 0 26px}
+label,fieldset{min-width:0;padding:0;border:none;margin:0}
+label{display:block;color:var(--sand);font-size:14px}
+input,textarea{display:block;padding:11px 12px;font-size:16px;border:1px solid #474442;border-radius:6px;color:var(--bone);background:#101012;width:100%;margin:5px 0 13px}
+textarea{resize:vertical;min-height:110px}
+fieldset legend{color:var(--gold);margin:0 0 12px;padding:0;letter-spacing:.12em;font-size:.87rem}
+.meta{color:var(--sand);font-size:.92rem}
+.warning{color:#e6aaa1}
+#notice:not(:empty){position:sticky;top:8px;z-index:3;max-width:100%;border:1px solid #66553b;color:var(--gold);background:#211c15;padding:12px 16px;margin:10px 0;border-radius:8px}
+.winner{border-top:1px solid var(--line);margin:18px 0 0;padding-top:16px}
+details{margin:12px 0 20px}
+summary{cursor:pointer;color:var(--gold)}
+details p{white-space:pre-line}
+#list{scroll-margin-top:70px}
+dialog{background:var(--panel);color:var(--bone);width:min(90%,490px);border:1px solid var(--line);padding:24px;border-radius:12px}
+dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
+@media(max-width:700px){.grid{grid-template-columns:1fr;gap:8px}#bar>div{display:grid;grid-template-columns:auto 1fr;gap:8px}#bar .switcher{grid-row:2;grid-column:span 2;display:grid;grid-template-columns:1fr 1fr}#bar .row:last-child{justify-content:flex-end}#bar a,#bar button{font-size:.82rem;padding:8px 10px}#bar .logo{font-size:.77rem}#online{padding-top:24px}#bar .logo span{font-size:.46rem}h1{font-size:clamp(18px,5.5vw,24px)}}
 </style></head>
 <body>
 <main id="gate">
@@ -31,11 +72,15 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f8f8fb
  const endpoint='https://functions.yandexcloud.net/d4e6fkhq38dljnvujudn';
  const key='aelita_staff_session_v1';
  const gate=document.getElementById('gate'),note=document.getElementById('note'),retry=document.getElementById('retry');
- const en=/^en/i.test(navigator.language);
+ const en=(()=>{if(location.pathname.startsWith('/en/'))return true;
+  const lang=new URLSearchParams(location.search).get('lang');
+  if(['ru','en'].includes(lang))return lang==='en';
+  try{return localStorage.getItem('aelita_admin_language')==='en'}catch{return false}
+ })();
  const say=(ru,eng)=>en?eng:ru;
  if(en){
   document.documentElement.lang='en';gate.querySelector('h1').textContent='Randomizer';
-  gate.querySelector('small').textContent='AELITA PRODUCTION';
+  gate.querySelector('small').textContent='AELITA PRODUCTION';note.textContent='Checking access…';
   document.getElementById('enter').textContent='Open admin';retry.textContent='Try again'
  }
  let frame,seq=0;
@@ -45,7 +90,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f8f8fb
    }return ''
  }
  function message(s){note.textContent=s;retry.hidden=false}
- function close(){seq++;frame?.remove();frame=null;gate.hidden=false}
+ function close(){seq++;cleanup();frame?.remove();frame=null;gate.hidden=false}
  async function open(){
    close();const run=seq,session=token();
    if(location.origin!=='https://aelita-production.ru'||window.top!==window.self)return message(say('Откройте раздел в отдельной вкладке на основном сайте.','Open the main site in a new tab.'));
@@ -64,8 +109,9 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f8f8fb
     frame=document.createElement('iframe');frame.name='aelita-draw-save-v1';frame.title=say('Рандомайзер','Randomizer');
     frame.setAttribute('sandbox','allow-scripts allow-downloads');
     frame.setAttribute('allow','fullscreen; clipboard-write');frame.allowFullscreen=true;
-    frame.srcdoc=html;
-    document.body.append(frame);gate.hidden=true;frame.focus()
+    frame.id='manual';frame.hidden=true;
+    frame.srcdoc=en?html.replace('<html lang="ru">','<html lang="en">'):html;
+    gate.hidden=true;setup(session)
    }catch{if(run===seq)message(say('Не удалось загрузить рандомайзер. Проверьте соединение и повторите попытку.','Unable to open the randomizer. Check your connection and try again.'))}
    finally{clearTimeout(timer)}
  }
@@ -81,6 +127,154 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f8f8fb
    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),40000)
  });
+ const $=id=>document.getElementById(id);
+ const t=say;
+ const prefix=en?'/en':'';
+ const mainPage=prefix+'/random/';
+ const adminUrl=en?'/admin/?lang=en':'/admin/?lang=ru';
+ const el=(name,className='',txt)=>{const a=document.createElement(name);a.className=className;if(txt!=null)a.textContent=txt;return a};
+ function btn(text,fn,c=''){const b=el('button',c,text);b.type='button';b.onclick=fn;return b}
+ function link(text,href){const a=el('a','',text);a.href=href;a.rel='noopener';a.target='_blank';return a}
+ const title=t('Рандомайзер','Randomizer');
+ document.title=title+' · AELITA PRODUCTION';
+ $('enter').href=adminUrl;
+ const date=x=>new Intl.DateTimeFormat(en?'en-GB':'ru-RU',{timeZone:'Europe/Moscow',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(x)+t(' МСК',' MSK');
+ const num=x=>'№ '+String(x).padStart(4,'0');
+ let online,bar,container,notice,form,list,ownerToken='',working=false,resize,dialog,editId,revision,wake;
+ function flash(s){notice.textContent=s;if(s)notice.scrollIntoView({block:'nearest'})}
+ function cleanup(){
+   clearTimeout(wake);resize?.disconnect();bar?.remove();online?.remove();dialog?.remove();ownerToken='';working=false;document.body.classList.remove('picker')
+ }
+ function ask(text,label,action){
+  const row=el('div','end');
+  row.append(btn(t('Назад','Back'),()=>dialog.close()),btn(label,()=>{dialog.close();action()},'primary'));
+  dialog.replaceChildren(el('p','',text),row);dialog.showModal();
+ }
+ function mode(manual){
+  online.hidden=manual;frame.hidden=!manual;document.body.classList.toggle('picker',manual);
+  $('remote').setAttribute('aria-pressed',String(!manual));$('local').setAttribute('aria-pressed',String(manual));
+  document.documentElement.style.setProperty('--bar-height',bar.offsetHeight+'px');
+  if(manual)frame.focus();
+ }
+ function setup(session){
+  ownerToken=session;bar=el('header');bar.id='bar';
+  const inner=el('div'),logo=el('div','logo','AELITA');logo.append(el('span','','PRODUCTION'));
+  const switcher=el('div','row switcher'),actions=el('div','row');
+  const remote=btn(t('На сайте','Online draws'),()=>mode(false)),local=btn(t('Из списка и чисел','Lists & numbers'),()=>mode(true));
+  remote.id='remote';local.id='local';switcher.append(remote,local);
+  const language=link(en?'RU':'EN',en?'/admin/randomizer/?lang=ru':'/en/admin/randomizer/');
+  language.target='_self';actions.append(link(t('Админка','Admin')+' ↗',adminUrl),language);inner.append(logo,switcher,actions);bar.append(inner);
+  online=el('main');online.id='online';
+  const lead=el('div','spread'),copy=el('div'),row=el('div','row');
+  copy.append(el('small','',t('Только владелец','Owner only')),el('h1','',t('Розыгрыши','Prize draws')));
+  row.append(link(t('Страница зрителя','Audience page')+' ↗',mainPage),btn(t('Обновить','Refresh'),()=>send('manage')),btn(t('Новый розыгрыш','New draw'),()=>edit(),'primary'));
+  lead.append(copy,row);
+  online.append(lead,el('p','',t('Для ВКонтакте, Instagram, Telegram и рассылок откройте «Из списка и чисел». Здесь проходят розыгрыши с регистрацией на сайте.','For VK, Instagram, Telegram and mailing lists, open “Lists & numbers”. Use this page for draws with website registration.')));
+  notice=el('div');notice.id='notice';notice.setAttribute('role','status');
+  list=el('div');list.id='list';container=el('div');dialog=el('dialog');
+  online.append(notice,container,list);document.body.append(bar,online,frame,dialog);
+  resize=new ResizeObserver(()=>document.documentElement.style.setProperty('--bar-height',bar.offsetHeight+'px'));resize.observe(bar);
+  mode(location.hash==='#manual');send('manage')
+ }
+ function edit(d){
+  if(working)return;
+  if(container.childElementCount)return ask(t('Заменить несохранённые изменения в форме?','Discard unsaved changes in this form?'),t('Продолжить','Continue'),()=>{container.replaceChildren();edit(d)});
+  editId=d?.id||crypto.randomUUID();revision=d?.revision;
+  form=el('form','panel');form.autocomplete='off';
+  form.append(el('h2','',t('Черновик розыгрыша','Draft draw')),el('p','',t('Заполните обе версии. До публикации черновик видите только вы.','Complete both languages. Only you can see a draft.')));
+  const grid=el('div','grid');
+  function field(type,name,label,value,max=1600){
+   const wrapper=el('label','',label),inp=el(type==='textarea'?'textarea':'input');inp.name=name;
+   if(type!=='textarea')inp.type=type;
+   if(type==='text'||type==='textarea')inp.maxLength=max;
+   if(type==='number'){inp.min=1;inp.max=100}
+   inp.value=value??'';inp.required=true;wrapper.append(inp);return wrapper;
+  }
+  for(const lang of ['ru','en']){
+   const set=el('fieldset');set.append(el('legend','',lang==='ru'?t('Русская версия','Russian version'):t('Английская версия','English version')));
+   set.append(field('text',lang+'title',t('Название','Title'),d?.[lang].title,120),field('text',lang+'prize',t('Приз','Prize'),d?.[lang].prize,180),field('textarea',lang+'rules',t('Условия участия и получения приза','Entry and prize collection rules'),d?.[lang].rules));grid.append(set)
+  }
+  grid.append(field('datetime-local','end',t('Окончание по Москве','Closing time in Moscow'),d?new Date(d.end+10800000).toISOString().slice(0,16):''),field('number','places',t('Победителей (1–100)','Winners (1–100)'),d?.places||1));
+  const buttons=el('div','end'),save=el('button','primary',t('Сохранить черновик','Save draft'));
+  save.type='submit';buttons.append(btn(t('Закрыть','Close'),()=>container.replaceChildren()),save);
+  form.append(grid,el('p','meta',t('Каждый зритель получит один номер. После окончания сервер выберет победителей при первом обращении к списку. Если участников меньше, чем мест, выиграют все участники.','Each viewer gets one number. The first request after closing triggers the draw. If entries are fewer than the number of prizes, every entrant wins.')),buttons);
+  form.onsubmit=e=>{
+   e.preventDefault();const f=new FormData(form);
+   const fields=l=>({title:f.get(l+'title').trim(),prize:f.get(l+'prize').trim(),rules:f.get(l+'rules').trim()});
+   send('save',{id:editId,revision,ru:fields('ru'),en:fields('en'),places:Number(f.get('places')),end:Date.parse(f.get('end')+':00+03:00')})
+  };
+  container.append(form);flash('');form.scrollIntoView({block:'start'});form.querySelector('input').focus({preventScroll:true})
+ }
+ async function copy(url,into){
+  try{await navigator.clipboard.writeText(url);flash(t('Ссылка скопирована.','Link copied.'))}
+  catch{const input=el('input');input.readOnly=true;input.value=url;into.append(input);input.select()}
+ }
+ function attachment(d,n,article){
+  const line=el('div','row winner');line.append(el('strong','',num(n)));
+  if(d.assigned.includes(n))line.append(el('span','meta',t('Билет в кабинете победителя','Ticket in winner’s account')));
+  else{
+   const input=el('input');input.type='file';input.accept='application/pdf,.pdf';input.hidden=true;
+   input.onchange=()=>{
+    const file=input.files[0];input.value='';if(!file)return;
+    if(file.size>2097152)return flash(t('Выберите PDF до 2 МБ.','Choose a PDF up to 2 MB.'));
+    ask(t('Передать билет ','Deliver ')+file.name+t(' победителю ',' to winner ')+num(n)+t('? Он сразу сможет скачать его. Заменить файл здесь нельзя.','? The ticket becomes available immediately and cannot be replaced here.'),t('Передать билет','Deliver ticket'),()=>{
+     const r=new FileReader();r.onload=()=>send('attach',{id:d.id,number:n,pdf:r.result.split(',')[1]});r.onerror=()=>flash(t('Файл не прочитан.','Unable to read file.'));r.readAsDataURL(file);
+    });
+   };
+   line.append(input,btn(t('Прикрепить билет · PDF','Attach ticket · PDF'),()=>input.click()));
+  }
+  article.append(line)
+ }
+ function render(items){
+  list.replaceChildren();clearTimeout(wake);
+  if(!items.length){
+   const panel=el('div','panel empty');
+   panel.append(el('small','',t('С чего начать','Getting started')),el('h2','',t('Подготовьте первый розыгрыш','Prepare your first draw')),el('p','',t('Сохраните условия на двух языках. Проверьте черновик и опубликуйте его. Ссылку на розыгрыш можно разместить в соцсетях или письме.','Save the rules in both languages, review the draft and publish it. Share the draw link on social media or in your newsletter.')),btn(t('Создать черновик','Create draft'),()=>edit()));list.append(panel);return
+  }
+  for(const d of items){
+   const a=el('article'),labels={draft:t('Черновик','Draft'),open:t('Идёт приём заявок','Open'),finished:t('Завершён','Finished'),cancelled:t('Отменён','Cancelled')};
+   const row=el('div','row'),fields={id:d.id,revision:d.revision};
+   a.append(el('small','',labels[d.state]),el('h2','',d[en?'en':'ru'].title),el('p','meta',date(d.end)+' · '+t('Заявок — ','Entries · ')+d.count+' · '+t('Призовых мест — ','Prizes · ')+d.places));
+   const rules=el('details');rules.append(el('summary','',t('Условия на двух языках','Rules in both languages')));
+   for(const l of ['ru','en']){const c=d[l];rules.append(el('h3','',l.toUpperCase()+' · '+c.title),el('p','',c.prize),el('p','',c.rules))}
+   a.append(rules,row);
+   if(d.state==='draft'){
+    row.append(btn(t('Редактировать','Edit'),()=>edit(d)),btn(t('Опубликовать','Publish'),()=>ask(t('Открыть приём заявок до ','Accept entries until ')+date(d.end)+t('? После публикации изменить правила и время нельзя.','? The rules and deadline will be locked.'),t('Опубликовать','Publish'),()=>send('publish',fields)),'primary'));
+   }else{
+    row.append(link(t('Открыть','View')+' ↗',mainPage+'#'+d.id));
+    for(const l of ['RU','EN'])row.append(btn(t('Ссылка ','Copy link · ')+l,()=>copy(location.origin+(l==='EN'?'/en':'')+'/random/#'+d.id,a)));
+   }
+   if(d.state==='open'||d.state==='draft'){
+    const draft=d.state==='draft',label=draft?t('Удалить черновик','Delete draft'):t('Отменить розыгрыш','Cancel draw');
+    row.append(btn(label,()=>ask(draft?t('Удалить этот черновик?','Delete this draft?'):t('Отменить розыгрыш для всех участников? Восстановить приём заявок будет нельзя.','Cancel for everyone? Entries cannot be reopened.'),label,()=>send('cancel',fields)),'warning'));
+   }
+   if(d.state==='finished'){
+    a.append(el('p','meta',d.winners.length?t('Победители определены. Прикрепите отдельный готовый билет в PDF до 2 МБ для каждого номера.','Winners have been drawn. Attach a separate valid PDF ticket up to 2 MB for each number.'):t('Заявок не было.','No entries.')));
+    d.winners.forEach(n=>attachment(d,n,a))
+   }
+   list.append(a)
+  }
+ }
+ async function send(action,fields={}){
+  if(working)return;
+  const run=seq;if(!ownerToken||token()!==ownerToken)return open();
+  working=true;online.querySelectorAll('button').forEach(b=>b.disabled=true);
+  try{
+   const response=await fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...fields,token:ownerToken}),signal:AbortSignal.timeout(17000)});
+   const data=await response.json();if(run!==seq)return;
+   if(ownerToken!==token()||[401,403].includes(response.status))return open();
+   if(!response.ok)throw Error(data.error);
+   if(action==='save')container.replaceChildren();render(data.items);
+   const next=Math.min(...data.items.filter(x=>x.state==='open').map(x=>x.end));
+   if(isFinite(next))wake=setTimeout(()=>{if(!working&&!dialog.open)send('manage')},Math.min(2147483000,Math.max(1800,next-data.now+850)));
+   flash(({save:t('Черновик сохранён. Проверьте обе версии перед публикацией.','Draft saved. Review both languages before publishing.'),publish:t('Розыгрыш опубликован.','Draw published.'),cancel:t('Изменения сохранены.','Changes saved.'),attach:t('Билет доступен победителю.','The winner can download the ticket.')})[action]||'');
+  }catch(e){
+   if(run!==seq)return;
+   const errors={fields:t('Заполните все поля на двух языках.','Complete all fields in both languages.'),date:t('Укажите будущее время по Москве в пределах года.','Choose a future Moscow time within one year.'),pdf:t('Нужен корректный PDF до 2 МБ.','Choose a valid PDF up to 2 MB.'),duplicate_pdf:t('Этот файл уже выдан.','This file has already been issued.'),changed:t('Данные изменились. Обновите список.','The draw has changed. Refresh the list.'),draft_limit:t('Удалите ненужные черновики.','Remove unused drafts first.')};
+   flash(errors[e.message]||t('Не удалось получить подтверждение. Обновите список перед повторной попыткой.','No confirmation received. Refresh the list before trying again.'));
+  }finally{if(run===seq){working=false;online.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+ }
+
  retry.onclick=open;
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)open()});
  window.addEventListener('pagehide',close);

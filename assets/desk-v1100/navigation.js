@@ -106,6 +106,8 @@
   function filter() {
     const q=norm(search.value);
     const owner=drawOwner();
+    const drawLink=links.find(a=>a.pathname===drawPath);
+    if(drawLink)drawLink.textContent=document.documentElement.lang==='en'?'Randomizer':'Рандомайзер';
     for(const a of links) a.hidden=(a.pathname===drawPath&&!owner)||!norm(a.textContent+' '+a.parentElement.firstChild.textContent).includes(q);
     for(const section of root.querySelectorAll('section'))section.hidden=!section.querySelector('a:not([hidden])');
     $('p').hidden=links.some(a=>!a.hidden);

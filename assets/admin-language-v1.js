@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const translations = Object.assign(Object.create(null), {
+  "Рандомайзер": "Randomizer",
   "АЭЛИТА": "AELITA",
   "ПРОДАКШЕН": "PRODUCTION",
   "Аэлита Продакшен": "AELITA PRODUCTION",
