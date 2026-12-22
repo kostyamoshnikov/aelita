@@ -827,7 +827,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
     <div class="yh-ctrl" data-y="period" hidden>
       <label>Начало<input type="date" data-y="from" min="2020-01-01"></label>
       <label>Окончание<input type="date" data-y="to" min="2020-01-01"></label>
-      <button class="mini-btn" data-y="reset" type="button">С первого визита</button>
+      <button class="mini-btn" data-y="reset" type="button">С первого визита</button><button type="button" class="mini-btn" data-y="toarchive" hidden></button>
     </div>
     <div data-y="commerce" hidden>
       <div class="yh-kpis" data-y="totals"></div>
@@ -9109,7 +9109,12 @@ for(const k of entryKeys)$(k).oninput=calculate;
 $('budgetcsv').onclick=()=>{if(budgetLine&&authorized())salesCsv('Show',[['Показ','С','По','Касса до возвратов, ₽','Реклама, ₽','Прочие затраты, ₽','Внешние продажи нетто, ₽','Возвраты, ₽','Комиссия, ₽','Результат, ₽','ROI, %'],budgetLine]);};
 function salesPanel(r){
  const {cash,quality,traffic}=r,t=cash?.total,full=r.from===project.first&&r.to===data.asOf;
- const archive=full?project.sections?.ads.reports.find(a=>a.key==='campaignCosts'):null;
+ const catalogue=project.sections?.ads.reports.find(a=>a.key==='campaignCosts');
+ const archive=full?catalogue:null;
+ if(r.ads)for(const ad of r.ads.rows){
+   const old=catalogue?.rows.find(row=>String(row[10])===ad.id);
+   if(old&&ad.name==='Скрыто')ad.name=old[9]||old[0];
+ }
  const historic=archive?.rows||[];
  const saved=project.sections?.ads.reports.find(a=>a.key==='ya00')?.total?.[2];
  if(!r.ads&&historic.length&&Number.isFinite(saved)){
@@ -9121,6 +9126,11 @@ function salesPanel(r){
  ['Визиты на сайт',fmt(traffic?.visits)],['Расход Директа',money(ads?.cost)],['Выручка с источником',money(quality?t?.attributedGross:null)]];
  for(const [name,n] of cards){const box=el('div');box.append(el('span',name),el('b',n));$('totals').append(box);}
  const note=$('coverage');
+ if(cash){
+  const showTitle=name=>name.includes('Одержимость')&&name.includes('2026-12-20')&&!/перенесён|отменён/.test(name)?name+' · перенос на неопределённый срок':name;
+  for(const s of cash.shows)s.name=showTitle(s.name);
+  for(const s of cash.paths)s.parts[0]=showTitle(s.parts[0]);
+ }
  if(t&&quality){
   const shares=t.orders?fmt(divide(100*t.attributedGross,t.gross))+'% выручки с источником':'Нет денежных оплат';
   note.append(el('b',shares),el('p','Заказы с источником — '+fmt(t.attributed)+' из '+fmt(t.orders)+'. Без источника — '+money(t.gross-t.attributedGross)+'. Заказы из Директа — '+(quality.depth>=3?fmt(t.adOrders):'нет данных')+'.'));
@@ -9163,7 +9173,7 @@ function salesTable(){
   const values=[...new Set([...c.keys(),...v.keys()])].map(k=>{
     const a=c.get(k);return [k,v.get(k)??null,measured?a?.orders||0:null,measured?rub(a?.gross||0):null,measured&&a?a.tickets:null,measured&&a&&a.known===a.orders?a.first:null];
   });
-  return showTable(['Последний переход','Визиты','Заказы','Оплаты, ₽','Билеты','Новые покупатели'],values,'Обе системы используют один период. Заказы без источника вынесены в отдельную строку.');
+  return showTable(['Последний переход','Визиты','Заказы в кассе','Оплаты, ₽','Билеты','Новые покупатели'],values,'Обе системы используют один период. Заказы без источника вынесены в отдельную строку. Ноль означает, что подтверждённых совпадений по каналу нет.');
  }
  if(!cash){$('detail').textContent='Касса не ответила. Доступны данные по кампаниям и визитам, если они загрузились.';return;}
  if(key==='paths')return showTable(['Показ','Источник','ID Директа','UTM source','UTM medium','UTM campaign','Сверка','Заказы','Оплаты, ₽','Билеты'],cash.paths.map(s=>[...s.parts,s.orders,rub(s.gross),s.tickets]),'Поиск работает по показу, источнику, метке и ID кампании. Персональные данные и номера заказов не выгружаются.');
@@ -9177,7 +9187,19 @@ async function requestSales(){
  if(!from||!to||from<project.first||from>to||!$('from').checkValidity()||!$('to').checkValidity()){$('detail').textContent='Выберите завершённые дни с '+date(project.first)+'.';return;}
  $('request').disabled=true;$('detail').textContent='Сверяем кассу, визиты и расходы Директа…';
  try{
-  const result=await fetchReport('sales_link',{counter,from,to});
+  let result=await fetchReport('sales_link',{counter,from,to});
+  if(result?.failed?.links==='offline'&&selling()&&authorized()){
+    $('detail').textContent='Метрика не ответила по покупкам. Повторяем сверку один раз…';
+    const initial=result;
+    try{
+      const second=await fetchReport('sales_link',{counter,from,to});
+      if(!second)return;
+      if(second.quality&&second.cash&&second.counter===counter&&second.from===from&&second.to===to&&second.source===initial.source){
+        result=second;
+        for(const k of ['ads','traffic'])if(!result[k]&&initial[k]){result[k]=initial[k];delete result.failed[k];}
+      }
+    }catch{if(!selling()||!authorized()||from!==$('from').value||to!==$('to').value)return;}
+  }
   if(!result||!selling())return;
   if(result.source!=='aelita-sales-link-v1'||result.from!==from||result.to!==to||result.counter!==counter)throw Error();
   period=[from,to];salesData=result;salesPanel(result);salesTable();
@@ -9256,6 +9278,8 @@ function choose(){
   $('project').value='104681911';
  }else if(previousSite){$('project').value=previousSite;previousSite='';}
  $('project').disabled=sales;
+ $('toarchive').hidden=!sales||data.asOf===new Date(Date.now()+10800000-86400000).toISOString().slice(0,10);
+ $('toarchive').textContent='С Logs API по '+date(data.asOf);
  $('request').textContent=sales?'Обновить данные':'Запросить отчёт';
  project=data.projects.find(p=>p.id===$('project').value);
  navigation();const live=online()||sales;$('summary').hidden=live||!!section();$('period').hidden=$('request').hidden=!live;
@@ -9343,6 +9367,7 @@ $('archive').onclick=()=>{if(data)save('AELITA-Metrika-'+data.asOf+'.json','appl
 $('project').onchange=$('mode').onchange=choose;$('report').onchange=()=>{if(!selling()||!request)selectReport();};
 $('from').onchange=$('to').onchange=()=>{if(selling())clearSales();selectReport();};
 $('request').onclick=()=>selling()?requestSales():liveReport();$('reset').onclick=()=>{setDates();if(selling())return requestSales();selectReport();};
+$('toarchive').onclick=()=>{if(selling()&&data){setDates();$('to').value=data.asOf;return requestSales();}};
 $('retry').onclick=load;$('filter').oninput=filter;$('more').onclick=()=>{visible+=50;render();};
 if(offline)load();else{
  window.AelitaMetrikaHistory={load,reset};
