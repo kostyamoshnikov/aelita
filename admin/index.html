@@ -579,9 +579,9 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 <script src="/assets/staff-handoff-v1.js?v=255"></script>
 <script src="/assets/mobile-files-m1.js?v=255"></script>
 <link rel="stylesheet" href="/assets/delivery-admin-v1.css?v=255"><script defer src="/assets/delivery-admin-v1.js?v=255"></script>
-<script defer src="/assets/commercial-admin-v1.js?v=255"></script><script src="/assets/staff-session-v796.js?v=255"></script><script defer src="/assets/crm-show-events-v1.js?v=255"></script>
+<script defer src="/assets/commercial-admin-v1.js?v=255"></script><script src="/assets/staff-session-v796.js?v=audit-261222a"></script><script defer src="/assets/crm-show-events-v1.js?v=255"></script>
 <link rel="stylesheet" href="/assets/work-navigation-v812.css?v=255-v1022">
-<script src="/assets/work-navigation-v812.js?v=15d1c47b86"></script>
+<script src="/assets/work-navigation-v812.js?v=audit-261222a"></script>
 <script src="/assets/admin-external-statistics-v1.js?v=255"></script>
 <script src="/assets/admin-timepad-statistics-v1.js?v=255"></script>
 <script src="/assets/work-event-time-v829.js?v=postpone2012"></script>
@@ -590,7 +590,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 <link rel="stylesheet" href="/assets/mail-confirm-v813.css?v=255"><script defer src="/assets/mail-confirm-v813.js?v=255"></script><script defer src="/assets/festival-audience-v814.js?v=255"></script><link rel="stylesheet" href="/assets/admin-calm-v814.css?v=255-v1027"><script defer src="/assets/work-forms-v818.js?v=255"></script><script defer src="/assets/admin-calm-v814.js?v=255-v1023"></script><script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021-desk1099"></script><link rel="stylesheet" href="/assets/admin-touch-statistics-v1011.css?v=255-v1021"><link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090">
 <link rel="stylesheet" href="/assets/admin-navigation.css?v=255">
 
-<link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css?v=ab91e3a203"><script defer src="/assets/desk-v1100/navigation.js?v=r26122202"></script><script src="/assets/whiplash-ticket-201226.js"></script>
+<link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css?v=ab91e3a203"><script defer src="/assets/desk-v1100/navigation.js?v=audit-261222a"></script><script src="/assets/whiplash-ticket-201226.js"></script>
 <style>
 @media(min-width:850px){#dataScreen .adm-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:849px){#dataScreen .adm-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}#dataScreen .adm-shortcuts a:last-child{grid-column:1/-1}}
@@ -1314,7 +1314,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
     <p class="sec-title sec-gap">Заказы билетов (<span id="ord-count">0</span>)</p>
     <div class="sec-actions"><button type="button" class="mini-btn" id="ordersCsvBtn">Скачать Excel</button></div>
     <div class="filter-row admin-list-filters">
-      <label class="admin-filter admin-filter-query">Имя, почта или номер заказа<input type="search" class="search ym-disable-keys" id="ordSearch"></label>
+      <label class="admin-filter admin-filter-query">Заказ, билет, телефон, имя, почта или показ<input type="search" class="search ym-disable-keys" id="ordSearch"></label>
       <label class="admin-filter">Показ<select class="search" id="ordPerfFilter">
         <option value="">Все показы</option>
       </select></label>
@@ -2229,7 +2229,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
   </div>
 </div>
 
-<script src="/assets/desk-v1099/desk.js?v=r26122201"></script>
+<script src="/assets/desk-v1099/desk.js?v=audit-261222a"></script>
 <script>
 // ЗАПОЛНИТЬ после деплоя Gateway (см. _tools/Gateway/README.md) —
 // одно значение на всю систему: https://api.aelita-production.ru/admin
@@ -3186,36 +3186,51 @@ var REJECT_TEMPLATES = [
   'По этим билетам решение уже принято — возврат оформлен по другому заявлению.',
 ];
 // pack-v694: «Требует внимания» — сводка из уже загруженных разделов.
+var INBOX_READS = Object.create(null);
+function inboxReady(key) {
+  var read = INBOX_READS[key];
+  return read && read.token === getToken() ? read.state : 'loading';
+}
 function renderAttention() {
   var el = document.getElementById('attnBlock');
-  if (!el || !REFUNDS_LOADED) return;
+  if (!el || !getToken()) return;
   var items = [];
   if (REFUNDS_LOADED === 'error') items.push({ hot: true, t: 'Заявления на возврат не загрузились — нажмите «Обновить»', tab: 'refunds' });
   var num = function (id) { var x = document.getElementById(id); return x ? Number(x.textContent) || 0 : 0; };
-  var fresh = allRefunds.filter(function (r) { return r.status === 'new'; });
-  var unpaid = allRefunds.filter(function (r) { return r.status === 'approved'; });
-  var late = allRefunds.filter(function (r) { return (r.status === 'new' || r.status === 'approved') && r.requestedAt && refundDaysLeft(r.requestedAt) <= 2 && !/^test-/.test(String(r.performanceId || '')); });
-  if (REFUNDS_ALERTS_STUCK && REFUNDS_ALERTS_STUCK.count) items.push({ hot: true, t: 'Сигналы о заявлениях не доходят в Telegram и на почту (' + REFUNDS_ALERTS_STUCK.count + ')', tab: 'refunds' });
+  var refunds = REFUNDS_LOADED === true ? allRefunds : [];
+  var proposals = REFUNDS_LOADED === true ? PROPOSALS : [];
+  var fresh = refunds.filter(function (r) { return r.status === 'new'; });
+  var unpaid = refunds.filter(function (r) { return r.status === 'approved'; });
+  var late = refunds.filter(function (r) { return (r.status === 'new' || r.status === 'approved') && r.requestedAt && refundDaysLeft(r.requestedAt) <= 2 && !/^test-/.test(String(r.performanceId || '')); });
+  if (REFUNDS_LOADED === true && REFUNDS_ALERTS_STUCK && REFUNDS_ALERTS_STUCK.count) items.push({ hot: true, t: 'Сигналы о заявлениях не доходят в Telegram и на почту (' + REFUNDS_ALERTS_STUCK.count + ')', tab: 'refunds' });
   if (late.length) items.push({ hot: true, t: 'Заявления со сроком ≤ 2 дней или просроченные: ' + late.map(function (r) { return r.refundNumber; }).join(', '), tab: 'refunds' });
   if (fresh.length) items.push({ t: 'Новых заявлений на возврат: ' + fresh.length + ' — одобрить или отклонить', tab: 'refunds' });
   if (unpaid.length) items.push({ t: 'Одобрено, деньги ещё не отправлены: ' + unpaid.length, tab: 'refunds' });
   // pack-v696: возвраты за покупателя
-  var propLate = PROPOSALS.filter(function (p) { return p.status === 'expired'; });
-  var propWait = PROPOSALS.filter(function (p) { return p.status === 'pending'; });
+  var propLate = proposals.filter(function (p) { return p.status === 'expired'; });
+  var propWait = proposals.filter(function (p) { return p.status === 'pending'; });
   if (propLate.length) items.push({ hot: true, t: 'Покупатель не подтвердил возврат — позвонить: ' + propLate.map(function (p) { return p.number; }).join(', '), tab: 'refunds' });
   if (propWait.length) items.push({ t: 'Ждут подтверждения покупателя: ' + propWait.length, tab: 'refunds' });
-  if (num('rv-pending')) items.push({ t: 'Отзывы на модерации: ' + num('rv-pending'), tab: 'inbox' });
-  if (num('ld-new')) items.push({ t: 'Новые заявки с сайта: ' + num('ld-new'), tab: 'inbox' });
-  if (num('ap-new')) items.push({ t: 'Новые заявки из бота: ' + num('ap-new'), tab: 'inbox' });
+  var waiting = !REFUNDS_LOADED;
+  function queueItem(key, id, label, error) {
+    var state = inboxReady(key);
+    if (state === 'loading') { waiting = true; return; }
+    if (state === 'error') items.push({ hot:true, t:error, queue:key, tab:'inbox' });
+    else if (num(id)) items.push({ t:label + num(id), queue:key, tab:'inbox' });
+  }
+  queueItem('site','ld-new','Новые заявки с сайта: ','Не удалось проверить заявки с сайта');
+  queueItem('bot','ap-new','Новые заявки из бота: ','Не удалось проверить заявки из бота');
+  queueItem('reviews','rv-pending','Отзывы на модерации: ','Не удалось проверить отзывы');
+  if (waiting) items.push({ t:'Проверяем заявки, отзывы и возвраты…', pending:true, tab:'inbox' });
   window.AelitaDesk?.attention(items);
   var open = fresh.length + unpaid.length + propLate.length;
   var rfOpen = document.getElementById('rf-open');
-  if (rfOpen) rfOpen.textContent = open;
+  if (rfOpen) rfOpen.textContent = REFUNDS_LOADED === true ? open : '—';
   var badge = document.getElementById('admRefundsBadge');
   if (badge) { badge.textContent = open; badge.hidden = !open; }
   el.hidden = false;
   el.innerHTML = '<h2>Требует внимания</h2>' + (items.length
-    ? '<ul>' + items.map(function (x) { return '<li' + (x.hot ? ' class="hot"' : '') + '><span>' + escapeHtml(x.t) + '</span><button type="button" data-attn-tab="' + x.tab + '">Открыть →</button></li>'; }).join('') + '</ul>'
+    ? '<ul>' + items.map(function (x) { if (x.pending) return '<li role="status">'+escapeHtml(x.t)+'</li>'; return '<li' + (x.hot ? ' class="hot"' : '') + '><span>' + escapeHtml(x.t) + '</span><button type="button" data-attn-tab="' + x.tab + '" data-attn-queue="' + (x.queue || '') + '">Открыть →</button></li>'; }).join('') + '</ul>'
     : '<p class="calm">Срочного нет: заявления, отзывы и заявки разобраны.</p>');
 }
 // pack-v696: «Ждут подтверждения покупателя» — возвраты, оформленные командой.
@@ -3259,7 +3274,15 @@ document.addEventListener('click', async function (e) {
 });
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-attn-tab]');
-  if (b && window.AELITA_adminTab) { window.AELITA_adminTab(b.getAttribute('data-attn-tab'), true); window.scrollTo(0, 0); }
+  if (b && window.AELITA_adminTab) {
+    window.AELITA_adminTab(b.getAttribute('data-attn-tab'), true);
+    var id = {site:'ldReloadBtn', bot:'apReloadBtn', reviews:'rvReloadBtn'}[b.getAttribute('data-attn-queue')];
+    requestAnimationFrame(function () {
+      var target = id && document.getElementById(id);
+      if (target) { target.scrollIntoView({block:'center'}); target.focus({preventScroll:true}); }
+      else window.scrollTo(0,0);
+    });
+  }
 });
 showAdminWho();
 function renderRefunds(refunds) {
@@ -4005,10 +4028,11 @@ async function perfSalesToggle() {
 
 async function loadRefunds() {
   var el = document.getElementById('refundsBlock');
-  if (!ADMIN_REFUNDS_URL) { el.innerHTML = '<div class="empty-state">Раздел возвратов пока недоступен. Обратитесь к администратору сайта.</div>'; return; }
+  if (!ADMIN_REFUNDS_URL) { REFUNDS_LOADED = 'error'; renderAttention(); el.innerHTML = '<div class="empty-state">Раздел возвратов пока недоступен. Обратитесь к администратору сайта.</div>'; return; }
   var token = getToken();
   if (!token) return;
   var job = ++REFUND_LIST_JOB;
+  REFUNDS_LOADED = false; renderAttention();
   var current = function () { return job === REFUND_LIST_JOB && token === getToken(); };
   try {
     var res = await fetch(ADMIN_REFUNDS_URL, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
@@ -4017,7 +4041,8 @@ async function loadRefunds() {
     var data = await res.json();
     if (!current()) return;
     if (!res.ok) { el.innerHTML = '<div class="empty-state">' + escapeHtml(errorMessage(data)) + '</div>'; REFUNDS_LOADED = 'error'; renderAttention(); return; }
-    allRefunds = data.refunds || [];
+    if (!Array.isArray(data.refunds)) throw new Error('refunds');
+    allRefunds = data.refunds;
     PROPOSALS = Array.isArray(data.proposals) ? data.proposals : [];
     STAFF_CONFIRM = data.staff_confirm !== false;
     REFUNDS_LOADED = true;
@@ -4041,6 +4066,7 @@ document.getElementById('refundReloadBtn').addEventListener('click', function ()
 });
 window.addEventListener('aelita-staff-session-changed', function () {
   ++REFUND_LIST_JOB;
+  INBOX_READS = Object.create(null);
   REFUND_ACTIONS_BUSY.clear();
   allRefunds = [];
   PROPOSALS = [];
@@ -4486,6 +4512,7 @@ function orderMatches(o, q, perf) {
   var oe = typeof ORDER_EMAIL === 'string' ? ORDER_EMAIL : ''; // pack-v750: из CRM — точный адрес (функция самодостаточна: её проверяют отдельно)
   if (oe && String(o.buyerEmail || '').trim().toLowerCase() !== oe) return false;
   if (!q) return true;
+  if (typeof AelitaWork !== 'undefined' && AelitaWork.orderRank) return AelitaWork.orderRank(o,q)>0;
   return String(o.buyerName || '').toLowerCase().includes(q) ||
     String(o.buyerEmail || '').toLowerCase().includes(q) ||
     String(o.orderNumber || '').toLowerCase().includes(q) ||
@@ -4495,6 +4522,7 @@ function applyOrderFilters() {
   var q = (document.getElementById('ordSearch').value || '').trim().toLowerCase();
   var perf = document.getElementById('ordPerfFilter').value;
   var filtered = allOrders.filter(function (o) { return WORK_ORDER ? o.orderId===WORK_ORDER : orderMatches(o,q,perf); });
+  if(q&&!WORK_ORDER)filtered=AelitaWork.rankOrders(filtered,q);
   renderOrders(filtered);workOrderControls(filtered);
   if(!WORK_ORDER&&WORK_ORDERS_LOADED)AelitaWork.write('admin:orderFilters',{search:q,perf:perf});
 
@@ -5394,13 +5422,44 @@ async function inboxCall(body) {
   if (!res.ok) throw new Error(data.message || errorMessage(data));
   return data;
 }
-async function loadReviewsAdmin() {
-  var el = document.getElementById('rvList');
-  if (!el || !ADMIN_INBOX_URL || !getToken()) return;
-  try { RV_LIST = (await inboxCall({ action: 'reviews_list' })).reviews || []; renderReviewsAdmin(); }
-  catch (e) { el.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>'; }
+// Only a successful list response can establish a zero count. Ignore superseded reads.
+async function readInboxQueue(key, prefix, count, action, field, accept) {
+  var el = document.getElementById(prefix + 'List'), token = getToken();
+  if (!el || !token) return;
+  var job = INBOX_READS[key] = {token:token, state:'loading'};
+  function current() { return job === INBOX_READS[key] && token === getToken(); }
+  var exportButton = document.getElementById(prefix + 'XlsxBtn');
+  function unknown() {
+    if (exportButton) exportButton.disabled = true;
+    document.getElementById(prefix + '-total').textContent = '—';
+    document.getElementById(count).textContent = '—';
+  }
+  unknown();
+  el.innerHTML = '<div class="empty-state" role="status">Загружаем…</div>';
+  renderAttention();
+  try {
+    if (!ADMIN_INBOX_URL) throw new Error('Раздел временно недоступен.');
+    var data = await inboxCall({action:action});
+    if (!current()) return;
+    if (!Array.isArray(data?.[field]) || data.error || data.ok === false) throw new Error('Не удалось получить список. Нажмите «Обновить».');
+    job.state = 'ready';
+    accept(data[field], token);
+    if (exportButton) exportButton.disabled = false;
+  } catch (e) {
+    if (!current()) return;
+    job.state = 'error';
+    unknown();
+    el.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>';
+  }
+  if (current()) renderAttention();
+}
+function loadReviewsAdmin() {
+  return readInboxQueue('reviews','rv','rv-pending','reviews_list','reviews',function (rows) {
+    RV_LIST = rows; renderReviewsAdmin();
+  });
 }
 function renderReviewsAdmin() {
+  if (inboxReady('reviews') !== 'ready') return;
   var el = document.getElementById('rvList');
   document.getElementById('rv-total').textContent = RV_LIST.length;
   document.getElementById('rv-pending').textContent = RV_LIST.filter(function (r) { return r.status === 'pending'; }).length;
@@ -5422,17 +5481,15 @@ function renderReviewsAdmin() {
       '<div class="ev-actions">' + acts + '</div></div>';
   }).join('');
 }
-async function loadAppsAdmin() {
-  var el = document.getElementById('apList');
-  if (!el || !ADMIN_INBOX_URL || !getToken()) return;
-  try {
-    AP_LIST = (await inboxCall({ action: 'apps_list' })).applications || [];
+function loadAppsAdmin() {
+  return readInboxQueue('bot','ap','ap-new','apps_list','applications',function (rows) {
+    AP_LIST = rows;
     var sel = document.getElementById('ap-form'), keep = sel.value;
     var forms = []; AP_LIST.forEach(function (a) { if (forms.indexOf(a.form) < 0) forms.push(a.form); });
     sel.innerHTML = '<option value="">Все анкеты</option>' + forms.sort().map(function (x) { return '<option value="' + escapeHtml(x) + '">' + escapeHtml(x) + '</option>'; }).join('');
     if (forms.indexOf(keep) >= 0) sel.value = keep;
     renderAppsAdmin();
-  } catch (e) { el.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>'; }
+  });
 }
 function apFiltered() {
   var f = document.getElementById('ap-filter').value, fm = document.getElementById('ap-form').value, q = document.getElementById('ap-search').value.trim().toLowerCase();
@@ -5481,6 +5538,7 @@ var AP_RECEIVED_FORMAT = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
 });
 function renderAppsAdmin() {
+  if (inboxReady('bot') !== 'ready') return;
   var el = document.getElementById('apList');
   document.getElementById('ap-total').textContent = AP_LIST.length;
   document.getElementById('ap-new').textContent = AP_LIST.filter(function (a) { return !a.done; }).length;
@@ -5545,6 +5603,7 @@ function renderAppsAdmin() {
     } catch (err) { alert(err.message); b.disabled = false; }
   });
   document.getElementById('rvXlsxBtn').addEventListener('click', function () {
+    if (inboxReady('reviews') !== 'ready') return;
     var head = ['Дата', 'Спектакль', 'Оценка', 'Имя', 'Публиковать', 'Вне сайта', 'Текст', 'Статус', 'Фильтр', 'Язык'];
     var rows = [head].concat(RV_LIST.map(function (r) {
       return [fmtGcDate(r.createdAt), r.slug, r.rating, r.name, RV_SCOPE[r.nameScope] || '', r.noQuote ? 'запрещено' : 'можно', r.text, RV_STATUS[r.status] || r.status, (r.reasons || []).join('; '), r.lang || 'ru'];
@@ -5552,6 +5611,7 @@ function renderAppsAdmin() {
     invSave(xlsxBlob([{ name: 'Отзывы', rows: rows, widths: [22, 18, 7, 24, 18, 11, 60, 14, 30, 6] }]), 'aelita-reviews-' + new Date().toISOString().slice(0, 10) + '.xlsx');
   });
   document.getElementById('apXlsxBtn').addEventListener('click', function () {
+    if (inboxReady('bot') !== 'ready') return;
     // Лист «Все заявки» + по листу на анкету: у анкет разные вопросы — свои столбцы.
     var all = [['Получена', 'Анкета', 'Имя', 'Telegram', 'Telegram ID', 'Статус', 'Ответы']];
     var byForm = {};
@@ -5669,14 +5729,9 @@ async function refreshLeadHandoffs(leads) {
   }));
   if(token===staffSessionToken()&&admin===getToken())renderLeadsAdmin();
 }
-async function loadLeadsAdmin() {
-  var el = document.getElementById('ldList');
-  if (!el || !ADMIN_INBOX_URL || !getToken()) return;
-  var token = getToken();
-  try {
-    var response = await inboxCall({ action: 'leads_list' });
-    if (token !== getToken()) return;
-    LD_LIST = response.leads || [];
+function loadLeadsAdmin() {
+  return readInboxQueue('site','ld','ld-new','leads_list','leads',function (rows,token) {
+    LD_LIST = rows;
     LD_LIST_TOKEN = token;
     var sel = document.getElementById('ld-form'), keep = sel.value;
     var forms = []; LD_LIST.forEach(function (a) { if (forms.indexOf(a.form) < 0) forms.push(a.form); });
@@ -5684,7 +5739,7 @@ async function loadLeadsAdmin() {
     if (forms.indexOf(keep) >= 0) sel.value = keep;
     renderLeadsAdmin();
     refreshLeadHandoffs(LD_LIST);
-  } catch (e) { if (token === getToken()) el.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>'; }
+  });
 }
 // Christmas workflow is internal enquiry handling, never a confirmed booking.
 var LD_CHRISTMAS_STATES = [{key:'new',label:'Новая'}, {key:'in_progress',label:'В работе'}, {key:'agreed',label:'Согласована (внутренне)'}, {key:'rejected',label:'Отклонена'}];
@@ -5701,6 +5756,7 @@ function renderChristmasControls(a) {
     '<p class="editor-note">Статус внутренний: он не подтверждает бронь, оплату или отправку письма клиенту.</p>';
 }
 function renderLeadsAdmin() {
+  if (inboxReady('site') !== 'ready') return;
   var el = document.getElementById('ldList');
   if (LD_LIST_TOKEN !== getToken()) {
     LD_LIST = [];
@@ -5788,6 +5844,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-lead
     } catch (err) { alert(err.message); b.disabled = false; }
   });
   document.getElementById('ldXlsxBtn').addEventListener('click', function () {
+    if (inboxReady('site') !== 'ready') return;
     var all = [['Получена', 'Номер', 'Форма', 'Страница', 'Статус', 'Письмо заявителю (SMTP)', 'Рассылка', 'Поля']];
     var byForm = {};
     LD_LIST.forEach(function (a) {
@@ -9439,7 +9496,12 @@ if(offline)load();else{
       }
       el.setAttribute('data-adm-tab', cur);
     });
+    const inboxQueue = new URLSearchParams(location.search).get('queue');
+    const inboxOrder = inboxQueue==='bot' ? ['Заявки из бота','Заявки с сайта','Отзывы'] :
+      inboxQueue==='reviews' ? ['Отзывы','Заявки с сайта','Заявки из бота'] :
+        ['Заявки с сайта','Заявки из бота','Отзывы'];
     AelitaWork.prioritizeSections(c, {
+      inbox:inboxOrder,
       overview:['Продажи по показам','Обзор'],
       statistics:['Статистика','Посещаемость сайта','Скорость покупки'],
       orders:['Заказы билетов','Незавершённые заказы','Промокоды']
@@ -9596,7 +9658,8 @@ if(offline)load();else{
       var el = document.getElementById(id); return a + (el ? Number(el.textContent) || 0 : 0);
     }, 0);
     var b = document.getElementById('admInboxBadge');
-    if (b) { b.textContent = n; b.hidden = !n; }
+    var pending = ['site','bot','reviews'].some(function (key) { return inboxReady(key) !== 'ready'; });
+    if (b) { b.textContent = pending ? (n ? n+'+' : '…') : n; b.hidden = !n && !pending; }
     if (typeof renderAttention === 'function') renderAttention();
   }
   // pack-v694: один поиск по всей админке — по уже загруженным карточкам
@@ -9636,7 +9699,8 @@ if(offline)load();else{
       allOrders.forEach(function(o){
         var head='№ '+(o.orderNumber||o.orderId)+' · '+(o.productionTitle||'Заказ');
         var ctx=[o.eventDatetime?fmtEventWhen(o.eventDatetime):'',o.status,o.buyerName].filter(Boolean).join(' · ');
-        add({tab:'orders',head:head,ctx:ctx,orderId:o.orderId},[o.orderId,o.orderNumber,o.buyerEmail,o.buyerPhone],ctx);
+        var score=Math.max(AelitaWork.orderRank(o,raw),AelitaWork.score(raw,[o.orderId,o.orderNumber,o.buyerEmail,o.buyerPhone,o.buyerContact],head,ctx));
+        if(score)hits.push({tab:'orders',head:(o.isTest?'[ТЕСТ] ':'')+head,ctx:ctx,orderId:o.orderId,score:score});
       });
       PERF_LIST.forEach(function(p){
         var head=perfLabel(p);
@@ -9656,7 +9720,7 @@ if(offline)load();else{
         identifiers.push(el.dataset.rfCard);
         if(el.dataset.rfCard){
           var refund=allRefunds.find(function(x){return x.refundId===el.dataset.rfCard;});
-          if(refund)identifiers.push(refund.refundNumber,refund.orderId,refund.buyerEmail,refund.buyerPhone);
+          if(refund)identifiers.push(refund.refundNumber,refund.orderId,refund.buyerEmail,refund.buyerPhone,refund.buyerContact,refund.contactEmail,refund.phone);
         }
         add({el:el,tab:tab,head:(title?.textContent||txt).trim().slice(0,100),
           ctx:(ctx?.textContent||txt).trim().slice(0,150)},identifiers,txt);
@@ -9672,7 +9736,8 @@ if(offline)load();else{
       res.innerHTML=Array.from(grouped,function(pair){
         return '<div class="work-search-group"><h3>'+esc(groups[pair[0]]||label[pair[0]]||pair[0])+'</h3>'+pair[1].join('')+'</div>';
       }).join('')+(query===raw&&crmNote?'<p class="none">'+esc(crmNote)+'</p>':'')+
-        (!hits.length?'<div class="none">Совпадений в доступных разделах пока нет.</div>':'');
+        (!hits.length&&!crmNote?'<div class="none">Совпадений в загруженных разделах нет.</div>':'')+
+        (hits.length>40?'<div class="none">Показано 40 из '+hits.length+' результатов. Уточните запрос.</div>':'');
     }
     async function loadCrm() {
       var raw=inp.value.trim(),session=AelitaStaffSession.read();
@@ -9697,7 +9762,13 @@ if(offline)load();else{
       if(document.activeElement===inp||!res.hidden)run();
     }
     var timer;
-    inp.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(loadCrm, 220); });
+    inp.addEventListener('input', function () {
+      clearTimeout(timer);
+      if(searchAbort)searchAbort.abort();
+      query='';crmHits=[];crmNote='';
+      hits=[];res.hidden=true;res.replaceChildren();
+      timer=setTimeout(loadCrm,220);
+    });
     inp.addEventListener('focus', function () {
       // pack-v695: разделы грузятся по открытию — для поиска догружаем все
       if (window.AELITA_adminEnsureAll) window.AELITA_adminEnsureAll();
@@ -9713,7 +9784,13 @@ if(offline)load();else{
     }).observe(c, { childList: true, subtree: true });
     inp.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { res.hidden = true; inp.blur(); }
-      if (e.key === 'Enter' && hits[0]) { e.preventDefault(); go(hits[0]); }
+      if(e.key==='Enter'&&!e.isComposing){
+        e.preventDefault();clearTimeout(timer);
+        if(query!==inp.value.trim()||res.hidden){loadCrm();return;}
+        if(!hits.length||crmNote==='Ищем в CRM…')return;
+        if(hits.length>1&&hits[0].score===hits[1].score){res.querySelector('[data-hit]')?.focus();return;}
+        go(hits[0]);
+      }
     });
     res.addEventListener('click', function (e) {
       var b = e.target.closest('[data-hit]');

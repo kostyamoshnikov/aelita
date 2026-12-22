@@ -2,6 +2,28 @@
   'use strict';
   const translations = Object.assign(Object.create(null), {
   "Рандомайзер": "Randomizer",
+  "Ошибки заказов": "Order issues",
+  "Не удалось проверить заявки с сайта": "Could not check website enquiries",
+  "Не удалось проверить заявки из бота": "Could not check bot applications",
+  "Не удалось проверить отзывы": "Could not check reviews",
+  "Проверяем заявки, отзывы и возвраты…": "Checking enquiries, reviews and refunds…",
+  "Не удалось получить список. Нажмите «Обновить».": "Could not load the list. Select Refresh.",
+  "Раздел временно недоступен.": "This section is temporarily unavailable.",
+  "Билеты в зал": "In-person tickets",
+  "Билеты онлайн": "Online tickets",
+  "Заказ, билет, телефон, имя, почта или показ": "Order, ticket, phone, name, email or show",
+  "Заказ, билет или контакт": "Order, ticket or contact",
+  "Искать в заказах": "Search orders",
+  "В контактах CRM": "Search CRM contacts",
+  "Другие заказы": "More orders",
+  "В заказах совпадений нет.": "No matching orders.",
+  "Нет совпадений в этой группе. Проверьте другие основания или очистите поиск.": "No matches in this group. Try a different group or clear your search.",
+  "В этой группе нет ожидаемых гостей.": "No guests are expected in this group.",
+  "Фестивали · Timepad и таблицы по жанрам": "Festivals · Timepad and lists by genre",
+  "CSV выбранных проб": "Selected auditions as CSV",
+  "CSV по фильтру": "Filtered list as CSV",
+  "Роль для пробы и решение об отборе хранятся отдельно. CSV с контактами, печать и карточки включают только отмеченные пробы в текущем фильтре.": "Audition roles and decisions are stored separately. CSV with contact details, print and cards include only selected auditions within the current filter.",
+  "Совпадений в загруженных разделах нет.": "No matches in loaded sections.",
   "АЭЛИТА": "AELITA",
   "ПРОДАКШЕН": "PRODUCTION",
   "Аэлита Продакшен": "AELITA PRODUCTION",
@@ -1992,6 +2014,10 @@
     let result = key === 'Площадка' && location.pathname.startsWith('/admin/social-posts/')
       ? 'Platform' : translations[key];
     if (result === undefined) {
+      const more = /^Продолжить поиск в разделе «(.+)»$/.exec(key);
+      if(more) result='Continue search in '+(translations[more[1]]||more[1]);
+      const shown = /^Показано 40 из (\d+) результатов. Уточните запрос\.$/.exec(key);
+      if(shown) result='Showing 40 of '+shown[1]+' results. Refine your search.';
       const page = /^Страница (\d+) из (\d+)$/.exec(key);
       const tally = /^(.+?)( \(\d+\)| · \d+|: \d+)$/.exec(key);
       if (page) result = 'Page ' + page[1] + ' of ' + page[2];

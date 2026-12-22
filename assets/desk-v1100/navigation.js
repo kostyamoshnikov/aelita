@@ -103,12 +103,29 @@
     }
   }
   const norm = s=>s.trim().toLowerCase().replace(/ё/g,'е');
+  const synonyms={
+    inbox:'заявка заявки обращения отзывы модерация сообщения',
+    participants:'гости гость список гостей зрители посетители вход',
+    refunds:'вернуть деньги возврат выплаты',
+    orders:'билет билеты покупка покупатель чек чеки',
+    statistics:'продажи выручка отчет отчеты timepad таймпад',
+    news:'письмо письма рассылка подписчики',
+    invites:'приглашения пригласить гость',
+    clients:'покупатели клиенты сайта',
+    '/admin/?view=desk#desk-crm':'найти зрителя контакты человек телефон почта',
+    '/admin/?view=desk#desk-team':'задача задачи команда поручения',
+    '/admin/crm/?workTab=audience&group=casting#audience':'проба пробы самопробы актеры иов'
+  };
   function filter() {
     const q=norm(search.value);
     const owner=drawOwner();
     const drawLink=links.find(a=>a.pathname===drawPath);
     if(drawLink)drawLink.textContent=document.documentElement.lang==='en'?'Randomizer':'Рандомайзер';
-    for(const a of links) a.hidden=(a.pathname===drawPath&&!owner)||!norm(a.textContent+' '+a.parentElement.firstChild.textContent).includes(q);
+    for(const a of links){
+      const key=a.dataset.tab||a.getAttribute('href');
+      const terms=norm(a.textContent+' '+a.parentElement.firstChild.textContent+' '+(synonyms[key]||''));
+      a.hidden=(a.pathname===drawPath&&!owner)||!terms.includes(q);
+    }
     for(const section of root.querySelectorAll('section'))section.hidden=!section.querySelector('a:not([hidden])');
     $('p').hidden=links.some(a=>!a.hidden);
   }
@@ -125,7 +142,7 @@
   $('.close').onclick=()=>dialog.close();
   search.oninput=filter;
   search.onkeydown=e=>{
-    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();links.find(a=>!a.hidden)?.click();}
+    if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const matches=links.filter(a=>!a.hidden);if(matches.length===1)matches[0].click();else matches[0]?.focus();}
   };
   dialog.addEventListener('click',e=>{
     if(e.target===dialog){

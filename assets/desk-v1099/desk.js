@@ -102,7 +102,7 @@ function start(){
   root.innerHTML='<link rel="stylesheet" href="'+base+'workspace.css?v=1102"><div class="shell"><aside>'+brand+
     '<nav aria-label="Рабочие разделы"></nav><div class="aside-foot"><div class="quick">'+btn('reload','Обновить','link')+btn('exit','Выйти','link')+'</div>'+
     btn('menu',icon('menu')+'Все разделы','more')+'</div></aside><main><header><div><p class="date"></p><h1 tabindex="-1"></h1></div><div class="actions">'+
-    btn('theme',icon('sun'),'inbox','aria-label="Светлая тема"')+btn('issues',bell+'<b hidden></b>','inbox','aria-label="На контроле"')+btn('new',icon('add')+'<span>Создать</span>','add','aria-label="Создать"')+
+    btn('theme',icon('sun'),'inbox','aria-label="Светлая тема"')+btn('issues',bell+'<b hidden></b>','inbox','aria-label="Ошибки заказов" title="Ошибки заказов"')+btn('new',icon('add')+'<span>Создать</span>','add','aria-label="Создать"')+
     '</div></header><div id="content"></div></main></div><dialog aria-labelledby="title"><div id="modal"></div></dialog><div id="live" role="status"></div>';
   dlg=$('dialog');applyTheme();
   const owner=host;
@@ -110,6 +110,12 @@ function start(){
   $('link').onerror=()=>{if(host===owner){stop();location.replace(legacy('overview'));}};
   root.addEventListener('click',click);
   root.addEventListener('input',inputs);
+  root.addEventListener('keydown',e=>{
+    if(!current()||e.isComposing||e.key!=='Enter'||e.target.id!=='query'||screen.page!=='today')return;
+    e.preventDefault();
+    const q=e.target.value.trim();
+    if(q)go('orders',{search:q});
+  });
   root.addEventListener('change',change);
   dlg.addEventListener('cancel',e=>{e.preventDefault();closeModal();});
   dlg.addEventListener('click',e=>{if(e.target===dlg)closeModal();});
@@ -131,7 +137,7 @@ function attention(items){
   if(box)box.innerHTML=attentionLinks();
 }
 function attentionLinks(){
-  return (cache.attention||[]).map(x=>link(legacy(x.tab),icon(x.tab==='refunds'?'bill':'mail')+'<span>'+esc(x.t)+'</span>','')).join('');
+  return (cache.attention||[]).map(x=>x.pending?'<small role="status">'+esc(x.t)+'</small>':link(legacy(x.tab,['site','bot','reviews'].includes(x.queue)?'&queue='+x.queue:''),icon(x.tab==='refunds'?'bill':'mail')+'<span>'+esc(x.t)+'</span>','')).join('');
 }
 window.AelitaDesk={start,stop,attention,navigate(hash){const p=hash?codeOf(hash):'today';if(!current()||!validPage(p))return false;go(p);return true;}};
 window.addEventListener('aelita-staff-session-changed',stop);
@@ -238,8 +244,8 @@ function notice(data,name){
 const eventItem=()=>cache.events&&cache.events.find(e=>e.ref===screen.event);
 const eventOrders=e=>cache.orders&&cache.orders.filter(o=>e.kind==='tickets'&&o.performanceId===e.sourceId);
 function hero(e){
-  if(!e)return '<article class="hero general"><div class="eyebrow">'+icon('events')+'Афиша компании</div><h2>АЭЛИТА ПРОДАКШЕН</h2>'+
-    (notice(cache.events,'афишу')||'<p class="place">Нет ближайших показов с подтверждённым временем.</p>'+btn('go:events','Открыть афишу','ghost'))+'</article>';
+  if(!e)return '<article class="panel">'+top('Афиша')+
+    (notice(cache.events,'афишу')||'<p class="place">Нет ближайших показов с подтверждённым временем.</p>'+btn('go:events','Открыть афишу','outline'))+'</article>';
   const special=whiplash(e),photo=plays.find(p=>e.title.toLowerCase().includes(p[0].split(/[.:!]/)[0].toLowerCase()));
   const label=status(e).label;
   const place=special?(e.venue?.includes('Креативное бюро')?'Калуга':e.venue||'Площадка уточняется')+(e.offlineOnly?'':' и онлайн'):e.venue||eventType(e);
@@ -257,11 +263,11 @@ function sales(orders){
   const chart=w.byDay.map((n,i)=>btn('sales:'+w.dates[i],'<span class="v">'+n+'</span><i class="bar" style="height:'+(n?Math.round(n/max*64)+'%':'2px;opacity:.3')+'"></i><span>'+Number(w.dates[i].slice(-2))+'</span>','','aria-label="'+esc(calendar(w.dates[i])+', оплат '+n)+'"')).join('');
   return '<section class="panel sales"><div class="between"><h2>Продажи</h2><small>'+esc(period)+'</small></div><div class="between">'+btn('sales:week',rub(w.total),'sum')+
     '<small class="unit">За 7 дней</small></div><div class="chart" role="group" aria-label="Оплаты по дням">'+chart+'</div><div class="stats">'+
-    [['week','Оплачено',w.rows.length],['offline','В зале',w.count('offline')],['online','Онлайн',w.count('online')]].map(([k,t,n])=>btn('sales:'+k,'<small>'+t+'</small><b>'+n+'</b>','','aria-label="'+t+' · '+n+(k==='week'?' заказов':' билетов')+'"')).join('')+'</div></section>';
+    [['week','Заказы',w.rows.length],['offline','Билеты в зал',w.count('offline')],['online','Билеты онлайн',w.count('online')]].map(([k,t,n])=>btn('sales:'+k,'<small>'+t+'</small><b>'+n+'</b>','','aria-label="'+t+' · '+n+'"')).join('')+'</div></section>';
 }
 function issues(orders){
   const list=orders&&orders.filter(problem);
-  return '<section class="work">'+top('На контроле',list?btn('sales:issues','Все случаи · '+list.length,'link'):'')+
+  return '<section class="work">'+top('Ошибки заказов',list?btn('sales:issues','Все случаи · '+list.length,'link'):'')+
     (notice(orders,'заказы')||list.slice(0,3).map(o=>row('order:'+cache.orders.indexOf(o),problem(o),'№ '+(o.orderNumber||o.orderId)+' · '+(o.productionTitle||'Заказ'),'',o.deliveryStatus==='failed'?'mail':'orders')).join('')||
     '<p class="empty">В оплаченных заказах нет известных проблем с выдачей билетов.</p>')+'</section>';
 }
@@ -325,7 +331,7 @@ function eventPage(){
       (salesAvailable?(notice(orders,'заказы')||row('sales:issues','Заказы на контроле','Оплаченные заказы с ошибками',tag(String(orders.filter(problem).length),'warn'))):'')+
       row('tab:3','Гости','Билеты, приглашения и регистрации',icon('next'))+row('tab:4','Задачи','Проект CREW',icon('next'))+row('tab:5','Медиа','Очередь проекта',icon('next'))+
       '</section><section class="panel">'+top('О событии')+line('Начало',showWhen(e))+
-      (e.endsAt?line('Окончание',when(e.endsAt)):'')+line('Площадка',e.venue||'Уточняется')+
+      (e.endsAt&&!AelitaWorkEventTime.postponed?.(e)?line('Окончание',when(e.endsAt)):'')+line('Площадка',e.venue||'Уточняется')+
       line('Формат',eventType(e))+(whiplash(e)?line('Ведущая','Катя Абдулова'):'')+style+'</section></div>'+
       (salesAvailable?'<div class="grid">'+sales(orders)+issues(orders)+'</div>':'');
   }
@@ -411,9 +417,8 @@ function entry(action,x,label,meta,summary='',stat='',tone='',face=false){
     'row entry'+(x?' picked':''),x?'aria-current="true"':'');
 }
 function ordersMatching(orders){
-  const q=screen.search.trim().replace(/^[№#]\s*/,'').toLowerCase(),f=screen.filter,dates=week([],Date.now()).dates;
-  return orders.filter(o=>{
-    if(q&&![o.orderId,o.orderNumber,o.buyerName,o.buyerEmail,o.productionTitle].some(s=>String(s??'').toLowerCase().includes(q)))return false;
+  const f=screen.filter,dates=week([],Date.now()).dates;
+  return AelitaWork.rankOrders(orders,screen.search).filter(o=>{
     if(f==='all')return true;
     if(f==='issues')return !!problem(o);
     if(f==='pending_payment')return o.status===f;
@@ -432,7 +437,7 @@ function orderView(orders){
   const sum=rows.reduce((n,o)=>n+(paid(o)?Number(o.totalAmount||0):0),0);
   const filtersBar=[['all','Все',orders.length],['issues','На контроле',orders.filter(problem).length],['hall','Зал'],['remote','Онлайн']];
   const head=top('Заказы · '+rows.length,'<span class="amount">'+esc(rub(sum))+'</span>')+
-    '<div class="searchbox">'+searchInput('Номер, имя или почта')+'<select id="filter" aria-label="Фильтр заказов">'+opts(list,screen.filter)+'</select></div>'+
+    '<div class="searchbox">'+searchInput('Заказ, билет, телефон, имя, почта или показ')+'<select id="filter" aria-label="Фильтр заказов">'+opts(list,screen.filter)+'</select></div>'+
     '<div class="tabs choices">'+filtersBar.map(([k,t,n])=>btn('filter:'+k,t+(n==null?'':' <small>'+n+'</small>'),screen.filter===k?'active':'','aria-pressed="'+(screen.filter===k)+'"')).join('')+'</div>';
   const entries=visible.map(o=>{
     const issue=problem(o),mode=modeName(o);
@@ -475,7 +480,7 @@ function orderCard(o){
     (issue?'<p>'+esc(hints[issue])+'</p>':'')+
     '<div class="foot">'+(paid(o)?btn('pane:3','Проверить доставку',issue&&issue!=='Ошибка доставки'?'outline':'white'):'')+
     btn('orderTask:'+i,'Передать задачу','outline')+'</div></div>'+
-    related+line('Показ',when(o.eventDatetime))+(o.paidAt?line('Оплачено',when(o.paidAt)):'')+
+    related+line('Показ',AelitaWorkEventTime.postponed?.({...o,datetime:o.eventDatetime})?showWhen({...o,datetime:o.eventDatetime}):when(o.eventDatetime))+(o.paidAt?line('Оплачено',when(o.paidAt)):'')+
     (paid(o)&&tickets.length?'<details><summary>Действующие билеты · '+tickets.length+'</summary>'+tickets.map(t=>line('№ '+t.ticketNumber,t.redeemedAt?'Вход отмечен':modeName(t)||modeName(o)||'Без формата')).join('')+'</details>':line('Действующие билеты',paid(o)?'0':'—'))+
     '<div class="foot">'+all+btn('pane:2','История заказа','link')+'</div>';
 }
@@ -622,12 +627,12 @@ function guestPage(e){
   const data=cache.guests,jump=link(legacy('participants','&workEvent='+url(e.ref)),'Все инструменты участников','outline');
   if(!data||data.event.ref!==e.ref)return notice(data||data===null?null:false,'гостей')+jump;
   const V=AelitaParticipantsView,groups=['ticket','invite','registration'].map(basis=>V.select(data,{basis,status:'expected'}));
-  const rows=groups[screen.guest].filter(p=>!screen.search||V.norm([p.name,...p.sources.map(x=>x.label)].join(' ')).includes(V.norm(screen.search)));
+  const rows=groups[screen.guest].filter(p=>!screen.search||V.norm([p.name,...(p.originalNames||[]),...p.sources.map(x=>x.label)].join(' ')).includes(V.norm(screen.search)));
   const shown=rows.slice(0,screen.limit),chosen=choice(shown,p=>p.id??data.rows.indexOf(p));
   const items=shown.map((p,i)=>entry('guestInfo:'+data.rows.indexOf(p),p===chosen,p.name||'Гость',V.modeLabel[p.mode],V.stateLabel(p,{}),'','',true)).join('');
   return tabs(['По билетам','Приглашённые','Регистрации'].map((t,i)=>t+' · '+groups[i].length),screen.guest,'guest')+
     (data.partial?'<p class="warning">Список неполный. Проверьте источники в разделе участников.</p>':'')+
-    split('<div class="searchbox">'+searchInput('Имя гостя или основание')+'</div>'+(items||empty('В этом списке пока нет гостей.'))+
+    split('<div class="searchbox">'+searchInput('Имя гостя или основание')+'</div>'+(items||empty(screen.search.trim()?'Нет совпадений в этой группе. Проверьте другие основания или очистите поиск.':'В этой группе нет ожидаемых гостей.'))+
       (rows.length>screen.limit?btn('more','Показать ещё'):'')+'<div class="foot">'+jump+'</div>',
       chosen?top(chosen.name||'Гость',avatar(chosen.name))+line('Формат',V.modeLabel[chosen.mode])+line('Статус',V.stateLabel(chosen,{}))+
         (chosen.arrivalLabel?line('Вход',chosen.arrivalLabel):'')+chosen.sources.map(x=>line('Основание',V.sourceLabel(x))).join('')+
@@ -753,10 +758,9 @@ function financePage(){
     }).join('')||empty('Нет оплаченных заказов.'))+(byEvent.size>screen.limit?btn('more','Показать ещё'):'')+'</div>';
 }
 function sections(){
-  return '<div class="jump fast">'+btn('go:finance',icon('bill')+'Финансы')+btn('go:media',icon('mail')+'Медиа')+
-    link('/admin/crm/?workTab=audience&group=casting#audience','Актёры и кастинг','outline')+
-    link(legacy('news'),'Рассылки','outline')+link('/admin/bot/','Админка бота','outline')+
-    link(legacy('overview'),'Полный режим','link')+'</div>';
+  return '<div class="jump">'+link(legacy('inbox'),icon('mail')+'Входящие','outline')+
+    btn('go:finance',icon('bill')+'Финансы')+
+    link('/admin/crm/?workTab=audience&group=casting#audience','Актёры и кастинг','outline')+'</div>';
 }
 function eventNav(e){
   const art=whiplash(e)?(portrait?'portrait':'light'):'';
@@ -926,6 +930,7 @@ function allTools(){
     exitAll:crmSession?()=>document.getElementById('logoutAllBtn').click():null
   }))return;
   const sections=[
+    ['Рабочий кабинет',[['Медиа','/admin/?view=desk#desk-media'],['Полный режим','overview']]],
     ['Работа компании',[['Обзор','overview'],['Показы','shows'],['Заказы','orders'],['Пригласительные','invites'],['Участники','participants'],['Регистрации','events'],['Контролёры','staff'],['Входящие','inbox']]],
     ['Продажи и аналитика',[['Статистика','statistics'],['Яндекс Метрика','metrika'],['Возвраты','refunds'],['Подписки и карты','money'],['Промокоды','/admin/promocodes/']]],
     ['Команда и CRM',[['Контакты и проекты','/admin/crm/'],['Аудитория и кастинг','/admin/crm/#audience'],['Клиенты','clients'],['Приложение команды','/admin/team/'],['Состав и расписание','/admin/crew-ops/'],['Админка бота','/admin/bot/'],['Справочник','/admin/directory/']]],
@@ -937,11 +942,25 @@ function allTools(){
     sections.map(([title,items])=>'<h3 class="label">'+title+'</h3><div class="section-list">'+items.map(([t,h])=>link(h.startsWith('/')?h:legacy(h),t)).join('')+'</div>').join('')+
     (crmSession?'<div class="foot">'+btn('exitAll','Выйти на всех устройствах')+'</div>':''));
 }
+function todayResults(){
+  const q=screen.search.trim();
+  if(!q)return '';
+  const list=cache.orders?AelitaWork.rankOrders(cache.orders,q):null;
+  const results=list?list.slice(0,3).map(o=>row('match:'+cache.orders.indexOf(o),shortTitle(o)+' · '+buyer(o),
+    [o.productionTitle,when(o.eventDatetime),ORDER_STATUS_LABELS[o.status]].filter(Boolean).join(' · '))).join(''):notice(cache.orders,'заказы');
+  const more=list?.length>3?btn('searchOrders','Другие заказы · '+list.length,'link'):'';
+  const people=crmSession?btn('searchPeople','В контактах CRM','outline'):'';
+  return '<section class="panel">'+(results||empty('В заказах совпадений нет.'))+'<div class="foot">'+more+people+'</div></section>';
+}
 function home(){
-  const selected=cache.projects?.find(p=>p.id===group);
-  const postponed=cache.events?.find(e=>AelitaWorkEventTime.postponed?.(e));
-  return sections()+(postponed?'<div class="panel">'+row('event:'+cache.events.indexOf(postponed),showTitle(postponed),showWhen(postponed),tag('Перенос'))+'</div>':'')+'<div class="grid">'+hero(cache.events&&nearest(cache.events))+sales(cache.orders)+'</div><div class="grid">'+issues(cache.orders)+
-    '<section class="work">'+top('Задачи CREW',btn('go:team','Вся команда','link'))+(selected&&group!=='_team'?'<small>'+esc(selected.name)+'</small>':'')+taskRows(true)+'</section></div><div class="attention" id="attention">'+attentionLinks()+'</div>';
+  return '<div class="searchbox">'+searchInput('Заказ, билет или контакт')+'</div>'+
+    '<div id="todayResults" aria-live="polite">'+todayResults()+'</div><div id="todayMain">'+todayMain()+'</div>';
+}
+function todayMain(){
+  const selected=cache.projects?.find?.(p=>p.id===group);
+  const postponed=cache.events?.find?.(e=>AelitaWorkEventTime.postponed?.(e));
+  return sections()+'<div class="attention" id="attention">'+attentionLinks()+'</div>'+(postponed?'<div class="panel">'+row('event:'+cache.events.indexOf(postponed),showTitle(postponed),showWhen(postponed),tag('Перенос'))+'</div>':'')+'<div class="grid">'+hero(cache.events&&nearest(cache.events))+sales(cache.orders)+'</div><div class="grid">'+issues(cache.orders)+
+    '<section class="work">'+top('Задачи CREW',btn('go:team','Вся команда','link'))+(selected&&group!=='_team'?'<small>'+esc(selected.name)+'</small>':'')+taskRows(true)+'</section></div>';
 }
 function render(){
   if(!root||!current())return;
@@ -951,9 +970,15 @@ function render(){
   $('nav').innerHTML=Object.entries(pages).map(([k,t])=>btn('go:'+k,icon(k)+t,target===k?'active':'',target===k?'aria-current="page"':'')).join('');
   const n=cache.orders&&cache.orders.filter(problem).length;
   $('.inbox b').hidden=!n;$('.inbox b').textContent=n||'';
-  $('[data-c="issues"]').setAttribute('aria-label','На контроле'+(typeof n==='number'?' · '+n:''));
+  $('[data-c="issues"]').setAttribute('aria-label','Ошибки заказов'+(typeof n==='number'?' · '+n:''));
   $('.date').textContent=upper(format(Date.now(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}).replace(/ г\.$/,''));
   $('h1').textContent=pages[page]||deskTitles[page]||(eventItem()?showTitle(eventItem()):'Событие');
+  // Keep the actual input mounted during IME composition and background data loads.
+  if(page==='today'&&wasInput&&$('#todayMain')){
+    $('#todayResults').innerHTML=todayResults();
+    $('#todayMain').innerHTML=todayMain();
+    return;
+  }
   $('#content').innerHTML=({today:home,events:eventsPage,orders:()=>orderView(cache.orders),crm:crmPage,team:taskWorkspace,event:eventPage,media:mediaPage,finance:financePage})[page]();
   host.toggleAttribute('data-open',!!$('.inspect'));
   host.toggleAttribute('data-event',page==='event'&&!!eventItem());
@@ -969,7 +994,12 @@ function inputs(e){
   if(!current())return;
   if(e.target.closest('form'))editDirty=true;
   if(e.target.id!=='query')return;
+  if(screen.page==='today'&&e.isComposing)return;
   forgetSelection();screen.search=e.target.value;screen.limit=50;screen.offset=0;
+  if(screen.page==='today'){
+    $('#todayResults').innerHTML=todayResults();
+    return;
+  }
   if(screen.page==='crm'){
     clearTimeout(crmTimer);++crmSeq;cache.people=null;crmTimer=setTimeout(loadContacts,300);
   }
@@ -989,6 +1019,14 @@ async function click(e){
   const [cmd,v]=control.dataset.c.split(':'),i=Number(v);
   switch(cmd){
     case 'go':go(v);break;
+    case 'match':{
+      const o=cache.orders?.[i],q=screen.search.trim();
+      if(!o||!q||!AelitaWork.orderRank(o,q))break;
+      go('orders',{search:q,choice:String(o.orderId),detail:narrow.matches});
+      $('.sheet')?.focus({preventScroll:true});break;
+    }
+    case 'searchOrders':go('orders',{search:screen.search.trim()});break;
+    case 'searchPeople':if(crmSession)go('crm',{search:screen.search.trim()});break;
     case 'menu':allTools();break;
     case 'close':closeModal();break;
     case 'exit':case 'exitAll':if(closeModal())document.getElementById(cmd==='exit'?'logoutBtn':'logoutAllBtn').click();break;
@@ -1030,6 +1068,14 @@ async function click(e){
     case 'origin':case 'order':{
       const o=cache.orders[i];
       if(!o)break;
+      if(cmd==='order'&&(screen.page==='today'||(screen.page==='event'&&screen.tab===0))){
+        const here=screen.page==='event';
+        const params={filter:'issues',choice:String(o.orderId),detail:narrow.matches};
+        if(here)go('event',{...params,event:screen.event,tab:2});
+        else go('orders',params);
+        $('.sheet')?.focus({preventScroll:true});
+        break;
+      }
       if(cmd==='origin'){
         const prev=[...seats.values()].reverse().find(x=>x.screen.choice===String(o.orderId)&&(x.screen.page==='orders'||x.screen.page==='event'&&x.screen.tab===2));
         if(prev)go(prev.screen.page,{...prev.screen,detail:false,pane:0});

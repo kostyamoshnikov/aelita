@@ -30,7 +30,7 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
       ['Семейная программа',2118759306],
       ['Креативные индустрии',1360283436]
     ];
-    return '<section class="au-fest" data-au-fest aria-label="Аудитория фестивалей">'+
+    return '<details class="au-fest" data-au-fest><summary>Фестивали · Timepad и таблицы по жанрам</summary>'+
       '<div class="au-title"><h2>Фестивали · Timepad</h2><span>2023–2026</span></div>'+
       '<div class="au-fest-grid au-fest-main">'+[
         ['«Одержимость»',753679891],['Статистика',1584935675],['Сводка',1038482228]
@@ -39,18 +39,18 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
       '<div class="au-fest-grid">'+genres.map(item).join('')+'</div></details>'+
       '<div class="au-fest-foot">'+item(['Все записи Timepad',1454228732])+item(['Сверка контактов',169086423])+'</div>'+
       '<p class="au-sub">Списки открываются в закрытой Google Таблице. Для доступа войдите в аккаунт владельца.</p>'+
-      '</section>';
+      '</details>';
   }
   view.innerHTML='<section class="au">'+
     '<div class="au-top"><h1>Аудитория и кастинг</h1><div>'+button('reload','Обновить')+(owner?button('import','Импорт Excel','primary'):'')+'</div></div>'+
     '<div class="au-tabs" aria-label="Группы">'+tabs+'</div><p data-au-note role="status">Загружаем контакты…</p>'+
-    '<div data-au-import hidden></div><div data-au-browser hidden>'+festivalLinks()+
+    '<div data-au-import hidden></div><div data-au-browser hidden>'+
     '<div class="au-filters"><label>Поиск<input class="ym-disable-keys" type="search" placeholder="Имя, почта, навык, код" data-au-search></label>'+
     '<label>Фестиваль или проект<select data-au-project></select></label><label><span data-au-caption>Событие</span><select data-au-event></select></label>'+
     '<label><span data-au-state>Основание</span><select data-au-filter></select></label></div>'+
     '<div class="au-actions"><strong data-au-total></strong>'+button('reset','Сбросить')+(owner?button('csv','Скачать CSV'):'')+'</div>'+
     '<div class="au-actions" data-au-tools hidden>'+button('pick','Выбрать найденных')+button('clear','Снять выбор')+button('print','Печать / PDF','primary')+button('html','Выгрузить карточки')+'</div>'+
-    '<div data-au-editor hidden></div><div data-au-list></div><div class="au-pages"></div></div></section>';
+    festivalLinks()+'<div data-au-editor hidden></div><div data-au-list></div><div class="au-pages"></div></div></section>';
   const browser=$('[data-au-browser]'),importBox=$('[data-au-import]'),editor=$('[data-au-editor]');
   const search=$('[data-au-search]'),project=$('[data-au-project]'),event=$('[data-au-event]'),filter=$('[data-au-filter]');
   view.crmWorkbenchDirty=()=>busy||dirty;
@@ -59,12 +59,18 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
     const base=M.fields(x.notes),g=M.groupOf(x);
     let list=[base],invalid=false;
     if(g===2){
-      try{list=list.concat(M.jobs(base).map(k=>({...base,...Object.fromEntries(['Проект','Роль для пробы','Результат','Этап','Заявка','Дата заявки','Дата пробы','Площадка','Самопроба','Гонорар','Занятость','Задача для пробы'].map(t=>[t,k[t]||'']))})))}
+      try{list=list.concat(M.jobs(base).map(k=>({...base,...Object.fromEntries(['Проект','Роль для пробы','Результат','Этап','Заявка','Дата заявки','Дата пробы','Площадка','Самопроба','Гонорар','Занятость','Задача для пробы','Источник'].map(t=>[t,k[t]||(t==='Источник'?base[t]:'')||'']))})))}
       catch{invalid=true}
+    }
+    function searchText(f){
+      if(g!==2)return M.fold([x.name,x.city,...x.emails,...x.phones,...x.tags,x.notes].join(' '));
+      const tags=x.tags.filter(t=>!list.some(job=>job['Роль для пробы']===t||job['Проект']===t));
+      const values=Object.entries(f).filter(([k])=>k!=='Дополнительные пробы').map(([,v])=>v);
+      return M.fold([x.name,x.city,...x.emails,...x.phones,...tags,...values].join(' '));
     }
     return list.map((f,i)=>({x,f,g,i,invalid,key:x.id+':'+i,project:f['Проект']||'Без проекта',events:g===2?[f['Роль для пробы']||'Без роли']:(f['Событие']||'Без названия').split(' / '),
       status:(g===2?f['Результат']||'Не уточнён':g===1?f['Проверка']||'Без замечаний':f['Основание']||'Без отметки'),
-      text:M.fold([x.name,x.city,...x.emails,...x.phones,...x.tags,x.notes].join(' '))}));
+      text:searchText(f)}));
   }
   async function fetchAll(archived=false){
     const seen=new Set(),contacts=[];
@@ -115,7 +121,7 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
     $('[data-au-state]').textContent=['Основание','Проверка','Результат'][i];
     $('[data-au-tools]').hidden=i!==2||!owner;
     combo(project,group.map(r=>r.project));reset();
-    notify(['Регистрация и факт посещения учитываются отдельно.','Источник подписки указан в карточке. Этот список не включает рассылку «Аэлиты».','Роль для пробы и решение об отборе хранятся отдельно. В выгрузку входят только выбранные видимые карточки.'][i]);
+    notify(['Регистрация и факт посещения учитываются отдельно.','Источник подписки указан в карточке. Этот список не включает рассылку «Аэлиты».','Роль для пробы и решение об отборе хранятся отдельно. CSV с контактами, печать и карточки включают только отмеченные пробы в текущем фильтре.'][i]);
   }
   async function load(){
     busy=true;browser.hidden=true;
@@ -127,7 +133,11 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
     const n=picked().length;
     $('[data-au-total]').textContent='Найдено '+visible.length+' из '+group.length+(active===2&&owner?' · выбрано '+n:'');
     for(const k of ['print','html'])$('[data-au="'+k+'"]').disabled=!n;
-    if(owner)$('[data-au="csv"]').disabled=!visible.length;
+    if(owner){
+      const csvButton=$('[data-au="csv"]'),count=active===2?n:visible.length;
+      csvButton.disabled=!count;
+      csvButton.textContent=(active===2?'CSV выбранных проб':'CSV по фильтру')+' · '+count;
+    }
   }
   const link=(url,title)=>'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(title)+'</a>';
   function paint(){
@@ -205,8 +215,10 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
   }
   function csv(){
     if(!owner)return;
+    const chosen=active===2?picked():visible;
+    if(!chosen.length)return;
     const q=v=>'"'+String(v??'').replace(/^(\s*[=+@-])/,"'$1").replaceAll('"','""')+'"';
-    const rows=[['Имя','Проект','Событие или роль','Статус','Источник','Почта','Телефон','Код'],...visible.map(r=>[r.x.name,r.project,r.events.join(' / '),r.status,r.f['Источник'],r.x.emails.join(', '),r.x.phones.join(', '),r.f['Код участника']||r.f['Код актёра']||r.f['Строка']])];
+    const rows=[['Имя','Проект','Событие или роль','Статус','Источник','Почта','Телефон','Код'],...chosen.map(r=>[r.x.name,r.project,r.events.join(' / '),r.status,r.f['Источник'],r.x.emails.join(', '),r.x.phones.join(', '),r.f['Код участника']||r.f['Код актёра']||r.f['Строка']])];
     download(new Blob(['\ufeff'+rows.map(row=>row.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}),M.labels[active]+'.csv');
   }
   function importForm(){
