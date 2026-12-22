@@ -13,6 +13,11 @@
     crm:['CRM',crm], team:['Команда',desk+'#desk-team'], social:['Автопостинг','/admin/social-posts/'],
     bot:['Админка бота','/admin/bot/']
   };
+  const drawPath='/admin/randomizer/';
+  function drawOwner(){
+    const staff=window.AelitaStaffSession?.read?.();
+    return !!staff?.crmToken && staff.user?.role==='owner' && !staff.user?.disabled && !staff.user?.mustChange;
+  }
   const sections = [
     ['Работа компании',[
       ['Обзор','overview'],['Показы','shows'],['Заказы','orders'],['Пригласительные','invites'],
@@ -26,7 +31,7 @@
       ['Приложение команды','/admin/team/'],['Состав и расписание','/admin/crew-ops/'],['Справочник','/admin/directory/']
     ]],
     ['Публикации и связь',[
-      ['Автопостинг','/admin/social-posts/'],['Админка бота','/admin/bot/'],['Рассылки','news'],['Тексты писем','/admin/mail-texts/'],
+      ['Автопостинг','/admin/social-posts/'],['Рандомайзер',drawPath],['Админка бота','/admin/bot/'],['Рассылки','news'],['Тексты писем','/admin/mail-texts/'],
       ['ИИ · Тест','ai'],['Модерация «Ответишь?»','/admin/oderzhimost/']
     ]],
     ['Управление сайтом',[
@@ -87,6 +92,7 @@
   }
   function sync() {
     const allowed = canNavigate();
+    for(const a of document.querySelectorAll('.aw-jump a[href="/admin/randomizer/"]'))a.hidden=!allowed||!drawOwner();
     if(!allowed && dialog.open)dialog.close();
     const visible = ready && allowed && !document.body.classList.contains('desk-active');
     rail.hidden=!visible;
@@ -99,7 +105,8 @@
   const norm = s=>s.trim().toLowerCase().replace(/ё/g,'е');
   function filter() {
     const q=norm(search.value);
-    for(const a of links) a.hidden=!norm(a.textContent+' '+a.parentElement.firstChild.textContent).includes(q);
+    const owner=drawOwner();
+    for(const a of links) a.hidden=(a.pathname===drawPath&&!owner)||!norm(a.textContent+' '+a.parentElement.firstChild.textContent).includes(q);
     for(const section of root.querySelectorAll('section'))section.hidden=!section.querySelector('a:not([hidden])');
     $('p').hidden=links.some(a=>!a.hidden);
   }
@@ -175,16 +182,17 @@
   }
   if(page==='social-posts')jumps('#social-app',[
     ['Календарь','.social-calendar'],['Написать пост','#social-form'],['Очередь','[data-admin-touch-section="queue"]'],
-    ['Согласование','#social-review'],['Площадки','#social-connections'],['Помощник','#social-ai-panel']
+    ['Согласование','#social-review'],['Площадки','#social-connections'],['Рандомайзер',drawPath],['Помощник','#social-ai-panel']
   ]);
   if(page==='main')jumps('#nlBlock',[
-    ['Кампании','#nl2'],['Простое письмо','#nlV1Box'],['Тексты писем','/admin/mail-texts/'],['Медиа',desk+'#desk-media']
+    ['Кампании','#nl2'],['Рандомайзер',drawPath],['Простое письмо','#nlV1Box'],['Тексты писем','/admin/mail-texts/'],['Медиа',desk+'#desk-media']
   ]);
   if(page==='bot')jumps('#ba-app',[
     ['Найти раздел','#ba-screen-search'],['Редактор','.ba-tabs'],['Проверка и публикация','.ba-tools']
   ]);
 
 
+  sync();
   const observer=new MutationObserver(sync);
   for(const el of [document.body,document.getElementById('dataScreen'),document.getElementById('social-admin-back')]){
     if(el)observer.observe(el,{attributes:true,attributeFilter:['class','style','hidden']});

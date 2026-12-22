@@ -709,11 +709,15 @@ async function loadMedia(){
   }catch{if(!current()||seq!==mediaSeq||!isMedia())return;cache.queue=false;}
   render();
 }
+function canOpenRandomizer(){
+  const staff=window.AelitaStaffSession?.read?.();
+  return !!staff?.crmToken && staff.user?.role==='owner' && !staff.user?.disabled && !staff.user?.mustChange;
+}
 function mediaPage(){
   const data=cache.queue;
   const target='/admin/social-posts/'+(screen.channel?'?project='+url(screen.channel):'');
   const nav='<div class="jump">'+(cache.channels?.length?'<select id="channel" aria-label="Проект публикаций">'+opts(cache.channels.map(p=>[p.id,p.name]),screen.channel)+'</select>':'')+
-    link(target+'#social-form','Редактор публикаций','outline')+link(legacy('news'),'Рассылки','outline')+link('/admin/mail-texts/','Тексты писем','outline')+link('/admin/bot/','Админка бота','outline')+'</div>';
+    link(target+'#social-form','Редактор публикаций','outline')+(canOpenRandomizer()?link('/admin/randomizer/','Рандомайзер','outline'):'')+link(legacy('news'),'Рассылки','outline')+link('/admin/mail-texts/','Тексты писем','outline')+link('/admin/bot/','Админка бота','outline')+'</div>';
   if(!data)return nav+notice(data,'публикации');
   const header=tabs(['В очереди','На сверке','История','Все'],screen.mediaTab,'mediaTab');
   const names={telegram:'Telegram',vk:'ВКонтакте',instagram:'Instagram'};
@@ -925,7 +929,7 @@ function allTools(){
     ['Работа компании',[['Обзор','overview'],['Показы','shows'],['Заказы','orders'],['Пригласительные','invites'],['Участники','participants'],['Регистрации','events'],['Контролёры','staff'],['Входящие','inbox']]],
     ['Продажи и аналитика',[['Статистика','statistics'],['Яндекс Метрика','metrika'],['Возвраты','refunds'],['Подписки и карты','money'],['Промокоды','/admin/promocodes/']]],
     ['Команда и CRM',[['Контакты и проекты','/admin/crm/'],['Аудитория и кастинг','/admin/crm/#audience'],['Клиенты','clients'],['Приложение команды','/admin/team/'],['Состав и расписание','/admin/crew-ops/'],['Админка бота','/admin/bot/'],['Справочник','/admin/directory/']]],
-    ['Контент',[['Мастер событий','/admin/events/'],['Автопостинг','/admin/social-posts/'],['Рассылки','news'],['Тексты писем','/admin/mail-texts/'],['Сайт','site'],['ИИ · Тест','ai']]],
+    ['Контент',[['Мастер событий','/admin/events/'],['Автопостинг','/admin/social-posts/'],...(canOpenRandomizer()?[['Рандомайзер','/admin/randomizer/']]:[]),['Рассылки','news'],['Тексты писем','/admin/mail-texts/'],['Сайт','site'],['ИИ · Тест','ai']]],
     ['Редакторы и приложения',[['Редактор сайта','/admin/editor/'],['Новые страницы','/admin/pages/'],['Меню и афиша','/admin/site-nav/'],['Модерация «Ответишь?»','/admin/oderzhimost/'],['Контроль билетов','/tickets-scan/'],['Контроль регистраций','/events-scan/'],['Mini App зрителя','/miniapp/'],['Mini App CREW','/miniapp/crew/']]]
   ];
   modal('Все разделы','<p class="sub">АЭЛИТА ПРОДАКШЕН'+(AelitaStaffSession.read()?.user?.name?' · '+esc(AelitaStaffSession.read().user.name):'')+'</p>'+

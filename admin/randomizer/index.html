@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' about:; connect-src https://functions.yandexcloud.net; font-src data:; img-src 'self' data: blob:; form-action 'none'; object-src 'none'; base-uri 'none'">
+<title>Рандомайзер · АЭЛИТА ПРОДАКШЕН</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8f8fb;color:#17171b;font:16px/1.5 system-ui,sans-serif}
+main{width:min(90%,490px);margin:12vh auto 0;background:white;border:1px solid #e6e5ec;border-radius:22px;padding:clamp(20px,5vw,36px)}
+small{letter-spacing:.1em;font-weight:650}h1{font-size:clamp(25px,6.6vw,36px);line-height:1.2;letter-spacing:-.05em}
+p{color:#585862}a,button{font:inherit;text-decoration:none;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;display:inline-block;background:#19191c;color:white;margin:6px 6px 0 0}
+button{color:#5129c4;background:#f1eeff}[hidden]{display:none!important}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f8f8fb}
+</style></head>
+<body>
+<main id="gate">
+<small>АЭЛИТА ПРОДАКШЕН</small>
+<h1>Рандомайзер</h1>
+<p role="status" id="note">Проверяем доступ…</p>
+<a id="enter" href="/admin/" target="_blank" rel="noopener noreferrer">Открыть админку</a>
+<button id="retry" hidden>Проверить снова</button>
+<noscript>Для работы нужен JavaScript.</noscript>
+</main>
+<script>
+'use strict';
+(()=>{
+ const endpoint='https://functions.yandexcloud.net/d4e6fkhq38dljnvujudn';
+ const key='aelita_staff_session_v1';
+ const gate=document.getElementById('gate'),note=document.getElementById('note'),retry=document.getElementById('retry');
+ const en=/^en/i.test(navigator.language);
+ const say=(ru,eng)=>en?eng:ru;
+ if(en){
+  document.documentElement.lang='en';gate.querySelector('h1').textContent='Randomizer';
+  gate.querySelector('small').textContent='AELITA PRODUCTION';
+  document.getElementById('enter').textContent='Open admin';retry.textContent='Try again'
+ }
+ let frame,seq=0;
+ function token(){
+   for(const name of ['localStorage','sessionStorage']){
+    try{const x=JSON.parse(window[name].getItem(key));if(typeof x?.crmToken==='string'&&x.crmToken)return x.crmToken}catch{}
+   }return ''
+ }
+ function message(s){note.textContent=s;retry.hidden=false}
+ function close(){seq++;frame?.remove();frame=null;gate.hidden=false}
+ async function open(){
+   close();const run=seq,session=token();
+   if(location.origin!=='https://aelita-production.ru'||window.top!==window.self)return message(say('Откройте раздел в отдельной вкладке на основном сайте.','Open the main site in a new tab.'));
+   if(!session)return message(say('Войдите в админку под учётной записью владельца. Вернитесь сюда и нажмите «Проверить снова».','Sign in as the owner in Admin, return here and click Try again.'));
+   retry.hidden=true;note.textContent=say('Проверяем доступ…','Checking access…');
+   const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),15500);
+   try{
+    const response=await fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:session,signal:stop.signal});
+    if(seq!==run)return;
+    if(response.status===401)return message(say('Войдите в админку заново. Затем вернитесь и повторите проверку.','Sign in again, then retry.'));
+    if(response.status===403)return message(say('Нужны права владельца «Аэлиты».','An AELITA owner account is required.'));
+    if(!response.ok)throw Error();
+    const html=await response.text();
+    if(seq!==run||session!==token())return;
+    if(!html.startsWith('<!doctype html>')||!html.includes('<title>Рандомайзер · AELITA PRODUCTION</title>'))throw Error();
+    frame=document.createElement('iframe');frame.title=say('Рандомайзер','Randomizer');
+    frame.setAttribute('sandbox','allow-scripts allow-downloads');
+    frame.setAttribute('allow','fullscreen; clipboard-write');frame.allowFullscreen=true;
+    frame.srcdoc=html;
+    document.body.append(frame);gate.hidden=true;frame.focus()
+   }catch{if(run===seq)message(say('Не удалось загрузить рандомайзер. Проверьте соединение и повторите попытку.','Unable to open the randomizer. Check your connection and try again.'))}
+   finally{clearTimeout(timer)}
+ }
+ retry.onclick=open;
+ window.addEventListener('storage',e=>{if(e.key===key||e.key===null)open()});
+ window.addEventListener('pagehide',close);
+ window.addEventListener('pageshow',e=>{if(e.persisted)open()});
+ open()
+})();
+</script></body></html>
