@@ -13,8 +13,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="АЭЛИТА">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Отзывы зрителей — AELITA PRODUCTION</title>
-<meta name="description" content="Что запомнилось зрителям «ИОВ:материал», «Порфирия», «Гоголь.Сюиты» и спектаклей «Короче». Цитаты и ссылки на полные отзывы.">
+<title>Отзывы и рецензии — AELITA PRODUCTION</title>
+<meta name="description" content="Что зрители и критики пишут о спектаклях «Аэлиты». Цитаты из рецензий, отзывы зрителей и обсуждения после показов со ссылками на источники.">
 <link rel="canonical" href="https://aelita-production.ru/reviews/">
 <link rel="alternate" hreflang="ru" href="https://aelita-production.ru/reviews/">
 <link rel="alternate" hreflang="en" href="https://aelita-production.ru/en/reviews/">
@@ -22,23 +22,25 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aelita-production.ru/reviews/">
 <meta property="og:site_name" content="AELITA PRODUCTION">
-<meta property="og:title" content="Отзывы зрителей — AELITA PRODUCTION">
-<meta property="og:description" content="Что запомнилось зрителям «ИОВ:материал», «Порфирия», «Гоголь.Сюиты» и спектаклей «Короче». Цитаты и ссылки на полные отзывы.">
+<meta property="og:title" content="Отзывы и рецензии — AELITA PRODUCTION">
+<meta property="og:description" content="Что зрители и критики пишут о спектаклях «Аэлиты». Цитаты из рецензий, отзывы зрителей и обсуждения после показов со ссылками на источники.">
 <meta property="og:image" content="https://aelita-production.ru/images/og-default.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:alt" content="Отзывы зрителей · Медиа · AELITA PRODUCTION">
+<meta property="og:image:alt" content="Отзывы и рецензии · Медиа · AELITA PRODUCTION">
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Отзывы зрителей — AELITA PRODUCTION">
-<meta name="twitter:description" content="Что запомнилось зрителям «ИОВ:материал», «Порфирия», «Гоголь.Сюиты» и спектаклей «Короче». Цитаты и ссылки на полные отзывы.">
+<meta name="twitter:title" content="Отзывы и рецензии — AELITA PRODUCTION">
+<meta name="twitter:description" content="Что зрители и критики пишут о спектаклях «Аэлиты». Цитаты из рецензий, отзывы зрителей и обсуждения после показов со ссылками на источники.">
 <meta name="twitter:image" content="https://aelita-production.ru/images/og-default.jpg">
-<meta name="twitter:image:alt" content="Отзывы зрителей · Медиа · AELITA PRODUCTION">
+<meta name="twitter:image:alt" content="Отзывы и рецензии · Медиа · AELITA PRODUCTION">
 <link rel="stylesheet" href="/assets/fonts.css?v=255">
 <link rel="stylesheet" href="/assets/style.css?v=255">
 <link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=255">
 <link rel="stylesheet" href="/assets/visitor-dec17.css">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
 <link rel="stylesheet" href="/assets/audience-20261222.css">
+<link rel="stylesheet" href="/assets/review-archive.css?v=1">
+<script src="/assets/review-archive.js?v=1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -61,25 +63,34 @@
 
 <main class="rv-page" id="main">
  <div class="wrap">
-  <p class="rv-kicker">Аэлита Продакшен · Зрители</p>
-  <h1>Отзывы зрителей</h1>
-  <p class="rv-intro">12 цитат и ещё 4 публикации из Telegram о семи спектаклях и танцевальной компании «Короче». У каждой записи есть ссылка на источник.</p>
-  <ul class="rv-index" aria-label="Перейти к проекту"><li><a href="#gogol">Гоголь.Сюита</a></li><li><a href="#iov">ИОВ:материал</a></li><li><a href="#porfiriy">Порфирий</a></li><li><a href="#stories">Сюжеты</a></li><li><a href="#instruction">Инструкция</a></li><li><a href="#human">Археология человеческого</a></li><li><a href="#listen">Послушайте!</a></li><li><a href="#koroche">«Короче»</a></li></ul>
+  <p class="rv-kicker">AELITA PRODUCTION · Архив</p>
+  <h1>Отзывы и рецензии</h1>
+  <p class="rv-intro">Зрители и критики о спектаклях «Аэлиты». У каждой цитаты и каждого пересказа есть ссылка на источник.</p>
+  <div class="rv-tools" hidden>
+    <div class="rv-tabs" role="group" aria-label="Вид публикации"><button type="button" data-filter="all" aria-pressed="true">Все</button><button type="button" data-filter="audience" aria-pressed="false">Отзывы</button><button type="button" data-filter="critic" aria-pressed="false">Рецензии</button><button type="button" data-filter="discussion" aria-pressed="false">Обсуждения</button></div>
+    <input type="search" class="ym-disable-keys" aria-label="Спектакль, автор или город" placeholder="Спектакль, автор или город" maxlength="100" autocomplete="off">
+    <p class="rv-result" role="status"></p><button class="rv-reset" type="button" hidden>Сбросить</button>
+  </div>
+  <ul class="rv-index" aria-label="Перейти к проекту"><li><a href="#gogol">Гоголь.Сюита</a></li><li><a href="#iov">ИОВ:материал</a></li><li><a href="#porfiriy">Порфирий</a></li><li><a href="#stories">Сюжеты</a></li><li><a href="#instruction">Инструкция</a></li><li><a href="#human">Археология человеческого</a></li><li><a href="#listen">Послушайте!</a></li><li><a href="#koroche">«Короче»</a></li><li><a href="#other">Другие отклики</a></li><li><a href="#site-reviews">Отзывы с сайта</a></li></ul>
   <section class="rv-section" id="gogol" aria-labelledby="name-gogol">
     <div><span class="rv-num" aria-hidden="true">01</span>
       <h2 id="name-gogol">Гоголь.Сюита</h2>
       <a class="rv-about" href="/gogol/">О спектакле <span aria-hidden="true">→</span></a>
     </div>
     <div>
-      <figure id="gogol-tyuz">
+      <figure id="gogol-tyuz" data-kind="audience">
         <blockquote cite="https://quicktickets.ru/kaluga-tyuz/e186#event-reviews">«Мы смотрели спектакль во второй раз, но хохотали так же, как и в первый. Хочется увидеть его снова.»</blockquote>
         
         <figcaption><strong>Олег Снигур</strong> · <time datetime="2026-05-28">28 мая 2026</time> · Калужский ТЮЗ<div class="rv-linkrow"><a class="rv-source" href="https://quicktickets.ru/kaluga-tyuz/e186#event-reviews" target="_blank" rel="noopener noreferrer">Quick Tickets <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#gogol-tyuz">Ссылка на отзыв</a></div></figcaption>
       </figure>
-      <figure id="gogol-ikc">
+      <figure id="gogol-ikc" data-kind="audience">
         <blockquote cite="https://quicktickets.ru/kaluga-ikc/e268#event-reviews">«Нам уже не двадцать лет, но мы остались в полном восторге. Спектакль захватил нас с первых минут.»</blockquote>
         
         <figcaption><strong>Олег Снигур</strong> · <time datetime="2025-11-02">2 ноября 2025</time> · ИКЦ, Калуга<div class="rv-linkrow"><a class="rv-source" href="https://quicktickets.ru/kaluga-ikc/e268#event-reviews" target="_blank" rel="noopener noreferrer">Quick Tickets <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#gogol-ikc">Ссылка на отзыв</a></div></figcaption>
+      </figure>
+      <figure id="gogol-shtilman" data-kind="audience">
+        <blockquote cite="/gogol/#archive-shtilman">«Артисты гармонично переплетают монологи, диалоги и реплики исполнением музыкальных произведений. Поэтому даже Гоголь смотрится и слушается легко и с удовольствием»</blockquote>
+        <figcaption><strong>Наталья Штильман</strong><div class="rv-linkrow"><a class="rv-source" href="/gogol/#archive-shtilman">Архив спектакля →</a><a class="rv-perma" href="#gogol-shtilman">Ссылка на запись</a></div></figcaption>
       </figure>
     </div>
   </section>
@@ -89,20 +100,20 @@
       <a class="rv-about" href="/iov/">О спектакле <span aria-hidden="true">→</span></a>
     </div>
     <div>
-      <figure id="iov-svetlana">
+      <figure id="iov-svetlana" data-kind="audience">
         <blockquote cite="https://quicktickets.ru/kaluga-ikc/e303#event-reviews">«До мурашек! Браво! Было над чем подумать!»</blockquote>
         
         <figcaption><strong>Светлана</strong> · <time datetime="2026-04-29">29 апреля 2026</time> · ИКЦ, Калуга<div class="rv-linkrow"><a class="rv-source" href="https://quicktickets.ru/kaluga-ikc/e303#event-reviews" target="_blank" rel="noopener noreferrer">Quick Tickets <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#iov-svetlana">Ссылка на отзыв</a></div></figcaption>
       </figure>
       <aside class="rv-discussions" id="discussion-iov" aria-label="Обсуждения после показов" style="margin:24px 0 16px;padding-top:20px;border-top:1px solid rgba(207,189,157,.26);scroll-margin-top:110px">
         <h3 style="font-size:1rem;line-height:1.55;font-weight:500;letter-spacing:normal;color:var(--bone);margin:0 0 14px">Обсуждения после показов</h3>
-        <div class="rv-post">
+        <div class="rv-post" id="kaluga-iov" data-kind="discussion">
           <p class="rv-summary"><strong>Калуга · ИКЦ</strong><br>После премьеры 28 апреля 2026 года зрители могли задать вопросы создателям спектакля и рассказать, что увидели в истории Иова и Алёши.</p>
-          <div class="rv-linkrow"><a class="rv-source" href="https://kgvinfo.ru/novosti/kultura/v-kaluzhskom-innovatsionnom-kulturnom-tsente-poshla-premera-spektaklya-iov-material/" target="_blank" rel="noopener noreferrer">Репортаж · Калужские губернские ведомости <span aria-hidden="true">↗</span></a></div>
+          <div class="rv-linkrow"><a class="rv-source" href="https://kgvinfo.ru/novosti/kultura/v-kaluzhskom-innovatsionnom-kulturnom-tsente-poshla-premera-spektaklya-iov-material/" target="_blank" rel="noopener noreferrer">Репортаж · Калужские губернские ведомости <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#kaluga-iov">Ссылка на запись</a></div>
         </div>
-        <div class="rv-post">
+        <div class="rv-post" id="oskol-iov" data-kind="discussion">
           <p class="rv-summary"><strong>Старый Оскол · ЦСИ «Быль»</strong><br>По наблюдению Алексея Дёменко, после показа на фестивале «Точка Кюри» в зале осталось около 25 человек. Зрители вспоминали прочитанные книги и обсуждали, в каких сценах узнали Кафку и Достоевского.</p>
-          <div class="rv-linkrow"><a class="rv-source" href="https://oskol.city/news/culture/105588/" target="_blank" rel="noopener noreferrer">Репортаж · Оскол.сити <span aria-hidden="true">↗</span></a></div>
+          <div class="rv-linkrow"><a class="rv-source" href="https://oskol.city/news/culture/105588/" target="_blank" rel="noopener noreferrer">Репортаж · Оскол.сити <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#oskol-iov">Ссылка на запись</a></div>
         </div>
       </aside>
     </div>
@@ -113,11 +124,36 @@
       <a class="rv-about" href="/porfiriy/">О спектакле <span aria-hidden="true">→</span></a>
     </div>
     <div>
-      <figure id="porfiriy-slovo">
+      <figure id="porfiriy-slovo" data-kind="audience">
         <blockquote cite="https://t.me/slovoslavy/4520">«И за Александром Пановым ака Порфирием Петровичем наблюдать интересно.»</blockquote>
-        <p class="rv-summary">Автор был на закрытом показе. Ему запомнилось, как Панов один заполняет и сцену, и почти пустой зал. Следить за актёром ему было интереснее, чем за подсказками на доске следователя.</p>
         <figcaption><strong>Канал «Слово Славы»</strong> · Мастерская Назаровых, Москва<div class="rv-linkrow"><a class="rv-source" href="https://t.me/slovoslavy/4520" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#porfiriy-slovo">Ссылка на отзыв</a></div></figcaption>
       </figure>
+      <figure id="porfiriy-semak" data-kind="audience">
+        <blockquote cite="/porfiriy/#archive-semak">«Спектакль „Порфирий“ был прекрасной интеллектуальной игрой, наполненной мемами, любимыми цитатами из Акутагавы, изящными японскими фишками, полными иронии и юмора»</blockquote>
+        <figcaption><strong>Пётр Семак</strong><div class="rv-linkrow"><a class="rv-source" href="/porfiriy/#archive-semak">Архив спектакля →</a><a class="rv-perma" href="#porfiriy-semak">Ссылка на запись</a></div></figcaption>
+      </figure>
+      <figure id="porfiriy-tikhonovets" data-kind="audience">
+        <blockquote cite="/porfiriy/#archive-tikhonovets">«Этот спектакль надо показывать молодым людям, во многих спектаклях по Достоевскому не хватает иронии и юмора, здесь это было блистательно продемонстрировано»</blockquote>
+        <figcaption><strong>Татьяна Тихоновец</strong><div class="rv-linkrow"><a class="rv-source" href="/porfiriy/#archive-tikhonovets">Архив спектакля →</a><a class="rv-perma" href="#porfiriy-tikhonovets">Ссылка на запись</a></div></figcaption>
+      </figure>
+      <aside class="rv-crit" id="criticism" aria-labelledby="crit-title">
+        <h3 id="crit-title">Рецензии в прессе</h3>
+        <figure id="porfiry-ptj" data-kind="critic">
+          <p class="rv-paper">«Крупным планом человек» · <time datetime="2025-12-15">15 декабря 2025</time></p>
+          <blockquote cite="https://ptj.spb.ru/blog/krupnym-planom-chelovek/">«Искрометно цитируя мемы из соцсетей и явно кайфуя от себя на сцене, актер переключается из режимов глубокой медитативности и монотонности текстов Акутагавы в интерактивность с залом…»</blockquote>
+          <figcaption><strong>Мила Денёва</strong> · Петербургский театральный журнал<div class="rv-linkrow"><a class="rv-source" href="https://ptj.spb.ru/blog/krupnym-planom-chelovek/" target="_blank" rel="noopener noreferrer">Читать в издании <span aria-hidden="true">↗</span></a><a href="/mentions/#porfiry-ptj">В архиве прессы →</a><a class="rv-perma" href="#porfiry-ptj">Ссылка на запись</a></div></figcaption>
+        </figure>
+        <figure id="porfiry-kompanion" data-kind="critic">
+          <p class="rv-paper">«Пришёл и говорю» · <time datetime="2025-12-09">9 декабря 2025</time></p>
+          <blockquote cite="https://www.newsko.ru/media/9005250/nk-0912-all.pdf#page=14">«На протяжении часа публика наслаждалась торжеством постмодернизма и иронии, где в ход шли самодельные хокку и цитаты из фильмов Хаяо Миядзаки…»</blockquote>
+          <figcaption><strong>Юлия Баталина</strong> · Новый компаньон · с. 14<div class="rv-linkrow"><a class="rv-source" href="https://www.newsko.ru/media/9005250/nk-0912-all.pdf#page=14" target="_blank" rel="noopener noreferrer">Читать в издании <span aria-hidden="true">↗</span></a><a href="/mentions/#porfiry-kompanion">В архиве прессы →</a><a class="rv-perma" href="#porfiry-kompanion">Ссылка на запись</a></div></figcaption>
+        </figure>
+        <figure id="porfiry-screenstage" data-kind="critic">
+          <p class="rv-paper">«Человеческий голос» · <time datetime="2025-12-08">8 декабря 2025</time></p>
+          <blockquote cite="https://screenstage.ru/?p=21573">«В спектакле Александра Панова „Порфирий“ следователь Достоевского предстает рассказчиком Акутагавы, а детективный процесс сродни озарению в дзен-буддизме.»</blockquote>
+          <figcaption><strong>Вера Сердечная</strong> · Экран и сцена<div class="rv-linkrow"><a class="rv-source" href="https://screenstage.ru/?p=21573" target="_blank" rel="noopener noreferrer">Читать в издании <span aria-hidden="true">↗</span></a><a href="/mentions/#porfiry-screenstage">В архиве прессы →</a><a class="rv-perma" href="#porfiry-screenstage">Ссылка на запись</a></div></figcaption>
+        </figure>
+      </aside>
     </div>
   </section>
   <section class="rv-section" id="stories" aria-labelledby="name-stories">
@@ -126,21 +162,21 @@
       <a class="rv-about" href="/stories/">О спектакле <span aria-hidden="true">→</span></a>
     </div>
     <div>
-      <figure id="stories-anna">
+      <figure id="stories-anna" data-kind="audience">
         <blockquote cite="https://koroche-dance.ru/stories/">«Если бы была возможность, я бы точно пришла ещё раз, особенно пересмотреть многое после обсуждения.»</blockquote>
         
         <figcaption><strong>Анна Гераськина</strong><div class="rv-linkrow"><a class="rv-source" href="https://koroche-dance.ru/stories/" target="_blank" rel="noopener noreferrer">Сайт «Короче» <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#stories-anna">Ссылка на отзыв</a></div></figcaption>
       </figure>
-      <figure id="stories-natalia">
-        <blockquote cite="https://koroche-dance.ru/stories/">«В нём есть и ритуальность, и нарратив…»</blockquote>
-        <p class="rv-summary">Наталья Жильцова пишет о непрерывном движении на сцене. В том, как танцуют герои, она видит исследование гендерных ролей.</p>
+      <figure id="stories-natalia" data-kind="audience">
+        <blockquote cite="https://koroche-dance.ru/stories/">«В нём есть и ритуальность, и нарратив, и исследование гендерных ролей.»</blockquote>
+        
         <figcaption><strong>Наталья Жильцова</strong> · FAUN CONTEMPORARY<div class="rv-linkrow"><a class="rv-source" href="https://koroche-dance.ru/stories/" target="_blank" rel="noopener noreferrer">Сайт «Короче» <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#stories-natalia">Ссылка на отзыв</a></div></figcaption>
       </figure>
       <aside class="rv-tg-posts" id="telegram-stories" aria-label="Публикации зрителей в Telegram" style="margin:24px 0 16px;padding-top:20px;border-top:1px solid rgba(207,189,157,.26);scroll-margin-top:110px">
         <h3 style="font-size:1rem;line-height:1.55;font-weight:500;letter-spacing:normal;color:var(--bone);margin:0 0 14px">Публикации зрителей в Telegram</h3>
-        <div class="rv-post">
+        <div class="rv-post" id="stories-geraskina" data-kind="audience">
           <p class="rv-summary">В рассказе о «Сюжетах» зрительница особенно отмечает хор и режиссуру спектакля.</p>
-          <div class="rv-linkrow"><a class="rv-source" href="https://t.me/geraskins/1341" target="_blank" rel="noopener noreferrer">Пост by:geraskina <span aria-hidden="true">↗</span></a><a href="https://t.me/aelita_production/82" target="_blank" rel="noopener noreferrer">В канале «Аэлиты» <span aria-hidden="true">↗</span></a></div>
+          <div class="rv-linkrow"><a class="rv-source" href="https://t.me/geraskins/1341" target="_blank" rel="noopener noreferrer">Пост by:geraskina <span aria-hidden="true">↗</span></a><a href="https://t.me/aelita_production/82" target="_blank" rel="noopener noreferrer">В канале «Аэлиты» <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#stories-geraskina">Ссылка на запись</a></div>
         </div>
       </aside>
     </div>
@@ -151,17 +187,17 @@
       <a class="rv-about" href="/instruction/">О спектакле <span aria-hidden="true">→</span></a>
     </div>
     <div>
-      <figure id="instruction-kseniya">
+      <figure id="instruction-kseniya" data-kind="audience">
         <blockquote cite="https://quicktickets.ru/kaluga-ikc/e262#event-reviews">«Очень понравилась подача смысла через танец!»</blockquote>
         
         <figcaption><strong>Ксения</strong> · <time datetime="2025-10-10">10 октября 2025</time> · ИКЦ, Калуга<div class="rv-linkrow"><a class="rv-source" href="https://quicktickets.ru/kaluga-ikc/e262#event-reviews" target="_blank" rel="noopener noreferrer">Quick Tickets <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#instruction-kseniya">Ссылка на отзыв</a></div></figcaption>
       </figure>
-      <figure id="instruction-svetlana">
+      <figure id="instruction-svetlana" data-kind="audience">
         <blockquote cite="https://quicktickets.ru/kaluga-ikc/e262#event-reviews">«Это было впечатляюще и трогательно, спектакль заставил подумать о многом.»</blockquote>
         
         <figcaption><strong>Светлана</strong> · <time datetime="2025-10-10">10 октября 2025</time> · ИКЦ, Калуга<div class="rv-linkrow"><a class="rv-source" href="https://quicktickets.ru/kaluga-ikc/e262#event-reviews" target="_blank" rel="noopener noreferrer">Quick Tickets <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#instruction-svetlana">Ссылка на отзыв</a></div></figcaption>
       </figure>
-      <figure id="instruction-vartanova">
+      <figure id="instruction-vartanova" data-kind="audience">
         <blockquote cite="https://koroche-dance.ru/instruction/">«Второй раз смотрим, как в первый. Режиссёру удалось довести до слёз очень многих зрителей. И, как всегда, долго не отпускает послевкусие.»</blockquote>
         
         <figcaption><strong>Светлана Вартанова</strong><div class="rv-linkrow"><a class="rv-source" href="https://koroche-dance.ru/instruction/" target="_blank" rel="noopener noreferrer">Сайт «Короче» <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#instruction-vartanova">Ссылка на отзыв</a></div></figcaption>
@@ -174,20 +210,20 @@
       <a class="rv-about" href="/human/">О спектакле <span aria-hidden="true">→</span></a>
     </div>
     <div>
-      <figure id="human-oleg">
+      <figure id="human-oleg" data-kind="audience">
         <blockquote cite="https://quicktickets.ru/kaluga-ikc/e274#event-reviews">«Всё понравилось, спасибо.»</blockquote>
         
         <figcaption><strong>Олег Снигур</strong> · <time datetime="2026-03-06">6 марта 2026</time> · ИКЦ, Калуга<div class="rv-linkrow"><a class="rv-source" href="https://quicktickets.ru/kaluga-ikc/e274#event-reviews" target="_blank" rel="noopener noreferrer">Quick Tickets <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#human-oleg">Ссылка на отзыв</a></div></figcaption>
       </figure>
       <aside class="rv-tg-posts" id="telegram-human" aria-label="Публикации зрителей в Telegram" style="margin:24px 0 16px;padding-top:20px;border-top:1px solid rgba(207,189,157,.26);scroll-margin-top:110px">
         <h3 style="font-size:1rem;line-height:1.55;font-weight:500;letter-spacing:normal;color:var(--bone);margin:0 0 14px">Публикации зрителей в Telegram</h3>
-        <div class="rv-post">
+        <div class="rv-post" id="human-a-la-la" data-kind="audience">
           <p class="rv-summary">В разборе трёх танцевальных работ автор пишет о том, как через движение можно лучше понять человека.</p>
-          <div class="rv-linkrow"><a class="rv-source" href="https://t.me/a_la_la/835" target="_blank" rel="noopener noreferrer">Пост «А-ля-ля» <span aria-hidden="true">↗</span></a><a href="https://t.me/aelita_production/213" target="_blank" rel="noopener noreferrer">В канале «Аэлиты» <span aria-hidden="true">↗</span></a></div>
+          <div class="rv-linkrow"><a class="rv-source" href="https://t.me/a_la_la/835" target="_blank" rel="noopener noreferrer">Пост «А-ля-ля» <span aria-hidden="true">↗</span></a><a href="https://t.me/aelita_production/213" target="_blank" rel="noopener noreferrer">В канале «Аэлиты» <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#human-a-la-la">Ссылка на запись</a></div>
         </div>
-        <div class="rv-post">
+        <div class="rv-post" id="human-pol" data-kind="audience">
           <p class="rv-summary">Зрительница рассказывает о вечере танца и о том, как с ним перекликаются фотографии Кати Ильиной на одноимённой выставке.</p>
-          <div class="rv-linkrow"><a class="rv-source" href="https://t.me/Pol13IrinaNL/161" target="_blank" rel="noopener noreferrer">Пост @Pol13IrinaNL <span aria-hidden="true">↗</span></a><a href="https://t.me/aelita_production/219" target="_blank" rel="noopener noreferrer">В канале «Аэлиты» <span aria-hidden="true">↗</span></a></div>
+          <div class="rv-linkrow"><a class="rv-source" href="https://t.me/Pol13IrinaNL/161" target="_blank" rel="noopener noreferrer">Пост @Pol13IrinaNL <span aria-hidden="true">↗</span></a><a href="https://t.me/aelita_production/219" target="_blank" rel="noopener noreferrer">В канале «Аэлиты» <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#human-pol">Ссылка на запись</a></div>
         </div>
       </aside>
     </div>
@@ -198,16 +234,16 @@
       <a class="rv-about" href="/listen/">О спектакле <span aria-hidden="true">→</span></a>
     </div>
     <div>
-      <figure id="listen-ekaterina">
+      <figure id="listen-ekaterina" data-kind="audience">
         <blockquote cite="https://quicktickets.ru/kaluga-ikc/e210#event-reviews">«В первый раз попали на такой вид танцевального разговора со зрителями. Очень красивый, чувственный спектакль.»</blockquote>
         
         <figcaption><strong>Екатерина Сомова</strong> · <time datetime="2025-03-04">4 марта 2025</time> · ИКЦ, Калуга<div class="rv-linkrow"><a class="rv-source" href="https://quicktickets.ru/kaluga-ikc/e210#event-reviews" target="_blank" rel="noopener noreferrer">Quick Tickets <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#listen-ekaterina">Ссылка на отзыв</a></div></figcaption>
       </figure>
       <aside class="rv-tg-posts" id="telegram-listen" aria-label="Публикации зрителей в Telegram" style="margin:24px 0 16px;padding-top:20px;border-top:1px solid rgba(207,189,157,.26);scroll-margin-top:110px">
         <h3 style="font-size:1rem;line-height:1.55;font-weight:500;letter-spacing:normal;color:var(--bone);margin:0 0 14px">Публикации зрителей в Telegram</h3>
-        <div class="rv-post">
+        <div class="rv-post" id="listen-a-la-la" data-kind="audience">
           <p class="rv-summary">В канале «А-ля-ля» о спектакле пишут как о поиске тишины через танец.</p>
-          <div class="rv-linkrow"><a class="rv-source" href="https://t.me/a_la_la/682" target="_blank" rel="noopener noreferrer">Пост «А-ля-ля» <span aria-hidden="true">↗</span></a><a href="https://t.me/aelita_production/185" target="_blank" rel="noopener noreferrer">В канале «Аэлиты» <span aria-hidden="true">↗</span></a></div>
+          <div class="rv-linkrow"><a class="rv-source" href="https://t.me/a_la_la/682" target="_blank" rel="noopener noreferrer">Пост «А-ля-ля» <span aria-hidden="true">↗</span></a><a href="https://t.me/aelita_production/185" target="_blank" rel="noopener noreferrer">В канале «Аэлиты» <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#listen-a-la-la">Ссылка на запись</a></div>
         </div>
       </aside>
     </div>
@@ -218,13 +254,45 @@
       <a class="rv-about" href="/koroche/">О компании <span aria-hidden="true">→</span></a>
     </div>
     <div>
-      <figure id="koroche-luiza">
+      <figure id="koroche-luiza" data-kind="audience">
         <blockquote cite="https://koroche-dance.ru/">«В этот раз для меня всё сложилось: музыка, танец, свет, костюмы, декорации, идея.»</blockquote>
         
         <figcaption><strong>Луиза Миронова</strong><div class="rv-linkrow"><a class="rv-source" href="https://koroche-dance.ru/" target="_blank" rel="noopener noreferrer">Сайт «Короче» <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#koroche-luiza">Ссылка на отзыв</a></div></figcaption>
       </figure>
     </div>
   </section>
+  <section class="rv-section" id="other" aria-labelledby="name-other">
+    <div><span class="rv-num" aria-hidden="true">09</span>
+      <h2 id="name-other">Другие отклики</h2>
+    </div>
+    <div>
+      <div class="rv-post" id="kozlov-tales" data-kind="audience">
+        <h3>Спектакль по сказкам Козлова</h3>
+        <p class="rv-summary">Автору «А-ля-ля» запомнились юмор спектакля и атмосфера бара, где его играли. В конце поста — благодарность Кате и «Аэлите».</p>
+        <div class="rv-linkrow"><a class="rv-source" href="https://t.me/a_la_la/674" target="_blank" rel="noopener noreferrer">«А-ля-ля» · Telegram <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#kozlov-tales">Ссылка на запись</a></div>
+      </div>
+      <div class="rv-post" id="bychkova-inozemtseva" data-kind="audience">
+        <h3>Вечер Юлии Бычковой и Елены Иноземцевой</h3>
+        <p class="rv-summary">Екатерина Дыба делится впечатлениями от совместной работы Юлии Бычковой и Елены Иноземцевой. Название спектакля в публикации не указано.</p>
+        <div class="rv-linkrow"><a class="rv-source" href="https://t.me/katerinadyba/488" target="_blank" rel="noopener noreferrer">«ОЙ, МОЛЧИ» · Telegram <span aria-hidden="true">↗</span></a><a class="rv-repost" href="https://t.me/aelita_production/112" target="_blank" rel="noopener noreferrer">В канале «Аэлиты» <span aria-hidden="true">↗</span></a><a class="rv-perma" href="#bychkova-inozemtseva">Ссылка на запись</a></div>
+      </div>
+    </div>
+  </section>
+  <details class="rv-native" id="site-reviews">
+    <summary>Отзывы, оставленные на сайте</summary>
+    <p class="rv-summary" role="status">Прочитать или оставить отзыв можно на странице проекта.</p>
+    <ul><li data-native="iov"><a href="/iov/#audience-reviews">ИОВ:материал →</a></li>
+<li data-native="porfiriy"><a href="/porfiriy/#audience-reviews">Порфирий →</a></li>
+<li data-native="stories"><a href="/stories/#audience-reviews">Сюжеты. О земном и небесном →</a></li>
+<li data-native="instruction"><a href="/instruction/#audience-reviews">Инструкция для начинающих странников →</a></li>
+<li data-native="human"><a href="/human/#audience-reviews">Археология человеческого →</a></li>
+<li data-native="listen"><a href="/listen/#audience-reviews">Послушайте! →</a></li>
+<li data-native="bred"><a href="/bred/#audience-reviews">И весь этот бред тоже →</a></li>
+<li data-native="jazz_dance"><a href="/jazz-dance/#audience-reviews">Jazz ’n’ Dance →</a></li>
+<li data-native="landshafty-realnosti"><a href="/landshafty-realnosti/#audience-reviews">Ландшафты реальности →</a></li>
+<li data-native="kinorazbor-matritsa"><a href="/kinorazbor-matritsa/#audience-reviews">Киноразбор «Матрицы» →</a></li>
+</ul>
+  </details>
   <div class="rv-end">
    <a href="/mentions/">Упоминания в прессе →</a>
    <a href="/projects/">Все проекты →</a>
