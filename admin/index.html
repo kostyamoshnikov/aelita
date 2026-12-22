@@ -612,7 +612,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 #ymHistory .yh-kpis div{padding:12px;background:var(--yh-fill);min-width:0}
 #ymHistory .yh-kpis span{display:block;color:var(--yh-muted);font-size:13px}
 #ymHistory .yh-kpis b{font-size:clamp(18px,2.1vw,25px);font-weight:550;white-space:nowrap;letter-spacing:-.03em}
-#ymHistory .yh-trend{display:flex;align-items:end;gap:clamp(3px,.7vw,10px);margin:15px 0 20px}
+#ymHistory .yh-trend{display:flex;align-items:end;gap:clamp(3px,.65vw,9px);margin:15px 0 20px}
 #ymHistory .yh-col{flex:1;min-width:0;display:grid;align-content:end;text-align:center;gap:5px;font:12px/1.3 system-ui,sans-serif;color:var(--yh-muted)}
 #ymHistory .yh-col i{display:block;background:#9a8b76;border-radius:3px 3px 0 0}
 #ymHistory .yh-col.peak i{background:#e8c695}
@@ -632,7 +632,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 #ymCompare label{min-width:0;flex:1 1 230px;display:grid;gap:5px}
 #ymCompare summary{min-height:36px;font-weight:600}
 @media(max-width:900px){#ymHistory .yh-kpis{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:620px){#ymHistory .yh-ctrl{gap:9px}#ymHistory .yh-kpis{grid-template-columns:repeat(2,1fr)}#ymHistory .yh-kpis div{padding:9px 11px}#ymHistory :is(td,th):first-child{min-width:112px;max-width:36vw}#ymHistory .yh-col{font-size:10px}#ymHistory .yh-col:not(.peak) span{display:none}#ymHistory .yh-col:not(:first-child):not(:last-child) small{visibility:hidden}#ymHistory .yh-col:first-child small{text-align:left}#ymHistory .yh-col:last-child small{text-align:right;direction:rtl}#ymHistory .yh-col small{font-size:11px;white-space:nowrap}#ymHistory .yh-ctrl label{flex-basis:100%}#ymHistory .yh-ctrl [type=date]{max-width:100%}}
+@media(max-width:620px){#ymHistory .yh-ctrl{gap:9px}#ymHistory .yh-kpis{grid-template-columns:repeat(2,1fr)}#ymHistory .yh-kpis div{padding:9px 11px}#ymHistory :is(td,th):first-child{min-width:112px;max-width:36vw}#ymHistory .yh-col{font-size:10px}#ymHistory .yh-col:not(.peak) span{display:none}#ymHistory .yh-col:not(:first-child):not(:last-child) small{visibility:hidden}#ymHistory .yh-col:first-child small{text-align:left}#ymHistory .yh-col:last-child small{text-align:right;direction:ltr;justify-self:end}#ymHistory .yh-col small{font-size:11px;white-space:nowrap}#ymHistory .yh-ctrl label{flex-basis:100%}#ymHistory .yh-ctrl [type=date]{max-width:100%}}
 </style>
 </head>
 <body>
@@ -817,7 +817,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
     <p class="yh-note" data-y="detail" role="status"></p>
     <div class="yh-scroll" data-y="scroll" tabindex="0" role="region" aria-label="Таблица отчёта. Нажмите на заголовок для сортировки."><table data-y="grid"></table></div>
     <div class="yh-foot"><span data-y="count" aria-live="polite"></span><button type="button" class="mini-btn" data-y="more" hidden>Ещё 50 строк</button></div>
-    <details class="yh-info"><summary>Как читать отчёты</summary><p>Доли считаются внутри выбранной таблицы. Данные разных счётчиков и число посетителей по строкам складывать нельзя. Прочерк означает отсутствие данных. Проценты и секунды округлены.</p><p>В архиве сохранены агрегированные отчёты. Выгрузка CSV учитывает поиск и сортировку, включая строки за пределами экрана. В JSON входят все проекты и все таблицы архива. Храните файлы в закрытом доступе.</p><p>Для оценки продаж используйте кассу. Метрика учитывает тестовые события, а часть билетных целей появилась только 21 декабря 2026 года. По этим отчётам нельзя определить источник каждого платежа.</p></details>
+    <details class="yh-info"><summary>Как читать отчёты</summary><p>В обзоре используется последний значимый переход с учётом разных устройств. В детализации и новых запросах используется последний переход. Один и тот же визит может относиться к разным каналам при смене модели. Доли считаются внутри выбранной таблицы. Данные разных счётчиков и число посетителей по строкам складывать нельзя. Прочерк означает отсутствие данных. Проценты и секунды округлены.</p><p>В архиве сохранены агрегированные отчёты. Выгрузка CSV учитывает поиск и сортировку, включая строки за пределами экрана. В JSON входят все проекты и все таблицы архива. Храните файлы в закрытом доступе.</p><p>Для оценки продаж используйте кассу. Метрика учитывает тестовые события, а часть билетных целей появилась только 21 декабря 2026 года. По этим отчётам нельзя определить источник каждого платежа.</p></details>
   </div>
 </section>
     <details id="ymCompare" class="ym-hide-content" data-adm-index="Сравнить периоды">
@@ -8926,6 +8926,8 @@ const el=(tag,text,cl)=>{const a=document.createElement(tag);if(text!=null)a.tex
 const fmt=v=>v==null?'—':typeof v==='number'?v.toLocaleString('ru-RU',{maximumFractionDigits:3}):String(v);
 const date=d=>d.split('-').reverse().join('.');
 const online=()=>$('mode').value==='online'&&!offline;
+const detailed=()=>$('mode').value==='detail';
+const selectedReports=()=>detailed()?project.detailReports:project.reports;
 let data,rows=[],report,project,request,visible,sort,dir,access='',period;
 function reset(){
  request?.abort();request=null;access='';project=data=report=null;rows=[];period=null;
@@ -8956,7 +8958,10 @@ async function load(){
   const r=offline?JSON.parse(offline.textContent):await fetchReport('archive');
   if(!r)return;
   if(r.source!=='aelita-metrika-archive-v1'||!r.projects?.length)throw Error();
-  data=r;$('status').textContent='';$('modebox').hidden=!!offline;
+  data=r;$('status').textContent='';$('mode').replaceChildren();$('mode').add(new Option('С первого визита · обзор','saved'));
+  if(data.projects.every(p=>Array.isArray(p.detailReports)))$('mode').add(new Option('С первого визита · детализация','detail'));
+  if(!offline)$('mode').add(new Option('Запросить из Метрики','online'));
+  $('modebox').hidden=false;
   for(const p of r.projects)$('project').add(new Option(p.name,p.id));
   $('panel').hidden=false;$('archive').disabled=false;choose();
  }catch(e){$('status').textContent='Не удалось загрузить историю. Попробуйте ещё раз. Сравнение периодов доступно ниже.';$('retry').hidden=false;}
@@ -8976,7 +8981,7 @@ function drawSummary(){
   a.append(el('span',fmt(n)),bar,el('small',month.slice(5)+'.'+month.slice(2,4)));$('plot').append(a);
  }
  const txt=el('div',null,'yh-note');txt.textContent='Визиты по месяцам · последний месяц по 21 декабря. Показаны месяцы с визитами.';
- $('insights').replaceChildren(txt,...project.insights.map(s=>el('p',s)));
+ $('insights').replaceChildren(txt,...(detailed()?project.analysis:project.insights).map(s=>el('p',s)));
 }
 function setDates(){
  const yesterday=new Date(Date.now()+10800000-86400000).toISOString().slice(0,10);
@@ -8986,9 +8991,11 @@ function choose(){
  const saved=$('report').value;project=data.projects.find(p=>p.id===$('project').value);
  const live=online();$('summary').hidden=live;$('period').hidden=$('request').hidden=!live;
  $('report').replaceChildren();
- const opts=live?Object.entries(dimensions):project.reports.map(r=>[r.key,r.name]);
+ const opts=live?Object.entries(dimensions):selectedReports().map(r=>[r.key,r.name]);
  for(const [key,name] of opts)$('report').add(new Option(name,key));
  if(opts.some(([key])=>key===saved))$('report').value=saved;
+ if(detailed()&&$('mode').dataset.was!=='detail')$('report').value='robots';
+ $('mode').dataset.was=$('mode').value;
  if(!live)drawSummary();else setDates();
  selectReport();
 }
@@ -8998,7 +9005,7 @@ function selectReport(){
  $('scroll').hidden=$('more').hidden=$('filterbox').hidden=$('csv').disabled=true;
  if(online()){$('detail').textContent='Выберите даты и нажмите «Запросить отчёт». Источники считаются по последнему переходу.';return;}
  period=[project.first,data.asOf];
- show(project.reports.find(a=>a.key===$('report').value));
+ show(selectedReports().find(a=>a.key===$('report').value));
 }
 async function liveReport(){
  selectReport(); const from=$('from').value,to=$('to').value,by=$('report').value,counter=project.id;
@@ -9055,8 +9062,8 @@ function cell(v){
 }
 $('csv').onclick=()=>{
  if(!report||!rows.length)return;
- const lines=[['Счётчик','С','По','Данные',...report.columns],...rows.map(a=>[project.id,...period,online()?'Запрос':'Архив',...a])];
- save('Metrika-'+project.id+'-'+report.key+'-'+period.join('_')+'.csv','text/csv;charset=utf-8','\ufeff'+lines.map(a=>a.map(cell).join(';')).join('\r\n'));
+ const lines=[['Счётчик','С','По','Данные',...report.columns],...rows.map(a=>[project.id,...period,online()?'Запрос':detailed()?'Детализация':'Архив',...a])];
+ save('Metrika-'+project.id+'-'+$('mode').value+'-'+report.key+'-'+period.join('_')+'.csv','text/csv;charset=utf-8','\ufeff'+lines.map(a=>a.map(cell).join(';')).join('\r\n'));
 };
 $('archive').onclick=()=>{if(data)save('AELITA-Metrika-'+data.asOf+'.json','application/json',JSON.stringify(data));};
 $('project').onchange=$('mode').onchange=choose;$('report').onchange=$('from').onchange=$('to').onchange=selectReport;
