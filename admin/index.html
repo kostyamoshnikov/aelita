@@ -641,6 +641,17 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 #ymHistory [data-y=focus] h3{margin:0 0 6px;font-size:18px;line-height:1.3}
 #ymHistory [data-y=focus] p{margin:6px 0}
 #ymHistory [data-y=logstate] p{overflow-wrap:anywhere}
+
+#ymHistory [data-y=commerce]{margin:12px 0 20px}
+#ymHistory [data-y=totals]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ymHistory [data-y=totals] b{white-space:normal;overflow-wrap:anywhere;font-size:clamp(17px,2.1vw,24px)}
+#ymHistory .yh-sales-note{margin-top:14px;line-height:1.55;border-left:2px solid var(--yh-muted);padding-left:14px;overflow-wrap:anywhere}
+#ymHistory .yh-sales-note p,#ymHistory [data-y=budget] p{margin:6px 0}
+#ymHistory .yh-sales-note small{color:var(--yh-muted);display:block}
+#ymHistory [data-y=balance]{font-size:16px;color:var(--yh-ink)}
+#ymHistory [data-y=commerce] summary{font-weight:550;color:var(--yh-ink)}
+#ymHistory [data-y=commerce] input:disabled{opacity:.8}
+@media(max-width:680px){#ymHistory [data-y=totals]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -796,7 +807,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
     </section>
     <p class="sec-title">Яндекс Метрика</p>
     <section id="ymHistory" class="ym-hide-content" aria-label="История Метрики">
-  <div class="yh-head"><div><div class="yh-kicker">AELITA PRODUCTION · Данные для команды</div><h2>История посещений</h2></div>
+  <div class="yh-head"><div><div class="yh-kicker">AELITA PRODUCTION · Данные для команды</div><h2>Посещения и продажи</h2></div>
     <button type="button" class="mini-btn" data-y="archive" disabled>Все проекты · JSON</button></div>
   <div data-y="status" role="status" class="yh-note"></div>
   <button class="mini-btn" type="button" data-y="retry" hidden>Повторить загрузку</button>
@@ -817,6 +828,30 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
       <label>Начало<input type="date" data-y="from" min="2020-01-01"></label>
       <label>Окончание<input type="date" data-y="to" min="2020-01-01"></label>
       <button class="mini-btn" data-y="reset" type="button">С первого визита</button>
+    </div>
+    <div data-y="commerce" hidden>
+      <div class="yh-kpis" data-y="totals"></div>
+      <div data-y="coverage" role="status" class="yh-sales-note"></div>
+      <details class="yh-info" data-y="budget" hidden>
+        <summary>Рассчитать результат показа с учётом затрат</summary>
+        <p>Выберите показ и укажите суммы за тот же период. Если статьи нет, укажите 0. Введите только долю рекламы этого показа, включая Директ. Внешние продажи укажите за вычетом комиссий и возвратов. Расчёт хранится до обновления отчёта, его можно скачать.</p>
+        <label>Показ<select data-y="show"></select></label>
+        <p data-y="cashbase"></p>
+        <div class="yh-ctrl">
+          <label>Реклама показа, ₽<input data-y="spend" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Прочие затраты, ₽<input data-y="expense" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Внешние продажи, ₽<input data-y="outside" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Возвращено кассой, ₽<input data-y="returns" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Комиссия кассы, ₽<input data-y="commission" type="text" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="yh-foot"><b role="status" data-y="balance"></b><button type="button" class="mini-btn" data-y="budgetcsv" disabled>Скачать расчёт CSV</button></div>
+      </details>
+      <details class="yh-info">
+        <summary>Как учитываются деньги и переходы</summary>
+        <p>В кассе учитываем заказы с положительной суммой оплаты по московской дате платежа. Исключаем тесты, бесплатные заказы и часть, оплаченную сертификатом. По билетам показываем текущий статус возврата. Все суммы кассы до возвратов. Комиссии берём из данных платёжной системы.</p>
+        <p>Визиты и заказы сверяем за один период по точному номеру покупки в Метрике и последнему переходу. Один заказ считаем один раз. Если совпадения нет или источники расходятся, оставляем заказ без канала. События без заказа, покупки у партнёров и просмотры страниц не увеличивают выручку.</p>
+        <p>Новый покупатель — первая денежная оплата с данным адресом почты за всю доступную историю кассы. В строках Директа делим расход на число связанных заказов или новых покупателей. ROAS — выручка по связанным заказам до возвратов и комиссий, делённая на расход, в процентах. При неполной сверке это только измеренная часть результата. Прочерк означает, что для расчёта не хватает данных.</p>
+      </details>
     </div>
     <div class="yh-ctrl">
       <label>Отчёт<select data-y="report"></select></label>
@@ -8958,13 +8993,13 @@ const selectedReports=()=>{
 };
 function navigation(){
  $('sections').replaceChildren();
- for(const [key,name] of [['saved','Обзор'],...Object.entries(sections).map(([k,a])=>[k,a[0]])]){
+ for(const [key,name] of [['saved','Обзор'],...(offline?[]:[['sales','Реклама и продажи']]),...Object.entries(sections).map(([k,a])=>[k,a[0]])]){
    const b=el('button',name,'mini-btn');b.type='button';
-   b.setAttribute('aria-pressed',String((section()||'saved')===key));b.onclick=()=>{$('mode').value=key;choose();};$('sections').append(b);
+   b.setAttribute('aria-pressed',String((selling()?'sales':section()||'saved')===key));b.onclick=()=>{$('mode').value=key;choose();};$('sections').append(b);
  }
  const k=section();$('focus').hidden=!k;$('focus').replaceChildren();
  if(k){$('focus').append(el('h3',sections[k][0]),...(project.sections?.[k]?.notes||[]).map(s=>el('p',s)));}
- $('logs').hidden=!!offline;
+ $('logs').hidden=!!offline||selling();
 }
 let logCtrl;
 function stopLogs(){
@@ -9029,9 +9064,130 @@ async function runLogs(action){
 }
 for(const k of ['prepare','check','download'])$(k).onclick=()=>runLogs(k);
 
+const selling=()=>!offline&&$('mode').value==='sales';
+let salesData=null,previousSite='',budgetLine=null;
+const money=v=>v==null?'—':fmt(v/100)+' ₽';
+const rub=v=>v==null?null:v/100;
+const divide=(x,y)=>x==null||!y?null:Math.round(100*x/y)/100;
+const entryKeys=['spend','expense','outside','returns','commission'];
+const salesNames={shows:'По показам',campaigns:'Директ · расходы и продажи',sources:'Источники и визиты',paths:'Показ, источник и UTM',months:'По месяцам оплаты',match:'Сверка с кассой'};
+function clearSales(){
+ salesData=null;budgetLine=null;$('commerce').hidden=$('budget').hidden=true;$('budget').open=false;
+ for(const k of ['totals','coverage','show','cashbase','balance'])$(k).replaceChildren();
+ for(const k of entryKeys)$(k).value='';
+ $('budgetcsv').disabled=true;
+}
+function salesCsv(file,records){
+ save('AELITA-'+file+'-'+period.join('_')+'.csv','text/csv;charset=utf-8','\ufeff'+records.map(a=>a.map(cell).join(';')).join('\r\n'));
+}
+function calculate(){
+ const s=salesData?.cash?.shows[Number($('show').value)];
+ budgetLine=null;$('budgetcsv').disabled=true;
+ if(!s)return;
+ const amounts=entryKeys.map(k=>{
+   const a=$(k).value.trim().replace(',','.');
+   return /^\d{1,10}(?:\.\d{1,2})?$/.test(a)?Math.round(Number(a)*100):null;
+ });
+ if(amounts.includes(null)){$('balance').textContent='Укажите все суммы с точностью до копеек.';return;}
+ const [ad,expenses,external,returns,fees]=amounts;
+ if(returns>s.gross||fees>s.gross){$('balance').textContent='Проверьте возвраты и комиссию. Сумма превышает оплаты.';return;}
+ const income=s.gross+external-returns,cost=ad+expenses+fees,net=income-cost,roi=divide(net*100,cost);
+ $('balance').textContent='Результат по введённым данным · '+money(net)+(roi==null?'':' · ROI '+fmt(roi)+'%');
+ budgetLine=[s.name,...period,rub(s.gross),...amounts.map(rub),rub(net),roi];
+ $('budgetcsv').disabled=false;
+}
+function setBudget(){
+ const s=salesData?.cash?.shows[Number($('show').value)];if(!s)return;
+ $('cashbase').textContent='Касса · '+money(s.gross)+' до возвратов. Билетов с возвратом — '+fmt(s.refunds)+'.'+(s.estimated?' Есть расчётные суммы.':'')+(s.missing?' Укажите полную комиссию вручную.':'');
+ for(const k of entryKeys)$(k).value='';
+ $('commission').disabled=!s.missing;if(!s.missing)$('commission').value=String(rub(s.fees)).replace('.',',');
+ if(!s.refunds)$('returns').value='0';
+ calculate();
+}
+$('show').onchange=setBudget;
+for(const k of entryKeys)$(k).oninput=calculate;
+$('budgetcsv').onclick=()=>{if(budgetLine&&authorized())salesCsv('Show',[['Показ','С','По','Касса до возвратов, ₽','Реклама, ₽','Прочие затраты, ₽','Внешние продажи нетто, ₽','Возвраты, ₽','Комиссия, ₽','Результат, ₽','ROI, %'],budgetLine]);};
+function salesPanel(r){
+ const {cash,quality,traffic}=r,t=cash?.total,full=r.from===project.first&&r.to===data.asOf;
+ const archive=full?project.sections?.ads.reports.find(a=>a.key==='campaignCosts'):null;
+ const historic=archive?.rows||[];
+ const saved=project.sections?.ads.reports.find(a=>a.key==='ya00')?.total?.[2];
+ if(!r.ads&&historic.length&&Number.isFinite(saved)){
+  r.ads={archived:true,cost:Math.round(saved*100),clicks:historic.reduce((n,a)=>n+a[2],0),rows:historic.map(a=>({id:a[10],name:a[9],cost:Math.round(100*a[1]),clicks:a[2],visits:a[4]}))};
+ }
+ const ads=r.ads;
+ $('commerce').hidden=false;
+ const cards=[['Касса до возвратов',money(t?.gross)],['Оплаченные заказы',fmt(t?.orders)],['Средний чек',money(t?.orders?Math.round(t.gross/t.orders):null)],
+ ['Визиты на сайт',fmt(traffic?.visits)],['Расход Директа',money(ads?.cost)],['Выручка с источником',money(quality?t?.attributedGross:null)]];
+ for(const [name,n] of cards){const box=el('div');box.append(el('span',name),el('b',n));$('totals').append(box);}
+ const note=$('coverage');
+ if(t&&quality){
+  const shares=t.orders?fmt(divide(100*t.attributedGross,t.gross))+'% выручки с источником':'Нет денежных оплат';
+  note.append(el('b',shares),el('p','Заказы с источником — '+fmt(t.attributed)+' из '+fmt(t.orders)+'. Без источника — '+money(t.gross-t.attributedGross)+'. Заказы из Директа — '+(quality.depth>=3?fmt(t.adOrders):'нет данных')+'.'));
+  if(t.orders&&!t.adOrders&&ads?.cost)note.append(el('p','Связанных оплат по кампаниям нет. Окупаемость рекламы за этот период пока неизвестна.'));
+  if(quality.depth<6)note.append(el('p','Метрика вернула сокращённую детализацию. '+(quality.depth<3?'Связь с Директом и UTM недоступна.':'UTM недоступны.')));
+ }
+ if(t){
+  note.append(el('p','Комиссия кассы — '+(t.missing?'нет данных по '+fmt(t.missing)+' заказам':money(t.fees))+'. Возвращённых билетов — '+fmt(t.refunds)+'.'+(t.estimated?' Сумма восстановлена по билетам у '+t.estimated+' заказов.':'')+(cash.duplicates?' Повторов исключено — '+cash.duplicates+'.':'')));
+  if(cash.shows.length){$('budget').hidden=false;cash.shows.forEach((s,i)=>$('show').add(new Option(s.name,String(i))));setBudget();}
+ }
+ for(const [key,reason] of Object.entries(r.failed||{})){
+  if(key==='ads'&&ads?.archived)continue;
+  const desc=({access:'нет доступа',auth:'нет доступа',query:'Яндекс отклонил запрос',partial:'неполный ответ или выборка',limit:'исчерпан лимит',config:'нет подключения'})[reason]||'нет ответа';
+  note.append(el('p',({ads:'Расходы Директа',cash:'Касса',traffic:'Визиты',links:'Сверка заказов'})[key]+' — '+desc+'. Повторите запрос позже.'));
+ }
+ note.append(el('small',date(r.from)+' – '+date(r.to)+' · Обновлено '+new Date(r.at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК · Основной сайт и своя касса. '+(ads?.archived?'Расходы взяты из архива за те же даты.':'Внешние билетные системы не включены.')));
+ salesData.historic=historic;
+}
+function salesTable(){
+ const key=$('report').value,r=salesData;if(!r)return;
+ const {cash,quality,traffic,ads,historic}=r,measured=!!(cash&&quality),byAd=measured&&quality.depth>=3;
+ const fields=['Оплаты, ₽','Заказы','Билеты','Возвраты, бил.','Комиссия, ₽','После комиссии, ₽','Новые покупатели','С источником, заказов','С источником, ₽'];
+ const cells=s=>[rub(s.gross),s.orders,s.tickets,s.refunds,s.missing?null:rub(s.fees),s.missing?null:rub(s.gross-s.fees),s.known===s.orders?s.first:null,measured?s.attributed:null,measured?rub(s.attributedGross):null];
+ const showTable=(columns,values,note,total)=>show({key,name:salesNames[key],columns,rows:values,note,total});
+ const grossNote='Суммы до возвратов. Учитываются денежные оплаты своей кассы. Дата показа указана по каталогу и может измениться.';
+ if(key==='campaigns'){
+  const m=new Map(cash?.campaigns.map(s=>[s.name,s])||[]),a=new Map(ads?.rows.map(s=>[s.id,s])||[]);
+  const list=[...new Set([...a.keys(),...m.keys()])].map(id=>{
+   const ad=a.get(id),s=m.get(id),n=byAd?s?.orders||0:null,p=byAd?(!s?0:s.known===s.orders?s.first:null):null;
+   const spend=ad?.cost,calc=spend>0&&n>0&&!ads?.archived;
+   const h=historic.find(row=>row[10]===id);
+   return [ad?.name||'Без данных о расходах',rub(spend),ad?.clicks??null,ad?.visits??null,n,n?rub(s.gross):null,
+     calc?divide(rub(spend),n):null,p,calc?divide(rub(spend),p):null,calc&&!s.estimated?divide(s.gross*100,spend):null,id,...(historic.length?[h?.[7]??null]:[])];
+  }).sort((a,b)=>(b[1]||0)-(a[1]||0));
+  return showTable(['Кампания','Расход, ₽','Клики','Визиты','Связано заказов','Оплаты, ₽','₽ за заказ','Новые покупатели','₽ за нового','ROAS, %','ID кампании',...(historic.length?['К билетам · Logs']:[])],list,
+  (ads?.archived?'Архив расходов использует другую модель перехода. Расчёт отдачи отключён. ':'')+'Сравниваем только связанные заказы и расходы за выбранный период. Ноль совпадений не доказывает отсутствие продаж.'+(historic.length?' «К билетам» — визиты с переходом к билетному партнёру по данным Logs API.':''));
+ }
+ if(key==='sources'){
+  const v=new Map(traffic?.rows||[]),c=new Map(cash?.sources.map(s=>[s.name,s])||[]);
+  const values=[...new Set([...c.keys(),...v.keys()])].map(k=>{
+    const a=c.get(k);return [k,v.get(k)??null,measured?a?.orders||0:null,measured?rub(a?.gross||0):null,measured&&a?a.tickets:null,measured&&a&&a.known===a.orders?a.first:null];
+  });
+  return showTable(['Последний переход','Визиты','Заказы','Оплаты, ₽','Билеты','Новые покупатели'],values,'Обе системы используют один период. Заказы без источника вынесены в отдельную строку.');
+ }
+ if(!cash){$('detail').textContent='Касса не ответила. Доступны данные по кампаниям и визитам, если они загрузились.';return;}
+ if(key==='paths')return showTable(['Показ','Источник','ID Директа','UTM source','UTM medium','UTM campaign','Сверка','Заказы','Оплаты, ₽','Билеты'],cash.paths.map(s=>[...s.parts,s.orders,rub(s.gross),s.tickets]),'Поиск работает по показу, источнику, метке и ID кампании. Персональные данные и номера заказов не выгружаются.');
+ const first={shows:'Показ',match:'Статус',months:'Месяц'}[key];
+ const msg=key==='match'&&quality?'Уникальных номеров покупок в Метрике — '+quality.ids+'. Без денежной оплаты в выбранной кассе за период — '+quality.other+'. Возможны тесты, бесплатные заказы и разные даты.':grossNote;
+ showTable([first,...fields],(key==='match'?cash.buckets:cash[key]).map(s=>[s.name,...cells(s)]),msg,['Всего',...cells(cash.total)]);
+}
+async function requestSales(){
+ clearSales();selectReport();
+ const from=$('from').value,to=$('to').value,counter=project.id;
+ if(!from||!to||from<project.first||from>to||!$('from').checkValidity()||!$('to').checkValidity()){$('detail').textContent='Выберите завершённые дни с '+date(project.first)+'.';return;}
+ $('request').disabled=true;$('detail').textContent='Сверяем кассу, визиты и расходы Директа…';
+ try{
+  const result=await fetchReport('sales_link',{counter,from,to});
+  if(!result||!selling())return;
+  if(result.source!=='aelita-sales-link-v1'||result.from!==from||result.to!==to||result.counter!==counter)throw Error();
+  period=[from,to];salesData=result;salesPanel(result);salesTable();
+ }catch{clearSales();$('detail').textContent='Сверка временно недоступна. Попробуйте обновить данные или выбрать меньший период.';}
+ finally{if(!request)$('request').disabled=false;}
+}
+
 let data,rows=[],report,project,request,visible,sort,dir,access='',period;
 function reset(){
- stopLogs();$('focus').replaceChildren();$('sections').replaceChildren();
+ clearSales();previousSite='';$('project').disabled=false;stopLogs();$('focus').replaceChildren();$('sections').replaceChildren();
  request?.abort();request=null;access='';project=data=report=null;rows=[];period=null;
  for(const k of ['cards','insights','plot','project','report','dates','status','detail','grid','count'])$(k).replaceChildren();
  $('panel').hidden=true;$('retry').hidden=true;$('archive').disabled=true;$('csv').disabled=true;$('filter').value='';$('mode').value='saved';$('request').disabled=false;
@@ -9063,9 +9219,11 @@ async function load(){
   data=r;$('status').textContent='';$('mode').replaceChildren();$('mode').add(new Option('С первого визита · обзор','saved'));
   if(data.projects.every(p=>Array.isArray(p.detailReports)))$('mode').add(new Option('С первого визита · детализация','detail'));
   for(const [k,[name]] of Object.entries(sections))$('mode').add(new Option(name,k));
+  if(!offline)$('mode').add(new Option('Реклама и продажи','sales'));
   if(!offline)$('mode').add(new Option('Запросить из Метрики','online'));
   $('modebox').hidden=false;
   for(const p of r.projects)$('project').add(new Option(p.name,p.id));
+  if(!offline&&new URLSearchParams(window.location?.search||'').get('report')==='sales')$('mode').value='sales';
   $('panel').hidden=false;$('archive').disabled=false;choose();
  }catch(e){$('status').textContent='Не удалось загрузить историю. Попробуйте ещё раз. Сравнение периодов доступно ниже.';$('retry').hidden=false;}
 }
@@ -9088,24 +9246,37 @@ function drawSummary(){
 }
 function setDates(){
  const yesterday=new Date(Date.now()+10800000-86400000).toISOString().slice(0,10);
- $('from').value=project.first;$('to').value=yesterday;$('from').max=$('to').max=yesterday;
+ $('from').min=selling()?project.first:'2020-01-01';$('from').value=project.first;$('to').value=yesterday;$('from').max=$('to').max=yesterday;
 }
 function choose(){
- const saved=$('report').value;project=data.projects.find(p=>p.id===$('project').value);
- navigation();const live=online();$('summary').hidden=live||!!section();$('period').hidden=$('request').hidden=!live;
+ const sales=selling(),saved=$('report').value;
+ clearSales();
+ if(sales){
+  if(!previousSite)previousSite=$('project').value;
+  $('project').value='104681911';
+ }else if(previousSite){$('project').value=previousSite;previousSite='';}
+ $('project').disabled=sales;
+ $('request').textContent=sales?'Обновить данные':'Запросить отчёт';
+ project=data.projects.find(p=>p.id===$('project').value);
+ navigation();const live=online()||sales;$('summary').hidden=live||!!section();$('period').hidden=$('request').hidden=!live;
  $('report').replaceChildren();
- const opts=live?Object.entries(dimensions):selectedReports().map(r=>[r.key,r.name]);
+ const opts=sales?Object.entries(salesNames):live?Object.entries(dimensions):selectedReports().map(r=>[r.key,r.name]);
  for(const [key,name] of opts)$('report').add(new Option(name,key));
  if($('mode').dataset.was===$('mode').value&&opts.some(([key])=>key===saved))$('report').value=saved;
  if(detailed()&&$('mode').dataset.was!=='detail')$('report').value='robots';
  $('mode').dataset.was=$('mode').value;
  if(!live&&!section())drawSummary();else if(live)setDates();
+ if(sales)return requestSales();
  selectReport();
 }
 function selectReport(){
  request?.abort();request=null;$('request').disabled=false;report=null;rows=[];
  $('grid').replaceChildren();$('filter').value='';$('detail').textContent='';$('count').textContent='';
  $('scroll').hidden=$('more').hidden=$('filterbox').hidden=$('csv').disabled=true;
+ if(selling()){
+  if(salesData)return salesTable();
+  $('detail').textContent='Основной сайт и своя касса. Нажмите «Обновить данные» для сверки за выбранный период.';return;
+ }
  if(online()){$('detail').textContent='Выберите даты и нажмите «Запросить отчёт». Источники считаются по последнему переходу.';return;}
  period=[project.first,data.asOf];
  show(selectedReports().find(a=>a.key===$('report').value));
@@ -9165,12 +9336,13 @@ function cell(v){
 }
 $('csv').onclick=()=>{
  if(!report||!rows.length)return;
- const lines=[['Счётчик','С','По','Данные',...report.columns],...rows.map(a=>[project.id,...period,section()?sections[section()][0]:online()?'Запрос':detailed()?'Детализация':'Архив',...a])];
+ const lines=[['Счётчик','С','По','Данные',...report.columns],...rows.map(a=>[project.id,...period,selling()?salesNames[report.key]:section()?sections[section()][0]:online()?'Запрос':detailed()?'Детализация':'Архив',...a])];
  save('Metrika-'+project.id+'-'+$('mode').value+'-'+report.key+'-'+period.join('_')+'.csv','text/csv;charset=utf-8','\ufeff'+lines.map(a=>a.map(cell).join(';')).join('\r\n'));
 };
 $('archive').onclick=()=>{if(data)save('AELITA-Metrika-'+data.asOf+'.json','application/json',JSON.stringify(data));};
-$('project').onchange=$('mode').onchange=choose;$('report').onchange=$('from').onchange=$('to').onchange=selectReport;
-$('request').onclick=liveReport;$('reset').onclick=()=>{setDates();selectReport();};
+$('project').onchange=$('mode').onchange=choose;$('report').onchange=()=>{if(!selling()||!request)selectReport();};
+$('from').onchange=$('to').onchange=()=>{if(selling())clearSales();selectReport();};
+$('request').onclick=()=>selling()?requestSales():liveReport();$('reset').onclick=()=>{setDates();if(selling())return requestSales();selectReport();};
 $('retry').onclick=load;$('filter').oninput=filter;$('more').onclick=()=>{visible+=50;render();};
 if(offline)load();else{
  window.AelitaMetrikaHistory={load,reset};
