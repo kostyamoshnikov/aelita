@@ -596,6 +596,7 @@
         showPayMsg(msgElId, data.error === 'bad_gift_recipient'
           ? (LANG === 'en' ? 'Check the recipient email address.' : 'Проверьте электронную почту получателя.')
           : (LANG === 'en' ? 'Delivery to another address is currently unavailable.' : 'Отправка на другой адрес пока недоступна.'));
+        if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = originalText; }
         return;
       }
       if (data && data.error === 'bad_email') { showFieldError(emailEl, t.badEmail); showPayMsg(msgElId, t.badEmail); }
