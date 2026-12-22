@@ -633,6 +633,14 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 #ymCompare summary{min-height:36px;font-weight:600}
 @media(max-width:900px){#ymHistory .yh-kpis{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:620px){#ymHistory .yh-ctrl{gap:9px}#ymHistory .yh-kpis{grid-template-columns:repeat(2,1fr)}#ymHistory .yh-kpis div{padding:9px 11px}#ymHistory :is(td,th):first-child{min-width:112px;max-width:36vw}#ymHistory .yh-col{font-size:10px}#ymHistory .yh-col:not(.peak) span{display:none}#ymHistory .yh-col:not(:first-child):not(:last-child) small{visibility:hidden}#ymHistory .yh-col:first-child small{text-align:left}#ymHistory .yh-col:last-child small{text-align:right;direction:ltr;justify-self:end}#ymHistory .yh-col small{font-size:11px;white-space:nowrap}#ymHistory .yh-ctrl label{flex-basis:100%}#ymHistory .yh-ctrl [type=date]{max-width:100%}}
+
+#ymHistory [data-y=sections]{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+#ymHistory [data-y=sections] button{white-space:normal;line-height:1.35;min-height:36px;text-align:left;max-width:100%;padding:8px 11px;flex:1 1 auto}
+#ymHistory [data-y=sections] [aria-pressed=true]{color:var(--yh-fill)!important;background:var(--yh-ink)!important}
+#ymHistory [data-y=focus]{display:block;margin:12px 0}
+#ymHistory [data-y=focus] h3{margin:0 0 6px;font-size:18px;line-height:1.3}
+#ymHistory [data-y=focus] p{margin:6px 0}
+#ymHistory [data-y=logstate] p{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -793,10 +801,12 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
   <div data-y="status" role="status" class="yh-note"></div>
   <button class="mini-btn" type="button" data-y="retry" hidden>Повторить загрузку</button>
   <div data-y="panel" hidden>
+    <nav data-y="sections" aria-label="Разделы статистики"></nav>
     <div class="yh-ctrl">
       <label>Проект<select data-y="project"></select></label>
       <label data-y="modebox">Данные<select data-y="mode"><option value="saved">Архив с первого визита</option><option value="online">Запросить из Метрики</option></select></label>
     </div>
+    <div data-y="focus" class="yh-insights" hidden></div>
     <div data-y="summary">
       <p class="yh-note" data-y="dates"></p>
       <div class="yh-kpis" data-y="cards"></div>
@@ -817,6 +827,12 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
     <p class="yh-note" data-y="detail" role="status"></p>
     <div class="yh-scroll" data-y="scroll" tabindex="0" role="region" aria-label="Таблица отчёта. Нажмите на заголовок для сортировки."><table data-y="grid"></table></div>
     <div class="yh-foot"><span data-y="count" aria-live="polite"></span><button type="button" class="mini-btn" data-y="more" hidden>Ещё 50 строк</button></div>
+    <details class="yh-info" data-y="logs" hidden><summary>Logs API · выгрузка для владельца</summary>
+      <p>Все четыре счётчика с первого визита по 21.12.2026. Сначала подготовьте файлы и через несколько минут проверьте готовность. Уже подготовленные периоды используются повторно. При скачивании попадут только готовые части.</p>
+      <div class="yh-ctrl"><button class="mini-btn" type="button" data-y="prepare">Подготовить Logs API</button><button type="button" class="mini-btn" data-y="check">Проверить готовность</button><button type="button" class="mini-btn" data-y="download">Скачать готовые части</button></div>
+      <div role="status" data-y="logstate"></div>
+      <p>Файл JSON содержит реестр и таблицы TSV, упакованные в gzip и закодированные в base64. Параметры адресов удалены, идентификаторы посетителей заменены кодами для каждого счётчика. Храните файл в закрытом доступе.</p>
+    </details>
     <details class="yh-info"><summary>Как читать отчёты</summary><p>В обзоре используется последний значимый переход с учётом разных устройств. В детализации и новых запросах используется последний переход. Один и тот же визит может относиться к разным каналам при смене модели. Доли считаются внутри выбранной таблицы. Данные разных счётчиков и число посетителей по строкам складывать нельзя. Прочерк означает отсутствие данных. Проценты и секунды округлены.</p><p>В архиве сохранены агрегированные отчёты. Выгрузка CSV учитывает поиск и сортировку, включая строки за пределами экрана. В JSON входят все проекты и все таблицы архива. Храните файлы в закрытом доступе.</p><p>Для оценки продаж используйте кассу. Метрика учитывает тестовые события, а часть билетных целей появилась только 21 декабря 2026 года. По этим отчётам нельзя определить источник каждого платежа.</p></details>
   </div>
 </section>
@@ -8927,9 +8943,95 @@ const fmt=v=>v==null?'—':typeof v==='number'?v.toLocaleString('ru-RU',{maximum
 const date=d=>d.split('-').reverse().join('.');
 const online=()=>$('mode').value==='online'&&!offline;
 const detailed=()=>$('mode').value==='detail';
-const selectedReports=()=>detailed()?project.detailReports:project.reports;
+const sections={
+  ads:['Реклама и расходы','campaigns paths byDevice sources tags_utm sites','social_networks messenger search_engines'],
+  audience:['Портрет зрителя','cities geo returning audience gender recency robots','loyalty_visits loyalty_recency loyalty_period demography_age demography_structure'],
+  journey:['Поведение и путь к покупке','goals landing exits depth duration hourly weekdays','basket_products orders_by_hours sales titles'],
+  tech:['Техническое состояние сайта','devices browsers os robots byDevice','tech_devices']
+};
+const section=()=>Object.hasOwn(sections,$('mode').value)?$('mode').value:null;
+const selectedReports=()=>{
+ const key=section();
+ if(!key)return detailed()?project.detailReports:project.reports;
+ const [name,details,saved]=sections[key];
+ return [...(project.sections?.[key]?.reports||[]),...details.split(' ').map(k=>project.detailReports.find(r=>r.key===k)),...saved.split(' ').map(k=>project.reports.find(r=>r.key===k))].filter(Boolean);
+};
+function navigation(){
+ $('sections').replaceChildren();
+ for(const [key,name] of [['saved','Обзор'],...Object.entries(sections).map(([k,a])=>[k,a[0]])]){
+   const b=el('button',name,'mini-btn');b.type='button';
+   b.setAttribute('aria-pressed',String((section()||'saved')===key));b.onclick=()=>{$('mode').value=key;choose();};$('sections').append(b);
+ }
+ const k=section();$('focus').hidden=!k;$('focus').replaceChildren();
+ if(k){$('focus').append(el('h3',sections[k][0]),...(project.sections?.[k]?.notes||[]).map(s=>el('p',s)));}
+ $('logs').hidden=!!offline;
+}
+let logCtrl;
+function stopLogs(){
+ logCtrl?.abort();logCtrl=null;
+ $('logstate').replaceChildren();
+ for(const k of ['prepare','check','download'])$(k).disabled=false;
+}
+async function runLogs(action){
+ if(!authorized()||offline||logCtrl||!data)return;
+ const ctrl=logCtrl=new AbortController(), pane=$('logstate'),bundle={asOf:data.asOf,format:'base64 · gzip · TSV',counters:[]};
+ const ok=()=>authorized()&&ctrl===logCtrl;
+ for(const k of ['prepare','check','download'])$(k).disabled=true;
+ pane.replaceChildren();
+ const api=async(counter,part)=>{
+   if(!ok())throw Error('session');
+   const q=new URLSearchParams({view:'metrika',performance_id:'__metrika_admin_v1__',part,counter,from:data.projects.find(p=>p.id===counter).first,to:data.asOf});
+   const res=await fetch(window.ADMIN_ORDERS_URL+'?'+q,{cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+access},signal:ctrl.signal});
+   if(!ok())throw Error('session');
+   if(res.status===401){reset();throw Error('session');}
+   if(res.status===403)throw Error('Только для владельца');
+   const result=await res.json().catch(()=>({}));
+   if(!res.ok||result.counter!==counter)throw Error(result.error||('HTTP '+res.status));
+   return result;
+ };
+ try{
+   for(const p of data.projects){
+     if(!ok())return;
+     const item=el('p',p.name+' · запрос к Яндексу…');pane.append(item);
+     const entry={id:p.id,jobs:[],files:[]};bundle.counters.push(entry);
+     try{
+       const r=await api(p.id,action==='prepare'?'logs_prepare':'logs_list');
+       if(!ok())return;
+       entry.expected=r.expected;entry.jobs=r.jobs;
+       const done=r.jobs.filter(j=>j.status==='processed');
+       const active=r.jobs.filter(j=>['created','awaiting_retry','processing'].includes(j.status)).length;
+       const errors=[...new Set(r.jobs.map(j=>j.error).filter(Boolean))];
+       const label=p.name+' · готово '+done.length+' из '+r.expected+(active?' · в работе '+active:'')+(errors.length?' · Яндекс вернул '+errors.join(', '):'');
+       item.textContent=label;
+       if(action==='download'){
+        for(const j of done)for(const n of j.parts){
+          if(!ok())return;
+          const part='logs_file_'+j.id+'_'+n;
+          try{
+            const f=await api(p.id,part);
+            if(!ok())return;
+            if(f.part!==part||!f.gzip)throw Error('format');
+            entry.files.push({id:j.id,part:n,gzip:f.gzip});
+            item.textContent=label+' · получено частей '+entry.files.length;
+          }catch(e){if(!ok())return;entry.files.push({id:j.id,part:n,error:e.message});}
+        }
+        const failed=entry.files.filter(x=>x.error);
+        if(failed.length)item.textContent=label+' · не получено частей '+failed.length+' · '+failed[0].error;
+       }
+     }catch(e){if(!ok())return;entry.error=e.message;item.textContent=p.name+' · '+e.message;}
+   }
+   if(ok()&&action==='download'){
+     const files=bundle.counters.flatMap(c=>c.files).filter(f=>f.gzip);
+     if(files.length)save('AELITA-Logs-'+data.asOf+'.json','application/json',JSON.stringify(bundle));
+     pane.append(el('p',files.length?'В выгрузке частей с данными — '+files.length+'. Сверьте готовность каждого проекта.':'Доступных частей пока нет.'));
+   }
+ }finally{if(ctrl===logCtrl){logCtrl=null;for(const k of ['prepare','check','download'])$(k).disabled=false;}}
+}
+for(const k of ['prepare','check','download'])$(k).onclick=()=>runLogs(k);
+
 let data,rows=[],report,project,request,visible,sort,dir,access='',period;
 function reset(){
+ stopLogs();$('focus').replaceChildren();$('sections').replaceChildren();
  request?.abort();request=null;access='';project=data=report=null;rows=[];period=null;
  for(const k of ['cards','insights','plot','project','report','dates','status','detail','grid','count'])$(k).replaceChildren();
  $('panel').hidden=true;$('retry').hidden=true;$('archive').disabled=true;$('csv').disabled=true;$('filter').value='';$('mode').value='saved';$('request').disabled=false;
@@ -8960,6 +9062,7 @@ async function load(){
   if(r.source!=='aelita-metrika-archive-v1'||!r.projects?.length)throw Error();
   data=r;$('status').textContent='';$('mode').replaceChildren();$('mode').add(new Option('С первого визита · обзор','saved'));
   if(data.projects.every(p=>Array.isArray(p.detailReports)))$('mode').add(new Option('С первого визита · детализация','detail'));
+  for(const [k,[name]] of Object.entries(sections))$('mode').add(new Option(name,k));
   if(!offline)$('mode').add(new Option('Запросить из Метрики','online'));
   $('modebox').hidden=false;
   for(const p of r.projects)$('project').add(new Option(p.name,p.id));
@@ -8989,14 +9092,14 @@ function setDates(){
 }
 function choose(){
  const saved=$('report').value;project=data.projects.find(p=>p.id===$('project').value);
- const live=online();$('summary').hidden=live;$('period').hidden=$('request').hidden=!live;
+ navigation();const live=online();$('summary').hidden=live||!!section();$('period').hidden=$('request').hidden=!live;
  $('report').replaceChildren();
  const opts=live?Object.entries(dimensions):selectedReports().map(r=>[r.key,r.name]);
  for(const [key,name] of opts)$('report').add(new Option(name,key));
- if(opts.some(([key])=>key===saved))$('report').value=saved;
+ if($('mode').dataset.was===$('mode').value&&opts.some(([key])=>key===saved))$('report').value=saved;
  if(detailed()&&$('mode').dataset.was!=='detail')$('report').value='robots';
  $('mode').dataset.was=$('mode').value;
- if(!live)drawSummary();else setDates();
+ if(!live&&!section())drawSummary();else if(live)setDates();
  selectReport();
 }
 function selectReport(){
@@ -9022,7 +9125,7 @@ async function liveReport(){
  finally{if(!request)$('request').disabled=false;}
 }
 function show(r){
- report=r;sort=-1;dir=1;$('detail').textContent=r.note||'';$('filterbox').hidden=false;$('scroll').hidden=false;
+ if(!r)return;report=r;sort=-1;dir=1;$('detail').textContent=r.note||'';$('filterbox').hidden=false;$('scroll').hidden=false;
  filter();
 }
 function filter(){
@@ -9062,7 +9165,7 @@ function cell(v){
 }
 $('csv').onclick=()=>{
  if(!report||!rows.length)return;
- const lines=[['Счётчик','С','По','Данные',...report.columns],...rows.map(a=>[project.id,...period,online()?'Запрос':detailed()?'Детализация':'Архив',...a])];
+ const lines=[['Счётчик','С','По','Данные',...report.columns],...rows.map(a=>[project.id,...period,section()?sections[section()][0]:online()?'Запрос':detailed()?'Детализация':'Архив',...a])];
  save('Metrika-'+project.id+'-'+$('mode').value+'-'+report.key+'-'+period.join('_')+'.csv','text/csv;charset=utf-8','\ufeff'+lines.map(a=>a.map(cell).join(';')).join('\r\n'));
 };
 $('archive').onclick=()=>{if(data)save('AELITA-Metrika-'+data.asOf+'.json','application/json',JSON.stringify(data));};
