@@ -368,7 +368,24 @@ footer p{color:var(--sand);font-size:0.875rem}
       "alternateName": "АЭЛИТА ПРОДАКШЕН",
       "url": "https://aelita-production.ru",
       "logo": "https://aelita-production.ru/icons/icon-512x512.png",
-      "description": "Театральная продюсерская компания. Создаём искусство, после которого невозможно смотреть на мир так же.",
+      "@id": "https://aelita-production.ru/#organization",
+      "description": "«Аэлита Продакшен» — театральная продюсерская компания. В 2025 году её основали Екатерина Абдулова и Константин Мошников. Спектакли, гастроли и фестиваль «Точка Кюри».",
+      "foundingDate": "2025",
+      "founder": [
+        {
+          "@type": "Person",
+          "@id": "https://aelita-production.ru/katya-abdulova/#person",
+          "name": "Екатерина Абдулова",
+          "alternateName": "Катя Абдулова",
+          "url": "https://aelita-production.ru/katya-abdulova/"
+        },
+        {
+          "@type": "Person",
+          "@id": "https://aelita-production.ru/konstantin-moshnikov/#person",
+          "name": "Константин Мошников",
+          "url": "https://aelita-production.ru/konstantin-moshnikov/"
+        }
+      ],
       "email": "aelita.production@yandex.ru",
       "telephone": "+79605151690",
       "address": {
@@ -390,7 +407,7 @@ footer p{color:var(--sand);font-size:0.875rem}
       "@type": "Event",
       "@id": "https://aelita-production.ru/razgovor-o-kino-oderzhimost/#event",
       "name": "«Одержимость» — авторский киноразбор с Катей Абдуловой",
-      "description": "Киноразбор «Одержимость» с Катей Абдуловой переносится на неопределённый срок. О новой дате сообщим отдельно.",
+      "description": "Киноразбор «Одержимость» с Катей Абдуловой 20 декабря 2026 года не состоялся. Встречу в Калуге и онлайн-трансляцию перенесли на неопределённый срок.",
       "url": "https://aelita-production.ru/razgovor-o-kino-oderzhimost/",
       "inLanguage": "ru",
       "startDate": "2026-12-20T17:00:00+03:00",
@@ -496,16 +513,16 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
 
 <section id="afisha" class="hm-up">
   <div class="wrap">
-    <div class="hm-head reveal"><h2 class="hm-num">Ближайшие показы</h2><a class="hm-all" href="/tickets">Все события <svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a></div>
+    <div class="hm-head reveal"><h2 class="hm-num">Афиша</h2><a class="hm-all" href="/tickets">Все события <svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a></div>
     <div class="up-wrap">
       <div class="up-rail">
 <!-- AFISHA:BEGIN -->
     <article class="up-card up-card--poster reveal film-slot" data-city="kaluga" data-online="true" data-event-status="postponed">
       <a class="up-img" href="/razgovor-o-kino-oderzhimost/" aria-label="«Одержимость»"><img src="/images/whiplash-poster-v839.jpg" alt="«Одержимость» — киноразбор с Катей Абдуловой" loading="lazy" decoding="async" width="1200" height="1200" srcset="/images/whiplash-poster-v839-480.webp 480w, /images/whiplash-poster-v839-768.webp 768w, /images/whiplash-poster-v839-1200.webp 1200w" sizes="(max-width:760px) calc(100vw - 32px), (max-width:1240px) 52vw, 650px" style="object-position:50% 50%" data-cover-default-image="/images/whiplash-poster-v839.jpg" data-cover-default-mode="cover" data-cover-base="PGltZyBzcmM9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBhbHQ9IiIgbG9hZGluZz0ibGF6eSIgc3R5bGU9Im9iamVjdC1wb3NpdGlvbjo1MCUgNTAlIiBkYXRhLWNvdmVyLWRlZmF1bHQtaW1hZ2U9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBkYXRhLWNvdmVyLWRlZmF1bHQtbW9kZT0iY292ZXIiPg=="></a>
-      <p class="up-when"><span class="up-date" style="font-size:1rem;line-height:1.4;letter-spacing:normal;text-transform:none;font-weight:600">Переносится на неопределённый срок</span></p>
+      <p class="up-when"><span class="up-date" style="font-size:1rem;line-height:1.4;letter-spacing:normal;text-transform:none;font-weight:600">Перенесено на неопределённый срок</span></p>
       <h3><a href="/razgovor-o-kino-oderzhimost/">«Одержимость»</a></h3>
       <p class="film-about">Киноразбор с Катей Абдуловой</p>
-      <p class="up-formats"><span style="white-space:normal">О новой дате сообщим отдельно.</span><span>16+</span></p>
+      <p class="up-formats"><span style="white-space:normal">20 декабря 2026 года встреча в Калуге и онлайн-трансляция не состоялись. Новой даты пока нет.</span><span>16+</span></p>
       
     </article>
     <p class="afisha-empty" data-afisha-empty hidden data-nosnippet>Ближайших показов пока нет — репертуар компании ниже.</p>
@@ -576,7 +593,7 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
     <div class="hm-team-txt reveal">
       <p class="hm-num"><b>04</b> / Команда</p>
       <h2 class="hm-h2">Люди, которые создают проекты</h2>
-      <p class="hm-text">Компанию основали <strong>Катя Абдулова</strong> и <strong>Константин Мошников</strong>. Вместе с ними работают резиденты — режиссёры, хореографы, художники и артисты со своим взглядом на искусство.</p>
+      <p class="hm-text">В 2025 году компанию основали <strong>Екатерина Абдулова</strong> и <strong>Константин Мошников</strong>. Вместе с ними работают резиденты — режиссёры, хореографы, художники и артисты со своим взглядом на искусство.</p>
       <div class="hm-btns"><a class="hm-btn-line" href="/team">Наша команда <svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a><a class="hm-btn-line" href="/rezidents">Резиденты <svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a></div>
     </div>
   </div>
