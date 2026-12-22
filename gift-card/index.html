@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="АЭЛИТА">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Подарочная карта — AELITA PRODUCTION</title>
-<meta name="description" content="Подарочная карта AELITA PRODUCTION — любая сумма от 500 до 100 000 ₽ на билеты на спектакли. Сертификат с кодом приходит на почту сразу после оплаты.">
+<meta name="description" content="Подарочная карта на билеты в театр от 500 до 100 000 ₽. Вы выбираете сумму, получатель — спектакль и дату. Пришлём PDF с кодом на почту.">
 <link rel="canonical" href="https://aelita-production.ru/gift-card/">
 <link rel="alternate" hreflang="ru" href="https://aelita-production.ru/gift-card/">
 <link rel="alternate" hreflang="en" href="https://aelita-production.ru/en/gift-card/">
@@ -23,7 +23,7 @@
 <meta property="og:url" content="https://aelita-production.ru/gift-card/">
 <meta property="og:site_name" content="AELITA PRODUCTION">
 <meta property="og:title" content="Подарочная карта — AELITA PRODUCTION">
-<meta property="og:description" content="Подарочная карта AELITA PRODUCTION — любая сумма от 500 до 100 000 ₽ на билеты на спектакли. Сертификат с кодом приходит на почту сразу после оплаты.">
+<meta property="og:description" content="Подарочная карта на билеты в театр от 500 до 100 000 ₽. Вы выбираете сумму, получатель — спектакль и дату. Пришлём PDF с кодом на почту.">
 <meta property="og:image" content="https://aelita-production.ru/images/share-dec17/gift-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -32,153 +32,111 @@
 <meta property="og:locale" content="ru_RU">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Подарочная карта — AELITA PRODUCTION">
-<meta name="twitter:description" content="Персональная подборка из 5 книг с индивидуальным текстом от Кати Абдуловой.">
+<meta name="twitter:description" content="Подарочная карта на билеты в театр от 500 до 100 000 ₽. Вы выбираете сумму, получатель — спектакль и дату. Пришлём PDF с кодом на почту.">
 <meta name="twitter:image" content="https://aelita-production.ru/images/share-dec17/gift-card.jpg">
 <meta name="twitter:image:alt" content="Подарочная карта · Билеты · AELITA PRODUCTION">
 <link rel="stylesheet" href="/assets/fonts.css?v=255">
 <link rel="stylesheet" href="/assets/style.css?v=255">
-<style>body{max-width:100vw}
-section{padding:90px 0}
-.hero-content{position:relative;z-index:2;animation:rise 1.2s ease both .5s}
-.btn-outline{font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.22em;text-transform:uppercase;border:1px solid rgba(214,181,122,.5);color:var(--bone);padding:15px 32px;text-decoration:none;display:inline-block;transition:all .3s;margin-left:14px;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
-.btn-gold{font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.22em;text-transform:uppercase;background:var(--gold);color:var(--ink);padding:15px 32px;text-decoration:none;display:inline-block;transition:opacity .3s;border:none;cursor:pointer;-webkit-appearance:none;appearance:none;cursor:pointer}
-.sec-head{margin-bottom:50px}
-a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:1px solid var(--gold);outline-offset:3px}
-a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
-/* Текстовые ссылки */
-  p a,.bio-info a,.desc-text a{color:var(--gold);text-decoration:none;transition:opacity .3s}
-@media(hover:hover){p a:hover{opacity:.75}}
-/* NAV */
-  
-  
-  
-  
-  
-  
-  
-  
-
-  /* HERO */
-  .hero{min-height:90svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:90px;padding-top:120px;position:relative;overflow:hidden}
-.hero-beam::before{content:"";position:absolute;top:-5%;left:55%;width:1.5px;height:80%;background:linear-gradient(to bottom,transparent,rgba(255,255,255,.7) 35%,var(--gold) 65%,transparent);transform:rotate(10deg);transform-origin:top center;box-shadow:0 0 18px 4px rgba(214,181,122,.45),0 0 70px 18px rgba(214,181,122,.15);animation:beam-in 2s ease both}
-@keyframes beam-in{from{opacity:0;height:0}to{opacity:1;height:80%}}
-.hero-community{font-family:'Montserrat',sans-serif;font-weight:200;font-size:clamp(13px,2vw,18px);letter-spacing:.5em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
-.hero-title{font-size:clamp(38px,8vw,88px);letter-spacing:.06em;line-height:1.05;margin-bottom:28px}
-@media(max-width:900px){.hero-title{font-size:clamp(22px,9vw,78px);letter-spacing:.02em}}
-.hero-divider{width:48px;height:1px;background:rgba(214,181,122,.5);margin-bottom:28px}
-.hero-sub{font-family:'Inter',system-ui,sans-serif;font-weight:300;text-transform:none;letter-spacing:normal;font-size:0.875rem;color:var(--sand);max-width:52ch;margin-bottom:32px;line-height:1.8}
-.hero-meta{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:36px}
-.hero-meta-item{display:flex;flex-direction:column;gap:4px}
-.hero-meta-item .lbl{font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.4em;text-transform:uppercase;color:var(--sand)}
-.hero-meta-item .val{font-size:0.9375rem;color:var(--bone)}
-/* О КЛУБЕ */
-  .about-grid{display:grid;grid-template-columns:1fr 380px;gap:70px;align-items:start}
-.about-text p{color:var(--sand);font-size:1rem;line-height:1.9;margin-bottom:18px}
-.about-quote{border-left:1px solid var(--gold);padding-left:24px;margin:32px 0;font-size:1.125rem;color:var(--bone);line-height:1.7;font-style:normal;letter-spacing:.02em}
-.katya-card{background:var(--coal);padding:44px 36px}
-.katya-card .role{font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
-.katya-card h3{font-size:1.375rem;letter-spacing:.1em;font-weight:300;margin-bottom:14px}
-.katya-card p{color:var(--sand);font-size:0.875rem;line-height:1.8;margin-bottom:10px}
-.katya-link{display:inline-block;margin-top:20px;font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);text-decoration:none;border-bottom:1px solid rgba(214,181,122,.35);padding-bottom:3px}
-.katya-credentials{margin-top:24px;border-top:1px solid rgba(232,230,225,.07);padding-top:20px;display:flex;flex-direction:column;gap:8px}
-.katya-cred{font-size:0.75rem;color:rgba(201,184,163,.7);padding-left:12px;border-left:1px solid rgba(214,181,122,.25)}
-/* МАРСИАНСКИЙ */
-  .mars{background:var(--coal);padding:80px 0}
-.mars-grid{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
-.mars-text h2{font-size:clamp(22px,3.5vw,38px);letter-spacing:.1em;margin-bottom:24px;line-height:1.3}
-.mars-text p{color:var(--sand);font-size:1rem;line-height:1.9;margin-bottom:16px}
-.mars-text p strong{color:var(--bone);font-weight:400}
-.mars-diagram{display:flex;flex-direction:column;gap:2px}
-.mars-step{background:var(--ink);padding:28px 24px;display:flex;gap:18px;align-items:start}
-.mars-step .num{font-family:'Montserrat',sans-serif;font-size:2rem;font-weight:200;color:rgba(214,181,122,.5);line-height:1;flex-shrink:0;width:40px}
-.mars-step h3{font-size:0.875rem;letter-spacing:.16em;font-weight:300;color:var(--gold);margin-bottom:6px;text-transform:uppercase;font-family:'Montserrat',sans-serif}
-.mars-step p{color:var(--sand);font-size:0.8125rem;line-height:1.7}
-@media(max-width:760px){.mars-grid{grid-template-columns:1fr}}
-/* ЧТЕНИЕ */
-  .reading-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.book-card{background:var(--coal);padding:44px 36px;position:relative;overflow:hidden}
-.book-card.current{border-left:2px solid var(--gold)}
-.book-card .status{font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
-.book-card .author{font-size:0.8125rem;color:var(--sand);letter-spacing:.06em;margin-bottom:8px}
-.book-card h3{font-size:clamp(18px,2.4vw,24px);letter-spacing:.1em;font-weight:300;margin-bottom:16px;line-height:1.3}
-.book-card p{color:var(--sand);font-size:0.875rem;line-height:1.75}
-.book-card .chapters{margin-top:20px;font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(214,181,122,.7)}
-.book-card .deco{position:absolute;bottom:-20px;right:-10px;font-family:'Montserrat',sans-serif;font-size:7.5rem;font-weight:200;color:rgba(214,181,122,.04);line-height:1;pointer-events:none;user-select:none}
-@media(max-width:760px){.reading-grid{grid-template-columns:1fr}}
-/* ОТЗЫВЫ */
-  .reviews-sec{background:var(--coal)}
-.reviews-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.review{background:var(--ink);padding:40px 36px}
-.review-text{font-size:0.9375rem;color:var(--bone);line-height:1.85;margin-bottom:24px;font-style:italic}
-.review-text::before{content:"«";color:var(--gold);font-size:1.5rem;font-family:'Montserrat',sans-serif;display:block;margin-bottom:10px;font-style:normal}
-.review-author{font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.32em;text-transform:uppercase;color:var(--gold)}
-.review-context{font-size:0.75rem;color:var(--sand);margin-top:5px}
-.review.wide{grid-column:1/-1}
-@media(max-width:760px){.reviews-grid{grid-template-columns:1fr}.review.wide{grid-column:1}}
-/* ИНСАЙТ */
-  .insight{padding:70px 0}
-.insight-box{background:var(--coal);padding:60px;position:relative;overflow:hidden}
-.insight-box::before{content:"«Бессонные мысли»";position:absolute;top:30px;right:40px;font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(214,181,122,.25)}
-.insight-box h2{font-size:clamp(18px,2.8vw,28px);letter-spacing:.16em;margin-bottom:28px;line-height:1.4}
-.insight-box p{color:var(--sand);font-size:1rem;line-height:1.9;max-width:72ch;margin-bottom:16px}
-.insight-box p strong{color:var(--bone);font-weight:400}
-@media(max-width:760px){.insight-box{padding:40px 28px}}
-/* ФОРМАТ */
-  .format-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
-.format-item{background:var(--coal);padding:36px 28px}
-.format-item .icon{font-family:'Montserrat',sans-serif;font-size:2rem;font-weight:200;color:rgba(214,181,122,.5);margin-bottom:14px}
-.format-item h3{font-size:0.875rem;letter-spacing:.22em;font-weight:300;margin-bottom:10px;text-transform:uppercase;font-family:'Montserrat',sans-serif;color:var(--gold)}
-.format-item p{color:var(--sand);font-size:0.875rem;line-height:1.7}
-.format-item strong{color:var(--bone);font-weight:400}
-@media(max-width:900px){.format-grid{grid-template-columns:1fr 1fr}}
-@media(max-width:480px){.format-grid{grid-template-columns:1fr}}
-/* ВСТУПИТЬ */
-  .join-sec{background:var(--coal);padding:80px 0;text-align:center}
-  .gift-check{padding:80px 0;text-align:center}
-  .gift-check > .wrap > p{margin:14px 0 24px}
-  .gift-check .join-field{text-align:left}
-  .gift-check #gc-result{font-size:0.9375rem;color:var(--bone);min-height:1.5em}
-.join-sec h2{font-size:clamp(20px,3vw,32px);letter-spacing:.22em;margin-bottom:16px}
-.join-sec p{color:var(--sand);max-width:50ch;margin:0 auto 36px;font-size:0.9375rem}
-.join-form{max-width:500px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-.join-field label{font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.34em;text-transform:uppercase;color:var(--sand);display:block;margin-bottom:6px}
-.join-field input,.join-field textarea{width:100%;background:rgba(232,230,225,.05);border:1px solid rgba(201,184,163,.2);padding:14px 16px;color:var(--bone);font-family:'Inter',sans-serif;font-size:0.875rem;transition:border-color .3s}
-.join-field input:focus,.join-field textarea:focus{outline:none;border-color:var(--gold)}
-.join-field textarea{min-height:90px;resize:vertical}
-.req-mark{color:var(--gold);font-weight:700}
-.opt-mark{color:rgba(201,184,163,.7);text-transform:none;letter-spacing:0;font-size:0.75rem}
-.input-clear:invalid:not(:placeholder-shown):not(:focus){border-color:rgba(214,90,90,.6)}
-.join-note{font-size:0.75rem;color:rgba(201,184,163,.7);margin-top:6px}
-.join-ok{color:var(--gold);font-size:0.9375rem;display:none;padding:20px;background:rgba(214,181,122,.07);border-left:2px solid var(--gold);text-align:left}
-.pay-pending-notice{color:var(--sand);font-size:0.875rem;display:none;padding:18px 20px;background:rgba(201,184,163,.06);border-left:2px solid var(--sand);text-align:left;margin-bottom:14px;line-height:1.6}
-/* Возвращённые адресные media-правила (переопределяют собственную локальную базовую версию этой страницы) */
-@media(max-width:900px){.about-grid{grid-template-columns:1fr}}
-@media(max-width:430px){section{padding:60px 0}}
-@media(max-width:375px){section{padding:50px 0}}
-
-/* pack-v468 (ТЗ клиентских текстов, З-3): экран после возврата с оплаты.
-   Раньше уведомление стояло в конце формы, на 58–72% высоты страницы, и
-   его показывали прокруткой `scrollIntoView({behavior:'smooth'})`. Она
-   срабатывала до того, как догрузились шрифты, картинки и анимации
-   `.reveal`, и промахивалась: человек после оплаты видел ту же форму.
-   Теперь блок стоит первым на странице, а форма на это время прячется. */
-.pay-return{padding:48px 0 8px}
-.pay-return .wrap{background:var(--coal);border:1px solid #B7C9A8;border-radius:6px;padding:32px 20px;text-align:center}
-.pay-return h2{margin-bottom:12px}
-.pay-return-note{font-size:0.8125rem;color:var(--sand);margin-top:10px}
-.pay-return-retry{background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;font:inherit;padding:0}
-/* pack-v510: кнопка действия — на первом экране телефона */
-@media(max-width:600px){
-  .hero{min-height:0;padding-top:122px;padding-bottom:48px}
-  .hero-content{display:flex;flex-direction:column;align-items:flex-start}
-  .hero-content .hero-meta{order:5;margin:28px 0 0}
-  .hero-title{margin-bottom:18px}
-  .hero-divider{margin-bottom:18px}
-  .hero-sub{margin-bottom:6px;line-height:1.65}
+<style>
+/* AELITA gift card */
+#main{--gc-rule:rgba(214,181,122,.27);--gc-type:Montserrat,Arial,sans-serif;--gc-text:Inter,system-ui,sans-serif;--gc-gutter:clamp(18px,4vw,48px)}
+#main [hidden]{display:none!important}
+#main .gc-frame{margin:0 auto;width:min(100%,1276px);padding-inline:var(--gc-gutter)}
+#main .gc-shelf{display:grid;grid-template-columns:1fr .95fr;align-items:center;gap:0 clamp(30px,5.4vw,96px);padding-top:clamp(124px,10.6vw,162px);padding-bottom:clamp(42px,5vw,74px)}
+#main .gc-copy{grid-column:1;grid-row:1;min-width:0}
+#main .gc-copy h1{font:300 clamp(38px,4.55vw,64px)/1.08 var(--gc-type);text-transform:none;letter-spacing:-.036em;color:var(--bone);margin:0 0 21px;text-wrap:balance}
+#main .gc-copy h1 span{display:block;color:var(--gold)}
+#main .gc-copy p{font:300 clamp(16px,1.3vw,19px)/1.57 var(--gc-text);max-width:45ch;letter-spacing:normal;color:var(--sand);margin:0}
+#main .gc-copy p+p{margin-top:7px}
+#main .gc-order{grid-row:2;grid-column:1;max-width:530px;margin-top:30px}
+#main .gc-amounts{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;margin-bottom:12px;gap:4px 10px}
+#main .gc-amounts label{font:500 1rem/1.5 var(--gc-text);color:var(--bone)}
+#main .gc-amounts span{color:var(--sand);font:300 .9rem/1.5 var(--gc-text)}
+#main .gc-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#main .gc-presets button{border:1px solid var(--gc-rule);border-radius:3px;min-height:48px;display:grid;place-items:center;padding:8px 1px;color:var(--bone);font:400 1rem/1.18 var(--gc-text);background:transparent;cursor:pointer;font-variant-numeric:tabular-nums;letter-spacing:0}
+#main .gc-presets button[aria-pressed=true]{border-color:var(--gold);background:#d6b57a1c;color:var(--gold)}
+@media(hover:hover){#main .gc-presets button:hover{border-color:var(--gold)}}
+#main .gc-custom{display:flex;align-items:center;position:relative;margin-top:12px}
+#main .gc-custom input{width:100%;padding-right:44px!important;-moz-appearance:textfield;appearance:textfield}
+#main .gc-custom input::-webkit-inner-spin-button{-webkit-appearance:none}
+#main .gc-custom span{position:absolute;right:18px;color:var(--gold);pointer-events:none}
+#main .gc-err:not(:empty){font:400 .94rem/1.45 var(--gc-text);color:#ffc49c;margin-top:10px}
+#main a.gc-start,#main #payBtn_gift{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:13px 15px!important;letter-spacing:.02em!important;text-transform:none!important;font:500 1rem/1.35 var(--gc-text)!important;width:100%;margin-top:16px;border-radius:3px!important}
+html:not(.a11y) #main .gc-order a.gc-start,html:not(.a11y) #main #payBtn_gift{background:var(--gold)!important;color:var(--ink)!important}
+html:not(.a11y) #main .gc-order a.gc-start:hover,html:not(.a11y) #main #payBtn_gift:hover{background:#e8c995!important}
+#main .gc-subnav{display:flex;flex-wrap:wrap;gap:2px 22px;margin-top:8px;align-items:center}
+#main .gc-link,#main .gc-pay-head a{color:var(--gold);font:400 .94rem/1.4 var(--gc-text);letter-spacing:0;text-underline-offset:5px;text-decoration:underline;text-decoration-color:#d6b57a75;min-height:44px;display:inline-flex;align-items:center}
+#main .gc-art{grid-column:2;grid-row:1/3;align-self:center;position:relative;width:100%;aspect-ratio:1.04;display:grid;place-items:center;isolation:isolate;container-type:inline-size}
+.gc-art:before{content:'';position:absolute;inset:-1%;background:radial-gradient(ellipse closest-side,#795b33a8,#52391b5c 56%,transparent);z-index:-1}
+.gc-envelope{position:absolute;width:91%;height:64%;top:23%;background:linear-gradient(125deg,#453a2c,#151413 65%);border:1px solid #6b5539;transform:rotate(6deg);border-radius:1cqw;box-shadow:0 7cqw 9cqw #0009}
+.gc-envelope:before,.gc-envelope:after{content:'';position:absolute;inset:0;clip-path:polygon(0 0,50% 64%,100% 0,100% 100%,0 100%);background:linear-gradient(35deg,#1d1b19,#4a3e30 52%,#28221d)}
+.gc-envelope:after{clip-path:polygon(0 100%,50% 40%,100% 100%);background:linear-gradient(130deg,#593f28,#241e19 57%,#151414);border-bottom:1px solid #856a41}
+.gc-print{width:88%;aspect-ratio:1.64;border-radius:2cqw;position:relative;overflow:hidden;transform:rotate(-7deg) translateY(-9%);box-shadow:0 2cqw 6cqw #000a,inset 0 0 0 .23cqw #faebcd;color:#3b2a1b;background:linear-gradient(123deg,#b99a68,#e6cca2 19%,#faeacc 55%,#dec192 81%,#c09c66)}
+.gc-print svg{position:absolute;inset:0;width:100%;height:100%;color:#916530;opacity:.81}
+.gc-print .gc-brand{position:absolute;top:11%;left:7.5%;display:grid;gap:.45cqw;font:500 4.1cqw/1 var(--gc-type);letter-spacing:.22em}
+.gc-print .gc-brand small{font-size:1.78cqw;letter-spacing:.36em}
+.gc-print .gc-card-title{position:absolute;top:50%;left:7.5%;font:500 2.15cqw/1.2 var(--gc-type);letter-spacing:.14em;text-transform:uppercase}
+.gc-print .gc-figure{position:absolute;left:7%;bottom:10%;font:400 8.6cqw/1.06 var(--gc-type);letter-spacing:-.04em}
+.gc-print .gc-figure.long{font-size:7.3cqw}
+#main .gc-pay-box{max-width:620px;margin:0 auto;padding-block:28px 40px}
+#main #join,#main #check,#main #how,#main #format,#main #value{scroll-margin-top:106px}
+#main #join{border-block:1px solid var(--gc-rule);background:#121215}
+#main .gc-pay-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0 15px}
+#main .gc-pay-head h2,#main .gc-pay-box h2,#main .pay-return h2{font:400 clamp(22px,2.1vw,28px)/1.3 var(--gc-type)!important;letter-spacing:-.015em!important;text-transform:none!important;color:var(--bone);margin:0}
+#main .gc-pay-box p,#main .gc-faq p,#main .pay-return p{font:300 1rem/1.55 var(--gc-text);color:var(--sand);max-width:66ch;margin:10px 0}
+#main .gc-pay-box .join-form,.gc-extras[open] .gc-opt-body{display:grid;gap:15px;margin-top:20px;min-width:0}
+#main .gc-pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+#main .join-field{min-width:0}
+#main .join-field label{font:400 .94rem/1.45 var(--gc-text);color:var(--bone);margin-bottom:6px;display:block;letter-spacing:0;text-transform:none}
+#main .join-field :is(input,textarea,select){width:100%;max-width:100%;color-scheme:dark;min-width:0}
+#main .join-field select option{background-color:var(--ink)}
+#main .join-field textarea{resize:vertical;min-height:80px}
+#main .gc-pay-box :is(.join-note,.opt-mark,.gc-pay-note,#j-gift-email-wrap p){font-size:.9rem;line-height:1.5}
+#main .gc-pay-box .cb-item{margin:0!important;min-height:0;line-height:1.4!important}
+#main .gc-pay-box .cb-item input{margin-top:3px}
+#main .gc-pay-box #payBtn_gift{margin-top:0}
+#main .gc-pay-box .pay-pending-notice{display:none}
+#main .gc-pay-box .gc-extras summary{color:var(--gold);font-size:.96rem;cursor:pointer;padding:7px 0}
+#main .gc-pay-box .gc-opt-body{margin-top:8px}
+#main .gc-pay-box .join-note{margin:0}
+#main .gc-faq{border-top:1px solid var(--gc-rule)}
+#main .gc-faq details{border-bottom:1px solid var(--gc-rule)}
+#main .gc-faq summary{font:400 1.05rem/1.45 var(--gc-text);list-style:none;padding:22px 0;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:20px}
+#main .gc-faq summary::-webkit-details-marker{display:none}
+#main .gc-faq summary:after{content:'+';color:var(--gold);font:300 1.6rem/1 var(--gc-type)}
+#main .gc-faq details[open] summary:after{content:'−'}
+#main .gc-faq p{margin:0 0 24px}
+#main #check{padding:14px 0 40px}
+#main #check .join-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:4px 12px}
+#main #gc-btn{margin:0;padding:12px 18px!important;min-height:52px;background:none;cursor:pointer}
+#main #gc-result{grid-column:1/-1}
+#main .pay-return{padding:122px var(--gc-gutter) 50px}
+#main .pay-return .wrap{padding:24px;max-width:650px;border:1px solid var(--gc-rule)}
+#main .pay-return-retry{cursor:pointer;text-decoration:underline;text-underline-offset:4px;color:var(--gold);border:0;background:none;font:inherit}
+#paymentReturnMsg:not([hidden])~.gc-shelf,#paymentReturnMsg:not([hidden])~#join{display:none}
+@media(max-width:890px){#main .gc-shelf{grid-template-columns:1.2fr 1fr;gap:0 20px}#main .gc-presets button{font-size:.9rem}}
+@media(max-width:740px){
+ #main .gc-shelf{grid-template-columns:minmax(0,1fr);padding-block:94px 22px}
+ #main .gc-copy h1{font-size:clamp(29px,7.6vw,42px);line-height:1.12;margin-bottom:12px;letter-spacing:-.028em}
+ #main .gc-copy p{font-size:1rem;line-height:1.45}
+ #main .gc-art{grid-row:2;grid-column:1;width:min(67%,245px);aspect-ratio:1.19;margin:5px auto 0}
+ #main .gc-order{grid-row:3;max-width:none;margin-top:7px}
+ #main .gc-amounts{margin-bottom:8px}
+ #main .gc-amounts span{font-size:.84rem}
+ #main .gc-presets button{min-height:45px;font-size:clamp(.82rem,3.8vw,.94rem)}
+ #main .gc-subnav{gap:0 16px;justify-content:space-between}
+ #main .gc-subnav a{font-size:.89rem}
+ #main .gc-order a.gc-start{margin-top:12px}
+ #main .gc-pair{grid-template-columns:1fr}
+ #main #join,#main #check,#main #how,#main #format,#main #value{scroll-margin-top:74px}
+ #main .gc-pay-box{padding-block:24px}
+ #main .pay-return{padding:90px var(--gc-gutter) 24px}
+ #main .gc-faq summary{padding:17px 0}
+ #main #check .join-form{grid-template-columns:minmax(0,1fr);gap:10px}
 }
-#j-gift-mode-wrap[hidden],#j-gift-email-wrap[hidden]{display:none}
-#j-gift-mode{min-height:44px;padding:8px 12px;background:var(--ink);color:var(--bone);border:1px solid rgba(201,184,163,.35)}
-#j-gift-email-wrap p{font-size:.8rem;line-height:1.5;color:var(--sand)}
+@media(max-width:740px) and (max-height:785px){#main .gc-art{width:min(54%,165px)}#main .gc-shelf{padding-top:84px}}
+@media(max-width:740px) and (max-height:725px){#main .gc-art{grid-row:4;width:min(64%,192px);margin-top:12px}#main .gc-order{grid-row:2;margin-top:18px}}
+@media(max-width:740px) and (max-height:630px){#main .gc-copy p{font-size:.94rem;line-height:1.35}#main .gc-shelf{padding-top:75px}#main .gc-order{margin-top:12px}}
 </style>
 <script type="application/ld+json">
 {
@@ -240,113 +198,59 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
   </div>
 </div>
 
-<div class="hero">
-  <div class="hero-beam" aria-hidden="true"></div>
-  <div class="wrap hero-content">
-    <p class="hero-community">AELITA PRODUCTION</p>
-    <h1 class="hero-title">Подарочная<br>карта</h1>
-<p>Карта действует при оплате в собственной кассе AELITA PRODUCTION. Покупки у партнёров и в Ticketscloud оплачиваются отдельно.</p>
-    <div class="hero-divider"></div>
-    <p class="hero-sub">Подарите то, что выбрать самому сложно — но получить приятно: билеты на спектакль, который получатель выберет сам. Любая сумма от 500 до 100 000 ₽.</p>
-    <div class="hero-meta">
-      <div class="hero-meta-item">
-        <span class="lbl">Сумма</span>
-        <span class="val">любая, от 500 до 100 000 ₽</span>
-      </div>
-      <div class="hero-meta-item">
-        <span class="lbl">Как передать</span>
-        <span class="val">PDF с кодом — на почту сразу после оплаты</span>
-      </div>
+<div class="gc-frame gc-shelf">
+  <div class="gc-copy">
+    <h1>Подарочная карта <span>на билеты в театр</span></h1>
+    <p>Вы выбираете сумму, а получатель — спектакль «Аэлиты» и дату.</p>
+    <p>Карту с кодом пришлём на почту. PDF можно переслать или распечатать.</p>
+  </div>
+  <div class="gc-art" aria-hidden="true">
+    <div class="gc-envelope"></div>
+    <div class="gc-print">
+     <svg viewBox="0 0 558 340" preserveAspectRatio="none" fill="none" stroke="currentColor">
+       <path d="M255 0 Q635 119 342 340 M261 0 Q631 121 348 340 M267 0 Q627 123 354 340 M273 0 Q623 125 360 340 M279 0 Q619 127 366 340 M285 0 Q615 129 372 340 M291 0 Q611 131 378 340 M297 0 Q607 133 384 340 M303 0 Q603 135 390 340 M309 0 Q599 137 396 340 M315 0 Q595 139 402 340 M321 0 Q591 141 408 340 M327 0 Q587 143 414 340 M333 0 Q583 145 420 340 M339 0 Q579 147 426 340 M345 0 Q575 149 432 340 M351 0 Q571 151 438 340 M357 0 Q567 153 444 340 M363 0 Q563 155 450 340 M369 0 Q559 157 456 340 M375 0 Q555 159 462 340 M381 0 Q551 161 468 340 M387 0 Q547 163 474 340 M393 0 Q543 165 480 340 M399 0 Q539 167 486 340 M405 0 Q535 169 492 340 M411 0 Q531 171 498 340 M417 0 Q527 173 504 340 M423 0 Q523 175 510 340 M429 0 Q519 177 516 340 M435 0 Q515 179 522 340 M441 0 Q511 181 528 340 M447 0 Q507 183 534 340 M453 0 Q503 185 540 340 M459 0 Q499 187 546 340 M465 0 Q495 189 552 340 M471 0 Q491 191 558 340 M477 0 Q487 193 564 340 M483 0 Q483 195 570 340 M489 0 Q479 197 576 340 M495 0 Q475 199 582 340 M501 0 Q471 201 588 340 M507 0 Q467 203 594 340 M513 0 Q463 205 600 340 M519 0 Q459 207 606 340 M525 0 Q455 209 612 340 M531 0 Q451 211 618 340 M537 0 Q447 213 624 340 M543 0 Q443 215 630 340 M549 0 Q439 217 636 340 M555 0 Q435 219 642 340 M561 0 Q431 221 648 340" stroke-width=".92"/>
+       <rect x="13" y="13" width="532" height="314" rx="6" stroke-width="1"/>
+     </svg>
+     <div class="gc-brand">AELITA<small>PRODUCTION</small></div>
+     <span class="gc-card-title">Подарочная карта</span>
+     <span id="gc-figure" class="gc-figure">3 000 ₽</span>
     </div>
-    <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <a class="btn-gold" href="#join">Оформить подарок</a>
-      <a class="btn-outline" href="#how" style="margin-left:0">Как это работает</a>
+  </div>
+  <div class="gc-order" id="value">
+    <div class="gc-amounts"><label for="j-amount" id="gc-label">Сумма подарка</label><span id="gc-range">от 500 до 100 000 ₽</span></div>
+    <div class="gc-presets" role="group" aria-labelledby="gc-label">
+     <button type="button" data-rubles="1000" aria-pressed="false">1 000 ₽</button>
+     <button type="button" data-rubles="3000" aria-pressed="true">3 000 ₽</button>
+     <button type="button" data-rubles="5000" aria-pressed="false">5 000 ₽</button>
+     <button type="button" data-rubles="" aria-pressed="false" aria-controls="gc-custom">Своя</button>
+    </div>
+    <div class="gc-custom" id="gc-custom"><input class="ym-disable-keys" type="number" id="j-amount" inputmode="numeric" placeholder="Введите сумму" aria-describedby="gc-range gc-err" required min="500" max="100000" step="1"><span>₽</span></div>
+    <p id="gc-err" class="gc-err" role="alert"></p>
+    <a class="btn-gold gc-start" id="gc-start" href="#join" aria-controls="join" aria-expanded="false">Купить карту →</a>
+    <div class="gc-subnav">
+     <a class="gc-link" href="#check">Проверить баланс</a>
+     <a class="gc-link" href="#how">Как использовать</a>
     </div>
   </div>
 </div>
 
-<!-- КАК ЭТО РАБОТАЕТ -->
-<section id="how">
-  <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">Как это работает</span><h2>Просто и без привязки к конкретной дате</h2></div>
-    <div class="reading-grid reveal">
-      <div class="book-card current">
-        <p class="status">Шаг 1</p>
-        <p class="author">Сумма</p>
-        <h3>Выбираете, сколько подарить</h3>
-        <p data-gift-products-text>Любая сумма от 500 до 100 000 ₽ — сами решаете, не мы. Билеты на спектакль, который давно хотели посмотреть, или просто «на что-нибудь приятное».</p>
-        <div class="deco">1</div>
-      </div>
-      <div class="book-card current">
-        <p class="status">Шаг 2</p>
-        <p class="author">Оплата</p>
-        <h3>Оплачиваете картой</h3>
-        <p>Прямо на этой странице, через ЮKassa. Указываете, для кого подарок — свои данные или того, кому дарите.</p>
-        <div class="deco">2</div>
-      </div>
-      <div class="book-card current">
-        <p class="status">Шаг 3</p>
-        <p class="author">Сертификат</p>
-        <h3>Сертификат на почте</h3>
-        <p>Сразу после оплаты пришлём PDF с кодом — перешлите получателю или распечатайте. Хотите красиво, с личным поздравлением? Напишите нам, оформим.</p>
-        <div class="deco">3</div>
-      </div>
-      <div class="book-card">
-        <p class="status">Шаг 4</p>
-        <p class="author">Использование</p>
-        <h3>Получатель выбирает сам</h3>
-        <p>Спектакль и дату. Код вводится при покупке билетов на сайте — можно не всю сумму сразу, остаток сохранится на карте.</p>
-        <div class="deco">4</div>
-      </div>
+<div id="join">
+ <div class="gc-frame">
+  <div class="gc-pay-box">
+   <div class="join-form" id="joinForm">
+    <div class="gc-pay-head">
+     <h2 tabindex="-1" id="gc-pay-title">К оплате <span id="gc-total" aria-live="polite"></span></h2>
+     <a href="#value">Изменить сумму</a>
     </div>
-  </div>
-</section>
-
-<!-- ФОРМАТ -->
-<section id="format">
-  <div class="wrap">
-    <div class="sec-head reveal"><span class="eyebrow">Формат</span><h2>Что важно знать</h2></div>
-    <div class="format-grid reveal" style="grid-template-columns:repeat(4,1fr)">
-      <div class="format-item">
-        <div class="icon">◈</div>
-        <h3>Сумма</h3>
-        <p><strong>От 500 до 100 000 ₽</strong><br>Вы сами выбираете, сколько подарить — фиксированных номиналов нет.</p>
-      </div>
-      <div class="format-item">
-        <div class="icon">◈</div>
-        <h3>Срок действия</h3>
-        <p>Без ограничения по сроку — воспользоваться можно, когда получатель будет готов.</p>
-      </div>
-      <div class="format-item">
-        <div class="icon">◈</div>
-        <h3>Оформление</h3>
-        <p>PDF с кодом приходит на почту сразу после оплаты. С личным поздравлением — напишите нам, оформим.</p>
-      </div>
-      <div class="format-item">
-        <div class="icon">◈</div>
-        <h3>На что потратить</h3>
-        <p>Билеты на любой спектакль AELITA PRODUCTION — код вводится при покупке на сайте.</p>
-      </div>
+    <div>
+     <p class="gc-pay-note">Укажите свои данные для чека. По умолчанию карту отправим на почту, с которой вы вошли на сайт.</p>
     </div>
-  </div>
-</section>
-
-<!-- ВСТУПИТЬ -->
-<div class="join-sec" id="join">
-  <div class="wrap">
-    <span class="eyebrow">Оформить</span>
-    <h2 class="mt-14">Оформить подарок</h2>
-    <p>Укажите сумму и свои данные — сертификат придёт на почту сразу после оплаты.</p>
-    <p style="color:var(--sand);font-size:0.875rem;margin-top:-8px;margin-bottom:24px">Любая сумма от 500 до 100 000 ₽. Оплата — сразу на сайте, через ЮKassa.</p>
-
-    <div class="join-form" id="joinForm">
-      <div style="font-size:0.75rem;color:var(--sand);margin-bottom:4px">Поля со звёздочкой (*) обязательны для заполнения</div>
-      <div class="join-field"><label for="j-amount">Сумма подарка, ₽</label><input class="ym-disable-keys" type="number" id="j-amount" placeholder="10000" min="500" max="100000" step="1"></div>
-      <div class="join-field"><label for="j-name">Ваше имя и фамилия <span class="req-mark">*</span></label><input class="ym-disable-keys" type="text" id="j-name" placeholder="Иван Иванов" required></div>
-      <div class="join-field"><label for="j-phone">Ваш телефон <span class="req-mark">*</span></label><input class="input-clear ym-disable-keys" type="tel" id="j-phone" inputmode="tel" autocomplete="tel" placeholder="+7 900 123-45-67" required></div>
-      <div class="join-field"><label for="j-email">Ваш email <span class="req-mark">*</span></label><input class="input-clear ym-disable-keys" type="email" id="j-email" inputmode="email" autocomplete="email" placeholder="email@example.com" required></div>
-      <div class="join-field"><label for="j-telegram">Ваш Telegram <span class="opt-mark">— необязательно</span></label><input class="input-clear ym-disable-keys" type="text" id="j-telegram" autocomplete="off" placeholder="@username"></div>
-      <div class="join-field" id="j-gift-mode-wrap" hidden><label for="j-gift-mode">Кому отправить карту</label><select id="j-gift-mode"><option value="self">Мне</option><option value="recipient">Другому человеку</option></select></div>
+    <div class="join-field"><label for="j-name">Ваше имя и фамилия <span class="req-mark">*</span></label><input class="ym-disable-keys" type="text" id="j-name" placeholder="Иван Иванов" required></div>
+    <div class="gc-pair">
+     <div class="join-field"><label for="j-phone">Ваш телефон <span class="req-mark">*</span></label><input class="input-clear ym-disable-keys" type="tel" id="j-phone" inputmode="tel" autocomplete="tel" placeholder="+7 900 123-45-67" required></div>
+     <div class="join-field"><label for="j-email">Почта для чека <span class="req-mark">*</span></label><input class="input-clear ym-disable-keys" type="email" id="j-email" inputmode="email" autocomplete="email" placeholder="email@example.com" required></div>
+    </div>
+    <div class="join-field" id="j-gift-mode-wrap" hidden><label for="j-gift-mode">Кому отправить карту</label><select id="j-gift-mode"><option value="self">Мне</option><option value="recipient">Другому человеку</option></select></div>
       <div class="join-field" id="j-gift-email-wrap" hidden><label for="j-gift-email">Почта получателя</label><input class="ym-disable-keys" id="j-gift-email" type="email" maxlength="200" autocomplete="off"><p>После оплаты отправим карту на этот адрес. Она появится в кабинете получателя после подтверждения почты.</p></div>
       <script>
         (async function () {
@@ -361,34 +265,45 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
           document.getElementById('j-gift-email-wrap').hidden = this.value !== 'recipient';
         });
       </script>
-      <div class="join-field"><label for="j-recipient">Для кого подарок — необязательно</label><input class="ym-disable-keys" type="text" id="j-recipient" placeholder="Имя получателя, если хотите подарить лично"></div>
-      <div class="join-field"><label data-gift-message-label for="j-message">Пожелание — передадим, если оформляем вручную</label><textarea class="ym-disable-keys" id="j-message" placeholder="Например, что написать в поздравлении"></textarea></div>
-      <label class="cb-item" style="margin:4px 0 14px"><input type="checkbox" id="pdConsent"><span>Согласен(на) на <a class="tl c-gold" href="/consent">обработку персональных данных</a></span></label>
-      <p class="pay-pending-notice" id="payPendingNotice">Онлайн-оплата на сайте пока подключается. Чтобы оформить подарок прямо сейчас — напишите нам напрямую: <a class="tl c-gold" href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a>, поможем оформить.</p>
-      <div class="msg" id="payMsg_gift" style="display:none;color:#C98B6B;font-size:0.8125rem;margin-top:8px"></div>
-      <button class="btn-gold" id="payBtn_gift" onclick="AELITA_pay('gift', {name: document.getElementById('j-name').value, email: document.getElementById('j-email').value, phone: document.getElementById('j-phone').value, amount: document.getElementById('j-amount').value, comment: 'Получатель: ' + document.getElementById('j-recipient').value + ' | Сообщение: ' + document.getElementById('j-message').value + (document.getElementById('j-telegram').value ? ' | TG: ' + document.getElementById('j-telegram').value : ''), buttonEl: this, msgElId: 'payMsg_gift'})">Оплатить →</button>
-      <p class="join-note">Для оплаты понадобится <a class="tl c-gold" href="/account">личный кабинет</a> — зарегистрироваться можно прямо перед оплатой. Вопросы: <a class="tl c-gold" href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a></p>
-    </div>
+    <details class="gc-extras" id="gc-options">
+     <summary>Дополнительные пожелания</summary>
+     <div class="gc-opt-body">
+      <p class="gc-pay-note">Имя получателя и пожелание добавляем вручную по запросу. Они не появятся в PDF автоматически.</p>
+      <div class="join-field"><label for="j-recipient">Имя получателя</label><input class="ym-disable-keys" type="text" id="j-recipient" placeholder="Имя получателя, если хотите подарить лично"></div>
+      <div class="join-field"><label data-gift-message-label for="j-message">Пожелание для ручного оформления</label><textarea class="ym-disable-keys" id="j-message" placeholder="Например, что написать в поздравлении"></textarea></div>
+      <div class="join-field"><label for="j-telegram">Ваш Telegram <span class="opt-mark">— необязательно</span></label><input class="input-clear ym-disable-keys" type="text" id="j-telegram" autocomplete="off" placeholder="@username"></div>
+     </div>
+    </details>
+    <label class="cb-item" style="margin:4px 0 14px"><input type="checkbox" id="pdConsent"><span>Согласен(на) на <a class="tl c-gold" href="/consent">обработку персональных данных</a></span></label>
+    <p class="pay-pending-notice" id="payPendingNotice">Онлайн-оплата на сайте пока подключается. Чтобы оформить подарок прямо сейчас — напишите нам напрямую: <a class="tl c-gold" href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a>, поможем оформить.</p>
+    <div class="msg" id="payMsg_gift" style="display:none;color:#C98B6B;font-size:0.8125rem;margin-top:8px"></div>
+    <button class="btn-gold" id="payBtn_gift" onclick="AELITA_pay('gift', {name: document.getElementById('j-name').value, email: document.getElementById('j-email').value, phone: document.getElementById('j-phone').value, amount: document.getElementById('j-amount').value, comment: 'Получатель: ' + document.getElementById('j-recipient').value + ' | Сообщение: ' + document.getElementById('j-message').value + (document.getElementById('j-telegram').value ? ' | TG: ' + document.getElementById('j-telegram').value : ''), buttonEl: this, msgElId: 'payMsg_gift'})">Оплатить →</button>
+    <p class="join-note" id="gc-login-note">Войти или зарегистрироваться можно по почте. После входа вы вернётесь к покупке.</p>
+   </div>
   </div>
+ </div>
 </div>
 
-<!-- ПРОВЕРИТЬ ОСТАТОК (pack-v487). На этот якорь (#check) ведут PDF
-     сертификата («Проверить остаток: …/gift-card/#check») и ответ в FAQ,
-     а раздела на странице не было — ссылка вела в никуда. Сервер режим
-     «только баланс» умеет давно: POST /tickets/check-gift-code без
-     performance_id (Tickets/check-gift-code.js), он же считает попытки. -->
-<section id="check" class="gift-check">
-  <div class="wrap" style="max-width:640px">
-    <span class="eyebrow">Уже есть карта</span>
-    <h2 class="mt-14">Проверить остаток</h2>
-    <p>Введите код с сертификата — покажем, сколько на карте осталось.</p>
-    <div class="join-form">
-      <div class="join-field"><label for="gc-code">Код карты</label><input class="input-clear ym-disable-keys" type="text" id="gc-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AELITA-XXXX-XXXX-XXXX"></div>
-      <button class="btn-outline" type="button" id="gc-btn">Проверить</button>
-      <p class="join-note" id="gc-result" role="status" aria-live="polite"></p>
-    </div>
-  </div>
-</section>
+<div class="gc-frame">
+ <div class="gc-faq">
+  <details id="how">
+   <summary>Как оплатить билеты картой?</summary>
+   <p>Выберите спектакль и дату в <a class="tl c-gold" href="/tickets/">афише</a>. При покупке откройте «Подарочная карта» и введите код из PDF. Если билет дороже, доплатите разницу. Остаток можно потратить в следующий раз.</p>
+  </details>
+  <details id="format">
+   <summary>Где действует карта и есть ли срок?</summary>
+   <p data-gift-products-text>Карта бессрочная. Ею можно оплатить билеты, которые продаёт сама «Аэлита» на этом сайте. В Ticketscloud и у других партнёров карта не действует.</p>
+  </details>
+ </div>
+ <div id="check" class="gc-pay-box">
+   <h2>Проверить баланс карты</h2>
+   <div class="join-form">
+    <div class="join-field"><label for="gc-code">Код карты</label><input class="input-clear ym-disable-keys" type="text" id="gc-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AELITA-XXXX-XXXX-XXXX"></div>
+    <button class="btn-outline" type="button" id="gc-btn">Проверить</button>
+    <p class="join-note" id="gc-result" role="status" aria-live="polite"></p>
+   </div>
+ </div>
+</div>
 
 <!-- customer:accessibility:BEGIN -->
 
@@ -614,5 +529,76 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
   }
 </script>
 <script src="/assets/phone-prefix.js?v=255"></script>
+<script>
+(function(){
+ 'use strict';
+ const en=document.documentElement.lang==='en',t=(ru,eng)=>en?eng:ru;
+ const by=id=>document.getElementById(id);
+ const amount=by('j-amount'),panel=by('join'),custom=by('gc-custom'),start=by('gc-start');
+ const pay=by('payBtn_gift'),err=by('gc-err'),figure=by('gc-figure');
+ const choices=Array.from(document.querySelectorAll('[data-rubles]'));
+ const fmt=v=>new Intl.NumberFormat(en?'en-GB':'ru-RU').format(v).replace(/ /g,'\u00a0')+'\u00a0₽';
+ const user=window.AelitaCustomerDrafts?.token();
+ const valid=()=>amount.value!==''&&amount.validity.valid&&Number.isInteger(amount.valueAsNumber);
+ const message=t('Введите целую сумму от 500 до 100 000 ₽.','Enter a whole amount from 500 to 100,000 ₽.');
+ function render(){
+  const price=valid()?fmt(amount.valueAsNumber):'';
+  for(const choice of choices)choice.setAttribute('aria-pressed',String(choice.dataset.rubles?custom.hidden&&choice.dataset.rubles===amount.value:!custom.hidden));
+  figure.textContent=price||'₽';figure.classList.toggle('long',Number(amount.value)>9999);
+  start.textContent=(price?t('Купить карту на ','Buy a gift card for ')+price:t('Купить карту','Buy gift card'))+' →';
+  by('gc-total').textContent=price||t('Выберите сумму','Choose an amount');
+  if(!pay.disabled)pay.textContent=user?(price?t('Оплатить ','Pay ')+price+' →':t('Оплатить →','Pay →')):t('Войти для оплаты →','Sign in to pay →');
+  err.textContent='';amount.removeAttribute('aria-invalid');
+ }
+ function check(){
+  if(valid())return true;
+  custom.hidden=false;err.textContent=message;amount.setAttribute('aria-invalid','true');
+  amount.focus();return false;
+ }
+ for(const button of choices)button.addEventListener('click',()=>{
+  const value=button.dataset.rubles;
+  if(value){
+   custom.hidden=true;amount.value=value;
+  }else{
+   if(custom.hidden)amount.value='';
+   custom.hidden=false;amount.focus();
+  }
+  render();
+ });
+ amount.addEventListener('input',render);
+ amount.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();start.click()}});
+ function openOrder(){
+  panel.hidden=false;start.setAttribute('aria-expanded','true');
+ }
+ function route(){
+  if(location.hash==='#join')openOrder();
+  if(location.hash==='#how'||location.hash==='#format')by(location.hash.slice(1)).open=true;
+ }
+ if(user)by('gc-login-note').hidden=true;
+ // Show the selector again if sign-in couldn't restore the matching checkout.
+ if(user&&!amount.value&&location.hash==='#join'&&by('paymentReturnMsg').hidden)history.replaceState(null,'','#value');
+ if(!amount.value)amount.value='3000';
+ custom.hidden=choices.some(b=>b.dataset.rubles===amount.value);
+ panel.hidden=true;route();render();
+ start.addEventListener('click',e=>{
+  if(!check()){e.preventDefault();return}
+  openOrder();
+  if(location.hash==='#join'){e.preventDefault();panel.scrollIntoView({block:'start'})}
+  by('gc-pay-title').focus({preventScroll:true});
+ });
+ pay.addEventListener('click',e=>{
+  if(!check()){e.preventDefault();e.stopImmediatePropagation()}
+  else if(location.hash!=='#join')history.replaceState(null,'','#join');
+ },true);
+ by('paymentRetryBtn').addEventListener('click',openOrder,true);
+ new MutationObserver(()=>{
+  for(const button of choices)button.disabled=pay.disabled;
+  amount.readOnly=pay.disabled;
+ }).observe(pay,{attributes:true,attributeFilter:['disabled']});
+ window.addEventListener('hashchange',route);
+ window.addEventListener('pageshow',()=>{route();render()});
+ if(['j-telegram','j-recipient','j-message'].some(id=>by(id).value))by('gc-options').open=true;
+})();
+</script>
 </body>
 </html>
