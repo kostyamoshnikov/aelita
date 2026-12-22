@@ -131,7 +131,7 @@ async function doConfirm() {
       render(data.already ? tr('Подписка уже подтверждена', 'Already confirmed') : tr('Подписка подтверждена', 'Subscription confirmed'),
         tr('Спасибо! Новости будут приходить на эту почту. Отписаться можно ссылкой в любом письме.',
            'Thank you! News will come to this address. You can unsubscribe with the link in any email.'),
-        'ok', tr('Готово', 'Done'), HOME_BTN);
+        'ok', tr('Готово', 'Done'), '<a rel="noreferrer" href="/en/discounts/#offers">Check discounts</a>' + HOME_BTN);
     } else if (data && data.error === 'expired') {
       render(tr('Ссылка устарела', 'The link has expired'),
         tr('Подтверждения ждали 7 дней, и адрес уже удалён из списка. Если хотите получать новости — подпишитесь снова на сайте.',

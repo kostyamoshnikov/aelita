@@ -56,6 +56,14 @@ details p{white-space:pre-line}
 dialog{background:var(--panel);color:var(--bone);width:min(90%,490px);border:1px solid var(--line);padding:24px;border-radius:12px}
 dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
 @media(max-width:700px){.grid{grid-template-columns:1fr;gap:8px}#bar>div{display:grid;grid-template-columns:auto 1fr;gap:8px}#bar .switcher{grid-row:2;grid-column:span 2;display:grid;grid-template-columns:1fr 1fr}#bar .row:last-child{justify-content:flex-end}#bar a,#bar button{font-size:.82rem;padding:8px 10px}#bar .logo{font-size:.77rem}#online{padding-top:24px}#bar .logo span{font-size:.46rem}h1{font-size:clamp(18px,5.5vw,24px)}}
+select{display:block;color:var(--bone);background:#101012;border:1px solid #474442;max-width:100%;width:100%;font:400 16px/1.45 Inter,sans-serif;min-height:48px;border-radius:6px;margin:6px 0;padding:8px 10px;text-overflow:ellipsis}
+.settings,.check-panel{border-block:1px solid var(--line);margin:18px 0;padding:18px 0}
+.settings .grid{margin-bottom:6px}.settings button{margin-bottom:8px}.check-panel strong{font-weight:500;color:var(--gold)}
+.offer-panel{border-block:1px solid var(--line);margin:24px 0}
+.offer-panel summary{font:400 1.05rem/1.5 Montserrat,sans-serif;padding:16px 0}
+.offer-panel form{max-width:760px;padding-bottom:12px}
+.offer-panel p{white-space:normal}.offer-panel fieldset{margin:0;padding:0;border:0}
+dialog p{white-space:pre-line}
 </style></head>
 <body>
 <main id="gate">
@@ -172,16 +180,158 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
   online.append(lead,el('p','',t('Для ВКонтакте, Instagram, Telegram и рассылок откройте «Из списка и чисел». Здесь проходят розыгрыши с регистрацией на сайте.','For VK, Instagram, Telegram and mailing lists, open “Lists & numbers”. Use this page for draws with website registration.')));
   notice=el('div');notice.id='notice';notice.setAttribute('role','status');
   list=el('div');list.id='list';container=el('div');dialog=el('dialog');
-  online.append(notice,container,list);document.body.append(bar,online,frame,dialog);
+  online.append(notice,offersPanel(),container,list);document.body.append(bar,online,frame,dialog);
   resize=new ResizeObserver(()=>document.documentElement.style.setProperty('--bar-height',bar.offsetHeight+'px'));resize.observe(bar);
   mode(location.hash==='#manual');send('manage')
  }
+ function offersPanel(){
+  const box=el('details','offer-panel'),content=el('div'),heading=el('summary','',t('Скидка за подписку · 40%','Newsletter offer · 40% off'));
+  box.append(heading,content);
+  const money=n=>new Intl.NumberFormat(en?'en-GB':'ru-RU',{maximumFractionDigits:2}).format(n)+' ₽';
+  let pending=false;
+  async function run(action,fields={}){
+   if(pending||!box.isConnected)return;
+   pending=true;
+   const lock=el('fieldset');lock.disabled=true;
+   const note=el('p','meta',t('Проверяем…','Checking…'));note.setAttribute('role','status');
+   lock.append(...content.childNodes);content.append(lock,note);
+   try{
+    const data=await ownerCall(action,{...fields,...(['offerStart','offerResume'].includes(action)?{ordersToken:ordersToken()}:{})});
+    if(!box.isConnected)return;
+    if(action==='offerQuote'){
+     const {price,amount,event}=data;
+     const vals={...fields,price,start:event.start};
+     const go=t('Включить скидку','Activate offer');
+     ask(event[en?'en':'ru']+' · '+date(event.start)+'\n'+t('Цена одного билета со скидкой — ','One ticket after discount · ')+money(price-amount)+t(' вместо ',' instead of ')+money(price)+'.\n'+t('Создать одноразовые коды в кассе и открыть выдачу на сайте? Количество — ','Create single-use codes in checkout and publish the offer? Number of codes · ')+fields.limit+t('. Действуют до ','. Valid until ')+date(fields.end)+'.',go,()=>run('offerStart',vals));
+    }else{
+     renderOffers(data.offers);
+    }
+   }catch(e){
+    const map={
+     orders_login:t('Войдите в админку владельца заново.','Sign in as the owner again.'),
+     one_price:t('Выберите показ с единой ценой билета.','Choose a single-price performance.'),
+     offer_date:t('Укажите будущее время до начала показа и закрытия продаж.','Select a future time before the performance and the end of ticket sales.'),
+     limit:t('Введите количество от 1 до 200.','Enter a number from 1 to 200.'),
+     event_unavailable:t('Продажи недоступны. Проверьте показ.','Sales unavailable. Check this performance.'),
+     event_changed:t('Изменились цена или дата показа. Проверьте условия заново.','Price or date changed. Check the terms again.'),
+     catalog_full:t('В кассе нет места для такой партии кодов.','There is no room in checkout for this many codes.'),
+     promo_disabled:t('В кассе выключено создание промокодов.','Promo code creation is disabled in checkout.'),
+     in_progress:t('Другая акция уже настроена. Обновите список.','Another offer is in progress. Refresh the list.')
+    };
+    note.textContent=map[e.message]||t('Не получили подтверждение. Обновите статус перед повторной попыткой.','No confirmation received. Refresh the status before trying again.');
+    note.append(' ',btn(t('Обновить статус','Refresh status'),()=>run('offerManage')));
+    note.classList.add('warning');
+   }finally{
+    if(lock.parentElement)lock.replaceWith(...lock.childNodes);
+    if(!note.classList.contains('warning'))note.remove();
+    pending=false;
+   }
+  }
+  function renderOffers(items){
+   content.replaceChildren();
+   const top=el('div','row');
+   top.append(link(t('Страница скидок','Discounts page')+' ↗',prefix+'/discounts/'),btn(t('Обновить','Refresh'),()=>run('offerManage')));
+   content.append(top);
+   const states={active:t('Выдача открыта','Active'),prepared:t('Настройка не завершена','Setup incomplete'),full:t('Все коды выданы','All codes issued'),expired:t('Срок истёк','Expired'),stopped:t('Выдача остановлена','Issuance stopped')};
+   for(const o of items){
+    const card=el('div','settings'),row=el('div','row');
+    card.append(el('small','',states[o.state]),el('h3','',o.event[en?'en':'ru']+' · '+date(o.event.start)),
+      el('p','',t('Выдано ','Issued ')+o.issued+t(' из ',' of ')+o.limit+t(' · скидка ',' · discount ')+money(o.amount)+t(' · до ',' · until ')+date(o.end)));
+    if(o.state==='prepared')row.append(btn(t('Завершить настройку','Finish setup'),()=>ask(t('Проверить коды в кассе и открыть выдачу на сайте?','Check codes in checkout and activate the offer?'),t('Включить','Activate'),()=>run('offerResume',{id:o.id}))));
+    if(['active','prepared'].includes(o.state)){
+     const stop=t('Остановить выдачу','Stop issuing codes');
+     row.append(btn(stop,()=>ask(t('Новые коды больше не будут выдаваться. Созданные в кассе коды останутся действительными до указанного срока.','Stop new claims? Codes already created in checkout remain valid until expiry.'),stop,()=>run('offerStop',{id:o.id})),'warning'));
+    }
+    card.append(row);content.append(card);
+   }
+   if(items.some(o=>['prepared','active','full'].includes(o.state)))return;
+   const f=el('form'),g=el('div','grid'),note=el('p','meta');
+   const shows=dropdown(t('Показ','Performance'),'show',[[ '',t('Выберите показ','Select performance')]]);
+   shows.select.required=true;
+   const qty=el('input'),end=el('input');
+   qty.type='number';qty.min=1;qty.max=200;qty.required=true;
+   end.type='datetime-local';end.required=true;
+   const q=el('label','',t('Количество кодов (1–200)','Number of codes (1–200)')),until=el('label','',t('Срок действия по Москве','Expiry in Moscow time'));
+   q.append(qty);until.append(end);g.append(q,until);
+   const submit=el('button','primary',t('Проверить условия','Review terms'));submit.type='submit';
+   f.append(el('p','',t('Для новых подписчиков после подтверждения почты. Одна выдача на адрес. Выберите показ с единой ценой. Скидка фиксируется в рублях на один билет, даже если в заказе несколько.','For new subscribers after email confirmation. One code per address. Choose a single-price performance. The saving is fixed in rubles for one ticket, even in a larger order.')),shows.wrap,note,g,submit,
+   el('p','meta',t('Перед запуском проверьте цену. Не меняйте её до конца акции. Код можно использовать один раз. Касса принимает его у того, кто первым применит код.','Check the price and keep it unchanged until the offer ends. Each code can be redeemed once by whoever uses it first.')));
+   f.onsubmit=e=>{e.preventDefault();if(!shows.select.value)return;run('offerQuote',{performanceId:shows.select.value,limit:Number(qty.value),end:Date.parse(end.value+':00+03:00')})};
+   content.append(f);fillEvents(shows.select,note);
+  }
+  box.ontoggle=()=>{if(box.open&&!content.childElementCount)run('offerManage')};
+  if(location.hash==='#discounts')box.open=true;
+  return box;
+ }
+ function ordersToken(){
+  for(const name of ['localStorage','sessionStorage']){
+   try{const x=JSON.parse(window[name].getItem(key));if(x?.crmToken===ownerToken&&typeof x.adminToken==='string')return x.adminToken}catch{}
+  }
+  return '';
+ }
+ function dropdown(label,name,options){
+  const wrap=el('label','',label),select=el('select');select.name=name;
+  for(const [value,title] of options)select.append(new Option(title,value));
+  wrap.append(select);return {wrap,select};
+ }
+ async function ownerCall(action,fields={}){
+  const s=ownerToken;if(!s||s!==token())throw Error('login');
+  const r=await fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...fields,token:s}),signal:AbortSignal.timeout(34000)});
+  if(s!==token()||s!==ownerToken)throw Error('login');
+  const d=await r.json();if(!r.ok)throw Error(d.error);return d;
+ }
+ async function fillEvents(select,help,selected){
+  select.disabled=true;help.textContent=t('Обновляем афишу…','Loading events…');
+  try{
+   const data=await ownerCall('catalog');
+   select.replaceChildren(new Option(t('Выбрать показ','Select performance'),''));
+   for(const e of data.events)select.append(new Option(e[en?'en':'ru']+' · '+date(e.start),e.id));
+   if(selected&&!data.events.some(e=>e.id===selected.id))select.append(new Option(selected[en?'en':'ru']+t(' · недоступен',' · unavailable'),selected.id));
+   select.value=selected?.id||'';
+   help.textContent=data.events.length?t('Только показы с продажей билетов на сайте «Аэлиты».','Only performances sold through AELITA checkout are available.'):t('В своей кассе сейчас нет открытых продаж. Показ можно выбрать позднее.','No performances are on sale through AELITA right now. You can choose one later.');
+  }catch{help.textContent=t('Не удалось получить афишу. Обновите список.','Unable to load events. Refresh the list.')}
+  finally{select.disabled=false}
+ }
+ function chooseMode(d,currentForm){
+  const group=el('div','settings'),params=el('div');
+  const type=dropdown(t('Кто участвует','Who can enter'),'kind',[['buyers',t('Покупатели билетов на показ','Ticket buyers for a performance')],['free',t('Все, кто подал заявку','All registered entrants')]]);
+  type.select.value=d&&!d.buyers?'free':'buyers';
+  const event=dropdown(t('Показ в афише','Performance'),'event',[[d?.event?.id||'',d?.event?.[en?'en':'ru']||t('Выбрать показ','Select a performance')]]);
+  const rule=el('div','meta',t('Зритель сначала нажимает «Участвовать» в кабинете и только потом оплачивает билет. Ранее купленные билеты не учитываются.','Viewers must enter in their account before paying for the ticket. Earlier purchases do not qualify.'));
+  const line=el('div','grid'),note=el('p','meta');line.append(event.wrap,rule);
+  params.append(line,note,btn(t('Обновить афишу','Refresh events'),()=>fillEvents(event.select,note,d?.event)),el('p','meta',t('Один аккаунт — один шанс. После окончания приёма заявок проверьте оплаты и нажмите «Выбрать победителя». До нажатия победитель не определяется.','One chance per account. After entries close, check payments and select “Pick a winner”. There is no automatic draw for buyers.')));
+  const free=el('p','meta',t('Все заявки участвуют. При первом обращении после окончания сервер автоматически определит победителей.','All entries qualify. Winners are selected automatically on the first visit after closing.'));
+  group.append(type.wrap,params,free);currentForm.append(group);
+  let loaded=false;
+  type.select.onchange=()=>{params.hidden=type.select.value!=='buyers';free.hidden=!params.hidden;if(!params.hidden&&!loaded){loaded=true;fillEvents(event.select,note,d?.event)}};
+  type.select.onchange();
+  return ()=>({buyers:type.select.value==='buyers',performanceId:event.select.value,afterJoin:true});
+ }
+ function paymentActions(a,d,fields,report){
+  a.append(el('p','',d.event?d.event[en?'en':'ru']+' · '+date(d.event.start):t('Сначала выберите показ.','Select a performance first.')));
+  a.append(el('p','meta',d.afterJoin?t('Только покупки после заявки','Purchases after entry only'):t('Ранее купленные билеты тоже участвуют','Earlier purchases also qualify')));
+  if(d.state==='finished')a.append(el('p','',t('Допущено покупателей — ','Eligible buyers · ')+d.eligibleCount));
+  if(!['open','awaiting'].includes(d.state))return;
+  const panel=el('div','check-panel'),row=el('div','row');
+  if(report?.id===d.id){
+   panel.append(el('strong','',t('Допущено покупателей — ','Eligible buyers · ')+report.count+t(' из ',' of ')+d.count),el('p','meta',t('Одна заявка на покупателя. Оплаты и возвраты будут проверены повторно.','One entry per buyer. Payments and refunds will be checked again.')));
+  }
+  row.append(btn(t('Проверить оплаты','Check payments'),()=>send('audit',fields)));
+  if(d.state==='awaiting'&&report?.id===d.id&&report.count>0){
+   const label=d.places===1?t('Выбрать победителя','Pick a winner'):t('Выбрать победителей','Pick winners');
+   row.append(btn(label,()=>ask(t('Допущено покупателей — ','Eligible buyers · ')+report.count+t('. Победителей — ','. Winners · ')+Math.min(report.count,d.places)+t('. Итоги сразу появятся на сайте. Повторный выбор невозможен.','. Results will be published immediately and cannot be redrawn.'),label,()=>send('pick',{...fields,marker:report.marker})),'primary'));
+  }else if(d.state==='awaiting')panel.append(el('p','',t('Для выбора победителя нужна хотя бы одна подтверждённая покупка.','At least one confirmed purchase is needed to pick a winner.')));
+  else panel.append(el('p','meta',t('Выбор победителя откроется после завершения приёма заявок.','You can pick a winner after entries close.')));
+  panel.append(row);a.append(panel);
+ }
+
  function edit(d){
   if(working)return;
   if(container.childElementCount)return ask(t('Заменить несохранённые изменения в форме?','Discard unsaved changes in this form?'),t('Продолжить','Continue'),()=>{container.replaceChildren();edit(d)});
   editId=d?.id||crypto.randomUUID();revision=d?.revision;
   form=el('form','panel');form.autocomplete='off';
   form.append(el('h2','',t('Черновик розыгрыша','Draft draw')),el('p','',t('Заполните обе версии. До публикации черновик видите только вы.','Complete both languages. Only you can see a draft.')));
+  const getMode=chooseMode(d,form);
   const grid=el('div','grid');
   function field(type,name,label,value,max=1600){
    const wrapper=el('label','',label),inp=el(type==='textarea'?'textarea':'input');inp.name=name;
@@ -197,11 +347,11 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
   grid.append(field('datetime-local','end',t('Окончание по Москве','Closing time in Moscow'),d?new Date(d.end+10800000).toISOString().slice(0,16):''),field('number','places',t('Победителей (1–100)','Winners (1–100)'),d?.places||1));
   const buttons=el('div','end'),save=el('button','primary',t('Сохранить черновик','Save draft'));
   save.type='submit';buttons.append(btn(t('Закрыть','Close'),()=>container.replaceChildren()),save);
-  form.append(grid,el('p','meta',t('Каждый зритель получит один номер. После окончания сервер выберет победителей при первом обращении к списку. Если участников меньше, чем мест, выиграют все участники.','Each viewer gets one number. The first request after closing triggers the draw. If entries are fewer than the number of prizes, every entrant wins.')),buttons);
+  form.append(grid,buttons);
   form.onsubmit=e=>{
    e.preventDefault();const f=new FormData(form);
    const fields=l=>({title:f.get(l+'title').trim(),prize:f.get(l+'prize').trim(),rules:f.get(l+'rules').trim()});
-   send('save',{id:editId,revision,ru:fields('ru'),en:fields('en'),places:Number(f.get('places')),end:Date.parse(f.get('end')+':00+03:00')})
+   send('save',{...getMode(),id:editId,revision,ru:fields('ru'),en:fields('en'),places:Number(f.get('places')),end:Date.parse(f.get('end')+':00+03:00')})
   };
   container.append(form);flash('');form.scrollIntoView({block:'start'});form.querySelector('input').focus({preventScroll:true})
  }
@@ -225,26 +375,27 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
   }
   article.append(line)
  }
- function render(items){
+ function render(items,report){
   list.replaceChildren();clearTimeout(wake);
   if(!items.length){
    const panel=el('div','panel empty');
    panel.append(el('small','',t('С чего начать','Getting started')),el('h2','',t('Подготовьте первый розыгрыш','Prepare your first draw')),el('p','',t('Сохраните условия на двух языках. Проверьте черновик и опубликуйте его. Ссылку на розыгрыш можно разместить в соцсетях или письме.','Save the rules in both languages, review the draft and publish it. Share the draw link on social media or in your newsletter.')),btn(t('Создать черновик','Create draft'),()=>edit()));list.append(panel);return
   }
   for(const d of items){
-   const a=el('article'),labels={draft:t('Черновик','Draft'),open:t('Идёт приём заявок','Open'),finished:t('Завершён','Finished'),cancelled:t('Отменён','Cancelled')};
+   const a=el('article'),labels={awaiting:t('Приём закрыт · выберите победителя','Closed · awaiting your selection'),draft:t('Черновик','Draft'),open:t('Идёт приём заявок','Open'),finished:t('Завершён','Finished'),cancelled:t('Отменён','Cancelled')};
    const row=el('div','row'),fields={id:d.id,revision:d.revision};
    a.append(el('small','',labels[d.state]),el('h2','',d[en?'en':'ru'].title),el('p','meta',date(d.end)+' · '+t('Заявок — ','Entries · ')+d.count+' · '+t('Призовых мест — ','Prizes · ')+d.places));
    const rules=el('details');rules.append(el('summary','',t('Условия на двух языках','Rules in both languages')));
    for(const l of ['ru','en']){const c=d[l];rules.append(el('h3','',l.toUpperCase()+' · '+c.title),el('p','',c.prize),el('p','',c.rules))}
+   if(d.buyers)paymentActions(a,d,fields,report);
    a.append(rules,row);
    if(d.state==='draft'){
-    row.append(btn(t('Редактировать','Edit'),()=>edit(d)),btn(t('Опубликовать','Publish'),()=>ask(t('Открыть приём заявок до ','Accept entries until ')+date(d.end)+t('? После публикации изменить правила и время нельзя.','? The rules and deadline will be locked.'),t('Опубликовать','Publish'),()=>send('publish',fields)),'primary'));
+    row.append(btn(t('Редактировать','Edit'),()=>edit(d)));if(!d.buyers||d.event)row.append(btn(t('Опубликовать','Publish'),()=>ask(t('Открыть приём заявок до ','Accept entries until ')+date(d.end)+t('? После публикации изменить правила и время нельзя.','? The rules and deadline will be locked.'),t('Опубликовать','Publish'),()=>send('publish',fields)),'primary'));
    }else{
     row.append(link(t('Открыть','View')+' ↗',mainPage+'#'+d.id));
     for(const l of ['RU','EN'])row.append(btn(t('Ссылка ','Copy link · ')+l,()=>copy(location.origin+(l==='EN'?'/en':'')+'/random/#'+d.id,a)));
    }
-   if(d.state==='open'||d.state==='draft'){
+   if(['open','awaiting','draft'].includes(d.state)){
     const draft=d.state==='draft',label=draft?t('Удалить черновик','Delete draft'):t('Отменить розыгрыш','Cancel draw');
     row.append(btn(label,()=>ask(draft?t('Удалить этот черновик?','Delete this draft?'):t('Отменить розыгрыш для всех участников? Восстановить приём заявок будет нельзя.','Cancel for everyone? Entries cannot be reopened.'),label,()=>send('cancel',fields)),'warning'));
    }
@@ -260,17 +411,17 @@ dialog::backdrop{background:#000b;backdrop-filter:blur(4px)}
   const run=seq;if(!ownerToken||token()!==ownerToken)return open();
   working=true;online.querySelectorAll('button').forEach(b=>b.disabled=true);
   try{
-   const response=await fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...fields,token:ownerToken}),signal:AbortSignal.timeout(17000)});
+   const response=await fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...fields,token:ownerToken,...(['audit','pick'].includes(action)?{ordersToken:ordersToken()}:{})}),signal:AbortSignal.timeout(34000)});
    const data=await response.json();if(run!==seq)return;
    if(ownerToken!==token()||[401,403].includes(response.status))return open();
    if(!response.ok)throw Error(data.error);
-   if(action==='save')container.replaceChildren();render(data.items);
+   if(action==='save')container.replaceChildren();render(data.items,data.report);
    const next=Math.min(...data.items.filter(x=>x.state==='open').map(x=>x.end));
    if(isFinite(next))wake=setTimeout(()=>{if(!working&&!dialog.open)send('manage')},Math.min(2147483000,Math.max(1800,next-data.now+850)));
-   flash(({save:t('Черновик сохранён. Проверьте обе версии перед публикацией.','Draft saved. Review both languages before publishing.'),publish:t('Розыгрыш опубликован.','Draw published.'),cancel:t('Изменения сохранены.','Changes saved.'),attach:t('Билет доступен победителю.','The winner can download the ticket.')})[action]||'');
+   flash(({pick:t('Победители определены. Итоги опубликованы.','Winners selected. Results published.'),audit:t('Допущено покупателей — ','Eligible buyers · ')+data.report?.count,save:t('Черновик сохранён. Проверьте обе версии перед публикацией.','Draft saved. Review both languages before publishing.'),publish:t('Розыгрыш опубликован.','Draw published.'),cancel:t('Изменения сохранены.','Changes saved.'),attach:t('Билет доступен победителю.','The winner can download the ticket.')})[action]||'');
   }catch(e){
    if(run!==seq)return;
-   const errors={fields:t('Заполните все поля на двух языках.','Complete all fields in both languages.'),date:t('Укажите будущее время по Москве в пределах года.','Choose a future Moscow time within one year.'),pdf:t('Нужен корректный PDF до 2 МБ.','Choose a valid PDF up to 2 MB.'),duplicate_pdf:t('Этот файл уже выдан.','This file has already been issued.'),changed:t('Данные изменились. Обновите список.','The draw has changed. Refresh the list.'),draft_limit:t('Удалите ненужные черновики.','Remove unused drafts first.')};
+   const errors={event_unavailable:t('Продажи не открыты. Обновите афишу.','Sales are not open. Refresh the events.'),event_required:t('Сначала выберите показ.','Select a performance first.'),event_changed:t('Показ изменён или отменён. Выбор заблокирован.','The performance was cancelled or changed. Drawing is blocked.'),orders_login:t('Войдите в админку владельца заново для проверки оплат.','Sign in as the owner again to verify payments.'),orders_unavailable:t('Не удалось проверить все оплаты. Повторите проверку позже.','Could not verify every payment. Try again later.'),catalog_unavailable:t('Афиша сейчас недоступна.','Event list unavailable.'),buyers_changed:t('Состав покупателей изменился. Проверьте оплаты ещё раз.','The eligible list changed. Check payments again.'),still_open:t('Приём ещё не завершён.','Entries are still open.'),no_buyers:t('Нет подходящих оплат.','No eligible payments.'),fields:t('Заполните все поля на двух языках.','Complete all fields in both languages.'),date:t('Укажите будущее время по Москве в пределах года.','Choose a future Moscow time within one year.'),pdf:t('Нужен корректный PDF до 2 МБ.','Choose a valid PDF up to 2 MB.'),duplicate_pdf:t('Этот файл уже выдан.','This file has already been issued.'),changed:t('Данные изменились. Обновите список.','The draw has changed. Refresh the list.'),draft_limit:t('Удалите ненужные черновики.','Remove unused drafts first.')};
    flash(errors[e.message]||t('Не удалось получить подтверждение. Обновите список перед повторной попыткой.','No confirmation received. Refresh the list before trying again.'));
   }finally{if(run===seq){working=false;online.querySelectorAll('button').forEach(b=>b.disabled=false)}}
  }

@@ -192,8 +192,8 @@ body{max-width:100vw}
 <script src="/assets/customer-events.js?v=201226-2"></script>
 <link rel="stylesheet" href="/assets/customer-journey.css?v=255">
 <script src="/assets/customer-journey.js?v=255"></script>
-<link rel="stylesheet" href="/assets/draws-v2.css">
-<script defer src="/assets/draws-v2.js"></script>
+<link rel="stylesheet" href="/assets/draws-v2.css?v=3">
+<script defer src="/assets/draws-v2.js?v=3"></script>
 </head>
 <body class="customer-journey-page">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -251,6 +251,7 @@ body{max-width:100vw}
           <a href="#my-events">My events</a>
           <a href="#tickets">Tickets</a>
           <a href="#draws">My draws</a>
+          <a href="/en/discounts/">Discounts</a>
           <a href="#regs">Registrations</a>
           <a href="#subscriptions">Subscriptions</a>
           <a href="#buys">Purchases</a>
@@ -276,6 +277,7 @@ body{max-width:100vw}
         <p class="acc-hint acc-foot">To return a ticket, use the button on the order or <a href="/en/ticket-refund">the refund page</a>. All performances are <a href="/en/tickets">on the playbill</a>.</p>
       </div>
 
+      <div class="acc-section" id="discounts"><h2>Discounts</h2><p class="acc-hint">Offers for new subscribers, current discounts and your promo codes.</p><p class="acc-hint acc-foot"><a href="/en/discounts/#offers">Check discounts →</a></p></div>
       <div class="acc-section ym-hide-content" id="draws">
         <h2>My draws</h2>
         <div id="draw-notice" role="status"></div>
@@ -988,6 +990,7 @@ body{max-width:100vw}
   function renderTicketOrders(orders) {
     var el = document.getElementById('ticketOrders');
     NEXT.orders = orders || [];
+    window.dispatchEvent(new CustomEvent('aelita:draw-orders',{detail:NEXT.orders}));
     renderNext();
     if (!orders || !orders.length) {
       el.innerHTML = '<div class="empty-state">' + t.emptyTickets + '</div>';
@@ -1220,6 +1223,7 @@ body{max-width:100vw}
       window.AELITA_account.me().then(function (data) {
         if (currentSession() !== session || lastAccountData !== account) return;
         account.emailVerified = data ? data.emailVerified : true;
+        if(account.emailVerified)window.dispatchEvent(new Event('aelita:draw-verified'));
         account.mailPrefs = data && data.mailPrefs;
         renderMailPrefs(account.mailPrefs, account.emailVerified);
       });
@@ -1576,8 +1580,8 @@ body{max-width:100vw}
 
   function signInForDashboard() {
     var account = '/en/account/';
-    if (/^#(my-events|draws|mail-settings|buys|subscriptions)$/.test(location.hash)) {
-      account += '?next=' + encodeURIComponent(account + 'dashboard/' + location.hash);
+    if (/^#(my-events|draws|settings|mail-settings|buys|subscriptions)$/.test(location.hash)) {
+      account += '?next=' + encodeURIComponent(account + 'dashboard/' + (location.hash==='#draws'&&/^\?draw=[a-f0-9-]{36}$/.test(location.search)?location.search:'') + location.hash);
     }
     location.href = account;
   }

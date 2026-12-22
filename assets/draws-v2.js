@@ -56,22 +56,73 @@ async function share(id,host){
  try{await navigator.clipboard.writeText(url);notify(t('Ссылка скопирована.','Link copied.'))}
  catch{let input=host.querySelector('input');if(!input){input=el('input');input.readOnly=true;input.setAttribute('aria-label',t('Ссылка','Link'));input.value=url;host.append(input)}input.select()}
 }
+function eventText(d){
+ const e=d.event;
+ const dates=d.afterJoin?t('Сначала нажмите «Участвовать», затем купите билет до окончания приёма заявок.','Select “Enter draw” before buying your ticket and pay before entries close.'):t('Если билет уже куплен, достаточно нажать «Участвовать». Оплатить билет можно до окончания приёма заявок.','Already bought your ticket? Just select “Enter draw”. Otherwise, pay before entries close.');
+ return [el('p','dr-event',e[lang]+' · '+date(e.start)),el('p','dr-policy',dates+' '+t('При покупке на сайте «Аэлиты» укажите почту этого кабинета. Один покупатель получает один шанс. Полностью возвращённые заказы не участвуют.','Use this account’s email at AELITA checkout. Each buyer has one chance. Fully refunded orders are excluded.'))];
+}
+let purchases=null,loadingOrders=false;
+function onOrders(orders){
+ purchases=Array.isArray(orders)?orders.map(o=>({id:o.performanceId,time:Date.parse(o.paidAt),buyer:o.role==='buyer'&&!!o.paymentId&&!o.canceled&&!o.cancelled&&!o.isTest,active:o.ticketsCount>0,refunded:o.refundedCount>0})):null;
+ if(mine&&started&&data.some(d=>d.buyers))render();
+}
+async function checkOrders(){
+ if(loadingOrders||!window.AELITA_account||current!==session())return;
+ loadingOrders=true;const original=current;
+ try{
+  const result=await window.AELITA_account.listTicketOrders({signal:AbortSignal.timeout(13000)});
+  if(original===session())onOrders(result?.orders);
+ }catch{if(original===session())onOrders(null)}finally{loadingOrders=false}
+}
+function paidBlock(d,side,actions){
+ if(!mine){
+  const href=prefix+'/account/dashboard/?draw='+d.id+'#draws';
+  actions.append(link(d.number?t('Моя заявка','My entry'):t('Участвовать в кабинете','Enter in my account'),current?href:login(href),'dr-cta'));
+  return;
+ }
+ if(!d.number){
+  if(auth==='yes'&&d.state==='open')actions.append(button(t('Участвовать','Enter draw'),()=>act('join',d)));
+  return;
+ }
+ const list=(purchases||[]).filter(o=>o.id===d.event.id&&o.buyer);
+ const valid=list.find(o=>o.active&&o.time<d.end&&(!d.afterJoin||o.time>d.joinedAt));
+ const previous=list.some(o=>o.active&&o.time<=d.joinedAt);
+ if(valid){
+  side.append(el('p','dr-good',t('Оплаченный билет найден','Paid ticket found')),el('p','',t('Перед выбором победителя ещё раз проверим оплату и возвраты.','We will recheck payment and refunds before drawing a winner.')));
+ }else if(!purchases){
+  side.append(el('p','',t('Подтверждения оплаты пока нет. Если билет куплен, обновите статус.','Payment has not been confirmed yet. If you have already paid, refresh your ticket status.')));
+ }else if(d.state==='open'){
+  const msg=d.afterJoin&&previous?t('По условиям подходят только покупки после подачи заявки.','Only purchases made after entry count for this draw.'):list.some(o=>o.refunded)?t('Заказ возвращён. Для участия нужен оплаченный билет.','The order was refunded. A paid ticket is required.'):t('Заявка сохранена. Для участия оплатите билет на этот показ.','Entry saved. Buy a ticket to this performance to qualify.');
+  side.append(el('p','',msg));
+ }
+ if(!valid&&d.state==='open'&&auth==='yes'){
+   const buy=link(t('Купить билет','Buy ticket'),prefix+'/tickets-buy/?performance='+encodeURIComponent(d.event.id),'dr-cta');
+   buy.target='_blank';buy.rel='noopener';actions.append(buy);
+ }
+ actions.append(button(t('Проверить оплату','Check payment'),async e=>{const b=e.currentTarget;b.disabled=true;b.textContent=t('Проверяем…','Checking…');try{await checkOrders()}finally{b.disabled=false}},'dr-link'));
+}
+
 function card(d,expanded){
  const txt=d[lang],item=el('article','dr-card'),box=el('div'),side=el('div','dr-side'),actions=el('div','draw-actions');
  item.id=d.id;
  box.append(el('h3','',txt.title),el('p','',txt.prize));
+ if(d.buyers)box.append(...eventText(d));
  const meta=el('div','dr-meta');
- meta.append(el('span','',t('Участников — ','Entries · ')+d.count),el('span','',t('Призовых мест — ','Prizes · ')+d.places));
+ meta.append(el('span','',d.buyers&&d.state==='finished'?t('Допущено — ','Eligible · ')+d.eligibleCount:t('Заявок — ','Entries · ')+d.count),el('span','',t('Призовых мест — ','Prizes · ')+d.places));
  const details=el('details');details.open=expanded;
  details.append(el('summary','',t('Условия участия','Entry rules')),el('p','',txt.rules));
  box.append(el('p','',t('Окончание — ','Closes · ')+date(d.end)),meta,details);
  if(d.number)side.append(el('span','dr-caption',t('Ваш номер','Your number')+' · '+num(d.number)));
  if(d.state==='open'){
   const clock=el('time');clock.dataset.until=d.end;clock.dateTime=new Date(d.end).toISOString();clock.setAttribute('aria-live','off');
-  side.append(el('span','dr-caption',t('До итогов','Time left')),clock);
-  if(d.number){side.append(el('p','',t('Вы участвуете. Номер сохранён в кабинете.','You’re in. Your number is saved in your account.')))}
+  side.append(el('span','dr-caption',d.buyers?t('До конца приёма','Entries close in'):t('До итогов','Time left')),clock);
+  if(d.buyers)paidBlock(d,side,actions);
+  else if(d.number){side.append(el('p','',t('Вы участвуете. Номер сохранён в кабинете.','You’re in. Your number is saved in your account.')))}
   else if(auth==='yes')actions.append(button(t('Участвовать','Enter draw'),()=>act('join',d)));
   else if(auth!=='verify')actions.append(link(t('Войти для участия','Sign in to enter'),login(page+'#'+d.id),'dr-cta'));
+ }else if(d.state==='awaiting'){
+  side.append(el('p','',t('Приём заявок закрыт. Организатор проверяет оплаты. Здесь появятся выигрышные номера.','Entries are closed. The organizer is checking payments. Winning numbers will appear here.')));
+  if(mine&&d.number)paidBlock(d,side,actions);
  }else if(d.state==='cancelled')side.append(el('p','',t('Розыгрыш отменён.','Draw cancelled.')));
  else{
   if(d.winners.length){
@@ -80,20 +131,23 @@ function card(d,expanded){
     side.append(el('p','',d.ready?t('Вы выиграли! Билет готов.','You won! Your ticket is ready.'):t('Вы выиграли! Билет появится в кабинете, когда организатор его подготовит.','You won! Your ticket will appear in your account when the organizer adds it.')));
     if(d.ready)actions.append(button(t('Скачать билет · PDF','Download ticket · PDF'),()=>act('ticket',d)));
     else if(!mine)actions.append(link(t('В кабинет','My account'),account));
-   }else if(d.number)side.append(el('p','',t('В этот раз выиграл другой номер. Спасибо за участие!','Your number wasn’t drawn this time. Thank you for entering!')));
+   }else if(d.number&&d.buyers&&!d.eligible)side.append(el('p','',t('Заявка не прошла проверку оплаты по условиям розыгрыша.','Your entry did not meet the payment requirements.')));
+   else if(d.number)side.append(el('p','',t('В этот раз выиграл другой номер. Спасибо за участие!','Your number wasn’t drawn this time. Thank you for entering!')));
    else if(auth==='guest')actions.append(link(t('Проверить мой номер','Check my number'),login(page+'#'+d.id)));
    else if(auth==='yes')side.append(el('p','',t('Вы не участвовали в этом розыгрыше.','You did not enter this draw.')));
   }else side.append(el('p','',t('Заявок не было. Розыгрыш завершён.','This draw closed without entries.')));
  }
- if(mine)actions.append(link(t('Страница розыгрыша','View draw')+' ↗',page+'#'+d.id));
- else actions.append(button(t('Скопировать ссылку','Copy link'),()=>share(d.id,actions),'dr-link'));
+ if(mine&&(!d.buyers||d.number||d.state!=='open'))actions.append(link(t('Страница розыгрыша','View draw')+' ↗',page+'#'+d.id));
+ else if(!mine)actions.append(button(t('Скопировать ссылку','Copy link'),()=>share(d.id,actions),'dr-link'));
  side.append(actions);item.append(box,side);return item;
 }
 function render(focus=false){
  const target=data.find(x=>x.id===selected);
- if(!mine&&target)mode=target.state==='open'?'open':'history';
+ if(!mine&&target)mode=['open','awaiting'].includes(target.state)?'open':'history';
  tabs.forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.tab)));
- const items=data.filter(x=>mine?x.number:(x.state==='open')===(mode==='open')).sort((a,b)=>mode==='open'?a.end-b.end:b.end-a.end);
+ const shown=x=>['open','awaiting'].includes(x.state);
+ const wanted=mine?new URLSearchParams(location.search).get('draw'):selected;
+ const items=data.filter(x=>mine?(x.number||(auth==='yes'&&x.state==='open'&&x.buyers)):shown(x)===(mode==='open')).sort((a,b)=>Number(b.id===wanted)-Number(a.id===wanted)||Number(shown(b))-Number(shown(a))||(mode==='open'?a.end-b.end:b.end-a.end));
  const expanded=new Set([...root.querySelectorAll('details[open]')].map(e=>e.closest('article').id));
  root.replaceChildren();
  if(auth==='verify'){
@@ -106,7 +160,7 @@ function render(focus=false){
  if(focus&&target&&!mine)document.getElementById(selected)?.scrollIntoView({block:'start'});
 }
 function apply(body,focus){
- const prev=data.find(x=>x.state==='open'&&body.items.some(y=>y.id===x.id&&y.state==='finished'));
+ const prev=data.find(x=>['open','awaiting'].includes(x.state)&&body.items.some(y=>y.id===x.id&&y.state==='finished'));
  if(prev&&!mine&&!selected&&mode==='open'){mode='history';selected=prev.id;focus=true;history.replaceState(null,'','#'+selected);selectHash()}
  offset=body.now-Date.now();data=body.items;render(focus);started=true;
 }
@@ -149,23 +203,31 @@ async function act(action,d){
    const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
    const a=link('',url);a.download='AELITA-'+d.id+'-'+d.number+'.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),40000);notify('');
   }else{
-   selected=d.id;history.replaceState(null,'','#'+selected);selectHash();apply(result,true);
-   notify(t('Заявка принята.','Your entry is confirmed.'));
+   if(!mine){selected=d.id;history.replaceState(null,'','#'+selected);selectHash()}
+   apply(result,true);
+   if(mine){document.getElementById(d.id)?.scrollIntoView({block:'nearest'});if(d.buyers&&!purchases)checkOrders()}
+   notify(d.buyers?t('Заявка сохранена. Участие зависит от оплаты билета.','Entry saved. A paid ticket is required.'):t('Заявка принята.','Your entry is confirmed.'));
   }
  }catch(e){
   if(run!==epoch)return;
   if(['login','closed','verify_email'].includes(e.message)){busy=false;return update()}
+  if(['event_changed','event_unavailable'].includes(e.message))return notify(t('Продажи закрыты или изменилось время показа. Проверьте афишу.','Sales are closed or the date changed. Check the schedule.'));
   notify(t('Не удалось выполнить действие. Повторите попытку.','Something went wrong. Please try again.'));
  }finally{if(run===epoch){busy=false;root.querySelectorAll('button').forEach(b=>b.disabled=false)}}
 }
-function reset(){epoch++;busy=false;started=false;auth='';data=[];root.replaceChildren();update()}
+function reset(){purchases=null;epoch++;busy=false;started=false;auth='';data=[];root.replaceChildren();update()}
 tabs.forEach(b=>b.onclick=()=>{mode=b.dataset.tab;history.replaceState(null,'',page+(mode==='history'?'#results':''));selectHash();notify('');render()});
 window.addEventListener('storage',e=>{if(!e.key||e.key===key)reset()});
 window.addEventListener('aelita:account-changed',reset);
 window.addEventListener('pageshow',e=>{if(e.persisted)reset()});
 if(!mine)window.addEventListener('hashchange',()=>{selectHash();render(true)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(current!==session())reset();else if(data.some(d=>!mine||d.number))update(true)}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(current!==session())reset();else if(data.some(d=>!mine||d.number||d.buyers)){update(true);if(mine&&data.some(d=>d.buyers&&d.number&&d.state==='open'))checkOrders()}}});
 setInterval(tick,1000);
-setInterval(()=>{if(!document.hidden&&data.some(x=>(!mine||x.number)&&(x.state==='open'||(x.won&&!x.ready))))update(true)},45000);
+setInterval(()=>{if(!document.hidden&&data.some(x=>(!mine||x.number)&&(['open','awaiting'].includes(x.state)||(x.won&&!x.ready))))update(true)},45000);
+if(mine){
+ window.addEventListener('aelita:draw-orders',e=>onOrders(e.detail));
+ window.addEventListener('aelita:draw-verified',()=>update());
+ if(typeof NEXT!=='undefined'&&Array.isArray(NEXT?.orders))onOrders(NEXT.orders);
+}
 selectHash();update();
 })();
