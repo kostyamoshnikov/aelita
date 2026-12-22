@@ -61,7 +61,7 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f8f8fb
     const html=await response.text();
     if(seq!==run||session!==token())return;
     if(!html.startsWith('<!doctype html>')||!html.includes('<title>Рандомайзер · AELITA PRODUCTION</title>'))throw Error();
-    frame=document.createElement('iframe');frame.title=say('Рандомайзер','Randomizer');
+    frame=document.createElement('iframe');frame.name='aelita-draw-save-v1';frame.title=say('Рандомайзер','Randomizer');
     frame.setAttribute('sandbox','allow-scripts allow-downloads');
     frame.setAttribute('allow','fullscreen; clipboard-write');frame.allowFullscreen=true;
     frame.srcdoc=html;
@@ -69,6 +69,18 @@ iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f8f8fb
    }catch{if(run===seq)message(say('Не удалось загрузить рандомайзер. Проверьте соединение и повторите попытку.','Unable to open the randomizer. Check your connection and try again.'))}
    finally{clearTimeout(timer)}
  }
+ // Downloads originate in the top-level page. The isolated tool never receives the staff session.
+ window.addEventListener('message',e=>{
+   if(!frame||e.source!==frame.contentWindow||e.origin!=='null'||e.data?.kind!=='aelita-draw-file-v1')return;
+   const {name,blob}=e.data;
+   if(typeof name!=='string'||!(blob instanceof Blob)||blob.size<1||blob.size>64000000)return;
+   if(!/^AELITA-(?:Random[.]html|(?:List|VK|Instagram|Telegram|Email)[.]csv|(?:PRIVATE-)?[0-9-]{19}[.](?:csv|png))$/.test(name))return;
+   const mime={csv:'text/csv',png:'image/png',html:'text/html'}[name.split('.').pop()];
+   if(blob.type.split(';')[0]!==mime)return;
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=name;document.body.append(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),40000)
+ });
  retry.onclick=open;
  window.addEventListener('storage',e=>{if(e.key===key||e.key===null)open()});
  window.addEventListener('pagehide',close);
