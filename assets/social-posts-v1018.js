@@ -21,6 +21,7 @@
     social_links_unavailable: 'Хранилище подключений пока недоступно.',
     bad_social_destination: 'Проверьте имя канала или числовой ID.',
     bad_social_token: 'Проверьте, что токен скопирован целиком.',
+    crew_connect_timeout:'Нет связи с CREW. Сохраните черновик и проверьте связь повторно.',
     social_provider_unavailable: 'Площадка не ответила. Попробуйте ещё раз.',
     social_provider_denied: 'Площадка отклонила доступ. Проверьте токен, аккаунт и право публикации.',
     social_link_changed: 'Подключение уже изменилось. Повторите действие с актуальными настройками.',
@@ -571,6 +572,9 @@
     try {
       const { sender } = await api({ action:'social_sender_status', ...(project ? {project} : {}) });
       if (!current()) return;
+      const telegram=project===companyId&&sender?.connectionStatus?.telegram==='ready';
+      const health=telegram?healthLine(sender.telegramHealth):null;
+      if(project===companyId&&t('health')&&!telegram)t('health').textContent='Планировщик ещё не подтвердил подключение.';
       const checkedTime = Date.parse(sender?.checkedAt);
       if (!Number.isFinite(checkedTime)) {
         status('worker-status', 'Первый запуск отправителя ещё не зарегистрирован. Записи сохраняются в очереди.');
@@ -579,6 +583,11 @@
       const checked = date(sender.checkedAt);
       const age = Date.now() - checkedTime;
       if (age < 0 || age >= 5 * 60_000) {
+        if(project===companyId&&t('health')){
+          t('health').textContent='Таймер давно не проверял очередь. '+(health?.label||'Проверьте связь.');
+          t('health').classList.add('ed-error');
+          senderStatusTimer=setTimeout(loadWorkerStatus,60000);
+        }
         status('worker-status', 'Отправитель давно не проверял очередь. Последняя проверка — ' + checked + '.', true);
         return;
       }
@@ -591,21 +600,31 @@
         const waiting = channels.filter(channel => connectionStatus[channel.id] === 'waiting').map(channel => channel.label);
         const blocked = channels.filter(channel => connectionStatus[channel.id] === 'unreadable').map(channel => channel.label);
         const notes = ['Таймер работает. Проверено — ' + checked + '.'];
+        if(health){
+          const i=ready.indexOf('Telegram');if(i!==-1)ready.splice(i,1);
+          notes.push('Telegram. '+health.label);
+        }
         if (ready.length) notes.push('Готовы к отправке: ' + ready.join(', ') + '.');
         if (blocked.length) notes.push('Отправитель не может прочитать подключение: ' + blocked.join(', ') + '. Очередь для этих площадок ждёт.');
         if (waiting.length) {
           notes.push('Ожидают проверки таймером: ' + waiting.join(', ') + '.');
         }
-        if (waiting.length || blocked.length) senderStatusTimer = setTimeout(loadWorkerStatus, 30_000);
-        if (!ready.length && !blocked.length && !waiting.length) notes.push('У проекта пока нет готовых подключений.');
-        status('worker-status', notes.join(' '), blocked.length > 0);
+        if (waiting.length || blocked.length || health) senderStatusTimer = setTimeout(loadWorkerStatus,health?60000:30000);
+        if (!health && !ready.length && !blocked.length && !waiting.length) notes.push('У проекта пока нет готовых подключений.');
+        status('worker-status', notes.join(' '), blocked.length > 0 || !!health?.error);
         return;
       }
       const ready = sender?.platforms?.map(id => channels.find(channel => channel.id === id)?.label).filter(Boolean) || [];
       status('worker-status', !sender.enabled ? 'Таймер работает. Отправка выключена. Проверено — ' + checked + '.' :
         ready.length ? 'Отправка включена для площадок: ' + ready.join(', ') + '. Проверено — ' + checked + '.' :
         'Таймер работает. Ключи площадок пока не заданы. Проверено — ' + checked + '.');
-    } catch (_) { if (current()) status('worker-status','Статус отправителя недоступен. Обновите очередь, чтобы повторить проверку.', true); }
+    } catch (_) {
+      if(current()&&project===companyId&&t('health')){
+        t('health').textContent='Состояние Telegram недоступно. Проверьте связь ещё раз.';
+        t('health').classList.add('ed-error');
+        senderStatusTimer=setTimeout(loadWorkerStatus,60000);
+      }
+      if (current()) status('worker-status','Статус отправителя недоступен. Обновите очередь, чтобы повторить проверку.', true); }
   }
 
   const connectionFields = {
@@ -718,6 +737,7 @@
       if (error.code === 'social_link_changed' || error.code === 'not_authenticated' || error.code === 'social_owner_required') {
         await loadConnections(project.id);
       }
+      if(action==='check'&&platform==='telegram')loadWorkerStatus();
       status('connect-status', errorMessage(error), true);
     } finally {
       connectionBusy = false;
@@ -1054,6 +1074,63 @@
   const companyId='Pbb08035d-5b2e-4e0c-b30a-c5c1d4e1cd32';
   const t=k=>document.getElementById('tg-'+k);
   const talk=(op,args={})=>api({action:'social_connection_tg_'+op,project:companyId,...args});
+  const slotKey='aelita-telegram-slots-v1';
+  const baseSlots=['10:00','14:00','19:00'];
+  function parseSlots(input){
+    const values=String(input).trim().split(/[,;\s]+/).filter(Boolean);
+    if(!values.length||values.length>12||values.some(v=>!/^([01]?\d|2[0-3]):[0-5]\d$/.test(v)))return null;
+    return [...new Set(values.map(v=>v.padStart(5,'0')))].sort();
+  }
+  let slots=baseSlots;
+  try{slots=parseSlots(localStorage.getItem(slotKey)||'')||baseSlots}catch{}
+  function renderSlots(){
+    const text=slots.join(', ');
+    t('hours').value=text;t('hours').defaultValue=text;
+    t('hours-label').textContent='Часы выхода · '+text+' МСК';
+  }
+  function saveSlots(value){
+    const times=parseSlots(value);
+    if(!times){t('hours-state').textContent='Укажите до 12 значений в формате ЧЧ:ММ через запятую.';return}
+    slots=times;renderSlots();
+    try{localStorage.setItem(slotKey,times.join(','));t('hours-state').textContent='Сохранено в этом браузере. Нажмите «Ближайшее свободное время» для новой подсказки.'}
+    catch{t('hours-state').textContent='Настройка действует до перезагрузки страницы.'}
+  }
+  if(t('hours')){
+    renderSlots();
+    t('hours-save').onclick=()=>saveSlots(t('hours').value);
+    t('hours-reset').onclick=()=>saveSlots(baseSlots.join(','));
+    t('hours').onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();saveSlots(t('hours').value)}};
+  }
+  function healthLine(data){
+    const now=Date.now();
+    const parts=[],hasError=[];
+    for(const [key,name] of [['admin','Из формы'],['scheduler','По расписанию']]){
+      const row=data?.[key],age=now-row?.at;
+      const valid=Number.isFinite(age)&&age>=-120000&&age<(key==='admin'?15:13)*60000;
+      const stamp=valid?' '+new Date(row.at+10800000).toISOString().slice(11,16):'';
+      const text=!valid?'нет свежей проверки':({ok:'доступ есть',offline:'нет связи с CREW',denied:'доступ отклонён',unconfirmed:'нет ответа'})[row.status]||'нет ответа';
+      if(valid&&row.status!=='ok')hasError.push(key);
+      parts.push(name+' — '+text+stamp);
+    }
+    const label=parts.join('. ')+'. Время по Москве.';
+    if(t('health')){t('health').textContent=label;t('health').classList.toggle('ed-error',hasError.length>0)}
+    return {label,error:hasError.length>0};
+  }
+  if(t('ping'))t('ping').onclick=async()=>{
+    if(!tgOwner||$('tg').hidden||connectionBusy||fastBusy)return;
+    const button=t('ping'),info=t('health'),row=connectionProjects.find(p=>p.id===companyId)?.connections?.telegram;
+    if(!row?.connected||!row.revision){info.textContent='Обновите список подключений.';return}
+    button.disabled=true;info.textContent='Проверяем права бота без отправки сообщений…';
+    let failure='';
+    try{
+      await api({action:'social_connection_check',project:companyId,platform:'telegram',version:row.revision});
+    }catch(e){failure=tgError(e)}
+    finally{
+      await loadWorkerStatus();
+      if(failure){info.textContent=failure+' '+info.textContent;info.classList.add('ed-error')}
+      button.disabled=false;
+    }
+  };
   const tgClock=new Intl.DateTimeFormat('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
   const stamped=x=>tgClock.format(new Date(x))+' МСК';
   const local=x=>new Date(x+10800000).toISOString().slice(0,16);
@@ -1221,8 +1298,8 @@
     try{
       const occupied=new Set((await talk('info')).occupied.map(x=>local(Date.parse(x))));
       const base=Date.now()+120000;
-      for(let d=0;d<60;d++)for(const hh of ['10','14','19']){
-        const v=local(base+d*86400000).slice(0,10)+'T'+hh+':00';
+      for(let d=0;d<60;d++)for(const hh of slots){
+        const v=local(base+d*86400000).slice(0,10)+'T'+hh;
         if(v>local(base)&&!occupied.has(v)){t('at').value=v;note('Предложено свободное время. Проверьте его перед планированием.');return}
       }
       note('Выберите другое время вручную.',true);
@@ -1381,6 +1458,19 @@
     const info=node('small',[m.count>1?'Альбом · '+m.count:m.photo?'Фото':'',m.edited?'Изменено '+stamped(m.edited):'',m.campaign||'',m.silent?'Без звука':'',m.button||'',m.removed?'Удалено '+stamped(m.removed):
       m.issue?'Удаление не подтверждено':m.removeAt?'Автоудаление · '+stamped(m.removeAt):m.ttl?'Удаление через '+ttlText(m.ttl):''].filter(Boolean).join(' · '));
     if(info.textContent)container.append(info);
+    if(slot?.reason==='crew_connect_timeout'&&p.status!=='skipped'){
+      container.append(node('p','Запрос не ушёл в CREW. Проверьте связь, скопируйте текст в новый черновик и закройте эту запись. Для фото используйте медиатеку или выберите файл заново.','ed-error'));
+      if(tgOwner)container.append(queueButton('Закрыть без отправки',async button=>{
+        if(!confirm('Снять эту запись с очереди? Текст останется в истории.'))return;
+        button.disabled=true;
+        try{
+          await api({action:'social_resolve',id:p.id,platform:'telegram',attempt:slot.attempt,decision:'skip'});
+          if(latest===p.id)t('receipt').replaceChildren(node('strong','Снято с очереди без отправки.'));
+          loadQueue();loadCalendar();
+        }catch(e){button.disabled=false;container.append(node('p',tgError(e),'ed-error'))}
+      }));
+      return;
+    }
     if(!tgOwner||m.removed||slot?.reason==='connection_changed'||p.status==='skipped')return;
     if((!slot&&p.cancellable&&Date.parse(p.scheduledAt)>Date.now())||
        (m.published&&Date.now()-m.published<169200000&&(!m.removeAt||m.removeAt>Date.now()+20000)))
@@ -1401,7 +1491,7 @@
   function showReceipt(p){
     clearTimeout(timer);latest=p.id;
     const box=t('receipt'),slot=p.delivery.channels.telegram;
-    box.replaceChildren(node('strong',p.tg.removed?'Удалено из Telegram':p.tg.published?'Опубликовано в Telegram':slot?'Проверьте канал перед повтором':'Запланировано · '+date(p.scheduledAt)),node('p',p.label));
+    box.replaceChildren(node('strong',p.tg.removed?'Удалено из Telegram':p.tg.published?'Опубликовано в Telegram':slot?.reason==='crew_connect_timeout'?'Соединение с CREW не установлено':slot?'Проверьте канал перед повтором':'Запланировано · '+date(p.scheduledAt)),node('p',p.label));
     if(slot?.url&&/^https:\/\/t\.me\/aelita_production\/\d+$/.test(slot.url)){
       const a=node('a','Открыть пост ↗');a.href=slot.url;a.target='_blank';a.rel='noopener noreferrer';box.append(a)
     }

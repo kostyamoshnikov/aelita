@@ -16,7 +16,7 @@
   <script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021"></script>
   <script defer src="/assets/work-forms-v818.js?v=255"></script>
   <script defer src="/assets/ai-pilot-v741.js?v=255-v1018"></script>
-   <script defer src="/assets/social-posts-v1018.js?v=ff76861cb1"></script>
+   <script defer src="/assets/social-posts-v1018.js?v=bffe08bf53"></script>
 <link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090"><link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css?v=ab91e3a203"><script defer src="/assets/desk-v1100/navigation.js?v=r26122202"></script><style>
 #social-tg[hidden],#social-tg [hidden]{display:none!important}
 #social-tg{scroll-margin-top:100px}
@@ -58,6 +58,10 @@
 .tedit :is(textarea,input){width:100%;max-width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;display:block;margin:8px 0}
 #social-tg button:disabled{opacity:.55}
 #social-tg #tg-file,#social-tg #tg-data[hidden]{display:none}
+#social-tg .tconnection{margin:8px 0;gap:4px 12px}
+#social-tg .tconnection small{flex:1 1 270px;line-height:1.5;overflow-wrap:anywhere}
+#social-tg #tg-ping{font-size:14px;padding:5px 10px;min-height:38px}
+#social-tg #tg-hours-label{overflow-wrap:anywhere;line-height:1.5}
 </style>
 </head>
 <body>
@@ -75,6 +79,10 @@
       <button type="button" id="social-staff-signout" class="ed-quiet" hidden>Выйти из аккаунта</button>
       <section class="ed-card" id="social-tg" hidden aria-labelledby="tg-heading">
         <div class="tline"><h2 id="tg-heading">Telegram</h2><a href="https://t.me/aelita_production" target="_blank" rel="noopener noreferrer">@aelita_production ↗</a></div>
+        <div class="tline tconnection">
+          <small id="tg-health" role="status">Уточняем состояние связи…</small>
+          <button type="button" class="ed-quiet" id="tg-ping">Проверить связь</button>
+        </div>
         <form id="tg-write" autocomplete="off">
           <fieldset id="tg-inputs">
             <textarea class="ym-disable-keys" id="tg-text" rows="4" placeholder="Текст публикации" aria-label="Текст публикации" required maxlength="4096"></textarea>
@@ -104,7 +112,13 @@
             <div id="tg-plan" hidden>
               <label>Дата и время по Москве<input type="datetime-local" id="tg-at"></label>
               <button type="button" class="ed-quiet" id="tg-slot">Ближайшее свободное время</button>
-              <small>Предлагаем 10:00, 14:00 или 19:00 МСК. Время можно изменить.</small>
+              <details id="tg-hours-options">
+                <summary id="tg-hours-label">Часы выхода по Москве</summary>
+                <label>Удобное время через запятую<input type="text" id="tg-hours" maxlength="96" placeholder="10:00, 14:00, 19:00" autocomplete="off"></label>
+                <small>До 12 вариантов. Сохраняются в этом браузере только для подсказок. Даты в очереди и текущий выбор останутся прежними.</small>
+                <div class="tline"><button type="button" class="ed-quiet" id="tg-hours-save">Сохранить часы</button><button type="button" class="ed-quiet" id="tg-hours-reset">Сбросить</button></div>
+                <small id="tg-hours-state" role="status"></small>
+              </details>
             </div>
             <label class="tmute"><input type="checkbox" id="tg-silent"> Без звука</label>
             <div class="tline"><button id="tg-preview" type="submit">Предпросмотр</button><button type="button" class="ed-quiet" id="tg-draft">Сохранить черновик</button></div>
