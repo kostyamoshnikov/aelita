@@ -21,7 +21,7 @@
     social_links_unavailable: 'Хранилище подключений пока недоступно.',
     bad_social_destination: 'Проверьте имя канала или числовой ID.',
     bad_social_token: 'Проверьте, что токен скопирован целиком.',
-    crew_connect_timeout:'Нет связи с CREW. Сохраните черновик и проверьте связь повторно.',
+    crew_connect_timeout:'Пока нет связи с CREW. Проверьте связь ещё раз.',
     social_provider_unavailable: 'Площадка не ответила. Попробуйте ещё раз.',
     social_provider_denied: 'Площадка отклонила доступ. Проверьте токен, аккаунт и право публикации.',
     social_link_changed: 'Подключение уже изменилось. Повторите действие с актуальными настройками.',
@@ -416,8 +416,11 @@
       if (!window.confirm('Подтвердить отправку «' + (post.label || 'Публикация без названия') + '»?' + later)) return;
       queueChange(button, { action:'social_approve', id:post.id, revision:post.revision }, 'Публикация подтверждена. Запись ждёт отправки в очереди.');
     }));
-    if (texts.length) actions.append(queueButton(post.tg?'Скопировать текст':'Скопировать в черновик', () => {
+    // Copying an unresolved Telegram delivery creates a new, unrelated ID.
+    const uncertain=post.tg&&post.status==='pending'&&(post.delivery?.channels?.telegram||post.id===tgId);
+    if (texts.length&&!uncertain) actions.append(queueButton(post.tg?'Скопировать текст':'Скопировать в черновик', () => {
       if(!post.tg||!$('tg')||$('tg').hidden)return fillPost(post,true);
+      if(pendingTg){note('Сначала сверьте статус текущей записи.',true);return}
       if(fastBusy||((t('text').value||image)&&!window.confirm('Заменить текущий текст и убрать вложение?')))return;
       editFast();image='';tgId='web-'+crypto.randomUUID();t('write').reset();t('text').value=post.platforms.telegram.text;
       t('url').value=post.tg.originalUrl||post.tg.url||'';t('utm').checked=!!post.tg.campaign;t('button').value=post.tg.button||'';t('action').open=!!post.tg.url;syncTg();
@@ -967,7 +970,10 @@
   $('queue-prev').addEventListener('click', () => { if (queuePage > 1) { queuePage--; loadQueue(); } });
   $('queue-next').addEventListener('click', () => { if (!$('queue-next').disabled) { queuePage++; loadQueue(); } });
   $('reload').addEventListener('click', () => {
-    if (projects.length) { loadWorkerStatus(); loadQueue(); }
+    if (projects.length) {
+      loadWorkerStatus();loadQueue();
+      if(!tgOwner&&!preparationOnly&&!connectionBusy&&!fastBusy&&$('project').value===companyId)loadConnections();
+    }
     else loadProjects();
   });
   $('review-close').addEventListener('click', () => { closeReview(); $('preview').focus(); });
@@ -1138,7 +1144,13 @@
   let tgId='web-'+crypto.randomUUID(),image='',checked=null,fastBusy=false,tgOwner=false,timer,latest='',restored=false;
   const note=(s='',err=false)=>{t('note').textContent=s;t('note').classList.toggle('ed-error',err)};
   const tgError=e=>({bad_timer:'Выберите от 1 до 2 820 минут или короткий тест на 20 секунд.',bad_photo:'Выберите другое фото в формате JPEG, WebP или PNG.',tg_busy_time:'На эту минуту уже есть пост. Выберите другое время.',tg_unconfirmed:'Подтверждения от Telegram пока нет. Проверьте канал и обновите статус.',bad_link:'Укажите название кнопки и полную ссылку с https://.'}[e?.code]||messages[e?.code]||'Нет ответа. Проверьте историю и канал перед повтором.');
-  function lock(v){fastBusy=v;t('inputs').disabled=v;t('send').disabled=v;t('back').disabled=v}
+  let pendingTg='';
+  function lock(v){
+    fastBusy=v;
+    t('inputs').disabled=t('send').disabled=t('back').disabled=v||!!pendingTg;
+    t('recover').hidden=!pendingTg;
+    t('lookup').disabled=t('release').disabled=v;
+  }
   const images=()=>!image?[]:image.startsWith('album:')?JSON.parse(image.slice(6)):[image];
   const jpg=v=>'data:image/jpeg;base64,'+v;
   const encodeImages=a=>a.length<2?a[0]||'':'album:'+JSON.stringify(a);
@@ -1265,33 +1277,70 @@
     try{
       const data=await talk('info');
       if(current!==fastCheck||data.channel!=='@aelita_production')return;
+      if(!restored)await restoreTgDraft();
+      if(current!==fastCheck||activeToken!==token())return;
       tgOwner=true;displayFast();syncTg();
-      if(!restored){
-        restored=true;
-        const raw=sessionStorage.getItem('aelita-tg-owner-v2');
-        if(raw) {
-          const d=JSON.parse(raw);
-          if(d.session===await draftScope()&&Date.now()-d.time<86400000){
-            for(const [k,v] of Object.entries(d.fields))if(draftFields.includes(k))t(k).value=v;
-            image=d.image||'';t('utm').checked=d.autoUtm!==false;tgId=d.id;t('silent').checked=d.silent;t('action').open=!!t('url').value;
-            syncTg();note('Черновик восстановлен в этой вкладке.');
-          }else sessionStorage.removeItem('aelita-tg-owner-v2');
-        }
-        if(location.hash==='#social-tg'&&!$('tg').hidden)$('tg').scrollIntoView();
-      }
+      if($('status').textContent.startsWith('Редактор Telegram не загрузился.'))status('status','');
+      if(location.hash==='#social-tg'&&!$('tg').hidden)$('tg').scrollIntoView();
       loadQueue();loadCalendar();
-    }catch{}
+    }catch{
+      if(current===fastCheck&&$('project').value===companyId)
+        status('status','Редактор Telegram не загрузился. Восстановите связь и нажмите «Обновить очередь».',true);
+    }
   }
   const draftFields=['text','url','button','when','ttl','at','min'];
   const draftScope=async()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(activeToken)))).join('-');
+  const draftKey='aelita-tg-owner-v2';
+  async function restoreTgDraft(){
+    const session=await draftScope();
+    if(restored||activeToken!==token())return;
+    restored=true;
+    try{
+      const raw=sessionStorage.getItem(draftKey);
+      if(!raw)return;
+      const d=JSON.parse(raw);
+      if(d.session!==session||!(Date.now()-d.time>=0&&Date.now()-d.time<86400000)){
+        sessionStorage.removeItem(draftKey);return;
+      }
+      if(!/^web-[0-9a-f-]{36}$/.test(d.id)||!d.fields||typeof d.image!=='string')throw Error();
+      const a=d.image.startsWith('album:')?JSON.parse(d.image.slice(6)):d.image?[d.image]:[];
+      if(!Array.isArray(a)||a.length>10||a.some(v=>typeof v!=='string'||!v.startsWith('/9j/')))throw Error();
+      for(const [k,v] of Object.entries(d.fields))if(draftFields.includes(k))t(k).value=v;
+      image=d.image;t('utm').checked=d.autoUtm!==false;tgId=d.id;t('silent').checked=d.silent;t('action').open=!!t('url').value;
+      pendingTg=d.pending||'';
+      lock(false);
+      if(pendingTg)pendingNotice();
+      else note('Черновик восстановлен в этой вкладке.');
+    }catch{note('Не удалось прочитать черновик. Проверьте очередь перед отправкой.',true)}
+  }
+  async function saveTgDraft(pending=''){
+    const session=await draftScope();
+    if(activeToken!==token())throw Error();
+    const fields=Object.fromEntries(draftFields.map(k=>[k,t(k).value]));
+    sessionStorage.setItem(draftKey,JSON.stringify({session,time:Date.now(),id:tgId,fields,image,pending,
+      autoUtm:t('utm').checked,silent:t('silent').checked}));
+  }
+  function pendingNotice(){
+    note('Нет подтверждения. Текст и фото сохранены в этой вкладке. Сверьте запись и канал. Не создавайте копию.',true);
+  }
+  function clearTgDraft(){
+    try{
+      if(JSON.parse(sessionStorage.getItem(draftKey))?.id===tgId)sessionStorage.removeItem(draftKey);
+    }catch{}
+    pendingTg='';tgId='web-'+crypto.randomUUID();image='';
+    t('media').open=false;t('write').reset();t('action').open=false;
+    editFast();syncTg();lock(fastBusy);
+  }
   function editFast(){checked=null;t('write').hidden=false;t('check').hidden=true;t('before').removeAttribute('src');t('preview-grid').replaceChildren();note()}
   if(t('write')){
   t('draft').onclick=async()=>{
+    if(fastBusy||pendingTg)return;
+    lock(true);
     try{
-      const fields=Object.fromEntries(draftFields.map(k=>[k,t(k).value]));
-      sessionStorage.setItem('aelita-tg-owner-v2',JSON.stringify({session:await draftScope(),time:Date.now(),id:tgId,fields,image,autoUtm:t('utm').checked,silent:t('silent').checked}));
+      await saveTgDraft();
       note('Сохранено в этой вкладке на сутки. После закрытия вкладки черновик исчезнет.');
-    }catch{note('Не хватило места для черновика. Оставьте вкладку открытой.',true)}
+    }catch{note('Не удалось сохранить черновик. Оставьте вкладку открытой.',true)}
+    finally{lock(false)}
   };
   t('slot').onclick=async()=>{
     lock(true);
@@ -1309,16 +1358,18 @@
 
   t('back').onclick=editFast;
   t('write').onsubmit=async ev=>{
-    ev.preventDefault();if(fastBusy||$('tg').hidden)return;
+    ev.preventDefault();if(fastBusy||pendingTg||$('tg').hidden)return;
     const post={id:tgId,text:t('text').value,when:t('when').value,localTime:t('at').value,image,autoUtm:t('utm').checked,
       silent:t('silent').checked,ttl:t('ttl').value==='-1'?60*Number(t('min').value):Number(t('ttl').value),
       button:t('button').value.trim(),url:t('url').value.trim()};
     if(post.url&&!post.button)post.button='Купить билеты';
     lock(true);note('Проверяем публикацию…');
     try{
+      try{await saveTgDraft()}catch{note('Не удалось сохранить черновик в этой вкладке. Освободите место. Отправки не было.',true);return}
       const r=await talk('preview',{post});
       if($('tg').hidden||!r.preview||r.channel!=='@aelita_production')throw Error();
-      checked={post,preview:r.preview};
+      if(typeof r.digest!=='string'||!/^[a-f0-9]{64}$/.test(r.digest)){note('Обновите редактор и повторите предпросмотр. Отправки не было.',true);return}
+      checked={post,preview:r.preview,digest:r.digest};
       const photos=images(),album=photos.length>1;
       t('before').hidden=photos.length!==1;if(photos.length===1)t('before').src=jpg(photos[0]);
       t('preview-grid').replaceChildren();
@@ -1458,18 +1509,36 @@
     const info=node('small',[m.count>1?'Альбом · '+m.count:m.photo?'Фото':'',m.edited?'Изменено '+stamped(m.edited):'',m.campaign||'',m.silent?'Без звука':'',m.button||'',m.removed?'Удалено '+stamped(m.removed):
       m.issue?'Удаление не подтверждено':m.removeAt?'Автоудаление · '+stamped(m.removeAt):m.ttl?'Удаление через '+ttlText(m.ttl):''].filter(Boolean).join(' · '));
     if(info.textContent)container.append(info);
-    if(slot?.reason==='crew_connect_timeout'&&p.status!=='skipped'){
-      container.append(node('p','Запрос не ушёл в CREW. Проверьте связь, скопируйте текст в новый черновик и закройте эту запись. Для фото используйте медиатеку или выберите файл заново.','ed-error'));
-      if(tgOwner)container.append(queueButton('Закрыть без отправки',async button=>{
-        if(!confirm('Снять эту запись с очереди? Текст останется в истории.'))return;
-        button.disabled=true;
-        try{
-          await api({action:'social_resolve',id:p.id,platform:'telegram',attempt:slot.attempt,decision:'skip'});
-          if(latest===p.id)t('receipt').replaceChildren(node('strong','Снято с очереди без отправки.'));
-          loadQueue();loadCalendar();
-        }catch(e){button.disabled=false;container.append(node('p',tgError(e),'ed-error'))}
-      }));
-      return;
+    if(slot?.reason==='crew_connect_timeout'&&p.status==='pending'&&slot.state==='review'){
+      if(slot.retryable===true){
+        container.append(node('p','Связь прервалась до отправки. Проверьте связь. Можно отправить эту же запись с вложениями.','ed-note'));
+        if(tgOwner)container.append(queueButton('Отправить эту запись',async button=>{
+          if(fastBusy||!tgOwner||!confirm('Отправить сейчас в @aelita_production «'+p.label+'»?'))return;
+          button.disabled=true;lock(true);
+          try{
+            const r=await talk('retry',{id:p.id,attempt:slot.attempt});
+            acceptTg(r.post,p.id);
+          }catch(e){
+            button.disabled=false;
+            container.append(node('p','Статус мог измениться. Сверьте запись в очереди. '+tgError(e),'ed-error'));
+            loadQueue();loadCalendar();
+          }finally{lock(false)}
+        }));
+        if(tgOwner)container.append(queueButton('Закрыть без отправки',async button=>{
+          if(fastBusy||!tgOwner||!confirm('Снять запись с очереди? Сервер удалит вложения.'))return;
+          button.disabled=true;lock(true);
+          try{
+            const r=await api({action:'social_resolve',id:p.id,platform:'telegram',attempt:slot.attempt,decision:'skip'});
+            if(r.ok!==true)throw Error();
+            if(latest===p.id)t('receipt').replaceChildren(node('strong','Снято с очереди без отправки.'));
+            if(pendingTg&&tgId===p.id)await keepCancelled();
+            loadQueue();loadCalendar();
+          }catch(e){button.disabled=false;container.append(node('p',tgError(e),'ed-error'))}
+          finally{lock(false)}
+        }));
+        return;
+      }
+      container.append(node('p','Нет подтверждения безопасного повтора. Сверьте запись и канал.','ed-error'));
     }
     if(!tgOwner||m.removed||slot?.reason==='connection_changed'||p.status==='skipped')return;
     if((!slot&&p.cancellable&&Date.parse(p.scheduledAt)>Date.now())||
@@ -1481,7 +1550,9 @@
       button.disabled=true;const msg=node('p','Проверяем Telegram…','ed-note');container.append(msg);
       try{
         const r=await talk(remove?'remove':'status',{id:p.id,attempt:slot.attempt});
-        if(latest===p.id)showReceipt(r.post);
+        if(r.post?.id!==p.id||r.post.delivery?.channels?.telegram?.attempt!==slot.attempt)throw Error();
+        if(pendingTg&&tgId===p.id)acceptTg(r.post,p.id);
+        else if(latest===p.id)showReceipt(r.post);
         loadQueue();loadCalendar();msg.textContent=r.post.tg.removed?'Удалено из канала.':'Статус обновлён.';
       }catch(e){msg.textContent=tgError(e);msg.classList.add('ed-error')}finally{button.disabled=false}
     };
@@ -1491,7 +1562,7 @@
   function showReceipt(p){
     clearTimeout(timer);latest=p.id;
     const box=t('receipt'),slot=p.delivery.channels.telegram;
-    box.replaceChildren(node('strong',p.tg.removed?'Удалено из Telegram':p.tg.published?'Опубликовано в Telegram':slot?.reason==='crew_connect_timeout'?'Соединение с CREW не установлено':slot?'Проверьте канал перед повтором':'Запланировано · '+date(p.scheduledAt)),node('p',p.label));
+    box.replaceChildren(node('strong',p.tg.removed?'Удалено из Telegram':p.tg.published?'Опубликовано в Telegram':p.status==='skipped'?'Снято с очереди':slot?.retryable?'Нет связи с CREW':slot?'Нет подтверждения. Сверьте канал':'Запланировано · '+date(p.scheduledAt)),node('p',p.label));
     if(slot?.url&&/^https:\/\/t\.me\/aelita_production\/\d+$/.test(slot.url)){
       const a=node('a','Открыть пост ↗');a.href=slot.url;a.target='_blank';a.rel='noopener noreferrer';box.append(a)
     }
@@ -1506,19 +1577,73 @@
       },Math.max(3000,p.tg.removeAt-Date.now()+2500));
     }
   }
-  if(t('send'))t('send').onclick=async()=>{
-    if(!checked||fastBusy||$('tg').hidden)return;
-    lock(true);note(checked.post.when==='now'?'Отправляем…':'Сохраняем в очереди…');
+  function acceptTg(p,id){
+    if(!p||p.id!==id||!p.tg||!p.delivery?.channels||!Number.isFinite(Date.parse(p.scheduledAt)))throw Error();
+    const slot=p.delivery.channels.telegram;
+    const published=p.status==='published'&&Number.isSafeInteger(p.tg.published)&&p.tg.published>0&&
+      !!slot?.attempt&&slot.state==='sent';
+    const planned=p.status==='pending'&&p.tg.instant===false&&!slot&&p.cancellable===true&&
+      (id!==tgId||t('when').value==='later');
+    const waiting=p.status==='pending'&&slot?.attempt&&['review','sending'].includes(slot.state);
+    if(!published&&!planned&&!waiting)throw Error();
+    if(id===tgId&&pendingTg){
+      if(published||planned)clearTgDraft();
+      else{editFast();pendingNotice()}
+    }
+    if(!pendingTg||tgId===id){
+      showReceipt(p);
+      t('receipt').scrollIntoView({block:'center'});
+    }
+    calendarDate=local(Date.parse(p.scheduledAt)).slice(0,10);
+    $('queue-view').value=published?'history':slot?.state==='review'?'review':'queue';
+    showFirstPage();loadCalendar();
+  }
+  async function keepCancelled(){
+    // Only a definitive cancellation permits reuse of this content as a different post.
+    pendingTg='';tgId='web-'+crypto.randomUUID();
+    editFast();
+    await saveTgDraft();
+    note('Запись отменена. Текст и вложения остались в черновике.');
+  }
+  if(t('lookup'))t('lookup').onclick=async()=>{
+    if(fastBusy||!pendingTg||!tgOwner||$('tg').hidden)return;
+    lock(true);note('Ищем запись в журнале…');
     try{
-      const r=await talk('save',checked);
-      if(r.post?.id!==tgId)throw Error();
-      try{sessionStorage.removeItem('aelita-tg-owner-v2')}catch{}
-      tgId='web-'+crypto.randomUUID();image='';t('media').open=false;t('write').reset();t('action').open=false;
-      editFast();syncTg();showReceipt(r.post);
-      calendarDate=local(Date.parse(r.post.scheduledAt)).slice(0,10);
-      $('queue-view').value=r.post.status==='published'?'history':r.post.delivery.channels.telegram?.state==='review'?'review':'queue';
-      showFirstPage();loadCalendar();t('receipt').scrollIntoView({block:'center'});
-    }catch(e){note(tgError(e),true)}finally{lock(false)}
+      const r=await talk('lookup',{id:tgId,digest:pendingTg});
+      if(r.post===null){
+        await saveTgDraft();pendingTg='';
+        t('receipt').replaceChildren();
+        note('Запись пока не найдена. Проверьте канал. Если нужно, откройте предпросмотр ещё раз. Номер записи сохранён.');
+        return;
+      }
+      if(r.post?.id===tgId&&r.post.status==='skipped'&&r.post.tg&&!r.post.tg.published&&
+        (!r.post.delivery?.channels?.telegram||r.post.delivery.channels.telegram.state==='skipped')){await keepCancelled();t('receipt').replaceChildren();return}
+      acceptTg(r.post,tgId);
+    }catch(e){pendingNotice()}
+    finally{lock(false)}
+  };
+  if(t('release'))t('release').onclick=()=>{
+    if(fastBusy||!pendingTg||!confirm('Убрать текст и фото из этой вкладки? Запись в очереди не изменится и может выйти в канале. Не отправляйте её заново.'))return;
+    clearTgDraft();note('Форма очищена. Проверьте прежнюю запись в очереди.');
+  };
+  if(t('send'))t('send').onclick=async()=>{
+    if(!checked||fastBusy||pendingTg||$('tg').hidden)return;
+    const {post,preview,digest}=checked;
+    lock(true);
+    try{
+      // The per-tab marker precedes the request. A reload must never start another send.
+      try{await saveTgDraft(digest)}catch{note('Не удалось сохранить черновик. Отправки не было. Оставьте вкладку открытой.',true);return}
+      pendingTg=digest;
+      t('receipt').replaceChildren();latest='';clearTimeout(timer);
+      note(post.when==='now'?'Отправляем…':'Сохраняем в очереди…');
+      const r=await talk('save',{post,preview});
+      acceptTg(r.post,post.id);
+    }catch(e){
+      if(pendingTg){
+        editFast();pendingNotice();
+        if(e.code&&messages[e.code])note(messages[e.code]+' Сверьте запись. Черновик сохранён.',true);
+      }
+    }finally{lock(false)}
   };
 
   loadProjects();
