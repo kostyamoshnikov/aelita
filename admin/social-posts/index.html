@@ -16,8 +16,34 @@
   <script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021"></script>
   <script defer src="/assets/work-forms-v818.js?v=255"></script>
   <script defer src="/assets/ai-pilot-v741.js?v=255-v1018"></script>
-   <script defer src="/assets/social-posts-v1018.js?v=72b8b159b2"></script>
-<link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090"><link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css?v=ab91e3a203"><script defer src="/assets/desk-v1100/navigation.js?v=r26122202"></script></head>
+   <script defer src="/assets/social-posts-v1018.js?v=78bb22fbea"></script>
+<link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090"><link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css?v=ab91e3a203"><script defer src="/assets/desk-v1100/navigation.js?v=r26122202"></script><style>
+#social-tg[hidden],#social-tg [hidden]{display:none!important}
+#social-tg{scroll-margin-top:100px}
+#social-tg fieldset{margin:0;padding:0;border:0;min-width:0}
+#social-tg :is(textarea,select,input:not([type=checkbox])){box-sizing:border-box;width:100%;min-width:0;max-width:100%;font-size:16px}
+#social-tg textarea{margin-top:12px;min-height:110px;resize:vertical}
+#social-tg :is(small,summary){color:inherit;opacity:.82}
+#social-tg summary{padding:10px 0;cursor:pointer}
+#social-tg .tline{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+#social-tg h2{margin:0}
+#social-tg .tline a{font-size:.92rem}
+#social-tg button{font-size:15px;min-height:42px;padding:8px 13px;width:auto;max-width:100%;margin:3px 0}
+#social-tg .tfields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:10px}
+#social-tg label{display:block;margin:6px 0;font-size:15px}
+#social-tg label.tmute{display:flex;align-items:center;gap:8px;min-height:40px}
+#social-tg #tg-silent{width:18px;height:18px;min-height:0;accent-color:#c5a77e;margin:0}
+#social-tg .tbubble{border:1px solid #87878760;padding:16px;border-radius:16px 16px 16px 3px;margin:16px 0;background:#8585850d;max-width:480px}
+#social-tg #tg-copy{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45}
+#social-tg img{max-width:100%;max-height:300px;object-fit:contain;display:block;margin:12px 0;border-radius:8px}
+#social-tg #tg-cta{margin-top:12px;text-align:center;padding:9px;background:#8882;border-radius:8px;overflow-wrap:anywhere}
+#social-tg :is(#tg-note,#tg-foot,#tg-receipt){overflow-wrap:anywhere}
+#social-tg :is(#tg-note,#tg-receipt):empty{display:none}
+#social-tg #tg-receipt:not(:empty){border-top:1px solid #8886;margin-top:16px;padding-top:10px}
+#social-tg #tg-receipt a{display:inline-block;margin-right:12px}
+#social-tg :is(#tg-receipt,#tg-plan) small{display:block;margin:6px 0}
+</style>
+</head>
 <body>
   <header class="ed-header">
     <a class="ed-brand" href="/">АЭЛИТА<small>ПРОДАКШЕН</small></a>
@@ -31,6 +57,40 @@
     <div id="social-app" hidden>
       <p id="social-preparation-note" class="ed-note" hidden>Можно готовить публикации проекта к подтверждению. Отправку подтверждает администратор.</p>
       <button type="button" id="social-staff-signout" class="ed-quiet" hidden>Выйти из аккаунта</button>
+      <section class="ed-card" id="social-tg" hidden aria-labelledby="tg-heading">
+        <div class="tline"><h2 id="tg-heading">Telegram</h2><a href="https://t.me/aelita_production" target="_blank" rel="noopener noreferrer">@aelita_production ↗</a></div>
+        <form id="tg-write" autocomplete="off">
+          <fieldset id="tg-inputs">
+            <textarea class="ym-disable-keys" id="tg-text" rows="4" placeholder="Текст публикации" aria-label="Текст публикации" required maxlength="4096"></textarea>
+            <div class="tline"><button class="ed-quiet" id="tg-pick" type="button">Добавить фото</button><small id="tg-count"></small></div>
+            <input id="tg-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+            <img id="tg-photo" alt="Фото для публикации" hidden>
+            <details id="tg-action"><summary>Кнопка под постом</summary>
+              <label>Текст кнопки<input id="tg-button" maxlength="52" placeholder="Купить билеты"></label>
+              <label>Куда перейти<input id="tg-url" type="url" maxlength="1500" placeholder="https://aelita-production.ru/"></label>
+            </details>
+            <div class="tfields">
+              <label>Когда отправить<select id="tg-when"><option value="now">Сейчас</option><option value="later">По расписанию</option></select></label>
+              <label>Удалить через<select id="tg-ttl"><option value="0">Не удалять</option><option value="20">20 секунд</option><option value="60">1 минуту</option><option value="3600">1 час</option><option value="86400">24 часа</option><option value="-1">Другой срок</option></select></label>
+            </div>
+            <label id="tg-min-wrap" hidden>Через сколько минут<input type="number" step="1" min="1" max="2820" id="tg-min" value="10"></label>
+            <div id="tg-plan" hidden>
+              <label>Дата и время по Москве<input type="datetime-local" id="tg-at"></label>
+              <button type="button" class="ed-quiet" id="tg-slot">Ближайшее свободное время</button>
+              <small>Предлагаем 10:00, 14:00 или 19:00 МСК. Время можно изменить.</small>
+            </div>
+            <label class="tmute"><input type="checkbox" id="tg-silent"> Без звука</label>
+            <div class="tline"><button id="tg-preview" type="submit">Предпросмотр</button><button type="button" class="ed-quiet" id="tg-draft">Сохранить черновик</button></div>
+          </fieldset>
+        </form>
+        <div id="tg-check" hidden tabindex="-1">
+          <div class="tbubble"><strong>АЭЛИТА ПРОДАКШЕН</strong><img alt="Фото к посту" id="tg-before" hidden><div id="tg-copy"></div><div id="tg-cta" hidden></div></div>
+          <p id="tg-foot"></p>
+          <div class="tline"><button type="button" id="tg-send">Опубликовать сейчас</button><button type="button" id="tg-back" class="ed-quiet">Изменить</button></div>
+        </div>
+        <p id="tg-note" role="status" aria-live="polite"></p>
+        <div id="tg-receipt" aria-live="polite"></div>
+      </section>
       <section class="ed-card social-calendar" data-admin-touch-section="calendar" aria-labelledby="social-calendar-title">
         <div class="social-calendar-heading">
           <h2 id="social-calendar-title">Календарь публикаций</h2>
