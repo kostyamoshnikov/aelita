@@ -419,7 +419,7 @@
       if(!post.tg||!$('tg')||$('tg').hidden)return fillPost(post,true);
       if(fastBusy||((t('text').value||image)&&!window.confirm('Заменить текущий текст и убрать вложение?')))return;
       editFast();image='';tgId='web-'+crypto.randomUUID();t('write').reset();t('text').value=post.platforms.telegram.text;
-      t('url').value=post.tg.url||'';t('button').value=post.tg.button||'';t('action').open=!!post.tg.url;syncTg();
+      t('url').value=post.tg.originalUrl||post.tg.url||'';t('utm').checked=!!post.tg.campaign;t('button').value=post.tg.button||'';t('action').open=!!post.tg.url;syncTg();
       if(post.tg.photo)note('Текст скопирован. Прикрепите фото заново.');t('text').focus();
     }));
     if (actions.childElementCount) li.append(actions);
@@ -1062,15 +1062,117 @@
   const note=(s='',err=false)=>{t('note').textContent=s;t('note').classList.toggle('ed-error',err)};
   const tgError=e=>({bad_timer:'Выберите от 1 до 2 820 минут или короткий тест на 20 секунд.',bad_photo:'Выберите другое фото в формате JPEG, WebP или PNG.',tg_busy_time:'На эту минуту уже есть пост. Выберите другое время.',tg_unconfirmed:'Подтверждения от Telegram пока нет. Проверьте канал и обновите статус.',bad_link:'Укажите название кнопки и полную ссылку с https://.'}[e?.code]||messages[e?.code]||'Нет ответа. Проверьте историю и канал перед повтором.');
   function lock(v){fastBusy=v;t('inputs').disabled=v;t('send').disabled=v;t('back').disabled=v}
+  const images=()=>!image?[]:image.startsWith('album:')?JSON.parse(image.slice(6)):[image];
+  const jpg=v=>'data:image/jpeg;base64,'+v;
+  const encodeImages=a=>a.length<2?a[0]||'':'album:'+JSON.stringify(a);
+  let pageStart=0,photosShown='',collectionReq=0;
+  function showPhotos(a){
+    if(photosShown===image)return;
+    photosShown=image;
+    const host=t('tray');host.replaceChildren();
+    t('photo').hidden=a.length!==1;
+    if(a.length===1)t('photo').src=jpg(a[0]);else t('photo').removeAttribute('src');
+    a.forEach((v,i)=>{
+      const card=node('div',null,'tpiece');
+      if(a.length>1){
+        const pic=node('img');pic.alt='Фото '+(i+1);pic.src=jpg(v);card.append(pic);
+        if(i)card.append(queueButton('Раньше',()=>{[a[i-1],a[i]]=[a[i],a[i-1]];image=encodeImages(a);syncTg()}));
+      }
+      card.append(queueButton('Убрать',()=>{a.splice(i,1);image=encodeImages(a);syncTg();note()}));
+      host.append(card);
+    });
+  }
+  async function compress(file,limit=800000,edge=1600){
+    if(file.size>30000000||!/^image\/(jpeg|webp|png|avif)$/.test(file.type))throw Error();
+    const bitmap=await createImageBitmap(file);
+    try{
+      if(Math.max(bitmap.width,bitmap.height)>20*Math.min(bitmap.width,bitmap.height))throw Error();
+      const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+      for(const size of [edge,edge*.83,edge*.68,edge*.54,edge*.4,edge*.3]){
+        const ratio=Math.min(1,size/Math.max(bitmap.width,bitmap.height));
+        cv.width=Math.max(1,Math.round(bitmap.width*ratio));cv.height=Math.max(1,Math.round(bitmap.height*ratio));
+        ctx.fillStyle='white';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(bitmap,0,0,cv.width,cv.height);
+        const data=cv.toDataURL('image/jpeg',size>edge*.6?.84:.77).split(',')[1];
+        if(data.length<=limit)return data;
+      }
+      throw Error();
+    }finally{bitmap.close()}
+  }
+  const blobOf=data=>new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'image/jpeg'});
+  async function addImages(files){
+    const values=images(),len=values.length+files.length;
+    if(len>10){note('В альбоме может быть до 10 фотографий.',true);return}
+    const limit=Math.min(800000,Math.floor(2230000/len));
+    for(let i=0;i<values.length;i++)if(values[i].length>limit)values[i]=await compress(blobOf(values[i]),limit);
+    for(const f of files)values.push(await compress(f,limit));
+    image=encodeImages(values);syncTg();
+    note(len>1?'Порядок фотографий можно изменить. Ссылка появится в подписи к первому фото.':'');
+  }
+  async function gallery(start=0){
+    if(!tgOwner||$('tg').hidden)return;
+    const seq=++collectionReq,box=t('library');box.replaceChildren(node('small','Открываем медиатеку…'));
+    try{
+      const data=await talk('media_list',{start});
+      if(seq!==collectionReq||!tgOwner||$('tg').hidden)return;
+      if(!data.items.length&&start>0)return gallery(start-6);
+      pageStart=start;
+      box.replaceChildren();
+      if(!data.items.length)box.append(node('small','Пока нет сохранённых фотографий.'));
+      for(const item of data.items){
+        const card=node('div',null,'tpiece'),pic=node('img');pic.src=jpg(item.thumb);pic.alt=item.label||'Фото';
+        card.append(pic,node('small',item.label),queueButton('Добавить',async()=>{
+          lock(true);
+          try{const data=await talk('media_get',{id:item.id});await addImages([blobOf(data.image)])}
+          catch{note('Не удалось добавить фото. Обновите медиатеку.',true)}finally{lock(false)}
+        }),queueButton('Удалить',async()=>{
+          if(!confirm('Удалить фото из медиатеки? В готовых и запланированных постах оно останется.'))return;
+          lock(true);
+          try{await talk('media_delete',{id:item.id});await gallery(pageStart);note('Удалено из медиатеки.')}
+          catch(e){note(tgError(e),true)}finally{lock(false)}
+        }));box.append(card);
+      }
+      if(start>0)box.append(queueButton('Назад',()=>gallery(start-6)));
+      if(data.total>start+6)box.append(queueButton('Дальше',()=>gallery(start+6)));
+    }catch{if(seq===collectionReq)box.replaceChildren(node('small','Не удалось открыть медиатеку. Закройте её и попробуйте снова.'))}
+  }
+  if(t('pick')){
+    t('pick').onclick=()=>t('file').click();
+    t('file').onchange=async()=>{
+      const files=[...t('file').files];if(!files.length)return;
+      t('file').value='';lock(true);note('Готовим фото…');
+      try{await addImages(files)}
+      catch{note('Выберите JPEG, PNG, AVIF или WebP до 30 МБ. Для слишком узких фото нужна обрезка.',true)}
+      finally{lock(false)}
+    };
+    t('media').ontoggle=()=>{
+      if(t('media').open)gallery();else{collectionReq++;t('library').replaceChildren()}
+    };
+    t('keep').onclick=async()=>{
+      const a=images();if(!a.length)return;
+      lock(true);let n=0;
+      try{
+        for(const v of a){
+          note('Сохраняем '+(n+1)+' из '+a.length+'…');
+          const thumb=await compress(blobOf(v),26000,200);
+          const title=t('name').value.trim()||'Фото от '+stamped(Date.now());
+          await talk('media_add',{image:v,thumb,label:title+(a.length>1?' · '+(n+1):'')});n++;
+        }
+        t('name').value='';await gallery();note('Сохранено в медиатеке · '+n);
+      }catch{note('Сохранено '+n+' из '+a.length+'. Проверьте медиатеку перед повтором.',true)}
+      finally{lock(false)}
+    };
+  }
   function syncTg(){
     const later=t('when').value==='later',other=t('ttl').value==='-1';
     t('plan').hidden=!later;t('at').required=later;t('at').disabled=!later;
     t('min-wrap').hidden=!other;t('min').required=other;t('min').disabled=!other;
-    const max=image?1024:4096,n=t('text').value.length;
+    const a=images(),multi=a.length>1;
+    const max=image?1024:4096,n=t('text').value.length+(multi&&t('url').value.trim()?(t('button').value.trim()||'Купить билеты').length+2:0);
     t('count').textContent=n+' / '+max;t('count').classList.toggle('ed-error',n>max);
-    t('pick').textContent=image?'Убрать фото':'Добавить фото';
-    t('photo').hidden=!image;
-    if(image)t('photo').src='data:image/jpeg;base64,'+image;else t('photo').removeAttribute('src');
+    t('pick').textContent=image?'Ещё фото · '+a.length+' из 10':'Добавить фото';
+    t('pick').disabled=a.length>=10;t('savebox').hidden=!image;
+    t('action-name').textContent=multi?'Ссылка в подписи альбома':'Кнопка под постом';
+    showPhotos(a);
   }
   function displayFast(){
     if(!$('tg'))return;
@@ -1094,7 +1196,7 @@
           const d=JSON.parse(raw);
           if(d.session===await draftScope()&&Date.now()-d.time<86400000){
             for(const [k,v] of Object.entries(d.fields))if(draftFields.includes(k))t(k).value=v;
-            image=d.image||'';tgId=d.id;t('silent').checked=d.silent;t('action').open=!!t('url').value;
+            image=d.image||'';t('utm').checked=d.autoUtm!==false;tgId=d.id;t('silent').checked=d.silent;t('action').open=!!t('url').value;
             syncTg();note('Черновик восстановлен в этой вкладке.');
           }else sessionStorage.removeItem('aelita-tg-owner-v2');
         }
@@ -1105,12 +1207,12 @@
   }
   const draftFields=['text','url','button','when','ttl','at','min'];
   const draftScope=async()=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(activeToken)))).join('-');
-  function editFast(){checked=null;t('write').hidden=false;t('check').hidden=true;t('before').removeAttribute('src');note()}
+  function editFast(){checked=null;t('write').hidden=false;t('check').hidden=true;t('before').removeAttribute('src');t('preview-grid').replaceChildren();note()}
   if(t('write')){
   t('draft').onclick=async()=>{
     try{
       const fields=Object.fromEntries(draftFields.map(k=>[k,t(k).value]));
-      sessionStorage.setItem('aelita-tg-owner-v2',JSON.stringify({session:await draftScope(),time:Date.now(),id:tgId,fields,image,silent:t('silent').checked}));
+      sessionStorage.setItem('aelita-tg-owner-v2',JSON.stringify({session:await draftScope(),time:Date.now(),id:tgId,fields,image,autoUtm:t('utm').checked,silent:t('silent').checked}));
       note('Сохранено в этой вкладке на сутки. После закрытия вкладки черновик исчезнет.');
     }catch{note('Не хватило места для черновика. Оставьте вкладку открытой.',true)}
   };
@@ -1126,33 +1228,12 @@
       note('Выберите другое время вручную.',true);
     }catch(e){note(tgError(e),true)}finally{lock(false)}
   };
-  t('pick').onclick=()=>{if(image){image='';syncTg();note()}else t('file').click()};
-  t('file').onchange=async()=>{
-    const file=t('file').files[0];if(!file)return;
-    t('file').value='';lock(true);note('Готовим фото…');
-    let bitmap;
-    try{
-      if(file.size>30000000||!/^image\/(jpeg|webp|png|avif)$/.test(file.type))throw Error();
-      bitmap=await createImageBitmap(file);
-      if(Math.max(bitmap.width,bitmap.height)>20*Math.min(bitmap.width,bitmap.height))throw Error();
-      const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
-      for(const size of [1600,1300,1000,800]){
-        const ratio=Math.min(1,size/Math.max(bitmap.width,bitmap.height));
-        cv.width=Math.round(bitmap.width*ratio);cv.height=Math.round(bitmap.height*ratio);
-        ctx.fillStyle='white';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(bitmap,0,0,cv.width,cv.height);
-        const data=cv.toDataURL('image/jpeg',.84).split(',')[1];
-        if(data.length<=800000){image=data;break}
-      }
-      if(!image)throw Error();note();syncTg();
-    }catch{note('Выберите JPEG, PNG или WebP до 30 МБ. Для слишком узких фото нужна обрезка.',true)}
-    finally{bitmap?.close();lock(false)}
-  };
   t('inputs').oninput=()=>{note();syncTg()};
 
   t('back').onclick=editFast;
   t('write').onsubmit=async ev=>{
     ev.preventDefault();if(fastBusy||$('tg').hidden)return;
-    const post={id:tgId,text:t('text').value,when:t('when').value,localTime:t('at').value,image,
+    const post={id:tgId,text:t('text').value,when:t('when').value,localTime:t('at').value,image,autoUtm:t('utm').checked,
       silent:t('silent').checked,ttl:t('ttl').value==='-1'?60*Number(t('min').value):Number(t('ttl').value),
       button:t('button').value.trim(),url:t('url').value.trim()};
     if(post.url&&!post.button)post.button='Купить билеты';
@@ -1161,8 +1242,11 @@
       const r=await talk('preview',{post});
       if($('tg').hidden||!r.preview||r.channel!=='@aelita_production')throw Error();
       checked={post,preview:r.preview};
-      t('before').hidden=!image;if(image)t('before').src='data:image/jpeg;base64,'+image;
-      t('copy').textContent=r.text;t('cta').hidden=!r.button;t('cta').textContent=r.button+' ↗';
+      const photos=images(),album=photos.length>1;
+      t('before').hidden=photos.length!==1;if(photos.length===1)t('before').src=jpg(photos[0]);
+      t('preview-grid').replaceChildren();
+      if(album)for(const v of photos){const pic=node('img');pic.alt='Фото альбома';pic.src=jpg(v);t('preview-grid').append(pic)}
+      t('copy').textContent=r.text;t('cta').hidden=!r.button;t('cta').textContent=(album?'В подписи · ':'')+r.button+' ↗';
       const now=post.when==='now';
       t('foot').textContent=[r.channel,now?'Сейчас':date(r.scheduledAt),r.silent?'Без звука':'Обычное уведомление',
         r.ttl?'Удалить через '+ttlText(r.ttl)+' после выхода'+(r.ttl>=60?' (проверка раз в минуту)':''):'Без автоудаления',r.url].filter(Boolean).join(' · ');
@@ -1171,14 +1255,139 @@
     }catch(e){note(tgError(e),true)}finally{lock(false)}
   };
   }
+  function editTelegram(container,p,btn){
+    const m=p.tg,slot=p.delivery.channels.telegram,box=node('div',null,'tedit');
+    btn.disabled=true;
+    const field=node('textarea',null,'ym-disable-keys'),timeField=node('input'),msg=node('small');
+    field.value=p.platforms.telegram.text;field.rows=5;field.maxLength=m.photo?1024-(m.count>1&&m.button?m.button.length+2:0):4096;
+    field.setAttribute('aria-label','Новый текст Telegram');box.append(field);
+    if(!slot){
+      timeField.type='datetime-local';timeField.value=local(Date.parse(p.scheduledAt));timeField.setAttribute('aria-label','Время по Москве');
+      box.append(node('small','Дата и время по Москве'),timeField);
+    }
+    const close=()=>{box.remove();btn.disabled=false};
+    const back=queueButton('Отмена',close);
+    const save=queueButton(slot?'Обновить в канале':'Сохранить в очереди',async()=>{
+      if(!field.value.trim()||field.value.length>field.maxLength||!slot&&!timeField.value){msg.textContent='Проверьте текст и время.';return}
+      if(slot&&!confirm('Обновить этот пост в @aelita_production? Вложения, ссылка и таймер сохранятся.'))return;
+      save.disabled=back.disabled=field.disabled=timeField.disabled=true;msg.textContent='Сохраняем…';
+      try{
+        const r=await talk('edit',{id:p.id,revision:p.revision,attempt:slot?.attempt||'',text:field.value,localTime:slot?'':timeField.value});
+        close();if(latest===p.id)showReceipt(r.post);
+        loadQueue();loadCalendar();note(slot?'Текст обновлён в канале.':'Публикация обновлена в очереди.');
+      }catch(e){msg.textContent=e.code==='tg_unconfirmed'?'Нет подтверждения. Сверьте текст в канале. Повторить правку можно через минуту.':tgError(e);save.disabled=back.disabled=field.disabled=timeField.disabled=false}
+    });
+    box.append(save,back,msg);container.append(box);field.focus();
+  }
+  if(t('versions'))t('versions').onclick=()=>{
+    const body=t('text').value.trim(),url=t('url').value.trim(),label=t('button').value.trim()||'Купить билеты';
+    if(!body)return note('Сначала введите текст для Telegram.',true);
+    if(url&&(!/^https:\/\//.test(url)||!t('url').checkValidity()))return note('Проверьте ссылку.',true);
+    if(busy||editing)return note('Завершите редактирование в общей форме.',true);
+    if(dirty&&!confirm('Заменить черновик в общей форме? Исходный текст Telegram останется здесь.'))return;
+    resetDraft();
+    $('label').value=Array.from(body.split('\n')[0]).slice(0,42).join('');
+    $('mode').value='manual';$('vk').value=body+(url&&!body.includes(url)?'\n\n'+label+' → '+url:'');
+    const clipped=body.length>2200;
+    $('instagram').value=clipped?body.slice(0,2199).replace(/[\uD800-\uDBFF]$/,'').trimEnd()+'…':body;
+    if(t('when').value==='later')$('date').value=t('at').value;
+    $('telegram').value='';dirty=true;showSourceBindings();persistWorkspace();
+    status('form-status','Созданы два черновика. Отправки нет. '+(clipped?'Подпись Instagram сокращена до 2 200 знаков. ':'')+'Для Instagram добавьте публичный адрес фото. Для отправки нужны подключения.');
+    $('vk').focus();$('vk').scrollIntoView({block:'center'});
+  };
+  function parseSales(raw){
+    const lines=raw.replace(/^\uFEFF/,'').trim().split(/\r?\n/).filter(x=>x.trim());
+    if(!lines.length)throw Error();
+    const sep=lines[0].includes(';')?';':lines[0].includes('\t')?'\t':',';
+    const split=line=>{
+      const a=[];let s='',quote=false;
+      for(let i=0;i<line.length;i++){
+        const c=line[i];
+        if(c==='"'){if(quote&&line[i+1]==='"'){s+='"';i++}else quote=!quote}
+        else if(c===sep&&!quote){a.push(s.trim());s=''}else s+=c;
+      }
+      if(quote)throw Error();a.push(s.trim());return a;
+    };
+    const cols=split(lines.shift()).map(x=>x.toLowerCase().replace(/[\s_-]/g,''));
+    const index=(...names)=>cols.findIndex(x=>names.includes(x));
+    const campaign=index('utmcampaign','кампания','campaign','utmкампания'),visits=index('visits','визиты'),orders=index('orders','заказы','покупки','purchases'),revenue=index('revenue','доход','выручка','выручка,₽','выручка₽');
+    if([campaign,orders,revenue].includes(-1))throw Error();
+    const map=new Map();
+    function number(value,money=false){
+      const str=(value||'').replace(/[\s₽]/g,'').replace(',','.');
+      if(!(money?/^\d+(?:\.\d{1,2})?$/:/^\d+$/).test(str)||!Number.isSafeInteger(Math.round(Number(str)*100)))throw Error();
+      return Number(str);
+    }
+    for(const line of lines){
+      const r=split(line),id=r[campaign];
+      if(!/^tg_[0-9a-f]{16}$/.test(id))continue;
+      if(r.length!==cols.length||map.has(id))throw Error();
+      map.set(id,{visits:visits<0?null:number(r[visits]),orders:number(r[orders]),revenue:number(r[revenue],true)});
+    }
+    return map;
+  }
+  if(t('stats')){
+    let seq=0;
+    const from=t('from'),to=t('to'),out=t('report');
+    from.value=local(Date.now()-30*86400000).slice(0,10);to.value=local(Date.now()-86400000).slice(0,10);
+    from.max=to.max=to.value;
+    from.onchange=to.onchange=()=>{seq++;out.replaceChildren()};
+    const show=async(file)=>{
+      const job=++seq;
+      out.textContent='Готовим отчёт…';
+      try{
+        let rows,heading;
+        if(file){
+          if(file.size>3000000)throw Error();
+          rows=parseSales(await file.text());heading='Заказы и выручка по данным CSV. Период берётся из файла.';
+        }else{
+          if(!from.value||!to.value||from.value>to.value||to.value>to.max||Date.parse(to.value)-Date.parse(from.value)>=90*86400000){
+            out.textContent='Выберите до 90 завершённых дней.';return;
+          }
+          if(!activeToken||activeToken!==token())throw Error();
+          const query=new URLSearchParams({view:'metrika',performance_id:'__metrika_admin_v1__',part:'report_campaigns',counter:'104681911',from:from.value,to:to.value});
+          const res=await fetch('https://api.aelita-production.ru/admin/tickets-orders?'+query,{cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',headers:{Authorization:'Bearer '+activeToken},signal:AbortSignal.timeout(26000)});
+          if(!res.ok||token()!==activeToken)throw Error();
+          const r=await res.json();
+          if(r.source!=='aelita-metrika-table-v1'||r.by!=='campaigns'||r.counter!=='104681911'||r.from!==from.value||r.to!==to.value||!Array.isArray(r.rows))throw Error();
+          rows=new Map();
+          for(const row of r.rows){
+            const id=String(row[0]).match(/\btg_[a-f0-9]{16}\b/)?.[0];
+            if(id&&Number.isFinite(row[1]))rows.set(id,{visits:(rows.get(id)?.visits||0)+row[1]});
+          }
+          heading='Метрика · '+from.value+' — '+to.value+'.'+(r.sampled?' Применена выборка.':'')+(r.truncated?' Отчёт неполный. Сократите период.':'');
+        }
+        const data=await talk('campaigns');
+        if(job!==seq)return;
+        out.replaceChildren(node('p',heading));
+        let found=0;
+        for(const p of data.items){
+          const value=rows.get(p.campaign);if(!value)continue;found++;
+          const line=[stamped(p.at),value.visits==null?'':value.visits.toLocaleString('ru-RU')+' визитов'];
+          if(file)line.push('заказов — '+value.orders,value.revenue.toLocaleString('ru-RU')+' ₽',value.visits?'конверсия '+(100*value.orders/value.visits).toLocaleString('ru-RU',{maximumFractionDigits:2})+'%':'');
+          out.append(node('strong',p.label),node('p',line.filter(Boolean).join(' · ')+' · '+p.campaign));
+        }
+        if(!found)out.append(node('p','Совпадений с опубликованными постами пока нет. Данные могут поступить позже.'));
+      }catch{
+        if(job===seq)out.textContent=file?'Проверьте столбцы, суммы и повторы кампаний в CSV. До 3 МБ, кодировка UTF-8.':'Отчёт недоступен. Проверьте период и доступ к Метрике.';
+      }
+    };
+    t('stats').onclick=()=>show();
+    t('csv').onclick=()=>t('data').click();
+    t('data').onchange=()=>{const f=t('data').files[0];t('data').value='';if(f)show(f)};
+  }
   function tgControls(container,p){
     const m=p.tg,slot=p.delivery.channels.telegram;
-    const info=node('small',[m.photo?'Фото':'',m.silent?'Без звука':'',m.button||'',m.removed?'Удалено '+stamped(m.removed):
+    const info=node('small',[m.count>1?'Альбом · '+m.count:m.photo?'Фото':'',m.edited?'Изменено '+stamped(m.edited):'',m.campaign||'',m.silent?'Без звука':'',m.button||'',m.removed?'Удалено '+stamped(m.removed):
       m.issue?'Удаление не подтверждено':m.removeAt?'Автоудаление · '+stamped(m.removeAt):m.ttl?'Удаление через '+ttlText(m.ttl):''].filter(Boolean).join(' · '));
     if(info.textContent)container.append(info);
-    if(!tgOwner||!slot||m.removed||slot.reason==='connection_changed'||p.status==='skipped')return;
+    if(!tgOwner||m.removed||slot?.reason==='connection_changed'||p.status==='skipped')return;
+    if((!slot&&p.cancellable&&Date.parse(p.scheduledAt)>Date.now())||
+       (m.published&&Date.now()-m.published<169200000&&(!m.removeAt||m.removeAt>Date.now()+20000)))
+      container.append(queueButton(slot?'Изменить текст':'Изменить текст и время',btn=>editTelegram(container,p,btn)));
+    if(!slot)return;
     const act=async (button,remove)=>{
-      if(remove&&!window.confirm('Удалить из @aelita_production пост «'+p.label+'»? Восстановить его нельзя.'))return;
+      if(remove&&!window.confirm('Удалить из @aelita_production '+(m.count>1?'весь альбом из '+m.count+' фото':'пост')+' «'+p.label+'»? Восстановить его нельзя.'))return;
       button.disabled=true;const msg=node('p','Проверяем Telegram…','ed-note');container.append(msg);
       try{
         const r=await talk(remove?'remove':'status',{id:p.id,attempt:slot.attempt});
@@ -1214,7 +1423,7 @@
       const r=await talk('save',checked);
       if(r.post?.id!==tgId)throw Error();
       try{sessionStorage.removeItem('aelita-tg-owner-v2')}catch{}
-      tgId='web-'+crypto.randomUUID();image='';t('write').reset();t('action').open=false;
+      tgId='web-'+crypto.randomUUID();image='';t('media').open=false;t('write').reset();t('action').open=false;
       editFast();syncTg();showReceipt(r.post);
       calendarDate=local(Date.parse(r.post.scheduledAt)).slice(0,10);
       $('queue-view').value=r.post.status==='published'?'history':r.post.delivery.channels.telegram?.state==='review'?'review':'queue';

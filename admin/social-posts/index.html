@@ -16,7 +16,7 @@
   <script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021"></script>
   <script defer src="/assets/work-forms-v818.js?v=255"></script>
   <script defer src="/assets/ai-pilot-v741.js?v=255-v1018"></script>
-   <script defer src="/assets/social-posts-v1018.js?v=78bb22fbea"></script>
+   <script defer src="/assets/social-posts-v1018.js?v=ff76861cb1"></script>
 <link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090"><link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css?v=ab91e3a203"><script defer src="/assets/desk-v1100/navigation.js?v=r26122202"></script><style>
 #social-tg[hidden],#social-tg [hidden]{display:none!important}
 #social-tg{scroll-margin-top:100px}
@@ -42,6 +42,22 @@
 #social-tg #tg-receipt:not(:empty){border-top:1px solid #8886;margin-top:16px;padding-top:10px}
 #social-tg #tg-receipt a{display:inline-block;margin-right:12px}
 #social-tg :is(#tg-receipt,#tg-plan) small{display:block;margin:6px 0}
+#social-tg :is(#tg-utm,#tg-silent){width:18px;height:18px;min-height:0;accent-color:#c5a77e;margin:0;flex:none}
+#social-tg .tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:8px}
+#social-tg .tpiece{min-width:0;overflow-wrap:anywhere}
+#social-tg .tpiece small{display:block}
+#social-tg .tpiece button{padding:7px 9px;margin-right:3px;font-size:14px}
+#social-tg .tgrid img{height:122px;width:100%;margin:4px 0;background:#8881}
+#social-tg #tg-preview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#social-tg #tg-preview-grid img{height:auto;max-height:210px}
+#social-tg summary{font-size:15px}
+#social-tg details{margin-top:4px}
+#social-tg #tg-report{max-height:320px;overflow:auto;overflow-wrap:anywhere;font-size:14px}
+#social-tg #tg-report p{line-height:1.55;border-bottom:1px solid #8884;padding-bottom:8px}
+.tedit{width:100%;display:block;min-width:0;box-sizing:border-box}
+.tedit :is(textarea,input){width:100%;max-width:100%;min-width:0;box-sizing:border-box;font:inherit;font-size:16px;display:block;margin:8px 0}
+#social-tg button:disabled{opacity:.55}
+#social-tg #tg-file,#social-tg #tg-data[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -63,11 +79,22 @@
           <fieldset id="tg-inputs">
             <textarea class="ym-disable-keys" id="tg-text" rows="4" placeholder="Текст публикации" aria-label="Текст публикации" required maxlength="4096"></textarea>
             <div class="tline"><button class="ed-quiet" id="tg-pick" type="button">Добавить фото</button><small id="tg-count"></small></div>
-            <input id="tg-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif" hidden>
+            <input id="tg-file" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif" hidden>
             <img id="tg-photo" alt="Фото для публикации" hidden>
-            <details id="tg-action"><summary>Кнопка под постом</summary>
+            <div class="tgrid" id="tg-tray"></div>
+            <details id="tg-media"><summary>Медиатека</summary>
+              <small>Только для владельца. Фото доступны на ваших устройствах. Сохраняйте только то, что хотите использовать ещё раз.</small>
+              <div id="tg-savebox" hidden>
+                <label>Название<input id="tg-name" type="text" maxlength="58" placeholder="Например, афиша спектакля"></label>
+                <button id="tg-keep" type="button" class="ed-quiet">Сохранить фото в медиатеке</button>
+              </div>
+              <div class="tgrid" id="tg-library"></div>
+            </details>
+            <details id="tg-action"><summary id="tg-action-name">Кнопка под постом</summary>
               <label>Текст кнопки<input id="tg-button" maxlength="52" placeholder="Купить билеты"></label>
               <label>Куда перейти<input id="tg-url" type="url" maxlength="1500" placeholder="https://aelita-production.ru/"></label>
+              <label class="tmute"><input type="checkbox" id="tg-utm" checked> Отслеживать переходы на сайт «Аэлиты»</label>
+              <small>Метки добавятся к обычной ссылке на сайт «Аэлиты». Уже заданные метки сохранятся.</small>
             </details>
             <div class="tfields">
               <label>Когда отправить<select id="tg-when"><option value="now">Сейчас</option><option value="later">По расписанию</option></select></label>
@@ -81,15 +108,28 @@
             </div>
             <label class="tmute"><input type="checkbox" id="tg-silent"> Без звука</label>
             <div class="tline"><button id="tg-preview" type="submit">Предпросмотр</button><button type="button" class="ed-quiet" id="tg-draft">Сохранить черновик</button></div>
+            <details><summary>Версии для других соцсетей</summary>
+              <small>ВКонтакте получит текст и ссылку, Instagram — подпись без адреса кнопки. Вы сможете изменить каждую версию в общей форме. Фотографии туда не переносятся.</small>
+              <button type="button" id="tg-versions" class="ed-quiet">Подготовить два текста</button>
+            </details>
           </fieldset>
         </form>
         <div id="tg-check" hidden tabindex="-1">
-          <div class="tbubble"><strong>АЭЛИТА ПРОДАКШЕН</strong><img alt="Фото к посту" id="tg-before" hidden><div id="tg-copy"></div><div id="tg-cta" hidden></div></div>
+          <div class="tbubble"><strong>АЭЛИТА ПРОДАКШЕН</strong><img alt="Фото к посту" id="tg-before" hidden><div class="tgrid" id="tg-preview-grid"></div><div id="tg-copy"></div><div id="tg-cta" hidden></div></div>
           <p id="tg-foot"></p>
           <div class="tline"><button type="button" id="tg-send">Опубликовать сейчас</button><button type="button" id="tg-back" class="ed-quiet">Изменить</button></div>
         </div>
         <p id="tg-note" role="status" aria-live="polite"></p>
         <div id="tg-receipt" aria-live="polite"></div>
+        <details id="tg-analytics"><summary>Переходы и продажи по постам</summary>
+          <small>Метрика показывает визиты за завершённые дни. Для заказов и выручки загрузите сводный CSV за тот же период без данных покупателей. Файл обрабатывается только в этой вкладке.</small>
+          <div class="tfields"><label>С<input type="date" id="tg-from"></label><label>По<input type="date" id="tg-to"></label></div>
+          <div class="tline"><button type="button" id="tg-stats" class="ed-quiet">Запросить визиты</button>
+          <button type="button" id="tg-csv" class="ed-quiet">Загрузить CSV</button></div>
+          <input type="file" accept=".csv,text/csv" id="tg-data" hidden>
+          <small>Столбцы CSV — utm_campaign, visits, orders, revenue. Выручка в рублях. Одна строка на кампанию.</small>
+          <div id="tg-report" role="status"></div>
+        </details>
       </section>
       <section class="ed-card social-calendar" data-admin-touch-section="calendar" aria-labelledby="social-calendar-title">
         <div class="social-calendar-heading">
