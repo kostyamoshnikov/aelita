@@ -69,7 +69,15 @@
 .sp-box{border:1px solid rgba(214,181,122,.45);padding:22px;margin:0 0 28px}
 .sp-box h2{font-family:'Montserrat',sans-serif;font-weight:300;font-size:1.375rem;margin:0 0 10px;color:var(--bone)}
 .sp-box p{color:var(--sand);font-size:0.9375rem;line-height:1.6;margin:0 0 10px}
-.sp-gift summary{cursor:pointer;color:var(--gold);font-size:0.8125rem;margin:0 0 10px}
+.sp [hidden]{display:none!important}
+.sp-gift{margin:0 0 17px;border-block:1px solid rgba(214,181,122,.24)}
+.sp-gift summary{cursor:pointer;color:var(--gold);padding:13px 0;font:400 .96rem/1.5 Inter,system-ui,sans-serif}
+.sp-gift .join-field label{font-size:.92rem;line-height:1.55}
+.sp-gift #spGiftCheck{margin:0 0 12px;min-height:44px;background:transparent;color:var(--gold);cursor:pointer}
+.sp-gift #spGiftStatus:empty{display:none}
+.sp-gift #spGiftStatus{font-size:.94rem;color:var(--bone);line-height:1.5}
+.sp-terms #spGiftTerms{font-size:.92rem;line-height:1.5;margin-bottom:12px}
+.sp-terms .sp-when{font-size:1rem;color:var(--bone)}
 .sp-small{color:rgba(201,184,163,.75);font-size:0.75rem;line-height:1.55;margin-top:14px}
 @media(max-width:600px){.sp{padding:130px 0 60px}.btn-gold{width:100%;text-align:center}}
 </style>
@@ -153,6 +161,7 @@
 
     <section class="sp-terms" id="spTerms" aria-labelledby="spTermsTitle">
       <h2 id="spTermsTitle">Subscription terms</h2>
+      <p id="spGiftTerms" hidden>Gift cards apply to the first month. If the card covers the full price, there is no automatic renewal. If you pay a difference, renewals use your saved payment method at the full price.</p>
       <p class="sp-when" id="spWhen"><strong>5,000 ₽ today</strong>, then every month on the day of your first payment, until you cancel.</p>
       <ul>
         <li>We email you 3 days before each payment.</li>
@@ -174,9 +183,11 @@
         <p class="sp-acct" id="spAcctHint"><button type="button" id="spAcctToggle">Already have an account — sign in</button></p>
       </div>
       <p class="sp-acct" id="spSignedIn" hidden>Signed in as <strong id="spSignedInEmail"></strong> — emails and receipts will go to this address.</p>
-      <details class="sp-gift" id="spGift" data-gift-code-field hidden>
+      <details class="sp-gift" id="spGift" hidden>
         <summary>Have a gift card?</summary>
-        <div class="join-field"><label for="j-gift">Gift card code — pays for the first month in full or in part</label><input class="input-clear ym-disable-keys" type="text" id="j-gift" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AELITA-XXXX-XXXX-XXXX"></div>
+        <div class="join-field"><label for="j-gift">Gift card code — pays for the first month in full or in part</label><input class="input-clear ym-disable-keys" type="text" id="j-gift" aria-describedby="spGiftStatus" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AELITA-XXXX-XXXX-XXXX"></div>
+        <button id="spGiftCheck" type="button" class="btn-outline">Apply</button>
+        <p id="spGiftStatus" class="sp-note" role="status" aria-live="polite"></p>
       </details>
       <label class="cb-item"><input type="checkbox" id="pdConsent"><span>I agree to the <a href="/en/consent">processing of my personal data</a> <span class="req-mark">*</span></span></label>
       <label class="cb-item"><input type="checkbox" id="autopayConsent"><span>I agree to an automatic monthly charge of 5,000 ₽ from the saved payment method until I cancel the subscription in my account — under the terms of <a href="/en/oferta#subscription">section 14 of the public offer</a> <span class="req-mark">*</span></span></label>
@@ -266,7 +277,7 @@
 <script src="/assets/customer-drafts-v830.js?v=255"></script>
 <script src="/assets/payments.js?v=255"></script>
 <script src="/assets/main.js?v=255"></script>
-<script src="/assets/subscription.js?v=255"></script>
+<script src="/assets/subscription.js?v=255-clubgift1"></script>
 <script src="/assets/phone-prefix.js?v=255"></script>
 </body>
 </html>
