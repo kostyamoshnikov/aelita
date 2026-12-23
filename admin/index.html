@@ -579,7 +579,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 <script src="/assets/staff-handoff-v1.js?v=255"></script>
 <script src="/assets/mobile-files-m1.js?v=255"></script>
 <link rel="stylesheet" href="/assets/delivery-admin-v1.css?v=255"><script defer src="/assets/delivery-admin-v1.js?v=255"></script>
-<script defer src="/assets/commercial-admin-v1.js?v=255"></script><script src="/assets/staff-session-v796.js?v=audit-261222a"></script><script defer src="/assets/crm-show-events-v1.js?v=255"></script>
+<script defer src="/assets/commercial-admin-v1.js?v=255"></script><script src="/assets/staff-session-v796.js?v=p0-261223"></script><script defer src="/assets/crm-show-events-v1.js?v=255"></script>
 <link rel="stylesheet" href="/assets/work-navigation-v812.css?v=255-v1022">
 <script src="/assets/work-navigation-v812.js?v=audit-261222a"></script>
 <script src="/assets/admin-external-statistics-v1.js?v=255"></script>
@@ -9176,6 +9176,31 @@ function salesPanel(r){
  const saved=project.sections?.ads.reports.find(a=>a.key==='ya00')?.total?.[2];
  if(!r.ads&&historic.length&&Number.isFinite(saved)){
   r.ads={archived:true,cost:Math.round(saved*100),clicks:historic.reduce((n,a)=>n+a[2],0),rows:historic.map(a=>({id:a[10],name:a[9],cost:Math.round(100*a[1]),clicks:a[2],visits:a[4]}))};
+ }
+ // Earlier exports have perVisit / ya00, without the later campaignCosts table.
+ // Require a complete one-to-one match before showing anything as archive spend.
+ if(!r.ads&&full&&!catalogue&&Number.isFinite(saved)&&saved>=0){
+  const reports=project.sections?.ads?.reports||[];
+  const byVisit=reports.find(a=>a.key==='perVisit')?.rows;
+  const byCost=reports.find(a=>a.key==='ya00')?.rows;
+  if(Array.isArray(byVisit)&&Array.isArray(byCost)&&byVisit.length&&byVisit.length===byCost.length){
+   const rows=[],ids=new Set();
+   for(const entry of byVisit){
+    if(!Array.isArray(entry))break;
+    const [label,amount,visits]=entry;
+    const match=typeof label==='string'&&label.match(/^(.+?)\s+\(N-(\d+)\)$/);
+    if(!match||ids.has(match[2])||!Number.isFinite(amount)||amount<0||!Number.isSafeInteger(visits)||visits<0)break;
+    if(!byCost.some(r=>Array.isArray(r)&&r[0]===label&&r[2]===amount))break;
+    ids.add(match[2]);
+    rows.push({id:match[2],name:match[1],cost:Math.round(amount*100),clicks:null,visits});
+   }
+   const cost=Math.round(saved*100),gap=cost-rows.reduce((s,row)=>s+row.cost,0);
+   if(rows.length===byVisit.length&&Math.abs(gap)<=Math.ceil(rows.length/2)){
+    r.ads={archived:true,cost,clicks:null,rows};
+    $('coverage').append(el('p','Расходы и визиты взяты из архива за весь период. Нет данных о кликах. Окупаемость не рассчитана.'+
+      (gap?' Разница между итогом и суммой строк после округления — '+Math.abs(gap)+' коп.':'')));
+   }
+  }
  }
  const ads=r.ads;
  $('commerce').hidden=false;

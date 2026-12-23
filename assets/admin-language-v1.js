@@ -123,6 +123,7 @@
   "Задачи": "Tasks",
   "Мои задачи": "My tasks",
   "Рабочие инструменты CRM": "CRM tools",
+  "РАЗДЕЛ CRM": "CRM SECTION",
   "Разделы CRM": "CRM sections",
   "Разделы левее": "Previous sections",
   "Разделы правее": "Next sections",

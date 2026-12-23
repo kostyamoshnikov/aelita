@@ -35,6 +35,6 @@
   style.rel = 'stylesheet';
   style.href = '/assets/admin-language-v1.css';
   const translation = document.createElement('script');
-  translation.src = '/assets/admin-language-v1.js?v=audit-261222a';
+  translation.src = '/assets/admin-language-v1.js?v=p0-261223';
   document.head.append(style, translation);
 }());

@@ -151,7 +151,7 @@ dialog p{white-space:pre-line}
  let online,bar,container,notice,form,list,ownerToken='',working=false,resize,dialog,editId,revision,wake;
  function flash(s){notice.textContent=s;if(s)notice.scrollIntoView({block:'nearest'})}
  function cleanup(){
-   clearTimeout(wake);resize?.disconnect();bar?.remove();online?.remove();dialog?.remove();ownerToken='';working=false;document.body.classList.remove('picker')
+   clearTimeout(wake);auditedItems=null;resize?.disconnect();bar?.remove();online?.remove();dialog?.remove();ownerToken='';working=false;document.body.classList.remove('picker')
  }
  function ask(text,label,action){
   const row=el('div','end');
@@ -313,14 +313,16 @@ dialog p{white-space:pre-line}
   if(d.state==='finished')a.append(el('p','',t('Допущено покупателей — ','Eligible buyers · ')+d.eligibleCount));
   if(!['open','awaiting'].includes(d.state))return;
   const panel=el('div','check-panel'),row=el('div','row');
-  if(report?.id===d.id){
+  const checked=report?.id===d.id&&Number.isSafeInteger(report.count)&&report.count>=0&&report.count<=d.count;
+  if(checked){
    panel.append(el('strong','',t('Допущено покупателей — ','Eligible buyers · ')+report.count+t(' из ',' of ')+d.count),el('p','meta',t('Одна заявка на покупателя. Оплаты и возвраты будут проверены повторно.','One entry per buyer. Payments and refunds will be checked again.')));
   }
   row.append(btn(t('Проверить оплаты','Check payments'),()=>send('audit',fields)));
-  if(d.state==='awaiting'&&report?.id===d.id&&report.count>0){
+  if(d.state==='awaiting'&&checked&&report.count>0&&report.marker){
    const label=d.places===1?t('Выбрать победителя','Pick a winner'):t('Выбрать победителей','Pick winners');
    row.append(btn(label,()=>ask(t('Допущено покупателей — ','Eligible buyers · ')+report.count+t('. Победителей — ','. Winners · ')+Math.min(report.count,d.places)+t('. Итоги сразу появятся на сайте. Повторный выбор невозможен.','. Results will be published immediately and cannot be redrawn.'),label,()=>send('pick',{...fields,marker:report.marker})),'primary'));
-  }else if(d.state==='awaiting')panel.append(el('p','',t('Для выбора победителя нужна хотя бы одна подтверждённая покупка.','At least one confirmed purchase is needed to pick a winner.')));
+  }else if(d.state==='awaiting'&&checked&&report.count>0)panel.append(el('p','',t('Нет подтверждения списка. Проверьте оплаты ещё раз.','The list was not confirmed. Check payments again.')));
+  else if(d.state==='awaiting')panel.append(el('p','',t('Для выбора победителя нужна хотя бы одна подтверждённая покупка.','At least one confirmed purchase is needed to pick a winner.')));
   else panel.append(el('p','meta',t('Выбор победителя откроется после завершения приёма заявок.','You can pick a winner after entries close.')));
   panel.append(row);a.append(panel);
  }
@@ -375,7 +377,9 @@ dialog p{white-space:pre-line}
   }
   article.append(line)
  }
+ let auditedItems=null;
  function render(items,report){
+  auditedItems=report?items:null;
   list.replaceChildren();clearTimeout(wake);
   if(!items.length){
    const panel=el('div','panel empty');
@@ -409,7 +413,11 @@ dialog p{white-space:pre-line}
  async function send(action,fields={}){
   if(working)return;
   const run=seq;if(!ownerToken||token()!==ownerToken)return open();
-  working=true;online.querySelectorAll('button').forEach(b=>b.disabled=true);
+  // A failed refresh or draw must never leave a previous audit actionable.
+  if(auditedItems&&['manage','audit','pick'].includes(action))render(auditedItems);
+  working=true;
+  const locked=online.querySelectorAll('button:enabled');
+  locked.forEach(b=>b.disabled=true);
   try{
    const response=await fetch(endpoint,{method:'POST',credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,...fields,token:ownerToken,...(['audit','pick'].includes(action)?{ordersToken:ordersToken()}:{})}),signal:AbortSignal.timeout(34000)});
    const data=await response.json();if(run!==seq)return;
@@ -423,7 +431,7 @@ dialog p{white-space:pre-line}
    if(run!==seq)return;
    const errors={event_unavailable:t('Продажи не открыты. Обновите афишу.','Sales are not open. Refresh the events.'),event_required:t('Сначала выберите показ.','Select a performance first.'),event_changed:t('Показ изменён или отменён. Выбор заблокирован.','The performance was cancelled or changed. Drawing is blocked.'),orders_login:t('Войдите в админку владельца заново для проверки оплат.','Sign in as the owner again to verify payments.'),orders_unavailable:t('Не удалось проверить все оплаты. Повторите проверку позже.','Could not verify every payment. Try again later.'),catalog_unavailable:t('Афиша сейчас недоступна.','Event list unavailable.'),buyers_changed:t('Состав покупателей изменился. Проверьте оплаты ещё раз.','The eligible list changed. Check payments again.'),still_open:t('Приём ещё не завершён.','Entries are still open.'),no_buyers:t('Нет подходящих оплат.','No eligible payments.'),fields:t('Заполните все поля на двух языках.','Complete all fields in both languages.'),date:t('Укажите будущее время по Москве в пределах года.','Choose a future Moscow time within one year.'),pdf:t('Нужен корректный PDF до 2 МБ.','Choose a valid PDF up to 2 MB.'),duplicate_pdf:t('Этот файл уже выдан.','This file has already been issued.'),changed:t('Данные изменились. Обновите список.','The draw has changed. Refresh the list.'),draft_limit:t('Удалите ненужные черновики.','Remove unused drafts first.')};
    flash(errors[e.message]||t('Не удалось получить подтверждение. Обновите список перед повторной попыткой.','No confirmation received. Refresh the list before trying again.'));
-  }finally{if(run===seq){working=false;online.querySelectorAll('button').forEach(b=>b.disabled=false)}}
+  }finally{if(run===seq){working=false;locked.forEach(b=>{if(b.isConnected)b.disabled=false})}}
  }
 
  retry.onclick=open;

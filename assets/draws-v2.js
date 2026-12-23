@@ -63,7 +63,14 @@ function eventText(d){
 }
 let purchases=null,loadingOrders=false;
 function onOrders(orders){
- purchases=Array.isArray(orders)?orders.map(o=>({id:o.performanceId,time:Date.parse(o.paidAt),buyer:o.role==='buyer'&&!!o.paymentId&&!o.canceled&&!o.cancelled&&!o.isTest,active:o.ticketsCount>0,refunded:o.refundedCount>0})):null;
+ // Only a hint for the buyer. Eligibility must still be checked on the server.
+ purchases=Array.isArray(orders)?orders.filter(o=>o&&o.role==='buyer').map(o=>{
+  const paid=!!o.paymentId&&!/^free-/i.test(o.paymentId)&&!o.isTest&&!o.is_test&&
+   (o.totalAmount==null||Number(o.totalAmount)>0)&&
+   (o.status==null||['paid','partially_refunded','partial_refund'].includes(o.status));
+  return {id:o.performanceId,time:Date.parse(o.paidAt),buyer:paid&&!o.canceled&&!o.cancelled&&!o.transitionPending,
+   pending:!!o.transitionPending||o.status==='pending',active:o.ticketsCount>0,refunded:o.refundedCount>0};
+ }):null;
  if(mine&&started&&data.some(d=>d.buyers))render();
 }
 async function checkOrders(){
@@ -86,16 +93,19 @@ function paidBlock(d,side,actions){
  }
  const list=(purchases||[]).filter(o=>o.id===d.event.id&&o.buyer);
  const valid=list.find(o=>o.active&&o.time<d.end&&(!d.afterJoin||o.time>d.joinedAt));
+ const pending=(purchases||[]).some(o=>o.id===d.event.id&&o.pending);
  const previous=list.some(o=>o.active&&o.time<=d.joinedAt);
  if(valid){
   side.append(el('p','dr-good',t('Оплаченный билет найден','Paid ticket found')),el('p','',t('Перед выбором победителя ещё раз проверим оплату и возвраты.','We will recheck payment and refunds before drawing a winner.')));
+ }else if(pending){
+  side.append(el('p','',t('Статус заказа или показа уточняется. Обновите статус перед повторной покупкой.','Order or performance status is pending. Refresh before buying again.')));
  }else if(!purchases){
   side.append(el('p','',t('Подтверждения оплаты пока нет. Если билет куплен, обновите статус.','Payment has not been confirmed yet. If you have already paid, refresh your ticket status.')));
  }else if(d.state==='open'){
   const msg=d.afterJoin&&previous?t('По условиям подходят только покупки после подачи заявки.','Only purchases made after entry count for this draw.'):list.some(o=>o.refunded)?t('Заказ возвращён. Для участия нужен оплаченный билет.','The order was refunded. A paid ticket is required.'):t('Заявка сохранена. Для участия оплатите билет на этот показ.','Entry saved. Buy a ticket to this performance to qualify.');
   side.append(el('p','',msg));
  }
- if(!valid&&d.state==='open'&&auth==='yes'){
+ if(!valid&&!pending&&d.state==='open'&&auth==='yes'){
    const buy=link(t('Купить билет','Buy ticket'),prefix+'/tickets-buy/?performance='+encodeURIComponent(d.event.id),'dr-cta');
    buy.target='_blank';buy.rel='noopener';actions.append(buy);
  }
@@ -215,7 +225,7 @@ async function act(action,d){
   notify(t('Не удалось выполнить действие. Повторите попытку.','Something went wrong. Please try again.'));
  }finally{if(run===epoch){busy=false;root.querySelectorAll('button').forEach(b=>b.disabled=false)}}
 }
-function reset(){purchases=null;epoch++;busy=false;started=false;auth='';data=[];root.replaceChildren();update()}
+function reset(){notify('');purchases=null;epoch++;busy=false;started=false;auth='';data=[];root.replaceChildren();update()}
 tabs.forEach(b=>b.onclick=()=>{mode=b.dataset.tab;history.replaceState(null,'',page+(mode==='history'?'#results':''));selectHash();notify('');render()});
 window.addEventListener('storage',e=>{if(!e.key||e.key===key)reset()});
 window.addEventListener('aelita:account-changed',reset);

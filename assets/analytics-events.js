@@ -145,32 +145,32 @@
   // результату (оплата билета подтверждена, см. /tickets-buy/).
   window.AELITA_track = track;
 
-  // pack-v540: электронная торговля Метрики. В инициализации счётчика
-  // давно стоит ecommerce:"dataLayer", но слой никто не наполнял, и
-  // выручки в отчётах не было. Пак Культурности этот параметр убрал — у
-  // них магазина нет; у Аэлиты продажа идёт на сайте, поэтому наоборот:
-  // кладём подтверждённую покупку. Вызывается только после ответа
-  // order-status «paid» (или нулевого заказа) — не по клику. Один раз на
-  // заказ: повторный показ экрана успеха (обновили страницу) второй
-  // покупки не создаёт.
+  // The checkout goals and the purchase must share a single decision.
+  // Remember successful pushes in this document even if storage is unavailable.
+  var sentPurchases = new Set();
   window.AELITA_ecomPurchase = function (order) {
-    if (!ownConsent()) return;
+    if (!ownConsent() || !order || !order.id) return false;
+    var key = 'aelita_ecom_' + order.id;
+    if (sentPurchases.has(key)) return false;
+    try { if (sessionStorage.getItem(key)) return false; } catch (_) {}
+    sentPurchases.add(key);
     try {
-      if (!order || !order.id) return;
-      var key = 'aelita_ecom_' + order.id;
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, '1');
-    } catch (e) { /* без sessionStorage — всё равно отправляем */ }
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({
-      ecommerce: {
-        currencyCode: 'RUB',
-        purchase: {
-          actionField: { id: String(order.id), revenue: Number(order.revenue) || 0 },
-          products: order.products || [],
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        ecommerce: {
+          currencyCode: 'RUB',
+          purchase: {
+            actionField: { id: String(order.id), revenue: Number(order.revenue) || 0 },
+            products: order.products || [],
+          },
         },
-      },
-    });
+      });
+    } catch (error) {
+      sentPurchases.delete(key);
+      throw error;
+    }
+    try { sessionStorage.setItem(key, '1'); } catch (_) {}
+    return true;
   };
 
   // pack-v540: «начал заполнять форму» — первый ввод в любую форму на
