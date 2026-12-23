@@ -217,7 +217,7 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
      </svg>
      <div class="gc-brand">AELITA<small>PRODUCTION</small></div>
      <span class="gc-card-title">Подарочная карта</span>
-     <span id="gc-figure" class="gc-figure">3 000 ₽</span>
+     <span id="gc-figure" class="gc-figure">500 ₽</span>
     </div>
   </div>
   <div class="gc-order" id="value">
@@ -225,8 +225,9 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
      <label for="gc-preset" id="gc-label">Сумма</label>
      <div class="gc-picker">
       <select id="gc-preset" aria-controls="gc-custom" autocomplete="off">
+       <option value="500" selected>500 ₽</option>
        <option value="1000">1 000 ₽</option>
-       <option value="3000" selected>3 000 ₽</option>
+       <option value="3000">3 000 ₽</option>
        <option value="5000">5 000 ₽</option>
        <option value="">Своя сумма</option>
       </select>
@@ -579,7 +580,7 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
  if(user)by('gc-login-note').hidden=true;
  // Show the selector again if sign-in couldn't restore the matching checkout.
  if(user&&!amount.value&&location.hash==='#join'&&by('paymentReturnMsg').hidden)history.replaceState(null,'','#value');
- if(!amount.value)amount.value='3000';
+ if(!amount.value)amount.value=preset.value;
  function syncPicker(){
   preset.value=Array.from(preset.options).some(o=>o.value===amount.value)?amount.value:'';
   custom.hidden=!!preset.value;
