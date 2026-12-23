@@ -301,6 +301,7 @@
 
   var draftKey = 'product:' + location.pathname;
   var loginKey = 'product-login:' + location.pathname;
+  var giftKey = 'gift-attempt:' + location.pathname;
   var draftTTL = 30 * 60 * 1000;
   var hasPaymentForm = Boolean(document.getElementById('j-email') && document.getElementById('j-name'));
   try {
@@ -309,7 +310,7 @@
   } catch (e) {}
 
   function formFields() {
-    return [...document.querySelectorAll('input[id], textarea[id]')].filter(function (el) {
+    return [...document.querySelectorAll('input[id], textarea[id], select#j-gift-mode')].filter(function (el) {
       return !['password', 'checkbox', 'radio', 'hidden', 'file'].includes(el.type);
     });
   }
@@ -336,7 +337,9 @@
     if (fields) formFields().forEach(function (el) {
       if (Object.hasOwn(fields, el.id)) el.value = fields[el.id];
     });
-    drafts.remove(draftKey);
+    // A pending gift may need more than one reload while the connection recovers.
+    if (!fields || !document.getElementById('j-gift-mode') ||
+        !drafts.read(giftKey, paymentOwner, draftTTL)) drafts.remove(draftKey);
     drafts.remove(loginKey);
   }
   function checkPaymentOwner() {
@@ -346,9 +349,50 @@
     var handoff = drafts.read(loginKey, 'guest', draftTTL);
     if (paymentOwner !== 'guest' || !handoff || handoff.expectedOwner !== drafts.owner(drafts.token())) drafts.remove(loginKey);
     drafts.remove(PAY_ID_KEY);
+    drafts.remove(giftKey);
+    activeGift = null;
     location.reload();
   }
   if (hasPaymentForm) restoreFormDraft();
+  // History can restore a <select> without firing change. Keep the saved
+  // destination visible, even if delivery has since been switched off.
+  var deliveryMode = document.getElementById('j-gift-mode');
+  var deliveryEmail = document.getElementById('j-gift-email');
+  if (deliveryMode && deliveryEmail) {
+    var syncRecipient = function () {
+      var toOther = deliveryMode.value === 'recipient';
+      document.getElementById('j-gift-email-wrap').hidden = !toOther;
+      if (toOther) document.getElementById('j-gift-mode-wrap').hidden = false;
+    };
+    syncRecipient();
+    window.addEventListener('pageshow', function (e) {
+      syncRecipient();
+      if (!e.persisted) return;
+      var pay = document.getElementById('payBtn_gift');
+      if (pay && pay.disabled && pay.textContent === t.processing) {
+        pay.disabled = false;
+        var msg = document.getElementById('payMsg_gift');
+        if (msg && msg.textContent === t.processing) msg.style.display = 'none';
+      }
+      activeGift = null;
+    });
+    var clearRecipientError = function () {
+      clearFieldError(deliveryEmail);
+      var box = document.getElementById('payMsg_gift');
+      if (box && box.dataset.recipientError === box.textContent) {
+        box.textContent = '';
+        box.style.display = 'none';
+        delete box.dataset.recipientError;
+      }
+    };
+    deliveryEmail.addEventListener('input', clearRecipientError);
+    deliveryMode.addEventListener('change', clearRecipientError);
+  }
+  function recipientError(id, message) {
+    showPayMsg(id, message);
+    var box = document.getElementById(id);
+    if (box) box.dataset.recipientError = message;
+  }
   window.addEventListener('storage', function (e) { if (e.key === drafts.TOKEN_KEY || e.key === null) checkPaymentOwner(); });
   window.addEventListener('pageshow', function (e) { if (e.persisted) checkPaymentOwner(); });
 
@@ -390,6 +434,23 @@
     return String(v || '').trim().split(/\s+/).filter(function (w) { return /\p{L}.*\p{L}/u.test(w); }).length >= 2;
   }
 
+  // The token is scoped to one gift checkout in this tab. The server
+  // independently binds it to the account, recipient, amount and form data.
+  var activeGift;
+  if (deliveryMode && RETURNED_FROM_PAYMENT) drafts.remove(giftKey);
+  function giftAttempt() {
+    var now = Date.now();
+    var pending = activeGift || drafts.read(giftKey, paymentOwner, draftTTL);
+    if (!pending || !/^[0-9a-f]{32}$/.test(pending.id) ||
+        !Number.isSafeInteger(pending.at) || now < pending.at || now - pending.at >= draftTTL) {
+      var bytes = crypto.getRandomValues(new Uint8Array(16));
+      pending = { id: Array.from(bytes, function (x) { return x.toString(16).padStart(2, '0'); }).join(''), at: now };
+    }
+    activeGift = pending;
+    drafts.write(giftKey, paymentOwner, pending, pending.at);
+    return pending.id;
+  }
+
   window.AELITA_pay = async function (product, opts) {
     opts = opts || {};
     var name = (opts.name || '').trim();
@@ -418,7 +479,7 @@
         if (!giftRecipient || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(giftRecipient)) {
           var msg = LANG === 'en' ? 'Enter the recipient’s email address.' : 'Укажите электронную почту получателя.';
           showFieldError(giftRecipientInput, msg);
-          showPayMsg(msgElId, msg);
+          recipientError(msgElId, msg);
           giftRecipientInput && giftRecipientInput.focus();
           return;
         }
@@ -498,6 +559,7 @@
       return;
     }
 
+    if (product === 'gift' && buttonEl && buttonEl.disabled) return;
     var originalText = buttonEl ? buttonEl.textContent : '';
     if (buttonEl) { buttonEl.disabled = true; buttonEl.textContent = t.processing; }
     showPayMsg(msgElId, t.processing);
@@ -523,10 +585,21 @@
       // реквизиты ЮKassa не настроены, так что случайно оставленный
       // параметр в ссылке никого не подставит под боевой платёж.
       var isTest = new URLSearchParams(location.search).get('aelita_test') === '1';
+      if (token !== drafts.token()) {
+        if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = originalText; }
+        return;
+      }
+      var attemptId;
+      if (product === 'gift') {
+        attemptId = giftAttempt();
+        saveFormDraft();
+      }
       var res = await fetch(CREATE_PAYMENT_URL, {
+        signal: product === 'gift' && typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+          ? AbortSignal.timeout(40000) : undefined,
         method: 'POST',
         headers: headers,
-        body: JSON.stringify({ product: product, name: name, email: email, phone: phoneRaw, amount: amount, show: show, comment: comment, return_url: returnUrl.toString(), yandex_client_id: yandexClientId, test: isTest, gift_code: giftCode || undefined, lang: LANG /* З-11 этап 5, ч. 4 (pack-v479) */, gift_to: giftTo, gift_message: giftMessage, gift_recipient_email: giftRecipient }),
+        body: JSON.stringify({ product: product, name: name, email: email, phone: phoneRaw, amount: amount, show: show, comment: comment, return_url: returnUrl.toString(), yandex_client_id: yandexClientId, test: isTest, gift_code: giftCode || undefined, lang: LANG /* З-11 этап 5, ч. 4 (pack-v479) */, gift_to: giftTo, gift_message: giftMessage, gift_recipient_email: giftRecipient, gift_attempt_id: attemptId }),
       });
       if (token !== drafts.token()) {
         if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = originalText; }
@@ -552,6 +625,9 @@
         return;
       }
       var data = await res.json();
+      if (product === 'gift' && res.status >= 500 && data?.error !== 'gift_recipient_unavailable') {
+        throw new Error('Unconfirmed gift payment');
+      }
       if (token !== drafts.token()) {
         if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = originalText; }
         return;
@@ -593,7 +669,7 @@
       // версия страницы без обновлённой проверки), подсвечиваем то же
       // поле, а не молчим общей фразой.
       if (data && (data.error === 'bad_gift_recipient' || data.error === 'gift_recipient_unavailable')) {
-        showPayMsg(msgElId, data.error === 'bad_gift_recipient'
+        recipientError(msgElId, data.error === 'bad_gift_recipient'
           ? (LANG === 'en' ? 'Check the recipient email address.' : 'Проверьте электронную почту получателя.')
           : (LANG === 'en' ? 'Delivery to another address is currently unavailable.' : 'Отправка на другой адрес пока недоступна.'));
         if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = originalText; }
@@ -610,7 +686,11 @@
       // почти нет («попробуйте ещё раз» подходит в обоих случаях), но
       // если сеть точно недоступна — стоит сказать прямо, а не звать
       // «попробовать ещё раз», который тут же упадёт по той же причине.
-      if (e instanceof TypeError) {
+      if (product === 'gift') {
+        showPayMsg(msgElId, LANG === 'en'
+          ? 'No confirmation received. If you were charged, do not pay again. Otherwise, try again in this tab with the same details.'
+          : 'Подтверждение не пришло. Если деньги списались, не платите повторно. Иначе повторите попытку в этой вкладке с теми же данными.');
+      } else if (e instanceof TypeError) {
         // pack-v334: TypeError здесь = ответа не пришло вовсе, значит
         // до сервера не дошло. Самая частая причина — включённый VPN:
         // страница лежит на GitHub Pages и через VPN открывается, а
