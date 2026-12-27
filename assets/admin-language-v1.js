@@ -2201,6 +2201,13 @@
     }
   }
     if(result===undefined){
+      const capacity=/^Свободно карточек: (\d+) из (\d+)\. Организации и люди занимают отдельные карточки\.( .+)?$/.exec(key);
+      const limited='Общую ёмкость базы проверит сотрудник с полным доступом перед применением.';
+      const off=' Импорт выключен; введённые данные можно сохранить для последующего разбора.';
+      if(capacity||key===limited||key===limited+off){
+        result=capacity?'Available records: '+capacity[1]+' of '+capacity[2]+'. Organisations and people use separate records.':'A staff member with full access will check capacity before applying changes.';
+        if(key.endsWith(off))result+=' Import is off. Save your data for later review.';
+      }
       if(/^Вы: .+/.test(key)) result=key.replace(/^Вы: /,'Signed in as ');
       if(/^данные на \d\d:\d\d · только что$/i.test(key))result=key.replace(/^данные на/i,'Data as of').replace('только что','just now');
       if(/^Логин: .+ · Почта: /.test(key)) result=key.replace('Логин: ','Username: ').replace(' · Почта: ',' · Email: ');
