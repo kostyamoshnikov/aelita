@@ -2150,7 +2150,14 @@
   "Сотрудники и доступ": "Staff and access",
   "Свободно карточек": "Available records",
   "Подготовить загрузку": "Prepare import",
-  "Загрузка недоступна": "Import unavailable"
+  "Загрузка недоступна": "Import unavailable",
+  "Все доступные": "All available",
+  "Служебные действия": "System activity",
+  "Любой": "Any",
+  "Недавно изменённые": "Recently updated",
+  "Город · А–Я": "City · A–Z",
+  "Партнёрства": "Partnerships",
+  "Корпоративные показы": "Corporate performances"
 });
   const storageKey = 'aelita_admin_language';
   const queryLanguage = new URL(location.href).searchParams.get('lang');
