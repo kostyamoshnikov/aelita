@@ -65,12 +65,12 @@
   "Доступ сотрудника — АЭЛИТА ПРОДАКШЕН": "Staff access | AELITA PRODUCTION",
   "Ваш доступ": "Your access",
   "Проверяем приглашение…": "Checking your invitation…",
-  "Откройте ссылку из письма с приглашением или подтверждением почты.": "Use the link from your invitation or email confirmation.",
-  "Задайте личный пароль для входа по логину или email.": "Set your password to sign in by username or email.",
-  "Подтвердите эту почту для входа по логину или email.": "Verify this address to sign in by username or email.",
+  "Откройте ссылку из письма с приглашением или подтверждением почты.": "Open the invitation or verification link from your email.",
+  "Задайте личный пароль для входа по логину или email.": "Set a personal password to sign in by username or email.",
+  "Подтвердите эту почту для входа по логину или email.": "Verify this email to sign in with your username or email.",
   "Подтвердить почту": "Verify email",
-  "Почта подтверждена. Войдите по своему логину или этой почте.": "Email verified. Sign in with your username or this address.",
-  "Пароль сохранён, почта подтверждена. Теперь можно войти в рабочие разделы.": "Password saved and email verified. You can now sign in to the workspace.",
+  "Почта подтверждена. Войдите по своему логину или этой почте.": "Email verified. Sign in with your username or this email address.",
+  "Пароль сохранён, почта подтверждена. Теперь можно войти в рабочие разделы.": "Password saved and email verified. You can now sign in to your workspace.",
   "Аккаунт": "Account",
   "Сеанс": "Session",
   "Команда": "Team",
@@ -88,7 +88,7 @@
   "отправка не удалась": "sending failed",
   "письмо принято почтовым сервером": "email accepted by the mail server",
   "ожидает подтверждения": "awaiting confirmation",
-  "Рабочие разделы": "Workspace",
+  "Рабочие разделы": "Workspaces",
   "Приложение команды": "Team app",
   "Работа команды · Аэлита Продакшен": "Team workspace | AELITA PRODUCTION",
   "Работа команды CREW": "CREW workspace",
@@ -439,7 +439,7 @@
   "Публикаций на эту дату": "Posts on this date",
   "Публикаций в разделе": "Posts in this view",
   "Выберите проект": "Choose a project",
-  "Выбрать проект ↑": "Choose project ↑",
+  "Выбрать проект ↑": "Select a project ↑",
   "Проект AELITA CREW": "AELITA CREW project",
   "Все площадки очереди": "All queue platforms",
   "Подключить соцсети": "Connect social accounts",
@@ -1914,9 +1914,9 @@
   "Рабочий кабинет": "Workspace",
   "Заказы и доставка": "Orders and delivery",
   "Контакты и касания": "Contacts and interactions",
-  "Рабочие разделы Аэлиты": "AELITA workspace",
+  "Рабочие разделы Аэлиты": "AELITA workspaces",
   "Меню": "Menu",
-  "Разделов с таким названием нет.": "No sections match this name.",
+  "Разделов с таким названием нет.": "No matching sections.",
   "Перейти к разделу": "Go to section",
   "Написать пост": "Write post",
   "Очередь": "Queue",
@@ -1961,31 +1961,196 @@
   "нет подключения": "offline",
   ". Изменения сайта появятся после публикации; APK обновляется отдельно. Выгрузки в приложении — до 32 МБ.": ". Website changes appear after publication. The APK updates separately. In-app exports are limited to 32 MB.",
   "Копирование недоступно": "Copy unavailable",
-  "Не удалось проверить ссылку. Попробуйте позже.": "Couldn’t verify the link. Try again later.",
+  "Не удалось проверить ссылку. Попробуйте позже.": "Could not verify the link. Try again later.",
   "Логин:": "Username",
   "· Почта:": "· Email",
-  "Все разделы": "All sections",
   "Все события": "All events",
-  "События": "Events",
   "Касса": "Box office",
   "АЭЛИТА ПРОДАКШЕН · КОМАНДА": "AELITA PRODUCTION · TEAM",
-  "Задачи": "Tasks",
   "Код доступа персонала": "Staff access code",
-  "Рабочие разделы": "Workspace",
   "Запросить доступ": "Request access",
   "Загрузить ещё": "Load more",
   "Только для сотрудников": "Staff only",
   "Войти через Telegram": "Sign in via Telegram",
-  "Развернуть": "Expand",
   "Открыть меню": "Open menu",
   "Закрыть меню": "Close menu",
   "Вход в систему": "Sign in",
-  "МСК": "MSK",
   "+ Создать": "＋ Create",
-  "Создать": "Create",
   "Новый": "New",
-  "Мои задачи": "My tasks",
-  "Личный кабинет": "My account"
+  "Личный кабинет": "My account",
+  "Кодов пока нет или они не найдены.": "No codes yet, or no matches.",
+  "Пока ни одной — нажмите «Новая страница».": "No pages yet. Select “New page” to begin.",
+  "Каталог редактора пока пуст.": "The editor catalogue is empty.",
+  "Не удалось выполнить действие. Повторите после проверки соединения.": "Could not complete the action. Check your connection and try again.",
+  "Нет активных проектов. Проверьте проекты в настройках CREW.": "No active projects. Check your CREW project settings.",
+  "В каталоге пока нет событий для черновика.": "No events are available for a draft yet.",
+  "Первый запуск отправителя ещё не зарегистрирован. Записи сохраняются в очереди.": "The sender has not run yet. Entries stay in the queue.",
+  "Подключите площадку в этом разделе или включите публикации в настройках проекта CREW.": "Connect a platform here or enable publishing in CREW project settings.",
+  "Не получилось: неизвестная ошибка": "Failed due to an unknown error.",
+  "APK: открыто в браузере · ресурсы страницы: 255 · есть подключение. Изменения сайта появятся после публикации; APK обновляется отдельно. Выгрузки в приложении — до 32 МБ.": "APK opened in browser · Page assets 255 · Online. Website changes appear after publishing. Update the APK separately. In-app exports are limited to 32 MB.",
+  "Контактов": "Contacts",
+  "Организаций": "Organisations",
+  "Сроки — по Москве. Здесь только незавершённые задачи, назначенные вам.": "Deadlines use Moscow time. Only your unfinished tasks appear here.",
+  "Суммы в CRM — план договорённостей. Статусы CRM не подтверждают платежи.": "CRM amounts are estimates. Deal stages do not confirm payments.",
+  "Новая: 0": "New: 0",
+  "Контакт установлен: 0": "Contacted: 0",
+  "Предложение: 0": "Proposal: 0",
+  "Переговоры: 0": "Negotiation: 0",
+  "Договор: 0": "Contract: 0",
+  "Выиграна: 0": "Won: 0",
+  "Закрыта без сделки: 0": "Closed without a deal: 0",
+  "Открыть сделки": "Open deals",
+  "Незавершённых партий и расчётов не найдено.": "No unfinished batches or calculations.",
+  "Готовность рабочих сервисов": "Service status",
+  "Выключен — проверьте настройки CRM": "Off. Check CRM settings.",
+  "Почта рассылок": "Newsletter email",
+  "Не подключена — проверьте отправителя": "Disconnected. Check the sender.",
+  "Фоновая отправка": "Background delivery",
+  "Работа не подтверждена — откройте состояние рассылки": "Unconfirmed. Check the campaign status.",
+  "Подключён; доступность запроса проверяется отдельно": "Connected. Requests are checked individually.",
+  "Открыть рассылку и диагностику": "Open campaigns and diagnostics",
+  "Только незавершённые": "Unfinished only",
+  "Проект или событие": "Project or event",
+  "Сбросить": "Reset",
+  "Показано 0 из 0": "Showing 0 of 0",
+  "Пока нет записей. Создайте первую карточку.": "No records yet. Create your first record.",
+  "Метка целиком": "Exact tag",
+  "Тип контакта": "Contact type",
+  "Импорт Excel": "Import Excel",
+  "Подписчики событий": "Event subscribers",
+  "Без группы": "Ungrouped",
+  "Регистрация и факт посещения учитываются отдельно.": "Registration and attendance are recorded separately.",
+  "Фестиваль или проект": "Festival or project",
+  "Найдено 0 из 0": "Found 0 of 0",
+  "Фестивали · Timepad": "Festivals · Timepad",
+  "«Одержимость»": "Whiplash",
+  "Сводка": "Summary",
+  "Аудитория по жанрам и форматам": "Audience by genre and format",
+  "Кино": "Film",
+  "Музыка": "Music",
+  "Театр": "Theatre",
+  "Танец и перформанс": "Dance and performance",
+  "Лекции и дискуссии": "Talks and discussions",
+  "Искусство и дизайн": "Art and design",
+  "Литература и чтения": "Literature and readings",
+  "Мастер-классы": "Workshops",
+  "Семейная программа": "Family programme",
+  "Креативные индустрии": "Creative industries",
+  "Все записи Timepad": "All Timepad records",
+  "Сверка контактов": "Match contacts",
+  "Списки открываются в закрытой Google Таблице. Для доступа войдите в аккаунт владельца.": "Lists open in a private Google Sheet. Sign in with the owner account to access it.",
+  "По этим условиям нет записей.": "No matching records.",
+  "Новая организация": "New organisation",
+  "Тип организации": "Organisation type",
+  "Показано 1 из 1": "Showing 1 of 1",
+  "Сотрудник": "Staff member",
+  "Новая сделка": "New deal",
+  "Следующие действия": "Next actions",
+  "Воронка": "Pipeline",
+  "Показы без привязанной площадки": "Performances without a linked venue",
+  "Листайте доску в стороны, чтобы увидеть все этапы.": "Scroll horizontally to see all stages.",
+  "Новая": "New",
+  "Новая · Гастроли": "New · Touring",
+  "план": "planned",
+  "Контакт установлен": "Contacted",
+  "Предложение": "Proposal",
+  "Переговоры": "Negotiation",
+  "Договор": "Contract",
+  "Выиграна": "Won",
+  "Закрыта без сделки": "Closed without a deal",
+  "Подключение CRM-сегментов пока выключено. Порядок включения находится в инструкции обновления.": "CRM segments are off. See the update guide for setup instructions.",
+  "Для отчётов требуется обновление сервера CRM.": "Reports require a CRM server update.",
+  "Загрузить организации": "Import organisations",
+  "Дубли и ошибки": "Duplicates and errors",
+  "История изменений": "Change history",
+  "Незавершённая работа": "Unfinished work",
+  "Разобрать заметку / найти подборку": "Parse a note or find a selection",
+  "1. Источник": "1. Source",
+  "2. Что распознано": "2. Recognised data",
+  "3. Проверка": "3. Review",
+  "4. Результат": "4. Result",
+  "Источник данных": "Data source",
+  "Вставьте текст": "Paste text",
+  "Разобрать текст": "Parse text",
+  "Разобрать с ИИ": "Parse with AI",
+  "Загрузить файл": "Upload file",
+  "Форматы и условия загрузки": "Supported files and limits",
+  "ИИ получает только выбранный фрагмент текста. Результат проверяется до сохранения. Файлы разбираются на устройстве: CSV, TSV, XLSX, TXT, DOCX, PDF с текстом; до 15 МБ. Одна партия — до 5000 строк. Сканы без текста требуют OCR.": "Only selected text goes to AI. Review the result before saving. Files are parsed on this device. CSV, TSV, XLSX, TXT, DOCX and text PDFs up to 15 MB are supported. Each batch accepts up to 5,000 rows. Image scans require OCR.",
+  "Параметры файла": "File settings",
+  "Кодировка": "Encoding",
+  "Карточки, связи, заметки и история. Сотрудники сохраняются как имена и роли, без паролей. Пробное восстановление проверяет отдельную копию данных. Копии в облаке хранятся 30 дней и удаляются сами; скачанный файл держите на компьютере в России и удалите через 30 дней.": "Backups include records, links, notes and history. Staff names and roles are stored without passwords. Test restore uses a separate copy. Cloud copies expire after 30 days. Keep the downloaded file on a computer in Russia and delete it after 30 days.",
+  "Копий пока нет. Создайте первую перед изменением базы.": "No backups yet. Create one before editing the database.",
+  "Передача ответственности": "Reassign ownership",
+  "Выберите прежнего и нового ответственного, проверьте список и передайте выбранные либо все найденные карточки. Перед записью автоматически сохраняется резервная копия.": "Choose the previous and new owners, review the list and reassign selected records or all matches. A backup is saved automatically before the change.",
+  "Переназначить карточки": "Reassign records",
+  "Обновление источников": "Update sources",
+  "Для фонового индекса нужны функция CRM R11, CRM_INDEX_ENABLED=1 и закрытый обработчик по инструкции внедрения.": "Background indexing requires CRM R11, CRM_INDEX_ENABLED=1 and a private handler as described in the deployment guide.",
+  "Текущих проектов пока нет.": "No current projects.",
+  "Не получилось выполнить действие. Повторите после проверки соединения.": "Could not complete the action. Check your connection and try again.",
+  "Не удалось загрузить каталог обложек. Повторите обновление каталога.": "Could not load cover images. Refresh the catalogue.",
+  "Проверить статус переноса": "Check migration status",
+  "На сайте ещё нет файла подборок главной — выложите пак v754 или новее.": "The homepage collection file is missing. Deploy v754 or later.",
+  "Обновление справочника ещё не завершено. Обновите серверную функцию и страницу, затем повторите.": "The directory update is incomplete. Update the server function and refresh the page, then try again.",
+  "Требуют внимания": "Needs attention",
+  "Нет задачи": "No task",
+  "Есть просрочка": "Overdue",
+  "Нет срока": "No deadline",
+  "Гастроли": "Touring",
+  "исходное содержание": "original content",
+  "App зрителя": "Audience app",
+  "Работа": "Work",
+  "База": "Database",
+  "До 4 разделов рядом с обзором.": "Pin up to four sections next to the overview.",
+  "Дополнительные фильтры": "More filters",
+  "Даты и сроки по Москве. Для показа в другом часовом поясе рядом указано местное время.": "Dates and deadlines use Moscow time. Performances in other time zones also show local time.",
+  "Список": "List",
+  "Неделя": "Week",
+  "Месяц": "Month",
+  "‹ Предыдущий": "‹ Previous",
+  "Следующий ›": "Next ›",
+  "Период и фильтры": "Dates and filters",
+  "С даты": "From",
+  "По дату": "To",
+  "Тип записи": "Record type",
+  "Только просроченные": "Overdue only",
+  "Только пересечения": "Conflicts only",
+  "Применить": "Apply",
+  "На выбранный период записей нет.": "No records for this period.",
+  "Метрика": "Yandex Metrica",
+  "История и отчёты": "History and reports",
+  "Сравнить периоды": "Compare periods",
+  "Timepad и импорт сводок": "Timepad and summary imports",
+  "Материалы подписки": "Subscriber content",
+  "Требует внимания": "Needs attention",
+  "AELITA PRODUCTION · Данные для команды": "AELITA PRODUCTION · Team data",
+  "Посещения и продажи": "Visits and sales",
+  "Все проекты · JSON": "All projects · JSON",
+  "Сравнить периоды · 1, 7, 30 и 90 дней": "Compare periods · 1, 7, 30 and 90 days",
+  "Сравнение с предыдущим периодом": "Previous period comparison",
+  "В сравнении отображаются до 12 строк каждого разреза. Чтобы получить подробную таблицу, выберите «Запросить из Метрики» выше.": "The comparison shows up to 12 rows for each breakdown. For a detailed table, choose “Request from Metrica” above.",
+  "Период отчёта": "Report period",
+  "Пока нет ни одного клиента.": "No customers yet.",
+  "Интересы зрителей · почта и Telegram": "Audience interests · email and Telegram",
+  "Картинка не выбрана.": "No image selected.",
+  "Эта версия ещё не проверена тестовым письмом.": "No test email has been sent for this version.",
+  "Заявления на возврат не загрузились — нажмите «Обновить»": "Could not load refund requests. Select Refresh.",
+  "Не удалось загрузить афишу.": "Could not load the programme.",
+  "Все случаи": "All cases",
+  "Данные для команды": "Team data",
+  "Проверяем подключения…": "Checking connections…",
+  "Загружаем календарь…": "Loading calendar…",
+  "Логин и подтверждённая почта подходят для входа. Права CRM и доступ к админке назначаются отдельно. Смена доступа завершает прежние сеансы.": "Sign in with your username or verified email. CRM permissions and admin access are assigned separately. Changing access ends previous sessions.",
+  "Кто и когда менял CRM. Время — по Москве. Включены сотрудники, копии и массовые операции.": "Who changed the CRM and when, in Moscow time. Includes staff, backups and bulk actions.",
+  "Автор": "Author",
+  "Период и действие": "Period and action",
+  "По дату включительно": "Through (inclusive)",
+  "Номер массовой операции": "Bulk operation ID",
+  "Найдено событий": "Events found",
+  "По выбранным условиям событий нет.": "No events match your filters.",
+  "Сотрудники и доступ": "Staff and access",
+  "Свободно карточек": "Available records",
+  "Подготовить загрузку": "Prepare import",
+  "Загрузка недоступна": "Import unavailable"
 });
   const storageKey = 'aelita_admin_language';
   const queryLanguage = new URL(location.href).searchParams.get('lang');
@@ -2014,6 +2179,38 @@
     const key = raw.trim().replace(/\s+/gu, ' ');
     let result = key === 'Площадка' && location.pathname.startsWith('/admin/social-posts/')
       ? 'Platform' : translations[key];
+
+  if(!result){
+    const count=key.match(/^(Показано|Найдено) (\d+) из (\d+)$/);
+    if(count)result=(count[1]==='Показано'?'Showing ':'Found ')+count[2]+' of '+count[3];
+    const line=key.match(/^(.+) · (\d[\d\s,.]*[₽%]?)$/);
+    if(line&&translations[line[1]])result=translations[line[1]]+' · '+line[2];
+    const owner=key.match(/^(.+) · (Владелец|Редактор|Сотрудник)$/);
+    if(owner&&translations[owner[2]])result=owner[1]+' · '+translations[owner[2]];
+    if(/^Все \d+ →$/.test(key))result=key.replace('Все','All');
+    if(/^Нажатия · \d+ \/ Клавиатура · \d+ \/ Переходы · \d+$/.test(key))result=key.replace('Нажатия','Clicks').replace('Клавиатура','Keyboard').replace('Переходы','Navigation');
+    if(/^В работе с учётом переговоров и новых сделок · /.test(key))result=key.replace('В работе с учётом переговоров и новых сделок','In progress, including negotiations and new deals');
+    if(/^Только открытые сделки и их незавершённые задачи\. Всего открытых сделок: \d+\.$/.test(key))result=key.replace(/.*: /,'Only open deals and their unfinished tasks. Total open deals: ');
+    if(/^Версия [\d.]+ · исходное содержание$/.test(key))result=key.replace('Версия','Version').replace('исходное содержание','original content');
+    if(/^[а-яё]+, \d+ [а-яё]+ \/ МСК$/i.test(key)||/^[а-яё]+ \d{4} г\.$/i.test(key)){
+      const month=['январ','феврал','март','апрел','ма','июн','июл','август','сентябр','октябр','ноябр','декабр'];
+      result=key.replace(/[а-яё]+/ig,token=>{
+        const i=month.findIndex(m=>token.toLowerCase().startsWith(m)),day=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'].indexOf(token.toLowerCase());
+        return i>=0?['January','February','March','April','May','June','July','August','September','October','November','December'][i]:day>=0?['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][day]:token==='МСК'?'MSK':token;
+      }).replace(/ г\.$/,'');
+    }
+  }
+    if(result===undefined){
+      if(/^Вы: .+/.test(key)) result=key.replace(/^Вы: /,'Signed in as ');
+      if(/^данные на \d\d:\d\d · только что$/i.test(key))result=key.replace(/^данные на/i,'Data as of').replace('только что','just now');
+      if(/^Логин: .+ · Почта: /.test(key)) result=key.replace('Логин: ','Username: ').replace(' · Почта: ',' · Email: ');
+      const summary=/^Записей (\d+) · Просрочено (\d+) · С пересечениями (\d+)$/.exec(key);
+      if(summary)result='Records '+summary[1]+' · Overdue '+summary[2]+' · Conflicts '+summary[3];
+      if(/^\d{1,2} [а-яё]+\.? \d{4} г\.( — \d{1,2} [а-яё]+\.? \d{4} г\.)?$/i.test(key)){
+        const months=['янв','фев','мар','апр','ма','июн','июл','авг','сен','окт','ноя','дек'];
+        result=key.replace(/ г\./g,'').replace(/[а-яё]+\.?/gi,t=>['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][months.findIndex(m=>t.startsWith(m))]||t);
+      }
+    }
     if (result === undefined) {
       const more = /^Продолжить поиск в разделе «(.+)»$/.exec(key);
       if(more) result='Continue search in '+(translations[more[1]]||more[1]);
@@ -2034,7 +2231,7 @@
 
   function translateText(node) {
     const parent = node.parentElement;
-    if (!parent || parent.closest(protectedContent)) return;
+    if (!parent || (parent.closest(protectedContent) && !(parent.id==='social-form-project' && /^(Выбрать проект ↑|Select a project ↑)$/.test(node.data.trim())))) return;
     const previous = savedText.get(node);
     const current = node.data;
     const original = previous?.output === current ? previous.original : current;
@@ -2102,6 +2299,26 @@
   // The compact desk renders in a separate shadow tree.
   let observedDesk, deskObserver, deskButton;
   const settings = {subtree:true,characterData:true,childList:true,attributes:true,attributeFilter:attributes};
+  let workRoot,workObserver;
+  function translateWorkNav(force){
+    const root=document.getElementById('aelita-work-nav')?.shadowRoot;
+    if(root!==workRoot){
+      workObserver?.disconnect();
+      workRoot=root;
+      if(!root)return;
+      workObserver=new MutationObserver(records=>{
+        if(language!=='en')return;
+        for(const r of records){
+          if(r.type==='characterData')translateText(r.target);
+          else if(r.type==='attributes')translateAttributes(r.target);
+          else for(const node of r.addedNodes)if(node.isConnected)translateTree(node);
+        }
+      });
+      workObserver.observe(root,settings);
+      force=true;
+    }
+    if(root&&force)for(const node of root.children)translateTree(node);
+  }
   function updateDesk() {
     const shadow=document.getElementById('aelita-desk')?.shadowRoot;
     if(shadow!==observedDesk) {
@@ -2148,6 +2365,7 @@
       } catch (_) {}
     }
     translateTree(document.documentElement);
+    translateWorkNav(true);
     updateDesk();
     window.dispatchEvent(new CustomEvent('aelita-admin-language', { detail: { language: code } }));
   }
@@ -2157,6 +2375,7 @@
     document.body.prepend(bar);
     setLanguage(language, supported(queryLanguage));
     const observer = new MutationObserver(records => {
+      translateWorkNav(false);
       if (observedDesk !== document.getElementById("aelita-desk")?.shadowRoot) updateDesk();
       if (language !== 'en') return;
       const changed = new Set();

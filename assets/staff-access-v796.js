@@ -1,7 +1,7 @@
 (function(){
  'use strict';
  var token=new URLSearchParams(location.hash.slice(1)).get('token');
- try{history.replaceState(null,'',location.pathname);}catch(_){}
+ try{history.replaceState(null,'',location.pathname+(['ru','en'].includes(new URLSearchParams(location.search).get('lang'))?'?lang='+new URLSearchParams(location.search).get('lang'):''));}catch(_){}
  var status=document.getElementById('access-status'),form=document.getElementById('access-form'),fields=document.getElementById('access-passwords'),button=document.getElementById('access-submit'),done=document.getElementById('access-done');
  function message(s){status.textContent=s;}
  async function call(action,extra){
