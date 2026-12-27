@@ -137,7 +137,8 @@ function attention(items){
   if(box)box.innerHTML=attentionLinks();
 }
 function attentionLinks(){
-  return (cache.attention||[]).map(x=>x.pending?'<small role="status">'+esc(x.t)+'</small>':link(legacy(x.tab,['site','bot','reviews'].includes(x.queue)?'&queue='+x.queue:''),icon(x.tab==='refunds'?'bill':'mail')+'<span>'+esc(x.t)+'</span>','')).join('');
+  return (cache.attention||[]).map(x=>x.retry&&['site','bot','reviews'].includes(x.queue)?
+    btn('retryQueue:'+x.queue,esc(x.t)+' · Повторить','outline'):x.pending?'<small role="status">'+esc(x.t)+'</small>':link(legacy(x.tab,['site','bot','reviews'].includes(x.queue)?'&queue='+x.queue:''),icon(x.tab==='refunds'?'bill':'mail')+'<span>'+esc(x.t)+'</span>','')).join('');
 }
 window.AelitaDesk={start,stop,attention,navigate(hash){const p=hash?codeOf(hash):'today';if(!current()||!validPage(p))return false;go(p);return true;}};
 window.addEventListener('aelita-staff-session-changed',stop);
@@ -200,7 +201,7 @@ function load(){
   const n=++jobs;
   abort?.abort();abort=new AbortController();++crmSeq;++guestSeq;++crewSeq;
   resetFocus();++mediaSeq;
-  cache={events:null,orders:null,projects:null,tasks:null,people:null,guests:null,queue:null,links:cache?.links||new Map()};
+  cache={events:null,orders:null,projects:null,tasks:null,people:null,guests:null,queue:null,links:new Map()};
   screen.pane=0;
   render();
   async function part(key,read){
@@ -209,6 +210,7 @@ function load(){
       if(n!==jobs||!current())return;
       if(!Array.isArray(data))throw Error('shape');
       cache[key]=data;
+      if(key==='orders'&&isTasks()&&screen.page==='event'&&cache.taskSource)loadCrew();
     }catch{if(n!==jobs||!current())return;cache[key]=false;}
     if(['today','event','finance','team'].includes(screen.page)||screen.page===key)render();
   }
@@ -235,7 +237,7 @@ function go(page,changes={},push=true){
   const restore=push&&!Object.keys(changes).length?seats.get(scope(next)):null;
   screen=restore?{...restore.screen,detail:false}:next;
   if(push)advance();
-  if(oldTasks||isTasks())loadCrew();
+  if(oldTasks||isTasks()||['orders','event'].includes(page))loadCrew();
   hydrate();render();restorePosition(restore?.y||0);$('h1').focus({preventScroll:true});
 }
 function notice(data,name){
@@ -639,6 +641,27 @@ function guestPage(e){
         (chosen.possibleDuplicate||chosen.identityConflict?'<p class="warning">Проверьте совпадение имён в списке участников.</p>':'')+'<div class="foot">'+jump+'</div>':'','Гости');
 }
 
+// A link is data, never markup. Accept only a single recognised, same-origin staff route.
+function taskRefs(description){
+  const links=[];
+  for(const line of String(description||'').split(/\r?\n/)){
+    try{
+      const u=new URL(line.trim());
+      if(u.origin!==location.origin||u.pathname!=='/admin/'||u.username||u.password||u.searchParams.get('view')!=='full')continue;
+      const kind=u.hash==='#orders'?'workOrder':u.hash==='#participants'?'workEvent':'';
+      if(!kind||u.searchParams.size!==2)continue;
+      const id=u.searchParams.get(kind);
+      if(!id||!/^[a-zA-Z0-9._:-]{1,180}$/.test(id))continue;
+      if(!links.some(x=>x.kind===kind))links.push({kind,id,href:u.pathname+u.search+u.hash,line});
+    }catch{/* regular description */}
+  }
+  return links;
+}
+const eventAddress=ref=>location.origin+legacy('participants','&workEvent='+url(ref));
+function concernsEvent(task,ref){
+  return taskRefs(task.description).some(r=>r.kind==='workEvent'?r.id===ref:
+    (cache.orders||[]).some(o=>o.orderId===r.id&&o.performanceId&&ref==='tickets:'+o.performanceId));
+}
 function linkedTasks(o){
   const href=location.origin+fullOrder(o),items=new Map();
   for(const t of cache.tasks?.items||[]){
@@ -670,10 +693,17 @@ async function relatedTask(id){
   }catch{if(current()&&mark===modalSeq)modal('Задача CREW',empty('Не удалось открыть задачу.')+link('/admin/crew-ops/','Открыть CREW'));}
 }
 function taskInfo(t){
-  return line('Статус',t.status)+line('Исполнители',t.assignees?.join(', ')||'Не назначены')+
+  const refs=taskRefs(t.description);
+  const actions=refs.map(r=>{
+    const index=r.kind==='workEvent'?(cache.events||[]).findIndex(e=>e.ref===r.id):-1;
+    if(index>=0)return btn('event:'+index,'К событию · '+esc(showTitle(cache.events[index])),'link');
+    if(r.kind==='workOrder'&&originOrder(t))return '';
+    return link(r.href,r.kind==='workOrder'?'К заказу':'К событию');
+  }).join(' ');
+  return actions+line('Статус',t.status)+line('Исполнители',t.assignees?.join(', ')||'Не назначены')+
     line('Срок',t.deadline?calendar(t.deadline)+' '+t.deadline.slice(0,4):'Без срока',t.deadline&&t.deadline<day(Date.now())&&!['Готово','Отменена'].includes(t.status)?'warn':'')+
     line('Приоритет',t.priority||'Не задан')+
-    '<p class="note">'+esc(String(t.description||'').split('\n').filter(a=>!a.startsWith(location.origin+'/admin/?view=full&workOrder=')).join('\n'))+'</p>';
+    '<p class="note">'+esc(String(t.description||'').split('\n').filter(a=>!refs.some(ref=>ref.line===a)).join('\n'))+'</p>';
 }
 function taskWorkspace(){
   const data=cache.tasks;
@@ -691,7 +721,7 @@ function taskWorkspace(){
     card=top(chosen.title)+taskInfo(chosen)+(o?btn('origin:'+cache.orders.indexOf(o),'‹ Заказ '+esc(shortTitle(o)),'link'):'')+
       '<div class="foot">'+btn('check:'+i,done?'Вернуть в работу':'Завершить задачу','white')+btn('task:'+i,'Изменить')+'</div>';
   }
-  return header+(event?'<p class="sub context">Все задачи выбранного проекта. В новую задачу подставим событие «'+esc(showTitle(event))+'».</p>':'')+
+  return header+(event?'<p class="sub context">Задачи проекта по событию «'+esc(showTitle(event))+'».</p>':'')+
     split(list+pagination(data.page>1,data.page<data.pages),card,'К задачам');
 }
 let mediaSeq=0;
@@ -821,6 +851,7 @@ async function loadContacts(){
 async function loadCrew(){
   const n=++crewSeq;
   cache.tasks=null;
+  cache.links.clear();
   try{
     if(!cache.projects){
       const response=await crew('crew_projects',{scope:'active'});
@@ -829,10 +860,33 @@ async function loadCrew(){
       if(!cache.projects.some(p=>p.id===group))group=cache.projects[0]?.id;
     }
     const team=isTasks(),taskTab=screen.page==='event'?screen.taskTab:screen.tab;
-    const result=group?await crew('crew_tasks',{project:group,view:team?['open','done','all'][taskTab]:'open',page:team?screen.taskPage:1}):{items:[],pages:0,total:0};
+    const view=team?['open','done','all'][taskTab]:screen.page==='orders'?'all':'open';
+    const eventRef=team&&screen.page==='event'?screen.event:'';
+    const read=page=>crew('crew_tasks',{project:group,view,page});
+    let result=group?await read(team&&!eventRef?screen.taskPage:1):{items:[],pages:0,total:0};
     if(n!==crewSeq||!current())return;
     if(!Array.isArray(result.items))throw Error('shape');
+    // Filter all pages of this project, then paginate the relevant tasks.
+    if(group&&(eventRef||screen.page==='orders'||screen.page==='event')){
+      const rows=new Map(result.items.map(t=>[t.id,t]));
+      const last=result.pages;
+      for(let page=2;page<=last;page++){
+        const part=await read(page);
+        if(n!==crewSeq||!current())return;
+        if(part.pages!==last||part.page!==page||part.total!==result.total)throw Error('task_list_changed');
+        for(const task of part.items)rows.set(task.id,task);
+      }
+      if(last>1&&rows.size!==result.total)throw Error('task_list_changed');
+      const items=[...rows.values()];
+      if(eventRef){
+        const matches=items.filter(t=>concernsEvent(t,eventRef));
+        const pages=Math.max(1,Math.ceil(matches.length/20)),page=Math.min(screen.taskPage,pages);
+        result={...result,total:matches.length,pages,page,items:matches.slice((page-1)*20,page*20)};
+        screen.taskPage=page;
+      }else result={...result,items};
+    }
     cache.tasks=result;
+    if(eventRef)cache.taskSource=eventRef;
   }catch{if(n!==crewSeq||!current())return;cache.tasks=false;}
   if(isTasks()||['today','orders','event'].includes(screen.page))render();
 }
@@ -886,14 +940,17 @@ async function taskForm(t,order){
     if(!owner.project?.tasks||owner.project.archived)throw Error('crew_task_locked');
     const names=[...new Set([...(t?.assignees||[]),...owner.participants.filter(p=>p.assignable).map(p=>p.name)])];
     const event=screen.page==='event'?eventItem():null;
+    const ref=order?.performanceId?'tickets:'+order.performanceId:event?.ref;
+    const targets=t?taskRefs(t.description).map(x=>x.line):[order&&location.origin+fullOrder(order),ref&&eventAddress(ref)].filter(Boolean);
     const title=order?(problem(order)||'Проверить заказ')+' · № '+(order.orderNumber||order.orderId):t?.title||'';
-    const note=order?[order.productionTitle,when(order.eventDatetime),location.origin+legacy('orders','&workOrder='+url(order.orderId))].filter(Boolean).join('\n'):t?(t.description||''):(event?showTitle(event)+' · '+when(event.datetime):'');
+    const note=order?[order.productionTitle,when(order.eventDatetime)].filter(Boolean).join('\n'):t?String(t.description||'').split('\n').filter(x=>!targets.includes(x)).join('\n'):(event?showTitle(event)+' · '+when(event.datetime):'');
     const formId=modal(t?'Задача CREW':'Новая задача','<form><p class="sub">'+esc(owner.project.name)+(t?' · '+esc(t.status):'')+'</p>'+
       '<label>Задача<input maxlength="3000" name="title" value="'+esc(title)+'" required></label>'+
       '<label>Срок по Москве<input type="date" name="deadline" value="'+esc(t?t.deadline:day(Date.now()))+'"></label>'+
       '<label>Приоритет<select name="priority">'+opts(owner.priorities.map(p=>[p,p]),t?.priority||'Средний')+'</select></label>'+
       (names.length?'<details><summary>Исполнители · '+esc(t?.assignees?.join(', ')||'Выбрать')+'</summary>'+names.map(name=>'<label class="check-person"><input type="checkbox" name="person" value="'+esc(name)+'" '+(t?.assignees?.includes(name)?'checked':'')+'>'+esc(name)+'</label>').join('')+'</details>':'')+
-      '<label>Описание<textarea name="description" rows="3" maxlength="30000">'+esc(note)+'</textarea></label>'+
+      (targets.length?'<p class="sub">Связи · '+targets.map(h=>h.endsWith('#orders')?'Заказ':'Мероприятие').join(' · ')+'</p>':'')+
+      '<label>Описание<textarea name="description" rows="3" maxlength="'+(30000-targets.join('\n').length-1)+'">'+esc(note)+'</textarea></label>'+
       '<p class="warning" role="alert"></p><div class="foot"><button class="white" type="submit">Сохранить</button>'+btn('close','Отмена')+'</div></form>');
     const id=t?.id||'W'+crypto.randomUUID();
     const form=$('form');
@@ -904,7 +961,7 @@ async function taskForm(t,order){
       saving=true;form.querySelector('[type=submit]').disabled=true;
       try{
         await crew(t?'crew_task_edit':'crew_task_create',{project,id,...(t?{revision:t.revision}:{}),title:name,
-          deadline:fd.get('deadline'),priority:fd.get('priority'),assignees:fd.getAll('person'),description:fd.get('description').trim()});
+          deadline:fd.get('deadline'),priority:fd.get('priority'),assignees:fd.getAll('person'),description:[fd.get('description').trim(),...targets].filter(Boolean).join('\n')});
         if(formId!==modalSeq||!current())return;
         saving=editDirty=false;closeModal();toast('Сохранено в CREW');
         if(order){
@@ -912,7 +969,8 @@ async function taskForm(t,order){
           cache.links.set(order.orderId,[{id,project,title:name},...links]);render();loadCrew();
         }else{
           if(t)for(const [key,links] of cache.links)cache.links.set(key,links.map(x=>x.id===t.id?{...x,title:name}:x));
-          if(!t&&!isTasks())go('team');
+          if(!t&&!isTasks()&&event)go('event',{event:event.ref,tab:4,choice:id});
+          else if(!t&&!isTasks())go('team');
           else{
             if(!t){if(screen.page==='event')screen.taskTab=0;else screen.tab=0;screen.taskPage=1;screen.choice=id;}
             loadCrew();render();
@@ -1031,6 +1089,7 @@ async function click(e){
     case 'close':closeModal();break;
     case 'exit':case 'exitAll':if(closeModal())document.getElementById(cmd==='exit'?'logoutBtn':'logoutAllBtn').click();break;
     case 'reload':if(closeModal()){load();toast('Обновляем данные…');}break;
+    case 'retryQueue': if(['site','bot','reviews'].includes(v))({site:loadLeadsAdmin,bot:loadAppsAdmin,reviews:loadReviewsAdmin})[v]();break;
     case 'issues':openSales('global');break;
     case 'sales':openSales(v);break;
     case 'event':go('event',{event:cache.events[i].ref});break;

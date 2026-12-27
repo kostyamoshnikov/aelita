@@ -5,12 +5,13 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
   const esc=v=>String(v??'').replace(/[<>"'&]/g,k=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[k]));
   const options=(xs,v)=>xs.map(t=>'<option'+(v===t?' selected':'')+'>'+esc(t)+'</option>').join('');
   const button=(key,title,style='')=>'<button type="button" class="'+style+'" data-au="'+key+'">'+esc(title)+'</button>';
-  const labels=['Участники','Подписчики событий','Актёры и кастинг'];
+  const labels=['Участники','Подписчики событий','Актёры и кастинг','Без группы'];
   const selected=new Set(),pictures=new Map();
   let active=new URLSearchParams(location.search).get('group')==='casting'?2:0,all=[],visible=[],group=[],page=0,busy=false,stopped=false,pending=[],editing=null,dirty=false;
   const size=30;
   const $=s=>view.querySelector(s);
-  const scope=()=>view.isConnected&&!!$('.au');
+  let mount;
+  const scope=()=>view.isConnected&&mount&&mount===$('.au');
   const notify=(s,bad=false)=>{if(!scope())return;const el=$('[data-au-note]');el.textContent=s;el.classList.toggle('error',bad)};
   const tabs=labels.map((n,i)=>button('group'+i,n)).join('');
   // Only spreadsheet tab links belong here. Google Drive enforces file access.
@@ -43,7 +44,7 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
   }
   view.innerHTML='<section class="au">'+
     '<div class="au-top"><h1>Аудитория и кастинг</h1><div>'+button('reload','Обновить')+(owner?button('import','Импорт Excel','primary'):'')+'</div></div>'+
-    '<div class="au-tabs" aria-label="Группы">'+tabs+'</div><p data-au-note role="status">Загружаем контакты…</p>'+
+    '<div class="au-tabs" aria-label="Группы">'+tabs+'</div><p class="au-sub" data-au-summary></p><p data-au-note role="status">Загружаем контакты…</p>'+
     '<div data-au-import hidden></div><div data-au-browser hidden>'+
     '<div class="au-filters"><label>Поиск<input class="ym-disable-keys" type="search" placeholder="Имя, почта, навык, код" data-au-search></label>'+
     '<label>Фестиваль или проект<select data-au-project></select></label><label><span data-au-caption>Событие</span><select data-au-event></select></label>'+
@@ -53,8 +54,12 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
     festivalLinks()+'<div data-au-editor hidden></div><div data-au-list></div><div class="au-pages"></div></div></section>';
   const browser=$('[data-au-browser]'),importBox=$('[data-au-import]'),editor=$('[data-au-editor]');
   const search=$('[data-au-search]'),project=$('[data-au-project]'),event=$('[data-au-event]'),filter=$('[data-au-filter]');
-  view.crmWorkbenchDirty=()=>busy||dirty;
-  view.auCanLeave=()=>{if(busy){notify('Дождитесь сохранения или остановите импорт.',true);return false}return !dirty||confirm('Закрыть несохранённые изменения?')};
+  view.crmWorkbenchDirty=()=>(busy&&!reading)||dirty;
+  view.auCanLeave=()=>{if(busy&&!reading){notify('Дождитесь сохранения или остановите импорт.',true);return false}return !dirty||confirm('Закрыть несохранённые изменения?')};
+  mount=$('.au');
+  const loaded=new Map();
+  let snapshot=null, generation=0,reading=false;
+  const bucket=x=>{const i=M.groupOf(x);return i<0?3:i};
   function expand(x){
     const base=M.fields(x.notes),g=M.groupOf(x);
     let list=[base],invalid=false;
@@ -72,14 +77,14 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
       status:(g===2?f['Результат']||'Не уточнён':g===1?f['Проверка']||'Без замечаний':f['Основание']||'Без отметки'),
       text:searchText(f)}));
   }
-  async function fetchAll(archived=false){
+  async function fetchAll(archived=false,tag='',job=generation){
     const seen=new Set(),contacts=[];
-    const page=offset=>api({action:'list',type:'contacts',offset,archived});
+    const page=offset=>api({action:'list',type:'contacts',offset,archived,...(tag?{tag}:{})});
     const first=await page(0),limit=first.next||first.total||1;
     const queue=[first];
     let offset=0;
     for(;;){
-      if(!scope())throw Error('Раздел закрыт');
+      if(job!==generation||!scope())throw Error('Раздел закрыт');
       if(!queue.length){
         const offsets=[offset,offset+limit,offset+2*limit].filter(v=>v<first.total);
         queue.push(...await Promise.all(offsets.map(page)));
@@ -112,21 +117,39 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
     const festival=$('[data-au-fest]');
     if(festival)festival.hidden=i!==0;
     active=i;selected.clear();editing=null;dirty=false;editor.hidden=true;editor.replaceChildren();browser.hidden=false;importBox.hidden=true;importBox.replaceChildren();pending=[];
-    group=all.filter(x=>M.groupOf(x)===i).flatMap(expand);
+    group=all.filter(x=>bucket(x)===i).flatMap(expand);
     labels.forEach((v,n)=>{
       const b=$('[data-au="group'+n+'"]');b.setAttribute('aria-pressed',String(n===i));
-      b.textContent=v+' · '+all.filter(x=>M.groupOf(x)===n).length;
+      b.textContent=v+(loaded.has(n)?' · '+loaded.get(n).length:'');
     });
     $('[data-au-caption]').textContent=i===2?'Роль для пробы':'Событие';
-    $('[data-au-state]').textContent=['Основание','Проверка','Результат'][i];
+    $('[data-au-state]').textContent=['Основание','Проверка','Результат','Основание'][i];
     $('[data-au-tools]').hidden=i!==2||!owner;
     combo(project,group.map(r=>r.project));reset();
-    notify(['Регистрация и факт посещения учитываются отдельно.','Источник подписки указан в карточке. Этот список не включает рассылку «Аэлиты».','Роль для пробы и решение об отборе хранятся отдельно. CSV с контактами, печать и карточки включают только отмеченные пробы в текущем фильтре.'][i]);
+    notify(['Регистрация и факт посещения учитываются отдельно.','Источник подписки указан в карточке. Этот список не включает рассылку «Аэлиты».','Роль для пробы и решение об отборе хранятся отдельно. CSV с контактами, печать и карточки включают только отмеченные пробы в текущем фильтре.','У этих контактов нет меток трёх групп. Откройте карточку для проверки. Согласие на рассылку учитывается отдельно.'][i]);
   }
-  async function load(){
-    busy=true;browser.hidden=true;
-    try{const rows=await fetchAll();if(!scope())return;all=rows;changeGroup(active)}
-    finally{busy=false}
+  async function load(i=active,fresh=true){
+    const job=++generation;
+    if(fresh){loaded.clear();snapshot=null;all=[];$('[data-au-summary]').textContent='';labels.forEach((name,n)=>$('[data-au="group'+n+'"]').textContent=name)}
+    active=i;busy=reading=true;browser.hidden=true;editor.hidden=true;importBox.hidden=true;
+    notify(i===3?'Сверяем все активные контакты…':'Загружаем группу…');
+    try{
+      // Small groups need only their own pages. Only a reconciliation or an import reads the full list.
+      if(!loaded.has(i)){
+        const rows=await fetchAll(false,M.labels[i]||'',job);
+        if(!scope()||job!==generation)return;
+        if(i===3||rows.some(x=>!x.tags?.includes(M.labels[i]))){
+          snapshot=i===3?rows:await fetchAll(false,'',job);
+          if(!scope()||job!==generation)return;
+          const groups=labels.map(()=>[]);
+          for(const x of snapshot)groups[bucket(x)].push(x);
+          groups.forEach((rows,n)=>loaded.set(n,rows));
+          $('[data-au-summary]').textContent='Активных контактов · '+snapshot.length+' · в группах '+(snapshot.length-groups[3].length)+' · без группы '+groups[3].length;
+        }else loaded.set(i,rows.filter(x=>bucket(x)===i));
+      }
+      all=loaded.get(i);changeGroup(i);
+    }catch(e){if(job===generation&&scope())notify(e.message+' Нажмите «Обновить».',true)}
+    finally{if(job===generation)busy=reading=false}
   }
   function picked(){return visible.filter(r=>selected.has(r.key))}
   function counter(){
@@ -188,7 +211,7 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
       const saved=await api({action:'get',type:'contacts',id:x.id});
       if(!scope())return;
       all=all.map(a=>a.id===x.id?saved.entity:a);
-      changeGroup(2);notify('Данные пробы сохранены. '+x.name);
+      loaded.set(2,all);changeGroup(2);notify('Данные пробы сохранены. '+x.name);
     }catch(error){notify(error.message,true)}finally{busy=false;form.inert=false}
   };
   function renderCards(rows){
@@ -302,7 +325,7 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
     const b=e.target.closest('button[data-au]');if(!b)return;
     const key=b.dataset.au;
     if(key==='stop'){stopped=true;return}
-    if(busy)return;
+    if(busy){if(reading&&key.startsWith('group'))return await load(Number(key.at(-1)),false);return}
     try{
       if(key==='pick'||key==='clear'){if(key==='pick')visible.forEach(r=>selected.add(r.key));else selected.clear();return paint()}
       if(key==='print'||key==='html')return output(key==='print');
@@ -311,7 +334,7 @@ window.AelitaCrmAudience=async function(view,{api,mutate,ownerId,owner,editable,
       if(key==='reset')return reset();
       if(key==='apply')return await apply();
       if(!view.auCanLeave())return;
-      if(key.startsWith('group'))return changeGroup(Number(key.at(-1)));
+      if(key.startsWith('group'))return await load(Number(key.at(-1)),false);
       if(key==='reload'||key==='back')return await load();
       if(key==='cancel'){editor.replaceChildren();editor.hidden=true;dirty=false;editing=null;return}
       if(key==='import'){dirty=false;return importForm()}

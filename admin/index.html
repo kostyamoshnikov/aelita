@@ -2229,7 +2229,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
   </div>
 </div>
 
-<script src="/assets/desk-v1099/desk.js?v=audit-261222a"></script>
+<script src="/assets/desk-v1099/desk.js?v=1114"></script>
 <script>
 // ЗАПОЛНИТЬ после деплоя Gateway (см. _tools/Gateway/README.md) —
 // одно значение на всю систему: https://api.aelita-production.ru/admin
@@ -3215,7 +3215,7 @@ function renderAttention() {
   function queueItem(key, id, label, error) {
     var state = inboxReady(key);
     if (state === 'loading') { waiting = true; return; }
-    if (state === 'error') items.push({ hot:true, t:error, queue:key, tab:'inbox' });
+    if (state === 'error') items.push({ hot:true, t:error, queue:key, retry:true, tab:'inbox' });
     else if (num(id)) items.push({ t:label + num(id), queue:key, tab:'inbox' });
   }
   queueItem('site','ld-new','Новые заявки с сайта: ','Не удалось проверить заявки с сайта');
@@ -5415,8 +5415,8 @@ var RV_LIST = [], AP_LIST = [];
 var TG_PROFILE = 'https://t.me/'; // профиль автора заявки (внутренняя ссылка админки — без UTM)
 var RV_STATUS = { published: 'опубликован', pending: 'на модерации', rejected: 'отклонён' };
 var RV_SCOPE = { name: 'под именем', pseudonym: 'под псевдонимом', anonymous: 'без имени («Зритель»)' };
-async function inboxCall(body) {
-  var res = await fetch(ADMIN_INBOX_URL, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() }, body: JSON.stringify(body) });
+async function inboxCall(body,signal) {
+  var res = await fetch(ADMIN_INBOX_URL, { signal:signal, method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() }, body: JSON.stringify(body) });
   var data = {};
   try { data = await res.json(); } catch (e) {}
   if (!res.ok) throw new Error(data.message || errorMessage(data));
@@ -5426,7 +5426,11 @@ async function inboxCall(body) {
 async function readInboxQueue(key, prefix, count, action, field, accept) {
   var el = document.getElementById(prefix + 'List'), token = getToken();
   if (!el || !token) return;
-  var job = INBOX_READS[key] = {token:token, state:'loading'};
+  var previous=INBOX_READS[key];
+  if(previous && previous.controller) previous.controller.abort();
+  var controller=typeof AbortController==='function'?new AbortController():null;
+  var job = INBOX_READS[key] = {token:token, state:'loading',controller:controller};
+  var timeout;
   function current() { return job === INBOX_READS[key] && token === getToken(); }
   var exportButton = document.getElementById(prefix + 'XlsxBtn');
   function unknown() {
@@ -5439,7 +5443,12 @@ async function readInboxQueue(key, prefix, count, action, field, accept) {
   renderAttention();
   try {
     if (!ADMIN_INBOX_URL) throw new Error('Раздел временно недоступен.');
-    var data = await inboxCall({action:action});
+    var data = await Promise.race([inboxCall({action:action},controller?.signal),new Promise(function(_,reject){
+      timeout=setTimeout(function(){
+        reject(new Error('Ответ задерживается. Повторите загрузку этой очереди.'));
+        controller?.abort();
+      },15000);
+    })]);
     if (!current()) return;
     if (!Array.isArray(data?.[field]) || data.error || data.ok === false) throw new Error('Не удалось получить список. Нажмите «Обновить».');
     job.state = 'ready';
@@ -5449,8 +5458,10 @@ async function readInboxQueue(key, prefix, count, action, field, accept) {
     if (!current()) return;
     job.state = 'error';
     unknown();
-    el.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>';
-  }
+    el.innerHTML = '<div class="empty-state" role="alert">' + escapeHtml(e.message) + ' <button type="button" class="mini-btn" data-repeat-queue>Повторить</button></div>';
+    var retry=el.querySelector?.('[data-repeat-queue]');
+    if(retry)retry.onclick=function(){if(current())return readInboxQueue(key,prefix,count,action,field,accept)};
+  } finally {clearTimeout(timeout);job.controller=null;}
   if (current()) renderAttention();
 }
 function loadReviewsAdmin() {

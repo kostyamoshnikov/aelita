@@ -183,55 +183,86 @@
   window.addEventListener('aelita:cookie-choice', ticketSource);
   if (window.AelitaCookies) ticketSource();
 
-  // Serialize the purchase and its goals across RU and EN. No order number,
-  // customer data or payment details in shared storage. The checkout never waits.
-  const receiptKey = 'aelita_ticket_seen_v1';
-  function recentReceipts() {
+  // Session storage is just an optimization. Cross-tab authorization comes from my-orders.
+  const sentPurchases = new Set(), pending = new Map();
+  function seen(key) {
+    if (sentPurchases.has(key)) return true;
+    try { return !!sessionStorage.getItem(key); } catch (_) { return false; }
+  }
+  function remember(key) {
+    sentPurchases.add(key);
+    try { sessionStorage.setItem(key,'1'); } catch (_) {}
+  }
+  function lines(performance,title,qty,cents) {
+    const each = Math.floor(cents/qty), extra = cents%qty;
+    return [[each,qty-extra],[each+1,extra]].filter(([,n])=>n>0).map(([price,quantity])=>({
+      id:performance, name:title||performance, category:'tickets', price:price/100, quantity
+    }));
+  }
+  async function sendTicket(o,key) {
+    const active = () => ownConsent() && o.active() && typeof window.ym==='function';
+    if (!active() || seen(key) || !window.__ticketTagReady ||
+        (o.kind==='paid' && !Array.isArray(window.dataLayer))) return;
+    let timer;
     try {
-      const rows = JSON.parse(localStorage.getItem(receiptKey) || '[]');
-      return Array.isArray(rows) ? rows.filter(row => typeof row?.key === 'string' &&
-        Number.isSafeInteger(row.at) && row.at <= Date.now() && Date.now()-row.at < 1800000) : [];
-    } catch (_) { return []; }
+      const loaded = await Promise.race([window.__ticketTagReady,new Promise(resolve=>{
+        timer=setTimeout(()=>resolve(false),5000);
+      })]);
+      if (!loaded || !active() || seen(key)) return;
+    } finally { clearTimeout(timer); }
+
+    // One nonce per document attempt, never shared through sessionStorage.
+    const body = JSON.stringify({action:'ticket_analytics_claim',order_id:o.id,
+      performance_id:o.performance,payment_id:o.paymentId,kind:o.kind,consent:true,nonce:crypto.randomUUID()});
+    let data;
+    for (let i=0;i<2;i++) {
+      if (!active() || seen(key)) return;
+      const abort = new AbortController();
+      const timeout = setTimeout(()=>abort.abort(),4000);
+      try {
+        const r = await fetch('https://api.aelita-production.ru/tickets/my-orders',{
+          method:'POST',cache:'no-store',referrerPolicy:'no-referrer',signal:abort.signal,
+          headers:{'Authorization':'Bearer '+o.token,'Content-Type':'application/json'},body
+        });
+        if (r.ok) { data=await r.json(); break; }
+        if (r.status<500) return;
+      } catch (_) { /* retry the SAME nonce after an ambiguous response */ }
+      finally { clearTimeout(timeout); }
+      if (!i) await new Promise(resolve=>setTimeout(resolve,200));
+    }
+    if (!active() || seen(key) || data?.send!==true || data.id!==o.id ||
+        data.kind!==o.kind || data.performance!==o.performance) return;
+    const params = {performance:o.performance,...cleanCampaign(data.campaign)};
+    if (data.seatConflict) params.seat_conflict=1;
+    if (o.kind==='zero') {
+      if (data.moneyKop!==0) return;
+      remember(key);
+      track('ticket_zero_amount',params);
+      return;
+    }
+    const {moneyKop,qty}=data;
+    if (!Number.isSafeInteger(moneyKop) || moneyKop<=0 || !Number.isSafeInteger(qty) ||
+        qty<1 || qty>100 || !Array.isArray(window.dataLayer)) return;
+    // The marker grants a single submission, not proof of receipt by Yandex.
+    remember(key);
+    window.dataLayer.push({ecommerce:{currencyCode:'RUB',purchase:{
+      actionField:{id:o.id,revenue:moneyKop/100},products:lines(o.performance,data.title,qty,moneyKop)
+    }}});
+    if (active()) track('ticket_payment_confirmed',{performance:o.performance,attendance:data.attendance});
+    if (active()) track('ticket_purchase',params);
   }
-  function clearReceipts() {
-    try { localStorage.removeItem(receiptKey); } catch (_) {}
-    try { sessionStorage.removeItem(sourceKey); } catch (_) {}
-  }
-  window.addEventListener('aelita:cookie-choice', () => {
-    if (!window.AelitaCookies?.hasConsent()) clearReceipts();
-  });
-  if (window.AelitaCookies?.hasConsent()) {
-    try { if (localStorage.getItem(receiptKey) && !recentReceipts().length)
-      localStorage.removeItem(receiptKey); } catch (_) {}
-  }
-  window.AELITA_ticketOnce = (id, active, submit) => {
-    const allowed = () => ownConsent() && active();
-    if (!allowed()) return;
-    if (!navigator.locks?.request || !window.crypto?.subtle) return submit();
-    let entered = false;
-    const operation = async () => {
-      const bytes = new TextEncoder().encode('aelita/tickets/v1/' + id);
-      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-      const digest = Array.from(hash, x=>x.toString(16).padStart(2,'0')).join('');
-      return navigator.locks.request(receiptKey, () => {
-        entered = true;
-        if (!allowed()) return;
-        const prior = recentReceipts();
-        if (prior.some(r=>r.key===digest)) return;
-        if (submit() && allowed()) {
-          prior.push({key:digest,at:Date.now()});
-          try { localStorage.setItem(receiptKey,JSON.stringify(prior.slice(-128))); } catch (_) {}
-        }
-      });
-    };
-    return window.AELITA_ticketPending = operation().catch(() => {
-      if (!entered && allowed()) return submit();
-    });
+  window.AELITA_ticketConversion = function(o) {
+    if (!o?.id || !o.token || o.consent!==true || !ownConsent()) return;
+    const key = 'aelita_ecom_'+o.id;
+    if (!pending.has(key)) {
+      const work = sendTicket(o,key).catch(()=>{}).finally(()=>pending.delete(key));
+      pending.set(key,work);
+    }
+    return pending.get(key);
   };
 
   // The checkout goals and the purchase must share a single decision.
   // Remember successful pushes in this document even if storage is unavailable.
-  var sentPurchases = new Set();
   window.AELITA_ecomPurchase = function (order) {
     if (!ownConsent() || !order || !order.id) return false;
     var key = 'aelita_ecom_' + order.id;

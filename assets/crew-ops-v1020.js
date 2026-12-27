@@ -267,6 +267,22 @@
     }
   }
 
+// A link is data, never markup. Accept only a single recognised, same-origin staff route.
+function taskRefs(description){
+  const links=[];
+  for(const line of String(description||'').split(/\r?\n/)){
+    try{
+      const u=new URL(line.trim());
+      if(u.origin!==location.origin||u.pathname!=='/admin/'||u.username||u.password||u.searchParams.get('view')!=='full')continue;
+      const kind=u.hash==='#orders'?'workOrder':u.hash==='#participants'?'workEvent':'';
+      if(!kind||u.searchParams.size!==2)continue;
+      const id=u.searchParams.get(kind);
+      if(!id||!/^[a-zA-Z0-9._:-]{1,180}$/.test(id))continue;
+      if(!links.some(x=>x.kind===kind))links.push({kind,id,href:u.pathname+u.search+u.hash,line});
+    }catch{/* regular description */}
+  }
+  return links;
+}
   async function loadTasks() {
     const project = current?.project.id;
     if (!project) return;
@@ -307,7 +323,14 @@
       $('dialog-title').textContent = task.title;
       body.append(el('p',[task.status,task.priority,task.deadline ? 'Срок ' + date(task.deadline) : ''].filter(Boolean).join(' · '),'crew-meta'));
       if (task.assignees.length) body.append(el('p',task.assignees.join(', ')));
-      if (task.description) body.append(el('p',task.description));
+      if (task.description) {
+        const refs=taskRefs(task.description);
+        body.append(el('p',task.description.split('\n').filter(line=>!refs.some(r=>r.line===line)).join('\n')));
+        for(const ref of refs){
+          const a=el('a',ref.kind==='workOrder'?'Открыть заказ':'Открыть мероприятие');
+          a.href=ref.href;a.className='btn-small';body.append(a);
+        }
+      }
       if (!owner.project.archived) {
         const form = el('form');
         form.append(select('Статус','status',owner.statuses,task.status));

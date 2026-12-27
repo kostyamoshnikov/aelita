@@ -582,16 +582,30 @@ function setCheckoutAnalytics(record) {
   window.AELITA_checkoutExcluded = !record || isTestCheckout(record);
   try { initMetrika(); } catch (_) {} // Analytics must not interrupt an order.
 }
+function checkoutMetricURL(){
+  const url = new URL(location.pathname,location.origin);
+  if (/^[a-z0-9-]{1,100}$/.test(performanceId||'')) url.searchParams.set('performance',performanceId);
+  if (params.get('aelita_paid')!=='1') {
+    for(const [k,v] of Object.entries(window.AELITA_ticketSource?.()?.campaign||{})){
+      if (params.has(k)) url.searchParams.set(k,v);
+    }
+  }
+  return url.href;
+}
 function initMetrika(){
   if (window.AELITA_checkoutExcluded) return;
   if (!window.AelitaCookies || !window.AelitaCookies.hasConsent() || window.__checkoutMetrikaLoaded) return;
   window.__checkoutMetrikaLoaded = true;
+  let tagReady;
+  window.__ticketTagReady = new Promise(resolve=>{tagReady=resolve;});
   // pack-v540: контейнер электронной торговли — до инициализации счётчика.
   window.dataLayer = window.dataLayer || [];
   (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
   m[i].l=1*new Date();
   for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
-  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+  k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r;
+  k.onload=()=>tagReady(true);k.onerror=()=>tagReady(false);
+  a.parentNode.insertBefore(k,a)})
   (window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
   ym(YM_ID, "init", {
        clickmap:false,
@@ -600,11 +614,11 @@ function initMetrika(){
        webvisor:false,
        ecommerce:"dataLayer",
        referrer: document.referrer,
-       url: location.href
+       url: checkoutMetricURL()
   });
 }
 </script>
-<script src="/assets/analytics-events.js?v=tickets-1112"></script>
+<script src="/assets/analytics-events.js?v=tickets-1114"></script>
 <!-- payments.js подключён здесь НЕ ради AELITA_pay (эта страница ходит
      в _tools/Tickets/, не в _tools/Payments/, у неё свой submitOrder()
      ниже) — а ради общих helper'ов валидации (pack-v235):
@@ -2407,12 +2421,6 @@ function fillStep2Summary(){
   }
   window.AelitaAttendance.note(data);
 }
-// pack-v540: электронная торговля Метрики (см. AELITA_ecomPurchase в
-// assets/analytics-events.js). Сумма — уплаченная (со скидкой), цена
-// билета — средняя по заказу: так сумма строк сходится с выручкой.
-function ecomQty(){
-  return data && data.seating === 'assigned' ? selectedSeats.length : (quantity || 1);
-}
 let visibleAnalyticsStep = 0;
 const recordedSteps = new Set();
 function trackVisibleStep() {
@@ -2428,44 +2436,14 @@ function trackVisibleStep() {
 }
 function trackCheckoutStage(goal){try{if(!window.AELITA_checkoutExcluded && window.AELITA_track)window.AELITA_track(goal,{performance:performanceId,attendance:window.AelitaAttendance?window.AelitaAttendance.mode():undefined});}catch(_){}}
 // Keep only campaign labels with this order in the existing tab-scoped draft.
-function checkoutCampaign(source){
-  const tags = {};
-  try{
-    if(!source || window.AELITA_checkoutExcluded || !window.AelitaCookies?.canTrack()) return tags;
-    for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']){
-      const value = source instanceof URLSearchParams ? source.get(key) : source[key];
-      if(typeof value !== 'string' || !/^[\p{L}\p{N}_. -]{1,100}$/u.test(value)) continue;
-      if(/^(?:[78][ .-]?)?(?:\d[ .-]?){10}$/.test(value.trim())) continue;
-      if(value.trim()) tags[key] = value.trim();
-    }
-  }catch(_){}
-  return tags;
-}
-function ecomPurchase(orderId, amount, qty, title, seatConflict = false, campaign){
-  if(window.AELITA_checkoutExcluded || !orderId || !window.AELITA_ecomPurchase) return;
-  const revenue = Number(amount);
-  if(!Number.isFinite(revenue) || revenue <= 0) return;
-  const cents = Math.round(revenue * 100);
-  qty = Number(qty) || 1;
-  if (!Number.isSafeInteger(cents) || cents <= 0 || !Number.isSafeInteger(qty) || qty < 1 || qty > 100) return;
-  const token = accountToken();
-  const active = () => checkoutActive(token) && !window.AELITA_checkoutExcluded;
-  function send() {
-    if (!active()) return false;
-    const each = Math.floor(cents/qty), more = cents % qty;
-    const products = [[each,qty-more],[each+1,more]].filter(([,n])=>n>0).map(([price,quantity])=>({
-      id:performanceId, name:title||performanceId, category:'tickets', price:price/100, quantity
-    }));
-    if (!window.AELITA_ecomPurchase({id:orderId,revenue:cents/100,products})) return false;
-    trackCheckoutStage('ticket_payment_confirmed');
-    const params = {performance:performanceId,...checkoutCampaign(campaign)};
-    if (seatConflict) params.seat_conflict = 1;
-    window.AELITA_track?.('ticket_purchase', params);
-    return true;
-  }
+// Only the authenticated server claim can authorize a ticket metric.
+function ticketConversion(id,paymentId,kind,consent,token){
   try {
-    if (window.AELITA_ticketOnce) return window.AELITA_ticketOnce(orderId,active,send);
-    return send();
+    if (!checkoutActive(token) || !token || !consent || window.AELITA_checkoutExcluded) return;
+    window.AELITA_ticketPending = window.AELITA_ticketConversion?.({
+      id,paymentId,performance:performanceId,kind,consent,token,
+      active:()=>checkoutActive(token)
+    });
   } catch (_) {}
 }
 function goStep(n, opts){
@@ -2629,6 +2607,10 @@ async function submitOrder(){
   msgEl.textContent = 'Оформляем заказ…';
 
   try{
+    try {
+      const source=window.AELITA_ticketSource?.();
+      if(source?.consent===true) payload.ticket_analytics=source;
+    } catch (_) {}
     const res = await apiFetch(`${API_BASE}/create-order`, {
       method:'POST',
       headers:{'Content-Type':'application/json', 'Authorization':'Bearer ' + orderToken},
@@ -2663,7 +2645,7 @@ async function submitOrder(){
       // Никакого редиректа и опроса order-status.js не нужно — ответ
       // уже окончательный, синхронный.
       customerDrafts.remove(orderKey);
-      trackCheckoutStage('ticket_zero_amount');
+      if(res.ok) ticketConversion(out.order_id,undefined,'zero',payload.ticket_analytics?.consent,orderToken);
       if(out.seat_conflict){
         showSeatHelp(true);
       } else {
@@ -2694,7 +2676,9 @@ async function submitOrder(){
       // обратно — это тот же таб браузера, не новая сессия.
       // pack-v540: + сумма, число билетов и название — для электронной
       // торговли Метрики после подтверждения оплаты (AELITA_ecomPurchase).
-      customerDrafts.write(orderKey, checkoutOwner, {orderId: out.order_id, paymentId: out.payment_id, amount: out.amount, campaign: checkoutCampaign(window.AELITA_ticketSource?.()?.campaign || params), qty: ecomQty(), title: pickTitle(data), isTest: isTestCheckout(data) || isTestCheckout(out), holdUntil: out.hold_expires_at || null});
+      customerDrafts.write(orderKey, checkoutOwner, {orderId:out.order_id, paymentId:out.payment_id,
+        analyticsConsent:payload.ticket_analytics?.consent===true, isTest:isTestCheckout(data)||isTestCheckout(out),
+        holdUntil:out.hold_expires_at||null});
       if(out.hold_expires_at){
         // pack-v196: раньше человек нигде не видел, что на оплату есть
         // ограниченное время — только README упоминал 10 минут, нигде
@@ -2830,17 +2814,14 @@ async function pollOrderStatus(){
     if (isTestCheckout(out)) window.AELITA_checkoutExcluded = true;
     if(out && out.status === 'paid'){
       customerDrafts.remove(orderKey);
-      // pack-v515: цель «билет оплачен» — подтверждённый order-status,
-      // не клик. Своей серверной конверсии у билетной системы нет (у
-      // _tools/Payments она есть), поэтому хотя бы так.
-      ecomPurchase(stored.orderId, stored.amount, stored.qty, stored.title, false, stored.campaign);
+      ticketConversion(stored.orderId,stored.paymentId,'paid',stored.analyticsConsent,token);
       showSuccess('Заказ подтверждён. Откройте билеты ниже или в кабинете.');
       showAfterPay(stored.orderId);
       return;
     }
     if(out && out.status === 'seat_conflict'){
       customerDrafts.remove(orderKey);
-      ecomPurchase(stored.orderId, stored.amount, stored.qty, stored.title, true, stored.campaign);
+      ticketConversion(stored.orderId,stored.paymentId,'paid',stored.analyticsConsent,token);
       showSeatHelp(false);
       return;
     }
