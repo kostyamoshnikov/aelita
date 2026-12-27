@@ -9260,7 +9260,23 @@ function salesTable(){
  if(!cash){$('detail').textContent='Касса не ответила. Доступны данные по кампаниям и визитам, если они загрузились.';return;}
  if(key==='paths')return showTable(['Показ','Источник','ID Директа','UTM source','UTM medium','UTM campaign','Сверка','Заказы','Оплаты, ₽','Билеты'],cash.paths.map(s=>[...s.parts,s.orders,rub(s.gross),s.tickets]),'Поиск работает по показу, источнику, метке и ID кампании. Персональные данные и номера заказов не выгружаются.');
  const first={shows:'Показ',match:'Статус',months:'Месяц'}[key];
- const msg=key==='match'&&quality?'Уникальных номеров покупок в Метрике — '+quality.ids+'. Без денежной оплаты в выбранной кассе за период — '+quality.other+'. Возможны тесты, бесплатные заказы и разные даты.':grossNote;
+ let msg=grossNote;
+ if(key==='match'&&!quality){
+   msg=document.documentElement.lang==='en'?
+     'Only checkout figures are available. Metrica did not return the order IDs. A dash means the comparison is unavailable. Refresh or select a shorter period.' :
+     'Показаны только данные кассы. Метрика не вернула ID покупок. Прочерк означает, что сравнить заказы пока нельзя. Обновите данные или выберите более короткий период.';
+ }
+ if(key==='match'&&quality){
+   const ids=quality.ids, unmatched=quality.other, orders=cash.total?.orders;
+   const exact=[ids,unmatched,orders].every(n=>Number.isSafeInteger(n)&&n>=0)
+     && unmatched<=ids && ids-unmatched<=orders;
+   if(exact){
+     const matched=ids-unmatched;
+     msg=document.documentElement.lang==='en' ?
+       'Shared order IDs: '+matched+'. Metrica only: '+unmatched+' of '+ids+'. Checkout only: '+(orders-matched)+' of '+orders+'. Test events, free tickets and different reporting dates can affect the match. Use the checkout total for revenue.' :
+       'Совпало по ID — '+matched+'. Только в Метрике — '+unmatched+' из '+ids+'. Только в кассе — '+(orders-matched)+' из '+orders+'. Проверьте тесты, бесплатные билеты и даты. Выручку считайте по кассе.';
+   }else msg=document.documentElement.lang==='en'?'Order ID comparison unavailable.':'Нет полных данных для сверки по ID.';
+ }
  showTable([first,...fields],(key==='match'?cash.buckets:cash[key]).map(s=>[s.name,...cells(s)]),msg,['Всего',...cells(cash.total)]);
 }
 async function requestSales(){

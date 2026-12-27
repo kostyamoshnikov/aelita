@@ -145,6 +145,90 @@
   // результату (оплата билета подтверждена, см. /tickets-buy/).
   window.AELITA_track = track;
 
+  // Latest tagged entry in this tab, for at most 30 min. Never merge campaigns.
+  const sourceKey = 'aelita_ticket_source_v1';
+  const fields = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+  function cleanCampaign(input) {
+    const out = {};
+    for (const k of fields) {
+      const v = input instanceof URLSearchParams ? input.get(k) : input?.[k];
+      if (typeof v !== 'string' || !/^[\p{L}\p{N}_. -]{1,100}$/u.test(v)) continue;
+      if (!v.trim() || /^(?:[78][ .-]?)?(?:\d[ .-]?){10}$/.test(v.trim())) continue;
+      out[k] = v.trim();
+    }
+    return out;
+  }
+  function ticketSource() {
+    try {
+      if (!window.AelitaCookies?.hasConsent()) {
+        sessionStorage.removeItem(sourceKey);
+        return;
+      }
+      if (!ownConsent()) return;
+      const query = new URLSearchParams(location.search);
+      if (query.get('aelita_paid')==='1' || /^test(?:-|$)/i.test(query.get('performance')||'')) return;
+      if (fields.some(k=>query.has(k))) {
+        const campaign = cleanCampaign(query);
+        try { sessionStorage.setItem(sourceKey, JSON.stringify({at:Date.now(), campaign})); } catch (_) {}
+        return {consent:true,campaign};
+      }
+      const saved = JSON.parse(sessionStorage.getItem(sourceKey)||'null');
+      const age = Date.now()-saved?.at;
+      if (age>=0 && age<1800000) return {consent:true,campaign:cleanCampaign(saved.campaign)};
+      sessionStorage.removeItem(sourceKey);
+    } catch (_) {}
+    if (ownConsent()) return {consent:true,campaign:{}};
+  }
+  window.AELITA_ticketSource = ticketSource;
+  window.addEventListener('aelita:cookie-choice', ticketSource);
+  if (window.AelitaCookies) ticketSource();
+
+  // Serialize the purchase and its goals across RU and EN. No order number,
+  // customer data or payment details in shared storage. The checkout never waits.
+  const receiptKey = 'aelita_ticket_seen_v1';
+  function recentReceipts() {
+    try {
+      const rows = JSON.parse(localStorage.getItem(receiptKey) || '[]');
+      return Array.isArray(rows) ? rows.filter(row => typeof row?.key === 'string' &&
+        Number.isSafeInteger(row.at) && row.at <= Date.now() && Date.now()-row.at < 1800000) : [];
+    } catch (_) { return []; }
+  }
+  function clearReceipts() {
+    try { localStorage.removeItem(receiptKey); } catch (_) {}
+    try { sessionStorage.removeItem(sourceKey); } catch (_) {}
+  }
+  window.addEventListener('aelita:cookie-choice', () => {
+    if (!window.AelitaCookies?.hasConsent()) clearReceipts();
+  });
+  if (window.AelitaCookies?.hasConsent()) {
+    try { if (localStorage.getItem(receiptKey) && !recentReceipts().length)
+      localStorage.removeItem(receiptKey); } catch (_) {}
+  }
+  window.AELITA_ticketOnce = (id, active, submit) => {
+    const allowed = () => ownConsent() && active();
+    if (!allowed()) return;
+    if (!navigator.locks?.request || !window.crypto?.subtle) return submit();
+    let entered = false;
+    const operation = async () => {
+      const bytes = new TextEncoder().encode('aelita/tickets/v1/' + id);
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      const digest = Array.from(hash, x=>x.toString(16).padStart(2,'0')).join('');
+      return navigator.locks.request(receiptKey, () => {
+        entered = true;
+        if (!allowed()) return;
+        const prior = recentReceipts();
+        if (prior.some(r=>r.key===digest)) return;
+        if (submit() && allowed()) {
+          prior.push({key:digest,at:Date.now()});
+          try { localStorage.setItem(receiptKey,JSON.stringify(prior.slice(-128))); } catch (_) {}
+        }
+      });
+    };
+    return window.AELITA_ticketPending = operation().catch(() => {
+      if (!entered && allowed()) return submit();
+    });
+  };
+
   // The checkout goals and the purchase must share a single decision.
   // Remember successful pushes in this document even if storage is unavailable.
   var sentPurchases = new Set();
