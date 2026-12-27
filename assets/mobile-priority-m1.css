@@ -48,3 +48,125 @@
 .nav-in>.logo small{flex:none;line-height:1.25}
 .nav-in>.nav-back{display:inline-flex;align-items:center;min-height:44px;align-self:center}
 
+
+/* Public programme. Navigation, subscriptions and transactions have different roles. */
+html.ap-view {
+ --ap-paper:#f0e9dd;--ap-type:#161512;--ap-link:#d4cec3;--ap-muted:#b8b2a9;
+ --ap-rule:rgba(222,212,197,.21);--ap-face:Inter,Arial,sans-serif;
+}
+html.ap-view:not(.a11y) main :is(a.btn-gold,a.btn-outline,button.btn-gold,.hm-btn-line,.iv-btn,.iv-textlink,.up-buy--poster,.whiplash-actions .wc-button,.whiplash-buy,.submit-btn,.filter-btn),
+html.ap-view:not(.a11y) #mob-cta .mob-cta-btn{
+ box-sizing:border-box;font:500 .9rem/1.35 var(--ap-face)!important;letter-spacing:0!important;
+ text-transform:none!important;min-height:44px;min-width:44px;white-space:normal;overflow-wrap:anywhere;max-width:100%;
+ text-decoration:none;text-align:center;transition:background-color .18s,color .18s,border-color .18s;
+}
+html.ap-view:not(.a11y) body main :is(a.btn-gold,button.btn-gold,.submit-btn,.hero-cta .hm-btn-line,.iv-btn.gold,.hero-btns>a.btn-outline:first-child,.whiplash-actions .wc-primary,.whiplash-buy,.up-buy.up-buy--poster[href]):not([aria-disabled=true],.up-off,.is-soldout,.is-closed,.is-canceled),
+html.ap-view:not(.a11y) #mob-cta .mob-cta-btn.gold{
+ background:var(--ap-paper)!important;color:var(--ap-type)!important;border:0!important;
+ border-radius:7px!important;padding:13px 20px!important;box-shadow:none!important;
+ font-weight:550!important;width:fit-content;flex:0 1 auto;justify-content:center;align-items:center;
+}
+html.ap-view:not(.a11y) body main :is(.hero-cta,.hero-btns,.hm-btns,.follow-btns){
+ display:flex;flex-flow:row wrap;align-items:center;gap:6px 22px;
+}
+html.ap-view:not(.a11y) body main :is(.hero-cta,.hero-btns,.hm-btns,.follow-btns)>a{margin:0;align-items:center;justify-content:center}
+html.ap-view:not(.a11y) body main :is(.hero-cta,.hero-btns)>:is(.btn-gold,.btn-outline,.iv-btn,.hm-btn-line):not([hidden]){display:inline-flex}
+html.ap-view:not(.a11y) body main :is(a.btn-outline,.hm-btn-line,.iv-textlink,.ap-fold>a,.bio-info>a.ap-related,.follow-btns>.btn-gold,.hm-all,.ap-fold .aw-link){
+ font:450 .9rem/1.4 var(--ap-face)!important;color:var(--ap-link)!important;
+ min-height:44px;background:transparent!important;padding:11px 0!important;border:0!important;
+ text-align:left;text-transform:none!important;letter-spacing:normal!important;text-decoration:none;
+ border-radius:0!important;box-shadow:none!important;width:fit-content;flex:0 1 auto;
+}
+html.ap-view:not(.a11y) body main :is(.hm-btn-line,.up-buy--poster) svg.ar{margin:0 0 0 12px;stroke:currentColor;color:inherit;width:17px}
+html.ap-view:not(.a11y) main .hm-hero .hero-cta{justify-content:center}
+html.ap-view:not(.a11y) main .hm-hero .hero-cta a.hm-btn-line{min-width:144px}
+html.ap-view:not(.a11y) body main .hm-mob{margin-top:14px}
+html.ap-view:not(.a11y) main .tk-actions{display:flex;flex-flow:row wrap;gap:6px 22px;align-items:center}
+html.ap-view:not(.a11y) body main :is(.tk-actions>a.btn-gold,.up-card>a.up-buy.up-buy--poster[href]):not([aria-disabled=true],.up-off,.is-soldout,.is-closed,.is-canceled){
+ width:fit-content!important;justify-self:start;align-self:flex-start;flex:0 1 auto!important;gap:0;max-width:100%;
+}
+html.ap-view:not(.a11y) body main .up-card .up-buy--poster[href] .up-price{
+ color:inherit!important;font:inherit!important;letter-spacing:0!important;margin:0 0 0 12px;
+ padding-left:12px;border-left:1px solid #16151240;line-height:1!important;white-space:nowrap;
+}
+html.ap-view:not(.a11y) body main .up-card .up-buy--poster .ar{display:none}
+html.ap-view:not(.a11y) main .event-clock:not(:has(a)),html.ap-view:not(.a11y) main .bio-tag{
+ color:var(--ap-muted)!important;background:none!important;border:0!important;box-shadow:none;
+ padding:0!important;min-height:0;font:400 .855rem/1.55 var(--ap-face)!important;letter-spacing:0!important;text-transform:none!important;
+}
+html.ap-view:not(.a11y) main .bio-tags{display:block;margin:20px 0 14px}
+html.ap-view:not(.a11y) main .bio-tag{display:inline-block}
+html.ap-view:not(.a11y) main .bio-tag:not(:last-child)::after{content:'·';color:#b6a78f;margin-inline:8px 4px}
+html.ap-view:not(.a11y) main .bio-info .hero-cta{margin:20px 0}
+html.ap-view:not(.a11y) main .bio-info a.ap-personal::after{content:'→';display:inline-block;transform:rotate(-40deg);margin:0 4px 0 7px;font:1rem Arial}
+html.ap-view:not(.a11y) main .pj-feat-body .ap-title-link::after{content:'→';display:inline-block;padding-left:.6em;font:400 .8em/1 Arial;color:#c4b397}
+.ap-view main .ap-fold{border:0;border-top:1px solid var(--ap-rule);margin:0;padding:0;max-width:100%;text-align:left}
+.ap-view main .ap-fold summary{display:flex;align-items:center;justify-content:space-between;list-style:none;padding:12px 0;cursor:pointer;min-height:46px;color:var(--ap-link);font:450 .9rem/1.45 var(--ap-face);text-transform:none;letter-spacing:normal}
+.ap-view main .ap-fold summary::-webkit-details-marker{display:none}
+.ap-view main .ap-fold summary:after{content:"";width:8px;height:8px;flex-shrink:0;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 5px 4px 14px}
+.ap-view main .ap-fold[open] summary:after{transform:rotate(225deg);margin-block:4px 0}
+.ap-view main .ap-fold[open]>:is(a,button){display:flex;align-items:center;margin:0;max-width:100%;white-space:normal}
+html.ap-view:not(.a11y) body main .filter-btn{color:var(--ap-muted);padding:10px 0;background:none!important;border:0;border-bottom:1px solid transparent}
+html.ap-view:not(.a11y) body main .filter-btn:is(.active,[aria-pressed=true]){color:var(--ap-paper)!important;border-bottom-color:currentColor}
+.ap-view main .ap-categories{display:none}
+html.ap-view:not(.a11y) main .ap-categories+.filter-bar{gap:4px 24px;border-bottom:1px solid var(--ap-rule)}
+html.ap-view:not(.a11y) body main .whiplash-option{padding:18px;border:1px solid var(--ap-rule);border-radius:8px;background:#ffffff06}
+html.ap-view:not(.a11y) body main #wc-tickets .whiplash-option .whiplash-buy[href]:not([aria-disabled=true],.is-soldout,.is-closed,.is-canceled){width:100%!important;padding:12px 8px!important;min-height:44px}
+html.ap-view:not(.a11y) main .whiplash-access-shortcut{font:400 .86rem/1.5 var(--ap-face);color:var(--ap-link);margin:12px 0 0}
+html.ap-view:not(.a11y) main .whiplash-access-shortcut :is(a,p){font:inherit;color:inherit}
+html.ap-view:not(.a11y) main #wc-tickets .whiplash-access-shortcut a{border:0!important;color:var(--ap-link)!important;text-decoration:underline!important;text-decoration-color:#c9b8a370!important;text-underline-offset:4px}
+html.ap-view:not(.a11y) main .whiplash-hero .ap-film{grid-column:1/-1;width:100%;margin-top:12px}
+.ap-view main :is(.btn-gold,.btn-outline,.iv-btn,.iv-textlink,.hm-btn-line,.up-buy,.whiplash-buy,.wc-button,.filter-btn,.ap-fold>*,.ap-categories):focus-visible{
+ outline:2px solid #f3cb8f!important;outline-offset:4px;
+}
+html.ap-view main .whiplash-hero:has(.ap-film) .whiplash-actions:has(>a[href="#wc-tickets"]:only-child){display:none!important}
+@media(max-width:820px){
+ .ap-view main .ap-categories{display:block;width:100%;color-scheme:dark;font:400 16px/1.4 var(--ap-face);min-height:48px;color:var(--ap-paper);background:#161617;border:1px solid #726e66!important;border-radius:6px!important;margin:26px 0;padding:10px 12px}
+ .ap-view main .ap-categories+.filter-bar{display:none!important}
+ html.ap-view:not(.a11y) body main .whiplash-option{padding:12px}
+ html.ap-view:not(.a11y) main .whiplash-options{gap:10px}
+}
+@media(hover:hover){
+ html.ap-view:not(.a11y) body main :is(a.btn-gold,button.btn-gold,.submit-btn,.hero-cta .hm-btn-line,.iv-btn.gold,.hero-btns>a.btn-outline:first-child,.whiplash-actions .wc-primary,.whiplash-buy,.up-buy.up-buy--poster[href]):not(:disabled,[aria-disabled=true],.up-off,.is-soldout,.is-closed,.is-canceled):hover{opacity:1;filter:brightness(1.09)}
+ html.ap-view:not(.a11y) main :is(a.btn-outline,.hm-btn-line,.iv-textlink,.ap-fold>*,.pj-feat-body>a,.follow-btns>a,.filter-btn):hover{text-decoration:underline;text-underline-offset:5px}
+}
+html.ap-view:not(.a11y) main .page-header .hero-cta{justify-content:flex-start}
+html.ap-view:not(.a11y) main #wc-tickets .whiplash-option .whiplash-buy{max-width:100%;margin-top:5px}
+@media(min-width:821px){
+ .ap-view main .whiplash-hero:has(>.whiplash-banner) .aw-line,.ap-view main .whiplash-hero:has(>.whiplash-banner) .ap-film{width:100%;grid-column:1/-1;margin:0}
+}
+html.ap-view:not(.a11y) main .ap-film>.aw-link{cursor:pointer;line-height:1.5}
+
+/* Everyday navigation and form choices. Treat both cookie choices equally. */
+html.ap-view:not(.a11y) body #mMenu .m-menu-links :is(a,summary){font:400 1rem/1.35 var(--ap-face)!important;letter-spacing:normal!important;text-transform:none!important;color:var(--ap-paper);min-height:46px;padding-block:12px}
+html.ap-view:not(.a11y) body #mMenu .m-menu-links a.active{color:var(--ap-muted)}
+html.ap-view:not(.a11y) body #mMenu .m-menu-links .m-menu-more a{font-size:.92rem!important;color:var(--ap-link)}
+html.ap-view:not(.a11y) body #close-btn.m-menu-close,html.ap-view:not(.a11y) body #back-to-top{color:var(--ap-paper)!important;border:0!important;background:#222223e6!important;border-radius:7px!important}
+html.ap-view:not(.a11y) body #cookie-banner.cookie-choice .cookie-actions{gap:8px;align-items:stretch}
+html.ap-view:not(.a11y) body #cookie-banner.cookie-choice .cookie-actions .cookie-btn{
+ font:450 .875rem/1.35 var(--ap-face)!important;text-transform:none!important;letter-spacing:0!important;border-radius:6px!important;
+ color:var(--ap-paper)!important;border:1px solid #736d66!important;background:transparent!important;min-height:44px;padding:10px 14px!important;
+}
+html.ap-view:not(.a11y) main .notify-tabs{display:flex;justify-content:flex-start;column-gap:22px;border-bottom:1px solid var(--ap-rule)}
+html.ap-view:not(.a11y) main .notify-tabs .notify-tab{
+ font:450 .9rem/1.4 var(--ap-face)!important;min-height:44px;padding:10px 0!important;letter-spacing:normal!important;text-transform:none!important;
+ border:0!important;border-bottom:2px solid transparent!important;background:none!important;color:var(--ap-muted)!important;white-space:normal;
+}
+html.ap-view:not(.a11y) main .notify-tabs .notify-tab.active{color:var(--ap-paper)!important;border-bottom-color:currentColor!important}
+html.ap-view:not(.a11y) main .notify-tabs .notify-tab:focus-visible{outline:2px solid var(--ap-paper);outline-offset:3px}
+html.ap-view:not(.a11y) main .bio-info>a.ap-related{display:inline-flex;align-items:center;margin:0}
+html.ap-view:not(.a11y) main .bio-info>a.ap-related:after{content:'→';margin-left:10px}
+html.ap-view:not(.a11y) main .cinema-notices .cinema-card h3 a{color:var(--ap-paper);text-decoration:none;border:0}
+html.ap-view:not(.a11y) main .cinema-notices .cinema-card h3 a:hover{text-decoration:underline}
+html.ap-view:not(.a11y) main .cinema-notices .cinema-card h3{letter-spacing:.025em;line-height:1.32}
+html.ap-view:not(.a11y) body main .ap-film[open]>a.wc-button{background:none!important;color:var(--ap-paper)!important;border:0!important}
+@media(min-width:350px) and (max-width:700px){
+ html.ap-view:not(.a11y) body #cookie-banner.cookie-choice .cookie-actions{display:grid;grid-template-columns:1.55fr 1fr}
+ html.ap-view:not(.a11y) body #cookie-banner.cookie-choice .cookie-actions .cookie-btn{width:100%;padding-inline:6px!important}
+}
+@media(hover:hover){
+ html.ap-view:not(.a11y) body #cookie-banner.cookie-choice .cookie-actions .cookie-btn:hover{background:#ffffff12!important}
+}
+html.ap-view:not(.a11y) body main .bio-info details.ap-fold[open] > a:is(.btn-gold,.btn-outline){
+ color:var(--ap-link)!important;background:none!important;text-align:left;justify-content:flex-start;padding:11px 0!important;border:none!important;border-radius:0!important;font-weight:450!important;
+}

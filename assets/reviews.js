@@ -206,7 +206,7 @@
 
   function renderReviews(container, reviews) {
     if (!reviews.length) {
-      container.innerHTML = '<p class="aud-reviews-empty">' + t.empty + '</p>';
+      container.innerHTML = document.querySelector('#audience-reviews [data-audience-selection]') ? '' : '<p class="aud-reviews-empty">' + t.empty + '</p>';
       return;
     }
     var html = '<div class="aud-reviews-grid">';

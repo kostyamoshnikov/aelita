@@ -59,9 +59,9 @@ body :is(.btn-gold,.buy-btn,.promo-apply):disabled{opacity:.45!important;cursor:
 <link rel="stylesheet" href="/assets/a11y.css?v=255">
 <script src="/assets/a11y.js?v=255"></script>
 <link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=255">
-</head>
+<link rel="stylesheet" href="/assets/parallel.css"><script defer src="/assets/parallel.js"></script></head>
 <body>
-<div class="card" id="card">
+<div class="card" id="card"><a class="parallel-link" href="/en/subscribe-confirm/" lang="en" hreflang="en" aria-label="English">EN</a>
   <div class="eyebrow">AELITA PRODUCTION</div>
   <h1 id="title">Подтверждение подписки</h1>
   <p id="text">Проверяем ссылку…</p>
@@ -131,7 +131,7 @@ async function doConfirm() {
       render(data.already ? tr('Подписка уже подтверждена', 'Already confirmed') : tr('Подписка подтверждена', 'Subscription confirmed'),
         tr('Спасибо! Новости будут приходить на эту почту. Отписаться можно ссылкой в любом письме.',
            'Thank you! News will come to this address. You can unsubscribe with the link in any email.'),
-        'ok', tr('Готово', 'Done'), HOME_BTN);
+        'ok', tr('Готово', 'Done'), '<a rel="noreferrer" href="/discounts/#offers">Проверить скидки</a>' + HOME_BTN);
     } else if (data && data.error === 'expired') {
       render(tr('Ссылка устарела', 'The link has expired'),
         tr('Подтверждения ждали 7 дней, и адрес уже удалён из списка. Если хотите получать новости — подпишитесь снова на сайте.',

@@ -1,10 +1,5 @@
-// === Отслеживание конверсионных действий (AELITA PRODUCTION) ===
-// Событие уходит в Яндекс.Метрику (reachGoal) — без необходимости
-// заранее создавать цели в интерфейсе. С pack-v149 то же имя цели
-// дублируется и в пиксель VK Рекламы (window._tmr, reachGoal), если
-// он подключён (см. VK_PIXEL_ID в main.js) — см. функцию track()
-// ниже, единая точка входа для обеих систем.
-//
+// JavaScript goals use exact identifiers in the site counter.
+// Only track after consent. Test checkouts do not enter the sales funnel.
 // ⚠️ pack-v101: расширено с 4 категорий кликов до полного покрытия
 // кнопок сайта (карточки спектаклей, спикеров, партнёров; внешние
 // ссылки на билеты и cuire-fest.ru; PWA-установка; Google Drive).
@@ -27,7 +22,7 @@
   let ownFlushTimer = null;
 
   function ownConsent() {
-    return !!(window.AelitaCookies && window.AelitaCookies.canTrack());
+    return !window.AELITA_checkoutExcluded && !!(window.AelitaCookies && window.AelitaCookies.canTrack());
   }
 
   function sessionId() {
@@ -98,6 +93,7 @@
   window.AELITA_initOwnStats = function () {
     if (!ownConsent()) return;
     ownTrack('pageview', {});
+    trackEventView();
   };
   // Сама инициализация — не здесь, а из main.js (см. вызовы
   // window.AELITA_initOwnStats() рядом с loadMetrika()) — та же схема,
@@ -110,7 +106,20 @@
   });
   window.addEventListener('pagehide', function () { ownFlush(true); });
 
-  document.addEventListener('DOMContentLoaded',function(){var all=Array.from(document.querySelectorAll('[data-performance-id]')),link=all[0];if(link&&new Set(all.map(function(x){return x.dataset.performanceId;})).size===1&&!/^\/(?:en\/)?(?:tickets\/?)?$/.test(location.pathname)&&!/tickets-buy/.test(location.pathname))track('ticket_event_view',{performance:link.dataset.performanceId});});
+  var eventViewSent = false;
+  function trackEventView() {
+    // When consent is granted after DOMContentLoaded, main.js also calls
+    // this function after queueing init. Never replay previous interactions.
+    if (eventViewSent || !ownConsent() || typeof window.ym !== 'function') return;
+    if (/^\/(?:en\/)?(?:tickets(?:-buy)?\/?)?$/.test(location.pathname)) return;
+    var links = Array.from(document.querySelectorAll('[data-performance-id]'));
+    if (!links.length || new Set(links.map(function (el) { return el.dataset.performanceId; })).size !== 1) return;
+    var id = links[0].dataset.performanceId;
+    if (!id || /^test(?:-|$)/i.test(id)) return;
+    eventViewSent = true;
+    track('ticket_event_view', { performance: id });
+  }
+  document.addEventListener('DOMContentLoaded', trackEventView);
   function track(goal, params) {
     if (!ownConsent()) return;
     params = params || {};
@@ -136,32 +145,116 @@
   // результату (оплата билета подтверждена, см. /tickets-buy/).
   window.AELITA_track = track;
 
-  // pack-v540: электронная торговля Метрики. В инициализации счётчика
-  // давно стоит ecommerce:"dataLayer", но слой никто не наполнял, и
-  // выручки в отчётах не было. Пак Культурности этот параметр убрал — у
-  // них магазина нет; у Аэлиты продажа идёт на сайте, поэтому наоборот:
-  // кладём подтверждённую покупку. Вызывается только после ответа
-  // order-status «paid» (или нулевого заказа) — не по клику. Один раз на
-  // заказ: повторный показ экрана успеха (обновили страницу) второй
-  // покупки не создаёт.
-  window.AELITA_ecomPurchase = function (order) {
-    if (!ownConsent()) return;
+  // Latest tagged entry in this tab, for at most 30 min. Never merge campaigns.
+  const sourceKey = 'aelita_ticket_source_v1';
+  const fields = ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'];
+  function cleanCampaign(input) {
+    const out = {};
+    for (const k of fields) {
+      const v = input instanceof URLSearchParams ? input.get(k) : input?.[k];
+      if (typeof v !== 'string' || !/^[\p{L}\p{N}_. -]{1,100}$/u.test(v)) continue;
+      if (!v.trim() || /^(?:[78][ .-]?)?(?:\d[ .-]?){10}$/.test(v.trim())) continue;
+      out[k] = v.trim();
+    }
+    return out;
+  }
+  function ticketSource() {
     try {
-      if (!order || !order.id) return;
-      var key = 'aelita_ecom_' + order.id;
-      if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, '1');
-    } catch (e) { /* без sessionStorage — всё равно отправляем */ }
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({
-      ecommerce: {
-        currencyCode: 'RUB',
-        purchase: {
-          actionField: { id: String(order.id), revenue: Number(order.revenue) || 0 },
-          products: order.products || [],
-        },
-      },
+      if (!window.AelitaCookies?.hasConsent()) {
+        sessionStorage.removeItem(sourceKey);
+        return;
+      }
+      if (!ownConsent()) return;
+      const query = new URLSearchParams(location.search);
+      if (query.get('aelita_paid')==='1' || /^test(?:-|$)/i.test(query.get('performance')||'')) return;
+      if (fields.some(k=>query.has(k))) {
+        const campaign = cleanCampaign(query);
+        try { sessionStorage.setItem(sourceKey, JSON.stringify({at:Date.now(), campaign})); } catch (_) {}
+        return {consent:true,campaign};
+      }
+      const saved = JSON.parse(sessionStorage.getItem(sourceKey)||'null');
+      const age = Date.now()-saved?.at;
+      if (age>=0 && age<1800000) return {consent:true,campaign:cleanCampaign(saved.campaign)};
+      sessionStorage.removeItem(sourceKey);
+    } catch (_) {}
+    if (ownConsent()) return {consent:true,campaign:{}};
+  }
+  window.AELITA_ticketSource = ticketSource;
+  window.addEventListener('aelita:cookie-choice', ticketSource);
+  if (window.AelitaCookies) ticketSource();
+
+  // Serialize the purchase and its goals across RU and EN. No order number,
+  // customer data or payment details in shared storage. The checkout never waits.
+  const receiptKey = 'aelita_ticket_seen_v1';
+  function recentReceipts() {
+    try {
+      const rows = JSON.parse(localStorage.getItem(receiptKey) || '[]');
+      return Array.isArray(rows) ? rows.filter(row => typeof row?.key === 'string' &&
+        Number.isSafeInteger(row.at) && row.at <= Date.now() && Date.now()-row.at < 1800000) : [];
+    } catch (_) { return []; }
+  }
+  function clearReceipts() {
+    try { localStorage.removeItem(receiptKey); } catch (_) {}
+    try { sessionStorage.removeItem(sourceKey); } catch (_) {}
+  }
+  window.addEventListener('aelita:cookie-choice', () => {
+    if (!window.AelitaCookies?.hasConsent()) clearReceipts();
+  });
+  if (window.AelitaCookies?.hasConsent()) {
+    try { if (localStorage.getItem(receiptKey) && !recentReceipts().length)
+      localStorage.removeItem(receiptKey); } catch (_) {}
+  }
+  window.AELITA_ticketOnce = (id, active, submit) => {
+    const allowed = () => ownConsent() && active();
+    if (!allowed()) return;
+    if (!navigator.locks?.request || !window.crypto?.subtle) return submit();
+    let entered = false;
+    const operation = async () => {
+      const bytes = new TextEncoder().encode('aelita/tickets/v1/' + id);
+      const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      const digest = Array.from(hash, x=>x.toString(16).padStart(2,'0')).join('');
+      return navigator.locks.request(receiptKey, () => {
+        entered = true;
+        if (!allowed()) return;
+        const prior = recentReceipts();
+        if (prior.some(r=>r.key===digest)) return;
+        if (submit() && allowed()) {
+          prior.push({key:digest,at:Date.now()});
+          try { localStorage.setItem(receiptKey,JSON.stringify(prior.slice(-128))); } catch (_) {}
+        }
+      });
+    };
+    return window.AELITA_ticketPending = operation().catch(() => {
+      if (!entered && allowed()) return submit();
     });
+  };
+
+  // The checkout goals and the purchase must share a single decision.
+  // Remember successful pushes in this document even if storage is unavailable.
+  var sentPurchases = new Set();
+  window.AELITA_ecomPurchase = function (order) {
+    if (!ownConsent() || !order || !order.id) return false;
+    var key = 'aelita_ecom_' + order.id;
+    if (sentPurchases.has(key)) return false;
+    try { if (sessionStorage.getItem(key)) return false; } catch (_) {}
+    sentPurchases.add(key);
+    try {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({
+        ecommerce: {
+          currencyCode: 'RUB',
+          purchase: {
+            actionField: { id: String(order.id), revenue: Number(order.revenue) || 0 },
+            products: order.products || [],
+          },
+        },
+      });
+    } catch (error) {
+      sentPurchases.delete(key);
+      throw error;
+    }
+    try { sessionStorage.setItem(key, '1'); } catch (_) {}
+    return true;
   };
 
   // pack-v540: «начал заполнять форму» — первый ввод в любую форму на
@@ -223,6 +316,7 @@
       //     только /tickets, а не /tickets-buy.
       if (href.indexOf('/tickets-buy') !== -1) {
         var perf = (href.match(/performance=([^&#]+)/) || [])[1] || '';
+        if (/^test(?:-|$)/i.test(perf)) return;
         track('own_tickets_click', { link_url: href, performance: perf, page: location.pathname });
         return;
       }

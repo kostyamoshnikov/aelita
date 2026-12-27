@@ -1,0 +1,38 @@
+.m-archive,.press-read{overflow-wrap:anywhere;--media-line:rgba(207,189,157,.25);--media-dim:var(--sand)}
+.m-archive .m-item,.press-read{scroll-margin-top:106px}
+.m-archive .m-item{border-top:1px solid var(--media-line);padding:0}
+.m-archive .m-item:last-of-type{border-bottom:1px solid var(--media-line)}
+.m-archive [hidden]{display:none!important}
+.m-archive summary,.press-read summary{display:block;cursor:pointer;list-style:none;color:var(--gold);position:relative}
+.m-archive summary{padding:24px 40px 24px 0}
+.m-archive summary::-webkit-details-marker,.press-read summary::-webkit-details-marker{display:none}
+.m-archive summary:after,.press-read summary:after{content:"+";font:300 24px/1 Arial,sans-serif;position:absolute;top:calc(50% - 12px);right:6px;color:var(--gold)}
+.m-archive details[open]>summary:after,.press-read[open]>summary:after{content:"−"}
+.m-archive summary:focus-visible,.press-read summary:focus-visible,.m-archive :is(select,input,button,a):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.m-archive .m-meta,.m-archive .m-subj,.m-archive .m-src{display:block}
+.m-archive .m-meta{font-size:.72rem;letter-spacing:.13em;line-height:1.55;margin-bottom:8px}
+.m-archive .m-subj{font-size:clamp(18px,2.1vw,22px);font-weight:400;margin:0 0 7px;line-height:1.38}
+.m-archive .m-src{line-height:1.55;margin:0;color:var(--media-dim)}
+.m-archive .m-copy{padding:0 0 26px;max-width:71ch}
+.m-archive .m-copy p,.press-read .pr-body p,.press-read blockquote{margin:0 0 1em;color:var(--bone);font-size:1rem;line-height:1.78;letter-spacing:normal;max-width:none}
+.m-archive a,.press-read a,.press-jump a{color:var(--gold);text-decoration:underline;text-underline-offset:.25em;text-decoration-color:var(--media-line,rgba(207,189,157,.5))}
+.m-archive .m-copy .m-link,.press-read .pr-body .pr-meta,.m-archive .m-count{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.87rem;line-height:1.6;color:var(--media-dim);margin:14px 0 0}
+.m-archive .m-link a{font-size:inherit;border:0}
+.m-archive .m-count{justify-content:space-between;margin:14px 0 24px}
+.m-archive .m-filters{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px}
+.m-archive .m-filters>*{min-width:0;width:100%;margin:0;font:inherit;font-size:16px;line-height:1.35;color:var(--bone);background:var(--coal);padding:12px;border:1px solid var(--media-line);border-radius:0;color-scheme:dark;box-sizing:border-box}
+.m-archive .m-filters input::placeholder{color:var(--media-dim);opacity:1}
+.m-archive button,.archive-toggle{cursor:pointer;border:none;background:none;color:var(--gold);padding:0;font:inherit;text-decoration:underline;text-underline-offset:.25em}
+.press-read{grid-column:1/-1;width:100%;min-width:0;max-width:74ch;justify-self:start}
+.press-read summary{padding:10px 35px 10px 0;max-width:max-content;line-height:1.55;font-size:.94rem}
+.press-read summary:after{font-size:19px;top:calc(50% - 10px)}
+.press-read .pr-body{margin:10px 0 4px;padding-top:8px}
+.press-read h4{font-family:inherit;font-weight:400;font-size:clamp(19px,2vw,24px);line-height:1.4;margin:16px 0 18px;color:var(--bone)}
+.press-read h5{font:500 .8rem/1.6 'Montserrat',Arial,sans-serif;letter-spacing:.1em;color:var(--gold);margin:20px 0 6px}
+.press-read blockquote{padding-left:16px;border-left:1px solid var(--gold)}
+.press-read .pr-body .pr-alert{color:var(--gold);font-size:.91rem}
+.press-section .doc-item:has(.press-read){grid-template-columns:minmax(0,1fr) auto;row-gap:6px}
+.press-section .doc-item .pr-downloads{display:flex;align-items:flex-end;flex-direction:column;gap:8px;max-width:100%}
+.press-jump{margin:18px 0 0;line-height:1.5;font-size:.95rem}
+@media(max-width:700px){.m-archive .m-filters{grid-template-columns:1fr 1fr;gap:7px}.m-archive .m-filters input{grid-column:1/-1}.m-archive .m-filters select{padding:10px 4px}.m-archive summary{padding:20px 28px 20px 0}.m-archive .m-meta{font-size:.68rem;letter-spacing:.08em}.press-section .doc-item:has(.press-read){grid-template-columns:minmax(0,1fr);gap:10px}.press-section .doc-item .pr-downloads{align-items:flex-start}.m-archive .m-copy p,.press-read .pr-body p{line-height:1.65}}
+@media print{.m-archive .m-tools,.press-read summary:after,.m-archive summary:after,.archive-toggle{display:none!important}.press-read,.m-archive,.press-read *,.m-archive *{color:#111!important;overflow:visible}.m-archive summary,.press-read h4{break-after:avoid}.m-archive details,.press-read{break-inside:auto}}

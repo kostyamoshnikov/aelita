@@ -24,7 +24,9 @@
   for(const link of document.querySelectorAll('[data-crew-area]')){
     const area=link.dataset.crewArea;link.hidden=!allowed(area,area==='admin'?'overview':'home');
   }
-  window.addEventListener('aelita-staff-session-changed',()=>{if(!currentSession())target.replaceChildren();});
+  const audience=document.querySelector('[data-crew-contacts]');
+  if(audience)audience.hidden=!allowed('crm','audience');
+  window.addEventListener('aelita-staff-session-changed',()=>{if(!currentSession()){target.replaceChildren();if(audience)audience.hidden=true;}});
   const choices=Object.entries(work.tabs).flatMap(([area,sections])=>
     Object.entries(sections).filter(([tab])=>allowed(area,tab)).map(([tab,label])=>({id:area+':'+tab,label,url:work.tabUrl(area,tab)})));
   const recent=group('Продолжить работу'), recentList=el('ul');

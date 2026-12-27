@@ -358,13 +358,16 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
 {
   "@context": "https://schema.org",
   "@type": "Person",
+  "@id": "https://aelita-production.ru/katya-abdulova/#person",
   "name": "Катя Абдулова",
-  "jobTitle": "Продюсер, режиссёр",
+  "alternateName": "Екатерина Абдулова",
+  "jobTitle": "Сооснователь, продюсер и режиссёр",
   "description": "Сооснователь и продюсер AELITA PRODUCTION. Куратор фестиваля «Точка Кюри», режиссёр «ИОВ:материал». Учится в Петербургской школе нового кино у Юрия Муравицкого.",
   "image": "https://aelita-production.ru/images/katya-abdulova.jpg",
   "url": "https://aelita-production.ru/katya-abdulova/",
   "affiliation": {
     "@type": "Organization",
+    "@id": "https://aelita-production.ru/#organization",
     "name": "AELITA PRODUCTION",
     "url": "https://aelita-production.ru"
   }
@@ -376,6 +379,9 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
 <link rel="stylesheet" href="/assets/newsletter-invite-v742-r3.css">
 <script defer src="/assets/newsletter-invite-v742-r3.js"></script>
 <!-- NEWSLETTER_INVITE:END -->
+<link rel="stylesheet" href="/assets/visitor-dec17.css">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://aelita-production.ru/"},{"@type":"ListItem","position":2,"name":"Резиденты","item":"https://aelita-production.ru/rezidents/"},{"@type":"ListItem","position":3,"name":"Катя Абдулова","item":"https://aelita-production.ru/katya-abdulova/"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержанию</a>
@@ -387,7 +393,7 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
       <a href="/community">Community</a>
       <a href="/faq">Помощь</a>
     </div>
-    <a class="nav-account" href="/account">Мои события</a>
+    <a class="nav-account" href="/account">Мои билеты</a>
     <a class="lang-switch" href="/en/katya-abdulova/" title="English version">EN</a>
     <button class="burger" aria-label="Меню" onclick="toggleMenu()">
       <span></span><span></span><span></span>
@@ -398,14 +404,15 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
 <main id="main">
 <div class="bio-hero">
   <div class="wrap">
-    <div class="bio-grid reveal">
+    <div role="navigation" aria-label="Навигация по разделам"><ol class="crumbs"><li><a href="/">Главная</a></li><li><a href="/rezidents/">Резиденты</a></li><li aria-current="page">Катя Абдулова</li></ol></div>
+  <div class="bio-grid reveal">
       <div class="bio-photo"><img src="/images/katya-abdulova.jpg" alt="Катя Абдулова"></div>
       <div class="bio-info">
         <p class="eyebrow">Сооснователь · Продюсер AELITA PRODUCTION</p>
         <h1>Катя Абдулова</h1>
         <p class="bio-role">Продюсер · Режиссёр</p>
 <!-- pack-v510: кнопка действия на первом экране -->
-<div class="hero-cta"><a class="btn-gold" href="#talks">Ближайшие разговоры</a></div>
+<div class="hero-cta"><a class="btn-gold" href="#talks">Разговоры о кино</a></div>
         <p class="bio-study">Сейчас учится в Петербургской школе нового кино на курсе мастера <strong>Юрия Муравицкого</strong>. Единственная из 800 претендентов получила грант на обучение — поступила в 2026/27 учебном году.</p>
         <div class="bio-tags">
           <span class="bio-tag">Продюсирование</span>
@@ -416,7 +423,7 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
         <a class="btn-gold" href="/iov">«ИОВ:материал»</a>
         <a class="btn-outline" href="/tochkacuire#business">Деловая программа «Точка Кюри»</a>
         <a class="btn-outline" href="/rezidents">Все резиденты</a>
-        <a class="btn-outline" href="https://katya-abdulova.ru/?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=katya-abdulova">Личный сайт</a>
+        <a class="btn-outline" href="/portfolio/katya/?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=katya-abdulova">Личный сайт</a>
         <a class="btn-outline" href="/documents-pdf/abdulova-cv.pdf" download>Скачать CV</a>
       </div>
     </div>
@@ -474,14 +481,14 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
 
 <section class="bg-coal" id="talks">
   <div class="wrap">
-    <div class="sec-head reveal"><h2>Ближайшие разговоры</h2></div>
+    <div class="sec-head reveal"><h2>Разговоры о кино</h2></div>
     <div class="works-grid reveal">
-      <a class="work-card link-plain ka-poster" href="/kinorazbor-matritsa"><span class="ka-matrix-frame"><img src="/images/matritsa-conversation-crop-v760.jpg" class="ka-matrix-crop" alt="" loading="lazy" decoding="async"></span><span class="tag">14 ноября · 17:00 · Калуга</span><h3>Матрица</h3><p>Киноразбор всех четырёх фильмов с Катей Абдуловой.</p><p class="ka-venue">Креативное бюро, ул. Билибина, 33</p></a>
+      <a class="work-card link-plain ka-poster" href="/kinorazbor-matritsa"><span class="ka-matrix-frame"><img src="/images/matritsa-conversation-crop-v760.jpg" class="ka-matrix-crop" alt="" loading="lazy" decoding="async"></span><span class="tag">Встреча прошла · 14 ноября 2026 · Калуга</span><h3>Матрица</h3><p>Киноразбор всех четырёх фильмов с Катей Абдуловой.</p><p class="ka-venue">Креативное бюро, ул. Билибина, 33</p></a>
       <a class="work-card link-plain ka-poster" href="/landshafty-realnosti"><img src="/images/landshafty-realnosti.jpg" alt="" loading="lazy" decoding="async"><span class="tag">Калуга · открытый разговор</span><h3>Ландшафты реальности</h3><p>Киноразбор фильма Люка Бессона «Люси». Новая дата будет объявлена.</p></a>
     </div>
   </div>
 </section>
-<div class="wrap"><p class="mx-head-cta"><a class="mx-more" href="/razgovory-o-kino/">Разговоры о кино с Катей Абдуловой <span aria-hidden="true">→</span></a> · <a href="/razgovor-o-kino-oderzhimost/">Одержимость</a></p></div>
+<div class="wrap"><p class="mx-head-cta"><a class="mx-more" href="/razgovory-o-kino/">Разговоры о кино с Катей Абдуловой <span aria-hidden="true">→</span></a> · <a href="/razgovor-o-kino-oderzhimost/">Одержимость</a> — киноразбор, назначенный на 20 декабря 2026 года, перенесён на неопределённый срок</p></div>
 </main>
 
 <footer>
@@ -509,7 +516,7 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
         <a href="/tickets">Афиша</a>
         <a href="/projects">Проекты</a>
         <a href="/shop">Магазин</a>
-        <a href="/account">Личный кабинет</a>
+        <a href="/account">Мои билеты</a>
       </div>
       <div>
         <h4>Продукты</h4>

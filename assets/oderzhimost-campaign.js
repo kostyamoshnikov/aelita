@@ -1,5 +1,5 @@
 (() => {
-  const base = '/razgovor-o-kino-oderzhimost/';
+  const base = (document.documentElement.lang === 'en' ? '/en' : '') + '/razgovor-o-kino-oderzhimost/';
   const campaign = 'oderzhimost_2026';
   const endpoint = 'https://api.aelita-production.ru/reviews?campaign=' + campaign;
   const storageKey = 'aelita-whiplash-attribution';

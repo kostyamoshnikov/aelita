@@ -10,14 +10,14 @@
     try {
       await navigator.clipboard.writeText(canonical);
       address.hidden = true;
-      feedback.textContent = 'Ссылка скопирована.';
+      feedback.textContent = document.documentElement.lang === 'en' ? 'Link copied.' : 'Ссылка скопирована.';
     } catch {
       address.hidden = false;
       const field = address.querySelector('input');
       field.value = canonical;
       field.focus();
       field.select();
-      feedback.textContent = 'Адрес выделен для копирования.';
+      feedback.textContent = document.documentElement.lang === 'en' ? 'Link selected. Copy it now.' : 'Адрес выделен для копирования.';
     }
   });
 

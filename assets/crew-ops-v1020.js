@@ -9,6 +9,7 @@
     crew_store_busy: 'Данные изменяются. Попробуйте ещё раз.',
     crew_project_conflict: 'Данные проекта уже изменились. Обновите состав. Черновик остался в форме.',
     crew_people_review: 'Коллега изменил состав. Сверьте актуальный список и ваш черновик.',
+    crew_not_confirmed: 'Сервер не подтвердил сохранение. Проверьте задачу в CREW перед повторной отправкой.',
     crew_task_conflict: 'Задача уже изменилась. Откройте её снова.',
     crew_task_locked: 'Задачи этого проекта доступны только для просмотра.',
     invalid_assignees: 'Проверьте исполнителей и выберите участников с уникальными именами.',
@@ -24,6 +25,10 @@
   const panels = ['tasks','schedule','people'];
   let seq = 0, paneSeq = 0, dialogSeq = 0, current = null, day = null;
   let pane = 'tasks', taskPage = 1, draftDirty = false, saving = false, upload = null;
+  // Only UI destinations can be requested. Roles, project data and authorization stay server-side.
+  const entry = new URL(location.href);
+  let launch = panels.includes(entry.searchParams.get('crewPane')) ? entry.searchParams.get('crewPane') : '';
+  const compose = launch === 'tasks' && entry.searchParams.get('compose') === 'task';
   let peopleChecked = 0, peopleRequest = null;
   const timestamp = new Intl.DateTimeFormat('ru-RU', {dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Moscow'});
 
@@ -39,7 +44,15 @@
       headers:{ 'Content-Type':'application/json', Authorization:'Bearer ' + actor }, body:JSON.stringify({ action, ...data }) });
     const result = await response.json();
     if (token() !== actor) throw { code:'not_authenticated' };
-    if (!response.ok || result.error) throw { code:result.error };
+    if (!response.ok || result?.error) throw { code:result?.error };
+    if (['crew_task_create','crew_task_edit','crew_task_status'].includes(action)) {
+      const task = result?.task;
+      if (result?.ok === false || !task || task.id !== data.id || task.project !== data.project ||
+          typeof task.revision !== 'string' || !task.revision ||
+          (action === 'crew_task_status' && task.status !== data.status)) {
+        throw {code:'crew_not_confirmed'};
+      }
+    }
     return result;
   }
 
@@ -169,6 +182,10 @@
       if (ticket !== seq) return;
       $('project').replaceChildren(...projects.map(project => new Option(project.name,project.id)));
       $('project').disabled = !projects.length;
+      if (launch && !preferred && scope === 'active') {
+        const first=projects.find(p=>!p.archived && (launch==='people' || p[launch]));
+        if(first) preferred=first.id;
+      }
       if (projects.some(project => project.id === preferred)) $('project').value = preferred;
       if (projects.length) await loadProject();
       else status('status',scope === 'archive' ? 'Архив пока пуст.' : 'Текущих проектов пока нет.');
@@ -209,8 +226,26 @@
         control.hidden = control.dataset.crewPane === 'tasks' ? !result.project.tasks :
           control.dataset.crewPane === 'schedule' ? !result.project.schedule : false;
       }
+      const target = launch;
+      if (target) {
+        launch = '';
+        pane = target;
+        const clean=new URL(location.href);
+        clean.searchParams.delete('crewPane');
+        clean.searchParams.delete('compose');
+        history.replaceState(history.state,'',clean);
+      }
       if (pane === 'tasks' && !result.project.tasks || pane === 'schedule' && !result.project.schedule) pane = 'people';
       switchPane(pane);
+      if (target) {
+        if (pane !== target) {
+          status('status',(target==='schedule'?'Расписание':'Задачи')+' для этого проекта недоступны. Выберите другой проект.');
+        } else if (compose && pane==='tasks' && !result.project.archived && !$('dialog').open) {
+          newTask();
+        } else {
+          document.querySelector('[data-crew-pane="'+pane+'"]')?.scrollIntoView({block:'center'});
+        }
+      }
     } catch (err) {
       if (ticket !== seq) return;
       status('status',errorText(err),true);
@@ -322,6 +357,7 @@
     }
     if (names.childElementCount === 1) names.append(el('p','У проекта пока нет участников с уникальными именами.'));
     editor('tasks', task ? 'Редактирование задачи' : 'Новая задача', [
+      el('p','Проект · '+owner.project.name,'ed-note'),
       input('Название','title',task?.title,{ required:true,max:3000 }),
       input('Описание','description',task?.description,{ type:'textarea',max:30000 }),
       select('Приоритет','priority',owner.priorities,task?.priority || 'Средний'),

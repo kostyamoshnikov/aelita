@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="ru" class="section-nav-page admin-readable">
+<html lang="ru" data-aelita="main" class="section-nav-page admin-readable">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="no-referrer">
-<title>Админка — AELITA PRODUCTION</title>
+<title>Панель команды · AELITA PRODUCTION</title>
 <link rel="stylesheet" href="/assets/admin-ai-v1020.css?v=255">
 <script src="/assets/admin-xlsx-v1020.js?v=255"></script>
 <meta name="robots" content="noindex">
@@ -579,16 +579,80 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 <script src="/assets/staff-handoff-v1.js?v=255"></script>
 <script src="/assets/mobile-files-m1.js?v=255"></script>
 <link rel="stylesheet" href="/assets/delivery-admin-v1.css?v=255"><script defer src="/assets/delivery-admin-v1.js?v=255"></script>
-<script defer src="/assets/commercial-admin-v1.js?v=255"></script><script src="/assets/staff-session-v796.js?v=255"></script><script defer src="/assets/crm-show-events-v1.js?v=255"></script>
+<script defer src="/assets/commercial-admin-v1.js?v=255"></script><script src="/assets/staff-session-v796.js?v=p0-261223"></script><script defer src="/assets/crm-show-events-v1.js?v=255"></script>
 <link rel="stylesheet" href="/assets/work-navigation-v812.css?v=255-v1022">
-<script src="/assets/work-navigation-v812.js?v=255-v1090"></script>
+<script src="/assets/work-navigation-v812.js?v=audit-261222a"></script>
 <script src="/assets/admin-external-statistics-v1.js?v=255"></script>
 <script src="/assets/admin-timepad-statistics-v1.js?v=255"></script>
-<script src="/assets/work-event-time-v829.js?v=255"></script>
+<script src="/assets/work-event-time-v829.js?v=postpone2012"></script>
 <link rel="stylesheet" href="/assets/section-navigation.css?v=255">
 <script src="/assets/section-navigation.js?v=255" defer></script>
-<link rel="stylesheet" href="/assets/mail-confirm-v813.css?v=255"><script defer src="/assets/mail-confirm-v813.js?v=255"></script><script defer src="/assets/festival-audience-v814.js?v=255"></script><link rel="stylesheet" href="/assets/admin-calm-v814.css?v=255-v1027"><script defer src="/assets/work-forms-v818.js?v=255"></script><script defer src="/assets/admin-calm-v814.js?v=255-v1023"></script><script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021"></script><link rel="stylesheet" href="/assets/admin-touch-statistics-v1011.css?v=255-v1021"><link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090">
+<link rel="stylesheet" href="/assets/mail-confirm-v813.css?v=255"><script defer src="/assets/mail-confirm-v813.js?v=255"></script><script defer src="/assets/festival-audience-v814.js?v=255"></script><link rel="stylesheet" href="/assets/admin-calm-v814.css?v=255-v1027"><script defer src="/assets/work-forms-v818.js?v=255"></script><script defer src="/assets/admin-calm-v814.js?v=255-v1023"></script><script defer src="/assets/admin-touch-statistics-v1011.js?v=255-v1021-desk1099"></script><link rel="stylesheet" href="/assets/admin-touch-statistics-v1011.css?v=255-v1021"><link rel="stylesheet" href="/assets/admin-readability-v1038.css?v=255-v1090">
 <link rel="stylesheet" href="/assets/admin-navigation.css?v=255">
+
+<link rel="stylesheet" href="/assets/desk-v1099/company.css"><link rel="stylesheet" href="/assets/desk-v1100/work.css?v=ab91e3a203"><script defer src="/assets/desk-v1100/navigation.js?v=audit-261222a"></script><script src="/assets/whiplash-ticket-201226.js"></script>
+<style>
+@media(min-width:850px){#dataScreen .adm-shortcuts{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:849px){#dataScreen .adm-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}#dataScreen .adm-shortcuts a:last-child{grid-column:1/-1}}
+#ymHistory{--yh-line:var(--work-line,#50483d);--yh-ink:var(--bone,#f5f1ea);--yh-muted:var(--sand,#c7bcac);--yh-fill:var(--work-surface,#211f1d);color:var(--yh-ink);font:400 15px/1.5 system-ui,sans-serif;min-width:0;max-width:100%;margin:0 auto 20px;letter-spacing:normal;font-variant-numeric:tabular-nums}
+#ymHistory *{box-sizing:border-box}
+#ymHistory [hidden],#ymCompare [hidden]{display:none!important}
+#ymHistory .yh-head,#ymHistory .yh-ctrl,#ymHistory .yh-foot{display:flex;flex-wrap:wrap;align-items:end;gap:12px;justify-content:space-between;margin:14px 0}
+#ymHistory .yh-head{align-items:center;margin-top:0}
+#ymHistory .yh-kicker{font-size:11px;color:var(--yh-muted);text-transform:uppercase;letter-spacing:.11em}
+#ymHistory h2{color:inherit;line-height:1.2;font-size:clamp(21px,3vw,30px);margin:5px 0;text-transform:none;letter-spacing:-.03em}
+#ymHistory .yh-note,#ymHistory .yh-foot,#ymHistory .yh-info{color:var(--yh-muted);font:400 14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+#ymHistory .yh-ctrl label{font:500 13px/1.5 system-ui,sans-serif;color:var(--yh-muted);display:grid;min-width:0;gap:5px;flex:1 1 220px}
+#ymHistory :is(input,select,button),#ymCompare select{font:inherit;background:var(--yh-fill,#211f1d);border:1px solid var(--yh-line,#50483d);color:var(--yh-ink,#f5f1ea);border-radius:7px;min-height:42px;padding:8px 12px;max-width:100%;margin:0;text-transform:none;letter-spacing:normal}
+#ymHistory :is(input,select),#ymCompare select{width:100%;min-width:0;font-size:15px;text-overflow:ellipsis;color-scheme:dark}
+#ymHistory button,#ymHistory summary,#ymCompare summary{cursor:pointer;font-size:14px}
+#ymHistory button:hover:not(:disabled),#ymHistory :focus-visible{outline:1px solid currentColor;outline-offset:1px}
+#ymHistory button:disabled{opacity:.55;cursor:default}
+#ymHistory .yh-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--yh-line);border:1px solid var(--yh-line);border-radius:9px;overflow:hidden}
+#ymHistory .yh-kpis div{padding:12px;background:var(--yh-fill);min-width:0}
+#ymHistory .yh-kpis span{display:block;color:var(--yh-muted);font-size:13px}
+#ymHistory .yh-kpis b{font-size:clamp(18px,2.1vw,25px);font-weight:550;white-space:nowrap;letter-spacing:-.03em}
+#ymHistory .yh-trend{display:flex;align-items:end;gap:clamp(3px,.65vw,9px);margin:15px 0 20px}
+#ymHistory .yh-col{flex:1;min-width:0;display:grid;align-content:end;text-align:center;gap:5px;font:12px/1.3 system-ui,sans-serif;color:var(--yh-muted)}
+#ymHistory .yh-col i{display:block;background:#9a8b76;border-radius:3px 3px 0 0}
+#ymHistory .yh-col.peak i{background:#e8c695}
+#ymHistory .yh-col:last-child i{background:repeating-linear-gradient(130deg,#a69884 0 3px,transparent 3px 5px)}
+#ymHistory .yh-insights{border-left:2px solid #bf9c69;padding-left:14px;font-size:14px;margin:18px 0 22px}
+#ymHistory .yh-insights p{margin:6px 0}
+#ymHistory .yh-scroll{overflow:auto;max-height:min(65vh,700px);border:1px solid var(--yh-line);border-radius:8px;max-width:100%}
+#ymHistory table{border-spacing:0;border-collapse:separate;width:100%;font-size:14px;min-width:0;color:inherit;margin:0}
+#ymHistory :is(td,th){border:0;border-bottom:1px solid var(--yh-line);background:var(--yh-fill);padding:10px;text-align:right;white-space:nowrap;line-height:1.4;color:inherit}
+#ymHistory :is(td,th):first-child{position:sticky;left:0;z-index:1;min-width:150px;max-width:325px;text-align:left;overflow-wrap:anywhere;white-space:normal;border-right:1px solid var(--yh-line)}
+#ymHistory th{position:sticky;top:0;z-index:2;min-width:108px;padding:3px 5px;vertical-align:bottom}
+#ymHistory th:first-child{z-index:3}
+#ymHistory th button{border:0;font:500 13px/1.25 system-ui,sans-serif;background:transparent;padding:6px 5px;white-space:normal;text-align:inherit;color:var(--yh-muted)}
+#ymHistory .yh-total td{font-weight:650;color:#ebcc9d}
+#ymHistory .yh-info,#ymCompare{border-top:1px solid var(--yh-line,#50483d);padding:12px 0;margin-top:16px}
+#ymCompare .statistics-controls{flex-wrap:wrap}
+#ymCompare label{min-width:0;flex:1 1 230px;display:grid;gap:5px}
+#ymCompare summary{min-height:36px;font-weight:600}
+@media(max-width:900px){#ymHistory .yh-kpis{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){#ymHistory .yh-ctrl{gap:9px}#ymHistory .yh-kpis{grid-template-columns:repeat(2,1fr)}#ymHistory .yh-kpis div{padding:9px 11px}#ymHistory :is(td,th):first-child{min-width:112px;max-width:36vw}#ymHistory .yh-col{font-size:10px}#ymHistory .yh-col:not(.peak) span{display:none}#ymHistory .yh-col:not(:first-child):not(:last-child) small{visibility:hidden}#ymHistory .yh-col:first-child small{text-align:left}#ymHistory .yh-col:last-child small{text-align:right;direction:ltr;justify-self:end}#ymHistory .yh-col small{font-size:11px;white-space:nowrap}#ymHistory .yh-ctrl label{flex-basis:100%}#ymHistory .yh-ctrl [type=date]{max-width:100%}}
+
+#ymHistory [data-y=sections]{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
+#ymHistory [data-y=sections] button{white-space:normal;line-height:1.35;min-height:36px;text-align:left;max-width:100%;padding:8px 11px;flex:1 1 auto}
+#ymHistory [data-y=sections] [aria-pressed=true]{color:var(--yh-fill)!important;background:var(--yh-ink)!important}
+#ymHistory [data-y=focus]{display:block;margin:12px 0}
+#ymHistory [data-y=focus] h3{margin:0 0 6px;font-size:18px;line-height:1.3}
+#ymHistory [data-y=focus] p{margin:6px 0}
+#ymHistory [data-y=logstate] p{overflow-wrap:anywhere}
+
+#ymHistory [data-y=commerce]{margin:12px 0 20px}
+#ymHistory [data-y=totals]{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ymHistory [data-y=totals] b{white-space:normal;overflow-wrap:anywhere;font-size:clamp(17px,2.1vw,24px)}
+#ymHistory .yh-sales-note{margin-top:14px;line-height:1.55;border-left:2px solid var(--yh-muted);padding-left:14px;overflow-wrap:anywhere}
+#ymHistory .yh-sales-note p,#ymHistory [data-y=budget] p{margin:6px 0}
+#ymHistory .yh-sales-note small{color:var(--yh-muted);display:block}
+#ymHistory [data-y=balance]{font-size:16px;color:var(--yh-ink)}
+#ymHistory [data-y=commerce] summary{font-weight:550;color:var(--yh-ink)}
+#ymHistory [data-y=commerce] input:disabled{opacity:.8}
+@media(max-width:680px){#ymHistory [data-y=totals]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
 </head>
 <body>
 
@@ -620,7 +684,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
       <label for="admin-name">Ваше имя (для журнала решений)</label>
       <select id="admin-name-choice" aria-label="Имя сотрудника"><option>Екатерина</option><option>Константин</option><option value="__other">Другое имя…</option></select><input class="ym-disable-keys" type="text" id="admin-name" maxlength="40" autocomplete="name" placeholder="Введите имя" hidden>
     </div>
-    <button class="btn" type="button" id="legacyLoginBtn">Войти по общему паролю</button></details><button class="btn" id="loginBtn">Войти →</button><p><a href="/admin/crm/">CRM и управление сотрудниками</a></p>
+    <button class="btn" type="button" id="legacyLoginBtn">Войти по общему паролю</button></details><button class="btn" id="loginBtn">Войти</button><p><a href="/admin/crm/">CRM и управление сотрудниками</a></p>
     <p class="err" id="loginErr"></p>
   </div>
 </div>
@@ -632,6 +696,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
       <h1>Админка</h1>
     </div>
     <div class="data-actions">
+      <a class="btn-small" href="/admin/?view=desk">Сегодня</a>
       <a id="workAdminTeam" class="btn-small" href="/admin/team/">Команда</a>
       <span class="adm-who" id="adminWho"></span>
       <span class="loaded-at" id="loadedAt"></span>
@@ -646,6 +711,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
     <a href="/admin/#shows" data-admin-shortcut="shows"><strong>Показы</strong><small>Билеты и продажи</small></a>
     <a href="/admin/#orders" data-admin-shortcut="orders"><strong>Заказы</strong><small>Покупки и билеты</small></a>
     <a href="/admin/#statistics" data-admin-shortcut="statistics"><strong>Статистика</strong><small>Продажи и посещения</small></a>
+    <a href="/admin/?view=full#metrika" data-admin-shortcut="metrika"><strong>Метрика</strong><small>История и отчёты</small></a>
   </nav>
 
   <div id="loadingState">Загружаем данные…</div>
@@ -739,12 +805,415 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
       </div>
       <div id="participants-list"></div><button type="button" class="mini-btn" id="participants-more" aria-controls="participants-list" hidden>Показать ещё 200</button>
     </section>
+    <p class="sec-title">Яндекс Метрика</p>
+    <section id="ymHistory" class="ym-hide-content" aria-label="История Метрики">
+  <div class="yh-head"><div><div class="yh-kicker">AELITA PRODUCTION · Данные для команды</div><h2>Посещения и продажи</h2></div>
+    <button type="button" class="mini-btn" data-y="archive" disabled>Все проекты · JSON</button></div>
+  <div data-y="status" role="status" class="yh-note"></div>
+  <button class="mini-btn" type="button" data-y="retry" hidden>Повторить загрузку</button>
+  <div data-y="panel" hidden>
+    <nav data-y="sections" aria-label="Разделы статистики"></nav>
+    <div class="yh-ctrl">
+      <label>Проект<select data-y="project"></select></label>
+      <label data-y="modebox">Данные<select data-y="mode"><option value="saved">Архив с первого визита</option><option value="online">Запросить из Метрики</option></select></label>
+    </div>
+    <div data-y="focus" class="yh-insights" hidden></div>
+    <div data-y="summary">
+      <p class="yh-note" data-y="dates"></p>
+      <div class="yh-kpis" data-y="cards"></div>
+      <div aria-label="Визиты по месяцам" data-y="plot" class="yh-trend"></div>
+      <div class="yh-insights" data-y="insights"></div>
+    </div>
+    <div class="yh-ctrl" data-y="period" hidden>
+      <label>Начало<input type="date" data-y="from" min="2020-01-01"></label>
+      <label>Окончание<input type="date" data-y="to" min="2020-01-01"></label>
+      <button class="mini-btn" data-y="reset" type="button">С первого визита</button><button type="button" class="mini-btn" data-y="toarchive" hidden></button>
+    </div>
+    <div data-y="commerce" hidden>
+      <div class="yh-kpis" data-y="totals"></div>
+      <div data-y="coverage" role="status" class="yh-sales-note"></div>
+      <details class="yh-info" data-y="budget" hidden>
+        <summary>Рассчитать результат показа с учётом затрат</summary>
+        <p>Выберите показ и укажите суммы за тот же период. Если статьи нет, укажите 0. Введите только долю рекламы этого показа, включая Директ. Внешние продажи укажите за вычетом комиссий и возвратов. Расчёт хранится до обновления отчёта, его можно скачать.</p>
+        <label>Показ<select data-y="show"></select></label>
+        <p data-y="cashbase"></p>
+        <div class="yh-ctrl">
+          <label>Реклама показа, ₽<input data-y="spend" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Прочие затраты, ₽<input data-y="expense" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Внешние продажи, ₽<input data-y="outside" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Возвращено кассой, ₽<input data-y="returns" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Комиссия кассы, ₽<input data-y="commission" type="text" inputmode="decimal" autocomplete="off"></label>
+        </div>
+        <div class="yh-foot"><b role="status" data-y="balance"></b><button type="button" class="mini-btn" data-y="budgetcsv" disabled>Скачать расчёт CSV</button></div>
+      </details>
+      <details class="yh-info">
+        <summary>Как учитываются деньги и переходы</summary>
+        <p>В кассе учитываем заказы с положительной суммой оплаты по московской дате платежа. Исключаем тесты, бесплатные заказы и часть, оплаченную сертификатом. По билетам показываем текущий статус возврата. Все суммы кассы до возвратов. Комиссии берём из данных платёжной системы.</p>
+        <p>Визиты и заказы сверяем за один период по точному номеру покупки в Метрике и последнему переходу. Один заказ считаем один раз. Если совпадения нет или источники расходятся, оставляем заказ без канала. События без заказа, покупки у партнёров и просмотры страниц не увеличивают выручку.</p>
+        <p>Новый покупатель — первая денежная оплата с данным адресом почты за всю доступную историю кассы. В строках Директа делим расход на число связанных заказов или новых покупателей. ROAS — выручка по связанным заказам до возвратов и комиссий, делённая на расход, в процентах. При неполной сверке это только измеренная часть результата. Прочерк означает, что для расчёта не хватает данных.</p>
+      </details>
+    </div>
+    <div class="yh-ctrl">
+      <label>Отчёт<select data-y="report"></select></label>
+      <button class="mini-btn" data-y="request" type="button" hidden>Запросить отчёт</button>
+      <label data-y="filterbox">Найти в отчёте<input class="ym-disable-keys" type="search" autocomplete="off" placeholder="Поиск по строкам" data-y="filter"></label>
+      <button class="mini-btn" data-y="csv" type="button" disabled>Скачать CSV</button>
+    </div>
+    <p class="yh-note" data-y="detail" role="status"></p>
+    <div class="yh-scroll" data-y="scroll" tabindex="0" role="region" aria-label="Таблица отчёта. Нажмите на заголовок для сортировки."><table data-y="grid"></table></div>
+    <div class="yh-foot"><span data-y="count" aria-live="polite"></span><button type="button" class="mini-btn" data-y="more" hidden>Ещё 50 строк</button></div>
+    <details class="yh-info" data-y="logs" hidden><summary>Logs API · выгрузка для владельца</summary>
+      <p>Все четыре счётчика с первого визита по 21.12.2026. Сначала подготовьте файлы и через несколько минут проверьте готовность. Уже подготовленные периоды используются повторно. При скачивании попадут только готовые части.</p>
+      <div class="yh-ctrl"><button class="mini-btn" type="button" data-y="prepare">Подготовить Logs API</button><button type="button" class="mini-btn" data-y="check">Проверить готовность</button><button type="button" class="mini-btn" data-y="download">Скачать готовые части</button></div>
+      <div role="status" data-y="logstate"></div>
+      <p>Файл JSON содержит реестр и таблицы TSV, упакованные в gzip и закодированные в base64. Параметры адресов удалены, идентификаторы посетителей заменены кодами для каждого счётчика. Храните файл в закрытом доступе.</p>
+    </details>
+    <details class="yh-info"><summary>Как читать отчёты</summary><p>В обзоре используется последний значимый переход с учётом разных устройств. В детализации и новых запросах используется последний переход. Один и тот же визит может относиться к разным каналам при смене модели. Доли считаются внутри выбранной таблицы. Данные разных счётчиков и число посетителей по строкам складывать нельзя. Прочерк означает отсутствие данных. Проценты и секунды округлены.</p><p>В архиве сохранены агрегированные отчёты. Выгрузка CSV учитывает поиск и сортировку, включая строки за пределами экрана. В JSON входят все проекты и все таблицы архива. Храните файлы в закрытом доступе.</p><p>Для оценки продаж используйте кассу. Метрика учитывает тестовые события, а часть билетных целей появилась только 21 декабря 2026 года. По этим отчётам нельзя определить источник каждого платежа.</p></details>
+  </div>
+</section>
+    <details id="ymCompare" class="ym-hide-content" data-adm-index="Сравнить периоды">
+      <summary>Сравнить периоды · 1, 7, 30 и 90 дней</summary>
+      <section id="ymLive" aria-label="Яндекс Метрика" class="ym-hide-content">
+        <style>
+          #ymLive{margin:12px 0 20px;border-bottom:1px solid var(--work-line,rgba(185,175,160,.3));padding-bottom:12px;min-width:0}
+          #ymLive h3{margin:.6rem 0;font-size:1.15rem;letter-spacing:0;text-transform:none}
+          #ymLive .statistics-controls{align-items:end;gap:8px}
+          #ymLive .statistics-controls label{flex:1 1 148px}
+          #ymLive .statistics-controls select,#ymLive .statistics-controls .mini-btn{min-height:42px;max-width:100%;margin:0}
+          #ymLive .ym-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:1px;background:var(--work-line,rgba(185,175,160,.2));overflow:hidden;border-radius:6px;margin:10px 0}
+          #ymLive .ym-metrics>div{display:grid;align-content:start;gap:5px;background:var(--work-surface,var(--coal));padding:12px;overflow-wrap:anywhere}
+          #ymLive .ym-metrics strong{font-size:1.35rem;font-variant-numeric:tabular-nums}
+          #ymLive .ym-metrics span,#ymLive .ym-metrics small{font-size:13px;line-height:1.4}
+          #ymLive .ym-metrics small{opacity:.85}
+          #ymLive select{min-width:0;text-overflow:ellipsis}
+          #ymLive .ym-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--work-line,rgba(185,175,160,.18));padding:8px 0;font-size:14px;font-variant-numeric:tabular-nums}
+          #ymLive .ym-line span{overflow-wrap:anywhere;min-width:0}
+          #ymLive .ym-line b{flex-shrink:0}
+          #ymLive summary{line-height:1.45;min-height:38px}
+          @media(max-width:420px){#ymLive .ym-metrics{grid-template-columns:1fr 1fr}#ymLive .ym-line{font-size:13px}}
+          #ymLive [data-ym-insight]:not(:empty){border-left:2px solid currentColor;padding:4px 12px;margin:14px 0 18px;font-size:14px;line-height:1.55}
+          #ymLive [data-ym-insight] p{margin:8px 0;overflow-wrap:anywhere}
+          #ymLive .ym-action{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+          #ymLive .ym-action button{margin:0;min-height:42px}
+          #ymLive [data-ym-progress]{overflow-wrap:anywhere;line-height:1.4}
+        </style>
+        <h3>Сравнение с предыдущим периодом</h3><p class="scope-label">В сравнении отображаются до 12 строк каждого разреза. Чтобы получить подробную таблицу, выберите «Запросить из Метрики» выше.</p>
+        <div class="statistics-controls">
+          <label>Период отчёта<select data-ym-days><option value="week">Прошлая неделя</option><option value="1">Вчера</option><option value="7">7 полных дней</option><option value="30">30 полных дней</option><option value="90">90 полных дней</option></select></label>
+          <button type="button" data-ym-refresh class="mini-btn">Обновить</button>
+        </div>
+        <p data-ym-status class="statistics-period" role="status"></p>
+        <div data-ym-all></div>
+        <div data-ym-current hidden>
+          <div class="statistics-controls"><label>Подробно по проекту<select data-ym-picker></select></label></div>
+          <div data-ym-metrics class="ym-metrics"></div>
+          <p data-ym-note class="scope-label"></p>
+          <div class="ym-action">
+            <button type="button" class="mini-btn" data-ym-review hidden>Разобрать динамику</button>
+            <button type="button" class="mini-btn" data-ym-download disabled>Собрать выгрузку</button>
+          </div>
+          <p data-ym-progress role="status" class="scope-label"></p>
+          <div data-ym-insight></div>
+          <div data-ym-extra></div>
+        </div>
+      </section>
+      <script>
+      (() => {
+        'use strict';
+        const host=document.getElementById('ymCompare'), panel=document.getElementById('ymLive');
+        const find=name=>panel.querySelector('[data-ym-'+name+']');
+        const picker=find('picker'), days=find('days'), status=find('status'), all=find('all'), more=find('current');
+        const metrics=find('metrics'), note=find('note'), extra=find('extra'), refresh=find('refresh');
+        const digits=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:1}), fmt=n=>Number.isFinite(n)?digits.format(n):'—';
+        const d=iso=>iso.split('-').reverse().join('.');
+        const range=pair=>pair[0]===pair[1]?d(pair[0]):pair.map(d).join(' – ');
+        const diff=(a,b)=>!Number.isFinite(a)||!Number.isFinite(b)?'—':!b?(a?'было 0':'без изменений'):(a>b?'+':'')+fmt(100*(a-b)/b)+'%';
+        const make=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;return el;};
+        const group={sources:'Источники',campaigns:'UTM · источник и кампания',goals:'Цели · визиты с достижением',entries:'Страницы входа',devices:'Устройства',cities:'Города',domains:'Домены входа',daily:'По дням'};
+        const fields=[['visits','Визиты'],['users','Посетители'],['pageviews','Просмотры'],['percentNewVisitors','Доля новых','%'],['bounceRate','Отказы','%'],['pageDepth','Глубина'],['avgVisitDurationSeconds','Время на сайте',' с']];
+        const errors={auth:'Нужно обновить доступ к Метрике.',access:'У счётчика ограничен доступ.',limit:'Достигнут лимит Метрики. Повторите позже.',timeout:'Метрика не успела ответить. Обновите отчёт.'};
+        let token='', data=null, current=null, selected='', ranges=null;
+        // Private comparison. The only network requests go to the existing admin API.
+        const insight=find('insight'), review=find('review'), download=find('download'), progress=find('progress');
+        const cache=new Map();
+        let batch=null, generation=0, pack=null;
+        const span=86400000, isoDay=n=>new Date(n).toISOString().slice(0,10);
+        const keyFor=(id,from,to)=>[id,from,to].join('/');
+        const signed=v=>(v>0?'+':'')+fmt(v);
+        function stopBatch(){
+          generation++;batch?.abort();batch=null;pack=null;cache.clear();
+          progress.textContent='';download.disabled=true;download.textContent='Собрать выгрузку';
+          days.disabled=picker.disabled=review.disabled=false;
+          review.hidden=true;insight.replaceChildren();
+        }
+        function cleanSeries(items){
+          const acc=new Map();
+          for(const row of items||[]){
+            if(typeof row.name!=='string'||!Number.isSafeInteger(row.visits)||row.visits<0)continue;
+            acc.set(row.name,(acc.get(row.name)||0)+row.visits);
+          }
+          return acc;
+        }
+        function getChange(one,two,n,m){
+          if(!Array.isArray(one)||!Array.isArray(two))return [];
+          const a=cleanSeries(one),b=cleanSeries(two);
+          const full=(set,total)=>[...set.values()].reduce((v,z)=>v+z,0)===total;
+          const allA=full(a,n),allB=full(b,m);
+          return [...new Set([...a.keys(),...b.keys()])].filter(k=>(allA||a.has(k))&&(allB||b.has(k))&&k!=='Скрыто')
+            .map(k=>({k,a:a.get(k)||0,b:b.get(k)||0,delta:(a.get(k)||0)-(b.get(k)||0)}))
+            .sort((l,r)=>Math.abs(r.delta)-Math.abs(l.delta));
+        }
+        function historyValues(hist,start,end){
+          if(!Array.isArray(hist))return [];
+          const samples=cleanSeries(hist),series=[];
+          if([...samples.keys()].some(s=>!/^\d{4}-\d\d-\d\d$/.test(s)||s<start||s>end))return [];
+          for(let t=Date.parse(start);t<=Date.parse(end);t+=span)series.push({day:isoDay(t),v:samples.get(isoDay(t))||0});
+          return series;
+        }
+        // k-nearest-neighbours regression with weekday and recency features.
+        // Train only on dates before the chosen week. Compare with held-out weekly errors.
+        function expectation(series){
+          if(series.length!==84||series.filter(o=>o.v>0).length<35)return null;
+          function prediction(train){
+            let next=0;
+            for(let day=0;day<7;day++){
+              const neighbors=train.map((p,i)=>{
+                const wd=Math.abs(i%7-day);
+                return {v:p.v,dist:Math.hypot(Math.min(wd,7-wd), (train.length+day-i)/42)};
+              }).sort((a,b)=>a.dist-b.dist).slice(0,6);
+              const w=t=>1/(.4+t.dist);
+              next+=neighbors.reduce((s,t)=>s+w(t)*t.v,0)/neighbors.reduce((s,t)=>s+w(t),0);
+            }
+            return next;
+          }
+          const errors=[];
+          for(let j=42;j<84;j+=7)errors.push(Math.abs(prediction(series.slice(0,j))-series.slice(j,j+7).reduce((s,t)=>s+t.v,0)));
+          const baseline=prediction(series),mae=errors.reduce((s,e)=>s+e,0)/errors.length;
+          return {baseline,mae};
+        }
+        function analyse(row,now,old,hist){
+          const output=[],a=row.now,b=row.prev;
+          if(!a||!b)return ['Не хватает данных для сравнения.'];
+          const delta=a.visits-b.visits;
+          const showC=(label,c)=>label+' '+c.k+' · '+fmt(c.b)+' → '+fmt(c.a)+' ('+signed(c.delta)+').';
+          const sources=getChange(now?.sources,old?.sources,a.visits,b.visits);
+          const pages=getChange(now?.entries,old?.entries,a.visits,b.visits);
+          const major=arr=>arr.find(c=>delta===0?c.delta!==0:c.delta*delta>0);
+          const top=major(sources),page=major(pages);
+          output.push('Визиты '+fmt(b.visits)+' → '+fmt(a.visits)+' ('+signed(delta)+'). Посетители '+fmt(b.users)+' → '+fmt(a.users)+'.');
+          if(top)output.push(showC('Источник ·',top));
+          if(page)output.push(showC('Страница входа ·',page));
+          if(a.visits&&b.visits&&Number.isFinite(a.bounceRate)&&Number.isFinite(b.bounceRate))
+            output.push('Доля отказов изменилась на '+signed(a.bounceRate-b.bounceRate)+' п. п.');
+          if(hist){
+            const est=expectation(hist);
+            output.push(est?'Модель по дням недели ожидала около '+fmt(Math.round(est.baseline))+' визитов. Средняя абсолютная ошибка на шести прошлых неделях — '+fmt(est.mae)+' визита.':
+              'Слишком мало активных дней для оценки обычной недели.');
+          }
+          if(Math.min(a.visits,b.visits)<10)output.push('Малая выборка. Для выводов сравните два периода по 30 дней.');
+          else if(top&&top.delta<0){
+            let action=/прям|не определ/i.test(top.k)?'Проверьте метки у ссылок из рассылок и мессенджеров. Прямые заходы сами по себе не показывают, где увидели ссылку.':
+              /социал|мессендж/i.test(top.k)?'Сравните публикации и UTM-метки за оба периода. Отдельно проверьте переходы на страницы событий.':
+              /поиск/i.test(top.k)?'Проверьте в Вебмастере показы и переходы по страницам, которые потеряли входы.':
+              /почт/i.test(top.k)?'Сопоставьте даты рассылок и число переходов по ссылкам с UTM-метками.':
+              'Сопоставьте даты размещений с днями снижения и проверьте ссылки на страницы входа.';
+            output.push(action);
+          }else if(top&&top.delta>0)output.push('Перед повтором размещения проверьте, выросли ли вместе с переходами визиты с достижением цели.');
+          if(a.visits>=10&&b.visits>=10&&a.bounceRate-b.bounceRate>=7)
+            output.push('Откройте наиболее посещаемые страницы на телефоне. Проверьте первый экран и переход к билетам.');
+          if(!now?.sources||!old?.sources)output.push('Одну из разбивок получить не удалось. Причина изменения по каналам не определена.');
+          return output;
+        }
+        function remember(out){
+          const row=out?.rows?.[0];
+          if(row?.id&&out.part==='details'&&out.missing?.length===0)cache.set(keyFor(row.id,out.from,out.to),out);
+        }
+        async function fetchPart(task,id,from,to){
+          const cached=cache.get(keyFor(id,from,to));if(cached)return cached;
+          const q=new URLSearchParams({part:'details',view:'metrika',performance_id:'__metrika_admin_v1__',counter:id,from,to});
+          const guard=()=>!task.signal.aborted&&task===batch&&token&&window.getToken()===token&&host.open;
+          if(!guard())throw Error('session');
+          const partial=new AbortController(),cancel=()=>partial.abort(),timer=setTimeout(cancel,26500);
+          task.signal.addEventListener('abort',cancel,{once:true});
+          try{
+            const res=await fetch(window.ADMIN_ORDERS_URL+'?'+q,{signal:partial.signal,redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+token}});
+            if(!guard())throw Error('session');
+            if([401,403].includes(res.status))throw Error('session');
+            if(!res.ok)throw Error('unavailable');
+            const out=await res.json();
+            if(!guard())throw Error('session');
+            if(out?.source!=='metrika-admin-v1'||out.part!=='details'||out.rows?.[0]?.id!==id||out.from!==from||out.to!==to||!Array.isArray(out.missing))throw Error('unavailable');
+            if(out.missing.some(x=>x==='auth'||x==='limit'))throw Error('quota');
+            remember(out);return out;
+          }finally{clearTimeout(timer);task.signal.removeEventListener('abort',cancel);}
+        }
+        function stage(enabled){
+          days.disabled=picker.disabled=review.disabled=refresh.disabled=download.disabled=enabled;
+          download.textContent=enabled?'Сбор данных…':pack?'Скачать JSON':'Собрать выгрузку';
+        }
+        function sessionOK(){return token&&token===window.getToken()&&host.open;}
+        function renderInsights(arr){
+          insight.replaceChildren();
+          const title=make('strong','Что изменилось');insight.append(title);
+          for(const line of arr)insight.append(make('p',line));
+        }
+        async function collect(everyone){
+          if(!sessionOK()||!data||batch)return;
+          if(everyone&&pack){
+            const url=URL.createObjectURL(new Blob([JSON.stringify(pack,null,2)],{type:'application/json'}));
+            const anchor=document.createElement('a');anchor.href=url;anchor.download='AELITA-Metrika-'+data.from+'_'+data.to+'.json';
+            anchor.click();setTimeout(()=>URL.revokeObjectURL(url),20000);return;
+          }
+          const task=batch=new AbortController(),rev=generation;
+          const {from,to,before,rows}=data, docs=[];
+          stage(true);
+          try{
+            if(!everyone)insight.replaceChildren();
+            const todo=everyone?rows:rows.filter(r=>r.id===picker.value);
+            for(const r of todo){
+              progress.textContent='Сравнение периодов · '+r.name+' ('+(docs.length+1)+' из '+todo.length+')';
+              const a=await fetchPart(task,r.id,from,to);
+              const b=await fetchPart(task,r.id,before[0],before[1]);
+              if(!sessionOK()||task!==batch)return;
+              const now=a.rows[0],old=b.rows[0];
+              let series=null;
+              if(!everyone&&Date.parse(to)-Date.parse(from)===6*span){
+                progress.textContent='Проверяем динамику за 12 недель…';
+                const left=isoDay(Date.parse(from)-84*span),right=isoDay(Date.parse(from)-span);
+                const hist=await fetchPart(task,r.id,left,right).catch(err=>{if(err.message==='session')throw err;return null;});
+                if(hist&&!hist.sampled)series=historyValues(hist.rows[0].daily,left,right);
+              }
+              if(!sessionOK()||task!==batch)return;
+              const points=analyse(r,now,old,series);
+              if(!everyone){
+                renderInsights(points);
+                if(a.missing.length||b.missing.length)insight.append(make('p','Сравнение неполное. Нажмите «Обновить», чтобы повторить запрос.'));
+                for(const k of ['sources','devices','entries']){
+                  const list=getChange(now[k],old[k],r.now?.visits,r.prev?.visits);
+                  if(!list.length)continue;
+                  const box=make('details','');box.append(make('summary',group[k]+' · было → стало'));
+                  for(const c of list)line(box,c.k,fmt(c.b)+' → '+fmt(c.a)+' ('+signed(c.delta)+')');
+                  insight.append(box);
+                }
+              }
+              docs.push({id:r.id,name:r.name,current:now,previous:old,missing:[a.missing,b.missing],sampled:[a.sampled,b.sampled],notes:points});
+            }
+            if(task!==batch||!sessionOK())return;
+            if(everyone){
+              pack={format:'AELITA PRODUCTION · metrika/v2',generatedAt:new Date().toISOString(),summary:data,projects:docs,definitions:group,limit:12};
+              const gaps=data.missing.length||docs.some(k=>k.missing.some(z=>z.length));
+              progress.textContent=(gaps?'Есть пропуски. ':'Готово. ')+docs.length+' проекта, два периода. Сохраните файл только на личном устройстве.';
+            }else progress.textContent='Сравнение показывает изменения. Оно не доказывает их причину.';
+          }catch(e){
+            if(rev!==generation)return;
+            if(!sessionOK()||e.message==='session'){reset();status.textContent='Сеанс завершён. Войдите заново.';return;}
+            progress.textContent=e.message==='quota'?'Проверьте лимиты и доступ к Метрике.':'Не удалось завершить сбор. Повторите запрос.';
+          }finally{if(rev===generation&&batch===task){batch=null;stage(false);}}
+        }
+        review.onclick=()=>collect(false);download.onclick=()=>collect(true);
+        function period() {
+          const now=new Date(Date.now()+10800000), end=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-1);
+          const week=days.value==='week', last=end-(week?(now.getUTCDay()+6)%7:0)*86400000;
+          const iso=v=>new Date(v).toISOString().slice(0,10);
+          return {from:iso(last-((week?7:Number(days.value))-1)*86400000),to:iso(last)};
+        }
+        function clear(){
+          stopBatch();current?.abort();current=null;data=null;more.hidden=true;
+          for(const box of [all,picker,status,metrics,note,extra])box.replaceChildren();
+          refresh.disabled=false;
+        }
+        function reset(){clear();token=selected='';ranges=null;}
+        function load(){const t=window.getToken()||'';if(t!==token){reset();token=t;} if(host.open&&token&&!data&&!current)update();}
+        function line(box,name,value){const row=make('div','');row.className='ym-line';row.append(make('span',name),make('b',value));box.append(row);}
+        function issue(out){
+          if(!out.missing.length)return '';
+          return ' Часть данных недоступна. '+(errors[out.missing[0]]||'Повторите обновление позже.');
+        }
+        async function request(part,draw,box){
+          if(!token||token!==window.getToken()){reset();return;}
+          current?.abort();
+          const job=current=new AbortController(), access=token;
+          const params=new URLSearchParams({...ranges,part,view:'metrika',performance_id:'__metrika_admin_v1__'});
+          if(part==='details')params.set('counter',picker.value);
+          const timer=setTimeout(()=>job.abort(),26000);
+          const live=()=>current===job&&access===window.getToken()&&host.open;
+          try{
+            const res=await fetch(window.ADMIN_ORDERS_URL+'?'+params,{signal:job.signal,cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+access}});
+            if(!live())return;
+            if(res.status===401||res.status===403){reset();status.textContent='Войдите заново с правами администратора.';return;}
+            const out=await res.json();
+            if(!live())return;
+            if(!res.ok||out?.source!=='metrika-admin-v1'||out.part!==part||out.from!==ranges.from||out.to!==ranges.to||!Array.isArray(out.rows))throw Error();
+            draw(out);
+          }catch{if(live())box.textContent='Метрика сейчас недоступна. Нажмите «Обновить» чуть позже.';}
+          finally{clearTimeout(timer);if(current===job){current=null;refresh.disabled=false;if(data&&!more.hidden&&!batch){review.disabled=download.disabled=false;}}}
+        }
+        function showProject(){
+          const row=data.rows.find(r=>r.id===picker.value);
+          metrics.replaceChildren();extra.replaceChildren();note.textContent='';
+          progress.textContent='';insight.replaceChildren();review.hidden=true;
+          if(!row?.now){current?.abort();download.disabled=false;note.textContent='Нет данных по этому счётчику.';return;}
+          selected=row.id;
+          download.disabled=false;review.hidden=false;
+          for(const [key,label,suffix=''] of fields){
+            const n=row.now[key],p=row.prev?.[key],box=make('div','');
+            const pretty=x=>Number.isFinite(x)?fmt(x)+suffix:'—';
+            box.append(make('span',label),make('strong',pretty(n)),make('small','Было '+pretty(p)));
+            metrics.append(box);
+          }
+          const change=diff(row.now.visits,row.prev?.visits);
+          note.textContent=(row.prev?.visits>=10&&row.now.visits<=row.prev.visits*.7?'Заметный спад. Проверьте источники и работу счётчика. ':'')+
+            'Изменение визитов за период · '+change+'.';
+          if(!row.now.visits){current?.abort();note.textContent+=' Нет зарегистрированных визитов.';return;}
+          review.disabled=download.disabled=true;
+          extra.textContent='Загружаем источники и цели…';
+          request('details',out=>{
+            if(out.rows[0]?.id!==selected)throw Error();
+            remember(out);
+            extra.replaceChildren();
+            const info=make('p','Визиты по последнему переходу. До 12 строк в каждом разрезе, кроме динамики по дням.'+issue(out)+(out.sampled?' Данные по выборке.':''));
+            info.className='scope-label';extra.append(info);
+            for(const [key,title] of Object.entries(group)){
+              const rows=out.rows[0][key],box=make('details','');
+              box.className='external-statistics-table';box.open=key==='sources';
+              box.append(make('summary',title));
+              if(!rows?.length)box.append(make('p',rows?'Нет данных за период.':'Раздел недоступен.'));
+              else for(const r of rows)line(box,key==='daily'?d(r.name):r.name,fmt(r.visits));
+              extra.append(box);
+            }
+          },extra);
+        }
+        function update(){
+          if(!host.open||!token||!window.ADMIN_ORDERS_URL)return;
+          clear();refresh.disabled=true;ranges=period();status.textContent='Получаем данные четырёх счётчиков…';
+          request('summary',out=>{
+            data=out;
+            status.textContent=range([out.from,out.to])+' · сравнение с '+range(out.before)+'. '+(out.sampled?'По выборке. ':'')+issue(out);
+            all.append(make('small','Проект · визиты и изменение за период'));
+            for(const r of out.rows){
+              line(all,r.name,r.now?fmt(r.now.visits)+' · '+diff(r.now.visits,r.prev?.visits):'Нет данных');
+              picker.add(new Option(r.name,r.id));
+            }
+            if(!out.rows.some(r=>r.now))return;
+            picker.value=(out.rows.find(r=>r.id===selected&&r.now)||out.rows.find(r=>r.now)).id;
+            more.hidden=false;refresh.disabled=false;showProject();
+          },status);
+        }
+        host.addEventListener('toggle',()=>{if(host.open)load();else clear();});
+        picker.onchange=showProject;days.onchange=refresh.onclick=update;
+        window.addEventListener('pagehide',reset);
+        window.addEventListener('pageshow',ev=>{if(ev.persisted&&host.open)load();});
+        window.addEventListener('storage',ev=>{if(ev.key===null||ev.key===window.STORAGE_KEY)reset();});
+        window.AelitaLiveMetrika={load,reset};
+      })();
+      </script>
+    </details>
     <p class="sec-title">Статистика</p>
     <div class="statistics-controls"><label>Период <select id="statisticsDays"><option value="1">Сегодня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select></label><button type="button" class="mini-btn" id="statisticsReload">Обновить</button></div>
     <p id="statisticsPeriod" class="statistics-period" aria-live="polite"></p><div id="statisticsTiles" class="statistics-tiles"><p>Загружаем статистику…</p></div>
     <div class="statistics-fees" id="statisticsFees" hidden></div>
-    <details id="externalStatistics" class="ym-hide-content" data-adm-index="Метрика и Timepad">
-      <summary>Метрика и Timepad</summary>
+    <details id="externalStatistics" class="ym-hide-content" data-adm-index="Timepad и импорт сводок">
+      <summary>Timepad и импорт сводок</summary>
       <p class="scope-label">Сводные выгрузки со своими периодами. Файл открывается в браузере.</p>
       <div class="sec-actions">
         <input type="file" data-external-file accept=".json,application/json" hidden>
@@ -830,11 +1299,9 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
     </div>
     <div id="perfBlock"><p class="empty-state">Нажмите «Обновить», чтобы получить замеры.</p></div>
 
-    <!-- pack-v719: посещаемость по собственному счётчику без cookie — считает всех
-         посетителей, а не только нажавших «Принять» (Метрика). Только счётчики:
-         ни IP, ни устройств, ни визитов по людям. Tickets/lib/site-hits.js,
-         Admin/tickets-orders.js ?view=hits. -->
+    <!-- Site hits are aggregated only after analytics consent. -->
     <p class="sec-title sec-gap">Посещаемость сайта</p>
+    <p class="scope-label">Только просмотры с согласием на аналитику. Один человек может открыть несколько страниц.</p>
     <div class="statistics-controls">
       <label for="hitsDays">Период <select id="hitsDays"><option value="1">Сегодня</option><option value="7" selected>7 дней</option><option value="30">30 дней</option><option value="90">90 дней</option></select></label>
       <button type="button" class="mini-btn" id="hitsReloadBtn">Обновить</button>
@@ -847,7 +1314,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
     <p class="sec-title sec-gap">Заказы билетов (<span id="ord-count">0</span>)</p>
     <div class="sec-actions"><button type="button" class="mini-btn" id="ordersCsvBtn">Скачать Excel</button></div>
     <div class="filter-row admin-list-filters">
-      <label class="admin-filter admin-filter-query">Имя, почта или номер заказа<input type="search" class="search ym-disable-keys" id="ordSearch"></label>
+      <label class="admin-filter admin-filter-query">Заказ, билет, телефон, имя, почта или показ<input type="search" class="search ym-disable-keys" id="ordSearch"></label>
       <label class="admin-filter">Показ<select class="search" id="ordPerfFilter">
         <option value="">Все показы</option>
       </select></label>
@@ -1358,7 +1825,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
         <div><button class="btn-small" id="paLinksBtn" disabled>Показать ссылки и переходы</button> <button class="btn-small btn-ghost" id="paDraftBtn" disabled>Черновик рассылки «Старт продаж»</button></div>
         <div id="paLinks"></div>
         <p class="editor-result" id="paLinksResult" aria-live="polite"></p>
-        <details class="adm-more"><summary>Подробнее</summary><p>Ссылки собираются из каталога по одной схеме: метка источника — кто публикует (партнёр, площадка, команда), отдельная — у QR для печати. Переходы — входы на сайт по этим ссылкам за последние 45 дней (счётчик без cookie); покупки по ссылкам не считаются — заказ не хранит, откуда пришёл человек. Черновик рассылки берёт название, дату, площадку, возраст, цену и ссылку на покупку из каталога; пару фраз о событии и фото допишите сами — без них черновик не пройдёт проверку перед отправкой. Создание черновика ничего не отправляет.</p></details>
+        <details class="adm-more"><summary>Подробнее</summary><p>Ссылки собираются из каталога по одной схеме: метка источника — кто публикует (партнёр, площадка, команда), отдельная — у QR для печати. За последние 45 дней здесь учтены входы по ссылкам с согласием на аналитику. Для проверки заказов по каналам используйте отчёты Метрики. Черновик рассылки берёт название, дату, площадку, возраст, цену и ссылку на покупку из каталога; пару фраз о событии и фото допишите сами — без них черновик не пройдёт проверку перед отправкой. Создание черновика ничего не отправляет.</p></details>
       </div>
 
       <div class="field">
@@ -1762,6 +2229,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
   </div>
 </div>
 
+<script src="/assets/desk-v1099/desk.js?v=audit-261222a"></script>
 <script>
 // ЗАПОЛНИТЬ после деплоя Gateway (см. _tools/Gateway/README.md) —
 // одно значение на всю систему: https://api.aelita-production.ru/admin
@@ -1803,7 +2271,7 @@ var STORAGE_KEY = 'aelita_admin_token';
 
 var adminTokenMemory = '';
 function getToken() { try { return localStorage.getItem(STORAGE_KEY) || adminTokenMemory; } catch (e) { return adminTokenMemory; } }
-function setToken(t) { if(t!==getToken()){window.AelitaEventParticipants?.reset();window.AelitaExternalStatistics?.reset();window.AelitaTimepadStatistics?.reset();if(typeof nlResetSubscribers==='function')nlResetSubscribers();}adminTokenMemory=t;try { localStorage.setItem(STORAGE_KEY,t);sessionStorage.removeItem(STORAGE_KEY); } catch (e) {} }
+function setToken(t) { if(t!==getToken()){window.AelitaEventParticipants?.reset();window.AelitaExternalStatistics?.reset();window.AelitaTimepadStatistics?.reset();window.AelitaLiveMetrika?.reset();window.AelitaMetrikaHistory?.reset();if(typeof nlResetSubscribers==='function')nlResetSubscribers();}adminTokenMemory=t;try { localStorage.setItem(STORAGE_KEY,t);sessionStorage.removeItem(STORAGE_KEY); } catch (e) {} }
 function clearToken() { window.AelitaEventParticipants?.reset(); if(typeof nlResetSubscribers==='function')nlResetSubscribers(); if(typeof stReset==='function')stReset(); if(window.AelitaStaffSession)window.AelitaStaffSession.clear(); if(window.AelitaDeliveryAdmin)window.AelitaDeliveryAdmin.close();if(window.AelitaCommercialAdmin)window.AelitaCommercialAdmin.close();adminTokenMemory='';try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}try { sessionStorage.removeItem(STORAGE_KEY); } catch (e) {}if(window.AelitaMobileFiles)window.AelitaMobileFiles.clear(); }
 window.addEventListener('storage',function(e){if((e.key===STORAGE_KEY||e.key===null)&&!e.newValue){adminTokenMemory='';if(!getToken())showGate();}});
 window.addEventListener('aelita-staff-session-changed',showGate);
@@ -2718,35 +3186,51 @@ var REJECT_TEMPLATES = [
   'По этим билетам решение уже принято — возврат оформлен по другому заявлению.',
 ];
 // pack-v694: «Требует внимания» — сводка из уже загруженных разделов.
+var INBOX_READS = Object.create(null);
+function inboxReady(key) {
+  var read = INBOX_READS[key];
+  return read && read.token === getToken() ? read.state : 'loading';
+}
 function renderAttention() {
   var el = document.getElementById('attnBlock');
-  if (!el || !REFUNDS_LOADED) return;
+  if (!el || !getToken()) return;
   var items = [];
   if (REFUNDS_LOADED === 'error') items.push({ hot: true, t: 'Заявления на возврат не загрузились — нажмите «Обновить»', tab: 'refunds' });
   var num = function (id) { var x = document.getElementById(id); return x ? Number(x.textContent) || 0 : 0; };
-  var fresh = allRefunds.filter(function (r) { return r.status === 'new'; });
-  var unpaid = allRefunds.filter(function (r) { return r.status === 'approved'; });
-  var late = allRefunds.filter(function (r) { return (r.status === 'new' || r.status === 'approved') && r.requestedAt && refundDaysLeft(r.requestedAt) <= 2 && !/^test-/.test(String(r.performanceId || '')); });
-  if (REFUNDS_ALERTS_STUCK && REFUNDS_ALERTS_STUCK.count) items.push({ hot: true, t: 'Сигналы о заявлениях не доходят в Telegram и на почту (' + REFUNDS_ALERTS_STUCK.count + ')', tab: 'refunds' });
+  var refunds = REFUNDS_LOADED === true ? allRefunds : [];
+  var proposals = REFUNDS_LOADED === true ? PROPOSALS : [];
+  var fresh = refunds.filter(function (r) { return r.status === 'new'; });
+  var unpaid = refunds.filter(function (r) { return r.status === 'approved'; });
+  var late = refunds.filter(function (r) { return (r.status === 'new' || r.status === 'approved') && r.requestedAt && refundDaysLeft(r.requestedAt) <= 2 && !/^test-/.test(String(r.performanceId || '')); });
+  if (REFUNDS_LOADED === true && REFUNDS_ALERTS_STUCK && REFUNDS_ALERTS_STUCK.count) items.push({ hot: true, t: 'Сигналы о заявлениях не доходят в Telegram и на почту (' + REFUNDS_ALERTS_STUCK.count + ')', tab: 'refunds' });
   if (late.length) items.push({ hot: true, t: 'Заявления со сроком ≤ 2 дней или просроченные: ' + late.map(function (r) { return r.refundNumber; }).join(', '), tab: 'refunds' });
   if (fresh.length) items.push({ t: 'Новых заявлений на возврат: ' + fresh.length + ' — одобрить или отклонить', tab: 'refunds' });
   if (unpaid.length) items.push({ t: 'Одобрено, деньги ещё не отправлены: ' + unpaid.length, tab: 'refunds' });
   // pack-v696: возвраты за покупателя
-  var propLate = PROPOSALS.filter(function (p) { return p.status === 'expired'; });
-  var propWait = PROPOSALS.filter(function (p) { return p.status === 'pending'; });
+  var propLate = proposals.filter(function (p) { return p.status === 'expired'; });
+  var propWait = proposals.filter(function (p) { return p.status === 'pending'; });
   if (propLate.length) items.push({ hot: true, t: 'Покупатель не подтвердил возврат — позвонить: ' + propLate.map(function (p) { return p.number; }).join(', '), tab: 'refunds' });
   if (propWait.length) items.push({ t: 'Ждут подтверждения покупателя: ' + propWait.length, tab: 'refunds' });
-  if (num('rv-pending')) items.push({ t: 'Отзывы на модерации: ' + num('rv-pending'), tab: 'inbox' });
-  if (num('ld-new')) items.push({ t: 'Новые заявки с сайта: ' + num('ld-new'), tab: 'inbox' });
-  if (num('ap-new')) items.push({ t: 'Новые заявки из бота: ' + num('ap-new'), tab: 'inbox' });
+  var waiting = !REFUNDS_LOADED;
+  function queueItem(key, id, label, error) {
+    var state = inboxReady(key);
+    if (state === 'loading') { waiting = true; return; }
+    if (state === 'error') items.push({ hot:true, t:error, queue:key, tab:'inbox' });
+    else if (num(id)) items.push({ t:label + num(id), queue:key, tab:'inbox' });
+  }
+  queueItem('site','ld-new','Новые заявки с сайта: ','Не удалось проверить заявки с сайта');
+  queueItem('bot','ap-new','Новые заявки из бота: ','Не удалось проверить заявки из бота');
+  queueItem('reviews','rv-pending','Отзывы на модерации: ','Не удалось проверить отзывы');
+  if (waiting) items.push({ t:'Проверяем заявки, отзывы и возвраты…', pending:true, tab:'inbox' });
+  window.AelitaDesk?.attention(items);
   var open = fresh.length + unpaid.length + propLate.length;
   var rfOpen = document.getElementById('rf-open');
-  if (rfOpen) rfOpen.textContent = open;
+  if (rfOpen) rfOpen.textContent = REFUNDS_LOADED === true ? open : '—';
   var badge = document.getElementById('admRefundsBadge');
   if (badge) { badge.textContent = open; badge.hidden = !open; }
   el.hidden = false;
   el.innerHTML = '<h2>Требует внимания</h2>' + (items.length
-    ? '<ul>' + items.map(function (x) { return '<li' + (x.hot ? ' class="hot"' : '') + '><span>' + escapeHtml(x.t) + '</span><button type="button" data-attn-tab="' + x.tab + '">Открыть →</button></li>'; }).join('') + '</ul>'
+    ? '<ul>' + items.map(function (x) { if (x.pending) return '<li role="status">'+escapeHtml(x.t)+'</li>'; return '<li' + (x.hot ? ' class="hot"' : '') + '><span>' + escapeHtml(x.t) + '</span><button type="button" data-attn-tab="' + x.tab + '" data-attn-queue="' + (x.queue || '') + '">Открыть →</button></li>'; }).join('') + '</ul>'
     : '<p class="calm">Срочного нет: заявления, отзывы и заявки разобраны.</p>');
 }
 // pack-v696: «Ждут подтверждения покупателя» — возвраты, оформленные командой.
@@ -2790,7 +3274,15 @@ document.addEventListener('click', async function (e) {
 });
 document.addEventListener('click', function (e) {
   var b = e.target.closest && e.target.closest('[data-attn-tab]');
-  if (b && window.AELITA_adminTab) { window.AELITA_adminTab(b.getAttribute('data-attn-tab'), true); window.scrollTo(0, 0); }
+  if (b && window.AELITA_adminTab) {
+    window.AELITA_adminTab(b.getAttribute('data-attn-tab'), true);
+    var id = {site:'ldReloadBtn', bot:'apReloadBtn', reviews:'rvReloadBtn'}[b.getAttribute('data-attn-queue')];
+    requestAnimationFrame(function () {
+      var target = id && document.getElementById(id);
+      if (target) { target.scrollIntoView({block:'center'}); target.focus({preventScroll:true}); }
+      else window.scrollTo(0,0);
+    });
+  }
 });
 showAdminWho();
 function renderRefunds(refunds) {
@@ -3536,10 +4028,11 @@ async function perfSalesToggle() {
 
 async function loadRefunds() {
   var el = document.getElementById('refundsBlock');
-  if (!ADMIN_REFUNDS_URL) { el.innerHTML = '<div class="empty-state">Раздел возвратов пока недоступен. Обратитесь к администратору сайта.</div>'; return; }
+  if (!ADMIN_REFUNDS_URL) { REFUNDS_LOADED = 'error'; renderAttention(); el.innerHTML = '<div class="empty-state">Раздел возвратов пока недоступен. Обратитесь к администратору сайта.</div>'; return; }
   var token = getToken();
   if (!token) return;
   var job = ++REFUND_LIST_JOB;
+  REFUNDS_LOADED = false; renderAttention();
   var current = function () { return job === REFUND_LIST_JOB && token === getToken(); };
   try {
     var res = await fetch(ADMIN_REFUNDS_URL, { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
@@ -3548,7 +4041,8 @@ async function loadRefunds() {
     var data = await res.json();
     if (!current()) return;
     if (!res.ok) { el.innerHTML = '<div class="empty-state">' + escapeHtml(errorMessage(data)) + '</div>'; REFUNDS_LOADED = 'error'; renderAttention(); return; }
-    allRefunds = data.refunds || [];
+    if (!Array.isArray(data.refunds)) throw new Error('refunds');
+    allRefunds = data.refunds;
     PROPOSALS = Array.isArray(data.proposals) ? data.proposals : [];
     STAFF_CONFIRM = data.staff_confirm !== false;
     REFUNDS_LOADED = true;
@@ -3572,6 +4066,7 @@ document.getElementById('refundReloadBtn').addEventListener('click', function ()
 });
 window.addEventListener('aelita-staff-session-changed', function () {
   ++REFUND_LIST_JOB;
+  INBOX_READS = Object.create(null);
   REFUND_ACTIONS_BUSY.clear();
   allRefunds = [];
   PROPOSALS = [];
@@ -3955,7 +4450,8 @@ document.getElementById('ordersBlock').addEventListener('click', async function 
       if (r.status === 401) { if (win) win.close(); clearToken(); showGate(); return; }
       var d = await r.json().catch(function () { return null; });
       if (r.ok && d && d.attendanceMode === 'online') {
-        if (d.accessUrl && /^https:\/\/aelita-production\.ru\/(en\/)?matrix-online\/#access=/.test(d.accessUrl)) {
+        if (d.accessUrl && (/^https:\/\/aelita-production\.ru\/(en\/)?matrix-online\/#access=/.test(d.accessUrl) ||
+            (window.AelitaFilm201226 && window.AelitaFilm201226.remoteUrl(d.accessUrl,false)))) {
           if (win) { win.opener = null; win.location.href = d.accessUrl; }
           else alert('Разрешите открытие новой вкладки, чтобы посмотреть онлайн-билет.');
           go.textContent = 'Онлайн-билет';
@@ -4016,6 +4512,7 @@ function orderMatches(o, q, perf) {
   var oe = typeof ORDER_EMAIL === 'string' ? ORDER_EMAIL : ''; // pack-v750: из CRM — точный адрес (функция самодостаточна: её проверяют отдельно)
   if (oe && String(o.buyerEmail || '').trim().toLowerCase() !== oe) return false;
   if (!q) return true;
+  if (typeof AelitaWork !== 'undefined' && AelitaWork.orderRank) return AelitaWork.orderRank(o,q)>0;
   return String(o.buyerName || '').toLowerCase().includes(q) ||
     String(o.buyerEmail || '').toLowerCase().includes(q) ||
     String(o.orderNumber || '').toLowerCase().includes(q) ||
@@ -4025,6 +4522,7 @@ function applyOrderFilters() {
   var q = (document.getElementById('ordSearch').value || '').trim().toLowerCase();
   var perf = document.getElementById('ordPerfFilter').value;
   var filtered = allOrders.filter(function (o) { return WORK_ORDER ? o.orderId===WORK_ORDER : orderMatches(o,q,perf); });
+  if(q&&!WORK_ORDER)filtered=AelitaWork.rankOrders(filtered,q);
   renderOrders(filtered);workOrderControls(filtered);
   if(!WORK_ORDER&&WORK_ORDERS_LOADED)AelitaWork.write('admin:orderFilters',{search:q,perf:perf});
 
@@ -4244,7 +4742,7 @@ async function loadHits() {
       var formatDay = value => value.split('-').reverse().join('.');
       period.textContent = (first === last ? formatDay(first) : formatDay(first) + ' — ' + formatDay(last)) + ' · МСК';
     }
-    if (!d.views) { el.innerHTML = '<div class="empty-state">Просмотров пока нет — счётчик начинает считать после выкладки сайта и функций.</div>'; return; }
+    if (!d.views) { el.innerHTML = '<div class="empty-state">За этот период нет учтённых просмотров.</div>'; return; }
     var dev = d.devices || {}, langs = d.langs || {};
     el.innerHTML =
       '<div class="sales-line"><b>' + d.views + '</b> просмотров · <b>' + d.entries + '</b> входов на сайт · телефон ' + Math.round((dev.mobile || 0) * 100 / d.views) + '% · английская версия ' + (langs.en || 0) + ' · страница «не найдено» ' + (d.notFoundViews || 0) + '</div>' +
@@ -4256,7 +4754,7 @@ async function loadHits() {
       hitsTable('Самые просматриваемые страницы', d.pages, 'Страница', 'Просмотров') +
       hitsTable('Не найдено (404) — старые и битые ссылки', d.notFound, 'Адрес', 'Просмотров') +
       hitsTable('Старые адреса, переведённые на новые', d.oldLinks, 'Старый адрес', 'Переходов') +
-      '<div class="sales-line">«Вход» — просмотр, пришедший не с нашего сайта: это примерное число визитов. Считаются все посетители, без cookie и без данных о людях; боты отсекаются. Поведение и Вебвизор — в Метрике, у тех, кто нажал «Принять».</div>';
+      '<div class="sales-line">«Вход» — открытие страницы извне или без известного источника. Число входов приблизительное и может отличаться от числа визитов в Метрике.</div>';
   } catch (e) {
     if(current())el.innerHTML = '<p class="empty-state" role="status">Не удалось загрузить сводку. Нажмите «Обновить».</p>';
   }
@@ -4924,13 +5422,44 @@ async function inboxCall(body) {
   if (!res.ok) throw new Error(data.message || errorMessage(data));
   return data;
 }
-async function loadReviewsAdmin() {
-  var el = document.getElementById('rvList');
-  if (!el || !ADMIN_INBOX_URL || !getToken()) return;
-  try { RV_LIST = (await inboxCall({ action: 'reviews_list' })).reviews || []; renderReviewsAdmin(); }
-  catch (e) { el.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>'; }
+// Only a successful list response can establish a zero count. Ignore superseded reads.
+async function readInboxQueue(key, prefix, count, action, field, accept) {
+  var el = document.getElementById(prefix + 'List'), token = getToken();
+  if (!el || !token) return;
+  var job = INBOX_READS[key] = {token:token, state:'loading'};
+  function current() { return job === INBOX_READS[key] && token === getToken(); }
+  var exportButton = document.getElementById(prefix + 'XlsxBtn');
+  function unknown() {
+    if (exportButton) exportButton.disabled = true;
+    document.getElementById(prefix + '-total').textContent = '—';
+    document.getElementById(count).textContent = '—';
+  }
+  unknown();
+  el.innerHTML = '<div class="empty-state" role="status">Загружаем…</div>';
+  renderAttention();
+  try {
+    if (!ADMIN_INBOX_URL) throw new Error('Раздел временно недоступен.');
+    var data = await inboxCall({action:action});
+    if (!current()) return;
+    if (!Array.isArray(data?.[field]) || data.error || data.ok === false) throw new Error('Не удалось получить список. Нажмите «Обновить».');
+    job.state = 'ready';
+    accept(data[field], token);
+    if (exportButton) exportButton.disabled = false;
+  } catch (e) {
+    if (!current()) return;
+    job.state = 'error';
+    unknown();
+    el.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>';
+  }
+  if (current()) renderAttention();
+}
+function loadReviewsAdmin() {
+  return readInboxQueue('reviews','rv','rv-pending','reviews_list','reviews',function (rows) {
+    RV_LIST = rows; renderReviewsAdmin();
+  });
 }
 function renderReviewsAdmin() {
+  if (inboxReady('reviews') !== 'ready') return;
   var el = document.getElementById('rvList');
   document.getElementById('rv-total').textContent = RV_LIST.length;
   document.getElementById('rv-pending').textContent = RV_LIST.filter(function (r) { return r.status === 'pending'; }).length;
@@ -4952,17 +5481,15 @@ function renderReviewsAdmin() {
       '<div class="ev-actions">' + acts + '</div></div>';
   }).join('');
 }
-async function loadAppsAdmin() {
-  var el = document.getElementById('apList');
-  if (!el || !ADMIN_INBOX_URL || !getToken()) return;
-  try {
-    AP_LIST = (await inboxCall({ action: 'apps_list' })).applications || [];
+function loadAppsAdmin() {
+  return readInboxQueue('bot','ap','ap-new','apps_list','applications',function (rows) {
+    AP_LIST = rows;
     var sel = document.getElementById('ap-form'), keep = sel.value;
     var forms = []; AP_LIST.forEach(function (a) { if (forms.indexOf(a.form) < 0) forms.push(a.form); });
     sel.innerHTML = '<option value="">Все анкеты</option>' + forms.sort().map(function (x) { return '<option value="' + escapeHtml(x) + '">' + escapeHtml(x) + '</option>'; }).join('');
     if (forms.indexOf(keep) >= 0) sel.value = keep;
     renderAppsAdmin();
-  } catch (e) { el.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>'; }
+  });
 }
 function apFiltered() {
   var f = document.getElementById('ap-filter').value, fm = document.getElementById('ap-form').value, q = document.getElementById('ap-search').value.trim().toLowerCase();
@@ -5011,6 +5538,7 @@ var AP_RECEIVED_FORMAT = new Intl.DateTimeFormat('ru-RU', {
   timeZone: 'Europe/Moscow', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
 });
 function renderAppsAdmin() {
+  if (inboxReady('bot') !== 'ready') return;
   var el = document.getElementById('apList');
   document.getElementById('ap-total').textContent = AP_LIST.length;
   document.getElementById('ap-new').textContent = AP_LIST.filter(function (a) { return !a.done; }).length;
@@ -5075,6 +5603,7 @@ function renderAppsAdmin() {
     } catch (err) { alert(err.message); b.disabled = false; }
   });
   document.getElementById('rvXlsxBtn').addEventListener('click', function () {
+    if (inboxReady('reviews') !== 'ready') return;
     var head = ['Дата', 'Спектакль', 'Оценка', 'Имя', 'Публиковать', 'Вне сайта', 'Текст', 'Статус', 'Фильтр', 'Язык'];
     var rows = [head].concat(RV_LIST.map(function (r) {
       return [fmtGcDate(r.createdAt), r.slug, r.rating, r.name, RV_SCOPE[r.nameScope] || '', r.noQuote ? 'запрещено' : 'можно', r.text, RV_STATUS[r.status] || r.status, (r.reasons || []).join('; '), r.lang || 'ru'];
@@ -5082,6 +5611,7 @@ function renderAppsAdmin() {
     invSave(xlsxBlob([{ name: 'Отзывы', rows: rows, widths: [22, 18, 7, 24, 18, 11, 60, 14, 30, 6] }]), 'aelita-reviews-' + new Date().toISOString().slice(0, 10) + '.xlsx');
   });
   document.getElementById('apXlsxBtn').addEventListener('click', function () {
+    if (inboxReady('bot') !== 'ready') return;
     // Лист «Все заявки» + по листу на анкету: у анкет разные вопросы — свои столбцы.
     var all = [['Получена', 'Анкета', 'Имя', 'Telegram', 'Telegram ID', 'Статус', 'Ответы']];
     var byForm = {};
@@ -5199,14 +5729,9 @@ async function refreshLeadHandoffs(leads) {
   }));
   if(token===staffSessionToken()&&admin===getToken())renderLeadsAdmin();
 }
-async function loadLeadsAdmin() {
-  var el = document.getElementById('ldList');
-  if (!el || !ADMIN_INBOX_URL || !getToken()) return;
-  var token = getToken();
-  try {
-    var response = await inboxCall({ action: 'leads_list' });
-    if (token !== getToken()) return;
-    LD_LIST = response.leads || [];
+function loadLeadsAdmin() {
+  return readInboxQueue('site','ld','ld-new','leads_list','leads',function (rows,token) {
+    LD_LIST = rows;
     LD_LIST_TOKEN = token;
     var sel = document.getElementById('ld-form'), keep = sel.value;
     var forms = []; LD_LIST.forEach(function (a) { if (forms.indexOf(a.form) < 0) forms.push(a.form); });
@@ -5214,7 +5739,7 @@ async function loadLeadsAdmin() {
     if (forms.indexOf(keep) >= 0) sel.value = keep;
     renderLeadsAdmin();
     refreshLeadHandoffs(LD_LIST);
-  } catch (e) { if (token === getToken()) el.innerHTML = '<div class="empty-state">' + escapeHtml(e.message) + '</div>'; }
+  });
 }
 // Christmas workflow is internal enquiry handling, never a confirmed booking.
 var LD_CHRISTMAS_STATES = [{key:'new',label:'Новая'}, {key:'in_progress',label:'В работе'}, {key:'agreed',label:'Согласована (внутренне)'}, {key:'rejected',label:'Отклонена'}];
@@ -5231,6 +5756,7 @@ function renderChristmasControls(a) {
     '<p class="editor-note">Статус внутренний: он не подтверждает бронь, оплату или отправку письма клиенту.</p>';
 }
 function renderLeadsAdmin() {
+  if (inboxReady('site') !== 'ready') return;
   var el = document.getElementById('ldList');
   if (LD_LIST_TOKEN !== getToken()) {
     LD_LIST = [];
@@ -5318,6 +5844,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-lead
     } catch (err) { alert(err.message); b.disabled = false; }
   });
   document.getElementById('ldXlsxBtn').addEventListener('click', function () {
+    if (inboxReady('site') !== 'ready') return;
     var all = [['Получена', 'Номер', 'Форма', 'Страница', 'Статус', 'Письмо заявителю (SMTP)', 'Рассылка', 'Поля']];
     var byForm = {};
     LD_LIST.forEach(function (a) {
@@ -5391,8 +5918,13 @@ async function loadNewsletter() {
     return;
   }
   renderNlStats(); renderNlCampaigns(); renderNlList();
-  nlLoadTgCount();
-  nl2Load(); // pack-v731: рассылка v2
+  NL2.registryCount = null;
+  nl2Load().then(function () {
+    if (!current()) return;
+    if (!nlOwn()) { nlLoadTgCount(); return; }
+    renderNlStats();
+    if (NL2.tab !== 'state') nlRegistryRefresh();
+  });
   // Идёт рассылка, а вкладка свободна — показать ход (сам ход ведёт фон).
   var live = ((NL.ov && NL.ov.campaigns) || []).filter(function (c) { return c.status === 'sending'; })[0];
   if (live && !NL.running) nlWatch(live);
@@ -5426,14 +5958,16 @@ async function nlNudge() {
 function renderNlStats() {
   var ov = NL.ov; if (!ov) return;
   var c = ov.counts || {}, m = ov.mail || {};
-  document.getElementById('nl-active').textContent = c.active || 0;
-  document.getElementById('nl-tg-count').textContent = typeof NL.tg === 'number' ? ', Telegram: ' + NL.tg : '';
+  var allowed = Number.isInteger(NL2.registryCount) ? NL2.registryCount : '…';
+  document.getElementById('nl-active').textContent = nlOwn() ? allowed + ' для рассылки' : (c.active || 0);
+  document.getElementById('nl-tg-count').textContent = !nlOwn() && typeof NL.tg === 'number' ? ', Telegram: ' + NL.tg : '';
   document.getElementById('nl-limit').textContent = ov.dailyLimit;
   var tg = typeof NL.tg === 'number' ? '<b>' + NL.tg + '</b><span>подписаны в Telegram-боте</span>'
     : NL.tg === 'off' ? '<b>—</b><span>Telegram: у функции нет BOT_APPLICATIONS_SECRET</span>'
     : NL.tg === 'old' ? '<b>—</b><span>Telegram: бот ещё не обновлён — выложите бота v728</span>'
     : NL.tg === 'err' ? '<b>?</b><span>' + escapeHtml(NL.tgErr || 'Бот не ответил') + '</span>'
     : '<b>…</b><span>подписаны в Telegram-боте</span>';
+  if (nlOwn()) tg = '<b>' + allowed + '</b><span>подтвердили адрес и согласие на рассылку</span>';
   document.getElementById('nlStats').innerHTML =
     '<div class="nl-stat"><b>' + (c.confirmed || 0) + '</b><span>подтвердили адрес' + (c.unconfirmed ? ' · ещё ' + c.unconfirmed + ' не подтверждали' : '') + (c.en ? ' · EN ' + c.en : '') + '</span></div>' +
     '<div class="nl-stat"><b>' + (c.pending || 0) + '</b><span>ждут подтверждения' + (ov.confirmQueue ? ' · писем в очереди: ' + ov.confirmQueue : '') + '</span></div>' +
@@ -5456,7 +5990,7 @@ function renderNlStats() {
   document.getElementById('nl-test-to').placeholder = m.testTo || '';
   document.getElementById('nlLegacyWrap').hidden = !c.unconfirmed;
   document.getElementById('nl-legacy-n').textContent = c.unconfirmed || 0;
-  document.getElementById('nlReconfirmBtn').hidden = !c.unconfirmed;
+  document.getElementById('nlReconfirmBtn').hidden = !c.unconfirmed || !!nlOwn();
   nlUpdateRecipients();
 }
 function nlRecipientCount(lang, legacy) {
@@ -5638,6 +6172,7 @@ function renderNlList() {
   el.innerHTML = shown.map(function (s) {
     var src = nlSrcText(s), meta = ['с ' + fmtGcDate(s.subscribedAt)];
     if (s.lang === 'en') meta.push('EN');
+    if (nlOwn() && s.consentAt) meta.push('согласие ' + fmtGcDate(s.consentAt) + (s.consentChannel === 'site' ? ' на сайте' : ''));
     if (src.length) meta.push(src[src.length - 1]);
     if (s.confirmedAt) meta.push('адрес подтверждён ' + fmtGcDate(s.confirmedAt) + (s.confirmedVia === 'admin' ? ' (отметкой в админке)' : ''));
     if (s.status === 'pending') meta.push(s.confirmSentAt ? 'письмо со ссылкой — ' + fmtGcDate(s.confirmSentAt) + (s.confirmSends > 1 ? ' (' + s.confirmSends + '-е)' : '') : 'письмо со ссылкой ждёт отправки');
@@ -6032,7 +6567,7 @@ var NL2 = { cap: null, tab: 'campaigns', campaigns: [], drafts: [], segments: []
   dirty: false, saving: false, again: false, saveTimer: null, editSeq: 0, conflict: null, offline: false, lastSavedAt: null, audience: null, review: null,
   reqId: null, thumbs: {}, segEdit: null, poll: null, nudgedAt: 0, audPoll: null, pages: {} };
 var NL2_STATUS = { scheduled: 'запланирована', sending: 'идёт', pausing: 'ставим на паузу', paused: 'пауза', stopped: 'остановлена', done: 'обработка завершена', cancelled: 'отменена' };
-var NL2_REASON = {recent_campaign:'Письмо в выбранной кампании уже принято',consent_missing:'нет отдельного согласия',crm_outside_segment:'вне расчёта CRM',invalid_subscriber:'некорректная запись подписчика', unsubscribed: 'отписались', complained: 'пожаловались', unconfirmed: 'не подтвердили адрес', undeliverable: 'адрес недоступен', deleted: 'контакт удалён',
+var NL2_REASON = {recent_campaign:'Письмо в выбранной кампании уже принято',consent_missing:'нет полного подтверждения согласия',crm_outside_segment:'вне расчёта CRM',invalid_subscriber:'некорректная запись подписчика', unsubscribed: 'отписались', complained: 'пожаловались', unconfirmed: 'не подтвердили адрес', undeliverable: 'адрес недоступен', deleted: 'контакт удалён',
   manual_exclusion: 'исключены вручную', filter_mismatch: 'не подходят под фильтр', locale_unavailable: 'нет варианта на их языке', not_subscribed: 'отписались в боте',
   blocked: 'заблокировали бота', chat_not_found: 'чат недоступен', response_lost: 'ответ не получен', smtp_unknown: 'почта не ответила', smtp_rejected: 'почта отказала',
   smtp_temporary: 'временный отказ', provider_error: 'ошибка отправителя', tg_rate_limited: 'Telegram просил паузу', tg_bad_request: 'Telegram отклонил',
@@ -6078,6 +6613,45 @@ function nl2Set(obj, path, val) {
   for (var i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = /^\d+$/.test(ks[i + 1]) ? [] : {}; o = o[ks[i]]; }
   o[ks[ks.length - 1]] = val;
 }
+function nlOwn() { return typeof NL2 !== 'undefined' && NL2 && NL2.cap && NL2.cap.emailPolicy === 'aelita_email_v1'; }
+function nlRegistryHtml(r) {
+  var c = r.counts, h = r.health;
+  var metric = function(n,label) { return '<div><b>' + nl2E(n) + '</b><span>' + nl2E(label) + '</span></div>'; };
+  var reasons = Object.keys(c.excluded).map(function(k){
+    return '<li>' + nl2E(NL2_REASON[k] || k) + ' · ' + nl2E(c.excluded[k]) + '</li>';
+  }).join('');
+  return '<h4>Подписки «Аэлиты»</h4>' +
+    '<p class="nl2-meta">Сверено ' + nl2E(nl2Msk(r.checkedAt)) + ' · До применения фильтров кампании</p>' +
+    '<div class="nl2-sum">' + metric(c.eligible,'с подтверждённой подпиской') + metric(c.site,'через сайт') +
+    metric(c.checkout,'с отдельным согласием при покупке') + metric(c.total-c.eligible,'исключено') + '</div>' +
+    '<p class="nl-line">Русский · ' + nl2E(c.ru) + ' &nbsp; English · ' + nl2E(c.en) + '</p>' +
+    (reasons ? '<details><summary>Причины исключения</summary><ul class="nl2-list">' + reasons + '</ul></details>' : '') +
+    '<p class="nl2-meta">Зритель отдельно соглашается получать новости и подтверждает адрес по ссылке. Покупка билета сама по себе подписку не создаёт.</p>' +
+    '<p><a class="mini-btn" href="/#subscribe" target="_blank" rel="noopener">Открыть форму подписки</a></p>' +
+    '<h4>Отправка за 24 часа</h4><div class="nl2-sum">' +
+    metric(h.used,'учтено попыток') + metric(h.reserve,'резерв') + metric(h.waiting,'в очереди кампаний') +
+    metric(h.confirmations,'подтверждений в очереди') + metric(h.available,'остаток для кампаний') + '</div>' +
+    h.problems.map(function(p){return '<p class="nl-line nl-err">' + nl2E(p) + '</p>';}).join('') +
+    '<p class="nl2-meta">Возвраты и отписки · ' + nl2E(h.imapAt ? nl2Msk(h.imapAt) : 'нет проверки') +
+    '<br>Последний отчёт Postbox · ' + nl2E(h.postboxAt ? nl2Msk(h.postboxAt) : 'ещё не поступал') + '</p>';
+}
+async function nlRegistryRefresh() {
+  var el = nl2$('nl-own-registry');
+  if (!nlOwn()) return;
+  var owner = getToken(), job = NL.subsJob;
+  try {
+    var r = await nl2Call({action:'nl_consent_registry'});
+    if (!nlOwn() || owner !== getToken() || job !== NL.subsJob) return;
+    NL2.registryCount = r.counts.eligible;
+    renderNlStats();
+    if (el && el.isConnected) el.innerHTML = nlRegistryHtml(r);
+  } catch(e) {
+    if (owner !== getToken() || job !== NL.subsJob) return;
+    NL2.registryCount = null;
+    renderNlStats();
+    if (el) el.textContent = 'Не удалось сверить реестр. Обновите состояние.';
+  }
+}
 function nl2Write() { return !!(NL2.cap && NL2.cap.flags && NL2.cap.flags.write); }
 function nl2Send() { return !!(NL2.cap && NL2.cap.flags && NL2.cap.flags.send); }
 function nl2V1Open(open) { var b = nl2$('nlV1Box'); if (b) b.open = open; }
@@ -6113,6 +6687,14 @@ async function nl2Load() {
     return;
   }
   off.hidden = true; box.hidden = false; nl2V1Open(!nl2Write());
+  ['nlV1Box','nlAddBtn','nlImportBtn','nlSyncBtn'].forEach(function(id){
+    var el = nl2$(id); if (el) el.hidden = !!nlOwn();
+  });
+  if (nlOwn()) {
+    var more = nl2$('nlBounceBtn')?.closest('details')?.querySelector('summary');
+    if (more) more.textContent = 'Проверка возвратов и отписок';
+    nl2$('nlReconfirmBtn').hidden = true;
+  }
   document.querySelectorAll('[data-nl2-tab="drafts"],[data-nl2-tab="segments"]').forEach(function (b) { b.hidden = !nl2Write(); });
   nl2ShowTab(NL2.tab);
   nl2Poll();
@@ -6150,6 +6732,21 @@ function nl2ShowTab(tab) {
   if (tab === 'state') nl2RenderState();
 }
 async function nl2Nudge() {
+  if (nlOwn()) {
+    if (NL2.stepping || NL2.cap.permissions?.send === false || !nl2Send()) return;
+    var active = NL2.campaigns.find(function(c) {
+      var m = c.channels.email;
+      return c.status === 'sending' && m && !m.done && !m.hold?.active && !m.inFlight && !m.leased;
+    });
+    if (!active) return;
+    NL2.stepping = true;
+    try {
+      var reply = await nl2Call({action:'nl_v2_step',id:active.id});
+      if (reply.campaign && nlOwn()) nl2PutCampaign(reply.campaign);
+    } catch (e) { /* Reload signed campaign state on the next poll. No create retry. */ }
+    finally { NL2.stepping = false; }
+    return;
+  }
   if (Date.now() - NL2.nudgedAt < 30000) return;
   NL2.nudgedAt = Date.now();
   try { await nlNudge(); } catch (e) { /* фон зайдёт сам */ }
@@ -6212,7 +6809,7 @@ function nl2CampaignCard(c) {
 }
 function nl2RenderCampaigns() {
   var el = nl2$('nl2-p-campaigns'); if (!el) return;
-  var head = '<div class="nl2-row">' + (nl2Write() ? '<button type="button" class="btn-small" data-nl2="new">Новая рассылка</button>' : '') + '<button type="button" class="btn-small btn-ghost" data-nl2="reload">Обновить</button></div>';
+  var head = (nlOwn() ? '<div class="nl2-card"><h4>Почтовые рассылки «Аэлиты»</h4><p class="nl2-meta">Состав аудитории и причины исключений видны перед запуском. Общий реестр подписок и лимиты доступны во вкладке «Состояние».</p></div>' : '') + '<div class="nl2-row">' + (nl2Write() ? '<button type="button" class="btn-small" data-nl2="new">Новая рассылка</button>' : '') + '<button type="button" class="btn-small btn-ghost" data-nl2="reload">Обновить</button></div>';
   var open = {};
   el.querySelectorAll('.nl2-report:not([hidden])').forEach(function (r) { open[r.id] = r.innerHTML; });
   el.innerHTML = head + (NL2.campaigns.length ? NL2.campaigns.map(nl2CampaignCard).join('')
@@ -6270,7 +6867,7 @@ async function nl2Report(id, refresh) {
         '<button type="button" class="mini-btn" data-nl2-rep="xlsx" data-ch="' + ch + '" data-id="' + nl2E(id) + '">Excel</button></div><div id="nl2l-' + nl2E(id) + '-' + ch + '"></div>';
     });
     var v = r.visits || {};
-    html += '<p class="nl-line">' + (v.error ? 'Переходы: счётчик сайта недоступен.' : 'Переходы на сайт по меткам рассылки (входы, счётчик без cookie, ' + (v.days || 0) + ' ' + nl2Pl(v.days || 0, 'день', 'дня', 'дней') + '): из писем — ' + (v.email || 0) + ', из Telegram — ' + (v.telegram || 0) + '. Это входы на сайт, не люди и не продажи.') + '</p>';
+    html += '<p class="nl-line">' + (v.error ? 'Переходы: счётчик сайта недоступен.' : 'Переходы на сайт по меткам рассылки (входы, с согласия на аналитику, ' + (v.days || 0) + ' ' + nl2Pl(v.days || 0, 'день', 'дня', 'дней') + '): из писем — ' + (v.email || 0) + ', из Telegram — ' + (v.telegram || 0) + '. Это входы на сайт, не люди и не продажи.') + '</p>';
     html += '<p class="nl-line">' + nl2E(r.sales && r.sales.note) + '</p>';
     html += '<div class="nl2-row"><button type="button" class="mini-btn" data-nl2-rep="refresh" data-id="' + nl2E(id) + '">Пересчитать</button><span class="nl2-meta">' + (r.cached ? 'данные до минуты назад' : 'пересчитано ' + nl2Hm(r.builtAt)) + '</span></div>';
     box.innerHTML = html;
@@ -6416,7 +7013,7 @@ function nl2Input(path, label, value, opts) {
 function nl2ContentHtml() {
   var d = NL2.local, pairs = nl2Pairs();
   if (!NL2.variant || pairs.indexOf(NL2.variant) < 0) NL2.variant = pairs[0] || null;
-  var head = '<div class="nl2-row">' + nl2Check('channels.email', 'Письмо', d.channels.email) + nl2Check('channels.telegram', 'Telegram', d.channels.telegram) + '</div>' +
+  var head = '<div class="nl2-row">' + nl2Check('channels.email', 'Письмо', d.channels.email) + (nlOwn() && !d.channels.telegram ? '' : nl2Check('channels.telegram', 'Telegram', d.channels.telegram)) + '</div>' +
     '<div class="nl2-row"><span class="nl2-meta">Языки:</span>' + ['ru', 'en'].map(function (lg) {
       return '<label class="nl-check"><input type="checkbox" data-nl2-lang="' + lg + '"' + (d.audience.filter.langs.indexOf(lg) >= 0 ? ' checked' : '') + '> ' + (lg === 'ru' ? 'Русский' : 'English') + '</label>';
     }).join('') + '</div>' +
@@ -6597,14 +7194,16 @@ function nl2AudienceHtml() {
   var segs = NL2.segments || [];
   var recent=NL2.campaigns||[];
   var recentHtml='<details class="nl2-card"><summary>Кому уже писали</summary><p class="nl2-meta">Исключить из email тех, чьё письмо в выбранной кампании принято почтовым сервером. После изменения пересоберите аудиторию и подтвердите её заново. Telegram не меняется; неизвестный результат не считается принятой отправкой.</p>'+recent.slice(0,30).map(function(c){return '<label><input type="checkbox" data-nl2-exclude-campaign="'+nl2E(c.id)+'" '+((f.excludeCampaignIds||[]).includes(c.id)?'checked':'')+'> '+nl2E(c.title)+' · '+nl2E(nl2Msk(Date.parse(c.createdAt)))+'</label>';}).join('')+(!recent.length?'<p>Откройте «Кампании», чтобы загрузить историю.</p>':'')+'</details>';
-  var html = '<div id="festival-audience-v814"></div>'+crmNotice+'<p class="nl2-meta">Только подписанные с подтверждённым адресом (почта) и подписчики бота (Telegram). Сегмент — фильтр среди них, а не новое согласие. Языки: ' + f.langs.map(function (l) { return NL2_LG[l]; }).join(', ') + ' (меняются на шаге «Содержание»).</p>' +
+  var html = '<div id="festival-audience-v814"></div>'+crmNotice+'<p class="nl2-meta">' + (nlOwn() ? 'Только подтверждённые подписки «Аэлиты». Фильтры сужают аудиторию. Перед отправкой система ещё раз проверит отписки.' : 'Сегмент применяется к подписчикам выбранных каналов.') + ' Языки: ' + f.langs.map(function (l) { return NL2_LG[l]; }).join(', ') + ' (меняются на шаге «Содержание»).</p>' +
     (segs.length ? '<div class="nl2-row"><label class="nl2-meta" for="nl2-seg">Сегмент</label><select id="nl2-seg"><option value="">—</option>' + segs.map(function (s) { return '<option value="' + nl2E(s.id) + '"' + (d.audience.segmentId === s.id ? ' selected' : '') + '>' + nl2E(s.name) + '</option>'; }).join('') + '</select><button type="button" class="mini-btn" data-nl2="seg-apply">Применить фильтр сегмента</button></div>' : '') +
     '<div data-nl2-filter="draft">' + nl2FilterHtml('nl2a', f) + '</div>' +recentHtml+
     '<div class="inv-row"><div class="field inv-w2"><label for="nl2-excl">Исключить по почте</label><input class="ym-disable-keys" id="nl2-excl" type="email" maxlength="254"></div></div><div class="nl2-row"><button type="button" class="mini-btn" data-nl2="exclude">Исключить</button>' + ((f.excludeIds || []).length ? '<button type="button" class="mini-btn" data-nl2="exclude-clear">Очистить исключения</button>' : '') + '</div>' +
-    '<div class="nl2-legacy"'+(f.crm?' hidden':'')+'>' + nl2Check('audience.legacyUnconfirmed', 'Включить подписчиков до 28.10, не подтвердивших адрес (по умолчанию — нет)', d.audience.legacyUnconfirmed) +
+    '<div class="nl2-legacy"'+(f.crm || (nlOwn() && !d.audience.legacyUnconfirmed) ? ' hidden':'')+'>' + nl2Check('audience.legacyUnconfirmed', 'Включить подписчиков до 28.10, не подтвердивших адрес (по умолчанию — нет)', d.audience.legacyUnconfirmed) +
     '<p class="nl2-meta">Старый режим совместимости. Будет виден при утверждении. Яндекс просит слать только подтверждённым адресам.</p></div>' +
     '<div class="nl2-row"><button type="button" class="btn-small" data-nl2="prepare">Подготовить снимок аудитории</button><button type="button" class="mini-btn" data-nl2="seg-save">Сохранить фильтр как сегмент</button></div>' +
     '<p class="nl2-status" id="nl2-ares" role="status" aria-live="polite"></p>';
+  if (a && a.sourceCount) html += '<p class="nl-line">Исходная группа · ' + nl2E(a.sourceCount) +
+    '. После проверки подписок, покупок, прошлых попыток и фильтров осталось ' + nl2E(a.channels.email.count) + '.</p>';
   if (a) html += nl2AudienceResult(a);
   return html;
 }
@@ -6778,16 +7377,21 @@ async function nl2RenderState() {
   var el = nl2$('nl2-p-state'); if (!el || !NL2.cap) return;
   var c = NL2.cap, f = c.flags, t = c.telegram;
   var flag = function (on, name) { return '<span class="nl2-badge ' + (on ? 'ok' : 'muted') + '">' + name + (on ? ': вкл' : ': выкл') + '</span>'; };
-  el.innerHTML = '<p>' + flag(f.write, 'черновики') + flag(f.send, 'отправка') + flag(f.schedule, 'расписание') + '</p>' +
+  el.innerHTML = (nlOwn() ? '<div class="nl2-card" id="nl-own-registry" aria-live="polite">Сверяем подписки…</div>' : '') + '<p>' + flag(f.write, 'черновики') + flag(f.send, nlOwn() ? 'модуль отправки' : 'отправка') + flag(f.schedule, 'расписание') + '</p>' +
     '<p class="nl-line">Протокол v' + nl2E(c.protocol.v2) + ', рендер ' + nl2E(c.renderVersion) + '. Почта: ' + nl2E(c.mail.configured ? (NL_PROVIDER[c.mail.provider] || c.mail.provider) + ' · ' + c.mail.from + ' · до ' + c.mail.dailyLimit + ' писем за 24 часа (рассылкам — ' + c.mail.campaignLimit + ')' : 'не настроена' + (c.mail.error ? ': ' + c.mail.error : '')) + '.</p>' +
     '<p class="nl-line">Бот: ' + nl2E(t.v2Ready ? 'поддерживает рассылку v2, заходил ' + nlAgo(t.botSeenAt) : t.botProto >= 2 ? 'давно не заходил (' + (t.botSeenAt ? nlAgo(t.botSeenAt) : 'ни разу') + ')' : 'старой версии — Telegram в рассылке v2 недоступен, выложите бота v731') + '.</p>' +
     '<div class="nl2-card"><h4>Telegram для тестов</h4>' + (t.testChat ? '<p class="nl-line">Привязан: ' + nl2E(t.testChat.name || 'чат администратора') + ' (' + nl2E(nl2Msk(t.testChat.linkedAt)) + '). Тесты Telegram приходят только туда.</p><div class="nl2-row"><button type="button" class="mini-btn" data-nl2="tg-link">Привязать другой</button><button type="button" class="mini-btn mini-btn-danger" data-nl2="tg-unlink">Отвязать</button></div>'
       : '<p class="nl-line">Не привязан. Тест Telegram приходит только в привязанный чат администратора — чужой чат из браузера указать нельзя.</p><div class="nl2-row"><button type="button" class="btn-small" data-nl2="tg-link">Привязать Telegram для тестов</button></div>') +
     '<div id="nl2-tglink"></div></div><div class="nl2-card"><h4>События Postbox</h4><div id="nl2-fb"><p class="nl-line">Загружаем…</p></div></div>';
   try {
+    if (nlOwn()) {
+      var testCard = nl2$('nl2-tglink')?.closest('.nl2-card');
+      if (testCard) testCard.hidden = true;
+      nlRegistryRefresh();
+    }
     var fb = await nl2Call({ action: 'nl_feedback_status' });
     var tot = fb.totals || {};
-    nl2$('nl2-fb').innerHTML = '<p class="nl-line">' + (fb.lastBatchAt ? 'Последние события — ' + nlAgo(fb.lastBatchAt) + '. Учтено ' + (tot.processed || 0) + ', повторов ' + (tot.duplicates || 0) + ', в диагностике ' + (tot.diagnostics || 0) + '.' : 'Событий не было: поток Postbox ещё не подключён (POSTBOX.md, «События о доставке»). Пока доставка в отчёте — «нет данных».') + '</p>' +
+    nl2$('nl2-fb').innerHTML = '<p class="nl-line">' + (fb.lastBatchAt ? 'Последние события — ' + nlAgo(fb.lastBatchAt) + '. Учтено ' + (tot.processed || 0) + ', повторов ' + (tot.duplicates || 0) + ', в диагностике ' + (tot.diagnostics || 0) + '.' : 'События Postbox ещё не поступали. Данных о доставке пока нет.') + '</p>' +
       ((fb.attention || []).length ? '<ul class="nl2-list">' + fb.attention.map(function (x) { return '<li>' + nl2E(x.eventType + ' · ' + (x.detail || x.state) + (x.campaignId ? ' · ' + x.campaignId : '') + ' · ' + nlAgo(Date.parse(x.receivedAt))) + '</li>'; }).join('') + '</ul>' : '');
   } catch (e) { nl2$('nl2-fb').innerHTML = '<p class="nl-line nl-err">' + nl2E(e.message) + '</p>'; }
 }
@@ -8059,6 +8663,7 @@ function hideError() {
 // после входа или «Обновить»; поиск по админке догружает все разделы.
 var ADM_TAB_LOADERS = {
   participants:[function(){return window.AelitaEventParticipants.load();}],
+  metrika: [function(){if(admCurrentTab()==='metrika')window.AelitaMetrikaHistory?.load();else delete ADM_LOADED.metrika;}],
   statistics: [function(){loadStatistics();}],
   overview: [function () { loadSales(); }], // pack-v571
   orders: [function () { loadOrders(); }],
@@ -8146,8 +8751,16 @@ async function loadData(opts) {
     // когда их открывают (admEnsureTab). Раньше при входе уходило 12
     // запросов разом, включая тяжёлые списки заказов и продаж.
     ADM_LOADED = {};
+    // The full set of tools stays on its original routes. Only enter the desk
+    // after the existing staff and admin checks have both completed.
+    try {
+      if (window.AelitaDesk?.start()) return;
+    } catch (err) {
+      window.AelitaDesk?.stop();
+      console.warn('Не удалось открыть «Сегодня». Доступны все разделы.');
+    }
     window.AelitaExternalStatistics?.load();
-    window.AelitaTimepadStatistics?.load();
+    window.AelitaTimepadStatistics?.load();window.AelitaLiveMetrika?.load();
     ADM_LOADED.statistics = true; loadStatistics();
     loadRefunds();
     loadReviewsAdmin(); loadAppsAdmin(); loadLeadsAdmin(); // pack-v600, v601
@@ -8160,9 +8773,10 @@ async function loadData(opts) {
 }
 
 function showGate() {
+  window.AelitaDesk?.stop();
   nlResetSubscribers();
   window.AelitaExternalStatistics?.reset();
-  window.AelitaTimepadStatistics?.reset();
+  window.AelitaTimepadStatistics?.reset();window.AelitaLiveMetrika?.reset();window.AelitaMetrikaHistory?.reset();
   if(window.AelitaDeliveryAdmin)window.AelitaDeliveryAdmin.close();if(window.AelitaCommercialAdmin)window.AelitaCommercialAdmin.close();
   document.getElementById('gateScreen').style.display = 'block';
   document.getElementById('dataScreen').style.display = 'none';
@@ -8410,6 +9024,458 @@ startStaffAdmin();
 </script>
 
 <link rel="stylesheet" href="/assets/event-participants-v819.css?v=255-ux1">
+<script>
+(()=>{
+'use strict';
+const h=document.getElementById('ymHistory'), $=k=>h.querySelector('[data-y="'+k+'"]');
+const offline=document.getElementById('ymOffline');
+const dimensions={monthly:'По месяцам',traffic:'По дням',weekdays:'Дни недели',hourly:'По часам',sources:'Источники',campaigns:'UTM · источник, канал, кампания',tags_utm:'UTM · источники',paths:'Источник и страница входа',byDevice:'Источник и устройство',landing:'Страницы входа',exits:'Страницы выхода',sites:'Ссылающиеся сайты',cities:'Города',geo:'Страны',devices:'Устройства',browsers:'Браузеры',os:'Операционные системы',returning:'Новые и вернувшиеся',recency:'Время с прошлого визита',depth:'Глубина просмотра',duration:'Длительность визита',goals:'Визиты по целям',audience:'Возраст',gender:'Пол',robots:'Роботы'};
+const el=(tag,text,cl)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;if(cl)a.className=cl;return a;};
+const fmt=v=>v==null?'—':typeof v==='number'?v.toLocaleString('ru-RU',{maximumFractionDigits:3}):String(v);
+const date=d=>d.split('-').reverse().join('.');
+const online=()=>$('mode').value==='online'&&!offline;
+const detailed=()=>$('mode').value==='detail';
+const sections={
+  ads:['Реклама и расходы','campaigns paths byDevice sources tags_utm sites','social_networks messenger search_engines'],
+  audience:['Портрет зрителя','cities geo returning audience gender recency robots','loyalty_visits loyalty_recency loyalty_period demography_age demography_structure'],
+  journey:['Поведение и путь к покупке','goals landing exits depth duration hourly weekdays','basket_products orders_by_hours sales titles'],
+  tech:['Техническое состояние сайта','devices browsers os robots byDevice','tech_devices']
+};
+const section=()=>Object.hasOwn(sections,$('mode').value)?$('mode').value:null;
+const selectedReports=()=>{
+ const key=section();
+ if(!key)return detailed()?project.detailReports:project.reports;
+ const [name,details,saved]=sections[key];
+ return [...(project.sections?.[key]?.reports||[]),...details.split(' ').map(k=>project.detailReports.find(r=>r.key===k)),...saved.split(' ').map(k=>project.reports.find(r=>r.key===k))].filter(Boolean);
+};
+function navigation(){
+ $('sections').replaceChildren();
+ for(const [key,name] of [['saved','Обзор'],...(offline?[]:[['sales','Реклама и продажи']]),...Object.entries(sections).map(([k,a])=>[k,a[0]])]){
+   const b=el('button',name,'mini-btn');b.type='button';
+   b.setAttribute('aria-pressed',String((selling()?'sales':section()||'saved')===key));b.onclick=()=>{$('mode').value=key;choose();};$('sections').append(b);
+ }
+ const k=section();$('focus').hidden=!k;$('focus').replaceChildren();
+ if(k){$('focus').append(el('h3',sections[k][0]),...(project.sections?.[k]?.notes||[]).map(s=>el('p',s)));}
+ $('logs').hidden=!!offline||selling();
+}
+let logCtrl;
+function stopLogs(){
+ logCtrl?.abort();logCtrl=null;
+ $('logstate').replaceChildren();
+ for(const k of ['prepare','check','download'])$(k).disabled=false;
+}
+async function runLogs(action){
+ if(!authorized()||offline||logCtrl||!data)return;
+ const ctrl=logCtrl=new AbortController(), pane=$('logstate'),bundle={asOf:data.asOf,format:'base64 · gzip · TSV',counters:[]};
+ const ok=()=>authorized()&&ctrl===logCtrl;
+ for(const k of ['prepare','check','download'])$(k).disabled=true;
+ pane.replaceChildren();
+ const api=async(counter,part)=>{
+   if(!ok())throw Error('session');
+   const q=new URLSearchParams({view:'metrika',performance_id:'__metrika_admin_v1__',part,counter,from:data.projects.find(p=>p.id===counter).first,to:data.asOf});
+   const res=await fetch(window.ADMIN_ORDERS_URL+'?'+q,{cache:'no-store',redirect:'error',headers:{Authorization:'Bearer '+access},signal:ctrl.signal});
+   if(!ok())throw Error('session');
+   if(res.status===401){reset();throw Error('session');}
+   if(res.status===403)throw Error('Только для владельца');
+   const result=await res.json().catch(()=>({}));
+   if(!res.ok||result.counter!==counter)throw Error(result.error||('HTTP '+res.status));
+   return result;
+ };
+ try{
+   for(const p of data.projects){
+     if(!ok())return;
+     const item=el('p',p.name+' · запрос к Яндексу…');pane.append(item);
+     const entry={id:p.id,jobs:[],files:[]};bundle.counters.push(entry);
+     try{
+       const r=await api(p.id,action==='prepare'?'logs_prepare':'logs_list');
+       if(!ok())return;
+       entry.expected=r.expected;entry.jobs=r.jobs;
+       const done=r.jobs.filter(j=>j.status==='processed');
+       const active=r.jobs.filter(j=>['created','awaiting_retry','processing'].includes(j.status)).length;
+       const errors=[...new Set(r.jobs.map(j=>j.error).filter(Boolean))];
+       const label=p.name+' · готово '+done.length+' из '+r.expected+(active?' · в работе '+active:'')+(errors.length?' · Яндекс вернул '+errors.join(', '):'');
+       item.textContent=label;
+       if(action==='download'){
+        for(const j of done)for(const n of j.parts){
+          if(!ok())return;
+          const part='logs_file_'+j.id+'_'+n;
+          try{
+            const f=await api(p.id,part);
+            if(!ok())return;
+            if(f.part!==part||!f.gzip)throw Error('format');
+            entry.files.push({id:j.id,part:n,gzip:f.gzip});
+            item.textContent=label+' · получено частей '+entry.files.length;
+          }catch(e){if(!ok())return;entry.files.push({id:j.id,part:n,error:e.message});}
+        }
+        const failed=entry.files.filter(x=>x.error);
+        if(failed.length)item.textContent=label+' · не получено частей '+failed.length+' · '+failed[0].error;
+       }
+     }catch(e){if(!ok())return;entry.error=e.message;item.textContent=p.name+' · '+e.message;}
+   }
+   if(ok()&&action==='download'){
+     const files=bundle.counters.flatMap(c=>c.files).filter(f=>f.gzip);
+     if(files.length)save('AELITA-Logs-'+data.asOf+'.json','application/json',JSON.stringify(bundle));
+     pane.append(el('p',files.length?'В выгрузке частей с данными — '+files.length+'. Сверьте готовность каждого проекта.':'Доступных частей пока нет.'));
+   }
+ }finally{if(ctrl===logCtrl){logCtrl=null;for(const k of ['prepare','check','download'])$(k).disabled=false;}}
+}
+for(const k of ['prepare','check','download'])$(k).onclick=()=>runLogs(k);
+
+const selling=()=>!offline&&$('mode').value==='sales';
+let salesData=null,previousSite='',budgetLine=null;
+const money=v=>v==null?'—':fmt(v/100)+' ₽';
+const rub=v=>v==null?null:v/100;
+const divide=(x,y)=>x==null||!y?null:Math.round(100*x/y)/100;
+const entryKeys=['spend','expense','outside','returns','commission'];
+const salesNames={shows:'По показам',campaigns:'Директ · расходы и продажи',sources:'Источники и визиты',paths:'Показ, источник и UTM',months:'По месяцам оплаты',match:'Сверка с кассой'};
+function clearSales(){
+ salesData=null;budgetLine=null;$('commerce').hidden=$('budget').hidden=true;$('budget').open=false;
+ for(const k of ['totals','coverage','show','cashbase','balance'])$(k).replaceChildren();
+ for(const k of entryKeys)$(k).value='';
+ $('budgetcsv').disabled=true;
+}
+function salesCsv(file,records){
+ save('AELITA-'+file+'-'+period.join('_')+'.csv','text/csv;charset=utf-8','\ufeff'+records.map(a=>a.map(cell).join(';')).join('\r\n'));
+}
+function calculate(){
+ const s=salesData?.cash?.shows[Number($('show').value)];
+ budgetLine=null;$('budgetcsv').disabled=true;
+ if(!s)return;
+ const amounts=entryKeys.map(k=>{
+   const a=$(k).value.trim().replace(',','.');
+   return /^\d{1,10}(?:\.\d{1,2})?$/.test(a)?Math.round(Number(a)*100):null;
+ });
+ if(amounts.includes(null)){$('balance').textContent='Укажите все суммы с точностью до копеек.';return;}
+ const [ad,expenses,external,returns,fees]=amounts;
+ if(returns>s.gross||fees>s.gross){$('balance').textContent='Проверьте возвраты и комиссию. Сумма превышает оплаты.';return;}
+ const income=s.gross+external-returns,cost=ad+expenses+fees,net=income-cost,roi=divide(net*100,cost);
+ $('balance').textContent='Результат по введённым данным · '+money(net)+(roi==null?'':' · ROI '+fmt(roi)+'%');
+ budgetLine=[s.name,...period,rub(s.gross),...amounts.map(rub),rub(net),roi];
+ $('budgetcsv').disabled=false;
+}
+function setBudget(){
+ const s=salesData?.cash?.shows[Number($('show').value)];if(!s)return;
+ $('cashbase').textContent='Касса · '+money(s.gross)+' до возвратов. Билетов с возвратом — '+fmt(s.refunds)+'.'+(s.estimated?' Есть расчётные суммы.':'')+(s.missing?' Укажите полную комиссию вручную.':'');
+ for(const k of entryKeys)$(k).value='';
+ $('commission').disabled=!s.missing;if(!s.missing)$('commission').value=String(rub(s.fees)).replace('.',',');
+ if(!s.refunds)$('returns').value='0';
+ calculate();
+}
+$('show').onchange=setBudget;
+for(const k of entryKeys)$(k).oninput=calculate;
+$('budgetcsv').onclick=()=>{if(budgetLine&&authorized())salesCsv('Show',[['Показ','С','По','Касса до возвратов, ₽','Реклама, ₽','Прочие затраты, ₽','Внешние продажи нетто, ₽','Возвраты, ₽','Комиссия, ₽','Результат, ₽','ROI, %'],budgetLine]);};
+function salesPanel(r){
+ const {cash,quality,traffic}=r,t=cash?.total,full=r.from===project.first&&r.to===data.asOf;
+ const catalogue=project.sections?.ads.reports.find(a=>a.key==='campaignCosts');
+ const archive=full?catalogue:null;
+ if(r.ads)for(const ad of r.ads.rows){
+   const old=catalogue?.rows.find(row=>String(row[10])===ad.id);
+   if(old&&ad.name==='Скрыто')ad.name=old[9]||old[0];
+ }
+ const historic=archive?.rows||[];
+ const saved=project.sections?.ads.reports.find(a=>a.key==='ya00')?.total?.[2];
+ if(!r.ads&&historic.length&&Number.isFinite(saved)){
+  r.ads={archived:true,cost:Math.round(saved*100),clicks:historic.reduce((n,a)=>n+a[2],0),rows:historic.map(a=>({id:a[10],name:a[9],cost:Math.round(100*a[1]),clicks:a[2],visits:a[4]}))};
+ }
+ // Earlier exports have perVisit / ya00, without the later campaignCosts table.
+ // Require a complete one-to-one match before showing anything as archive spend.
+ if(!r.ads&&full&&!catalogue&&Number.isFinite(saved)&&saved>=0){
+  const reports=project.sections?.ads?.reports||[];
+  const byVisit=reports.find(a=>a.key==='perVisit')?.rows;
+  const byCost=reports.find(a=>a.key==='ya00')?.rows;
+  if(Array.isArray(byVisit)&&Array.isArray(byCost)&&byVisit.length&&byVisit.length===byCost.length){
+   const rows=[],ids=new Set();
+   for(const entry of byVisit){
+    if(!Array.isArray(entry))break;
+    const [label,amount,visits]=entry;
+    const match=typeof label==='string'&&label.match(/^(.+?)\s+\(N-(\d+)\)$/);
+    if(!match||ids.has(match[2])||!Number.isFinite(amount)||amount<0||!Number.isSafeInteger(visits)||visits<0)break;
+    if(!byCost.some(r=>Array.isArray(r)&&r[0]===label&&r[2]===amount))break;
+    ids.add(match[2]);
+    rows.push({id:match[2],name:match[1],cost:Math.round(amount*100),clicks:null,visits});
+   }
+   const cost=Math.round(saved*100),gap=cost-rows.reduce((s,row)=>s+row.cost,0);
+   if(rows.length===byVisit.length&&Math.abs(gap)<=Math.ceil(rows.length/2)){
+    r.ads={archived:true,cost,clicks:null,rows};
+    $('coverage').append(el('p','Расходы и визиты взяты из архива за весь период. Нет данных о кликах. Окупаемость не рассчитана.'+
+      (gap?' Разница между итогом и суммой строк после округления — '+Math.abs(gap)+' коп.':'')));
+   }
+  }
+ }
+ const ads=r.ads;
+ $('commerce').hidden=false;
+ const cards=[['Касса до возвратов',money(t?.gross)],['Оплаченные заказы',fmt(t?.orders)],['Средний чек',money(t?.orders?Math.round(t.gross/t.orders):null)],
+ ['Визиты на сайт',fmt(traffic?.visits)],['Расход Директа',money(ads?.cost)],['Выручка с источником',money(quality?t?.attributedGross:null)]];
+ for(const [name,n] of cards){const box=el('div');box.append(el('span',name),el('b',n));$('totals').append(box);}
+ const note=$('coverage');
+ if(cash){
+  const showTitle=name=>name.includes('Одержимость')&&name.includes('2026-12-20')&&!/перенесён|отменён/.test(name)?name+' · перенос на неопределённый срок':name;
+  for(const s of cash.shows)s.name=showTitle(s.name);
+  for(const s of cash.paths)s.parts[0]=showTitle(s.parts[0]);
+ }
+ if(t&&quality){
+  const shares=t.orders?fmt(divide(100*t.attributedGross,t.gross))+'% выручки с источником':'Нет денежных оплат';
+  note.append(el('b',shares),el('p','Заказы с источником — '+fmt(t.attributed)+' из '+fmt(t.orders)+'. Без источника — '+money(t.gross-t.attributedGross)+'. Заказы из Директа — '+(quality.depth>=3?fmt(t.adOrders):'нет данных')+'.'));
+  if(t.orders&&!t.adOrders&&ads?.cost)note.append(el('p','Связанных оплат по кампаниям нет. Окупаемость рекламы за этот период пока неизвестна.'));
+  if(quality.depth<6)note.append(el('p','Метрика вернула сокращённую детализацию. '+(quality.depth<3?'Связь с Директом и UTM недоступна.':'UTM недоступны.')));
+ }
+ if(t){
+  note.append(el('p','Комиссия кассы — '+(t.missing?'нет данных по '+fmt(t.missing)+' заказам':money(t.fees))+'. Возвращённых билетов — '+fmt(t.refunds)+'.'+(t.estimated?' Сумма восстановлена по билетам у '+t.estimated+' заказов.':'')+(cash.duplicates?' Повторов исключено — '+cash.duplicates+'.':'')));
+  if(cash.shows.length){$('budget').hidden=false;cash.shows.forEach((s,i)=>$('show').add(new Option(s.name,String(i))));setBudget();}
+ }
+ for(const [key,reason] of Object.entries(r.failed||{})){
+  if(key==='ads'&&ads?.archived)continue;
+  const desc=({access:'нет доступа',auth:'нет доступа',query:'Яндекс отклонил запрос',partial:'неполный ответ или выборка',limit:'исчерпан лимит',config:'нет подключения'})[reason]||'нет ответа';
+  note.append(el('p',({ads:'Расходы Директа',cash:'Касса',traffic:'Визиты',links:'Сверка заказов'})[key]+' — '+desc+'. Повторите запрос позже.'));
+ }
+ note.append(el('small',date(r.from)+' – '+date(r.to)+' · Обновлено '+new Date(r.at).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК · Основной сайт и своя касса. '+(ads?.archived?'Расходы взяты из архива за те же даты.':'Внешние билетные системы не включены.')));
+ salesData.historic=historic;
+}
+function salesTable(){
+ const key=$('report').value,r=salesData;if(!r)return;
+ const {cash,quality,traffic,ads,historic}=r,measured=!!(cash&&quality),byAd=measured&&quality.depth>=3;
+ const fields=['Оплаты, ₽','Заказы','Билеты','Возвраты, бил.','Комиссия, ₽','После комиссии, ₽','Новые покупатели','С источником, заказов','С источником, ₽'];
+ const cells=s=>[rub(s.gross),s.orders,s.tickets,s.refunds,s.missing?null:rub(s.fees),s.missing?null:rub(s.gross-s.fees),s.known===s.orders?s.first:null,measured?s.attributed:null,measured?rub(s.attributedGross):null];
+ const showTable=(columns,values,note,total)=>show({key,name:salesNames[key],columns,rows:values,note,total});
+ const grossNote='Суммы до возвратов. Учитываются денежные оплаты своей кассы. Дата показа указана по каталогу и может измениться.';
+ if(key==='campaigns'){
+  const m=new Map(cash?.campaigns.map(s=>[s.name,s])||[]),a=new Map(ads?.rows.map(s=>[s.id,s])||[]);
+  const list=[...new Set([...a.keys(),...m.keys()])].map(id=>{
+   const ad=a.get(id),s=m.get(id),n=byAd?s?.orders||0:null,p=byAd?(!s?0:s.known===s.orders?s.first:null):null;
+   const spend=ad?.cost,calc=spend>0&&n>0&&!ads?.archived;
+   const h=historic.find(row=>row[10]===id);
+   return [ad?.name||'Без данных о расходах',rub(spend),ad?.clicks??null,ad?.visits??null,n,n?rub(s.gross):null,
+     calc?divide(rub(spend),n):null,p,calc?divide(rub(spend),p):null,calc&&!s.estimated?divide(s.gross*100,spend):null,id,...(historic.length?[h?.[7]??null]:[])];
+  }).sort((a,b)=>(b[1]||0)-(a[1]||0));
+  return showTable(['Кампания','Расход, ₽','Клики','Визиты','Связано заказов','Оплаты, ₽','₽ за заказ','Новые покупатели','₽ за нового','ROAS, %','ID кампании',...(historic.length?['К билетам · Logs']:[])],list,
+  (ads?.archived?'Архив расходов использует другую модель перехода. Расчёт отдачи отключён. ':'')+'Сравниваем только связанные заказы и расходы за выбранный период. Ноль совпадений не доказывает отсутствие продаж.'+(historic.length?' «К билетам» — визиты с переходом к билетному партнёру по данным Logs API.':''));
+ }
+ if(key==='sources'){
+  const v=new Map(traffic?.rows||[]),c=new Map(cash?.sources.map(s=>[s.name,s])||[]);
+  const values=[...new Set([...c.keys(),...v.keys()])].map(k=>{
+    const a=c.get(k);return [k,v.get(k)??null,measured?a?.orders||0:null,measured?rub(a?.gross||0):null,measured&&a?a.tickets:null,measured&&a&&a.known===a.orders?a.first:null];
+  });
+  return showTable(['Последний переход','Визиты','Заказы в кассе','Оплаты, ₽','Билеты','Новые покупатели'],values,'Обе системы используют один период. Заказы без источника вынесены в отдельную строку. Ноль означает, что подтверждённых совпадений по каналу нет.');
+ }
+ if(!cash){$('detail').textContent='Касса не ответила. Доступны данные по кампаниям и визитам, если они загрузились.';return;}
+ if(key==='paths')return showTable(['Показ','Источник','ID Директа','UTM source','UTM medium','UTM campaign','Сверка','Заказы','Оплаты, ₽','Билеты'],cash.paths.map(s=>[...s.parts,s.orders,rub(s.gross),s.tickets]),'Поиск работает по показу, источнику, метке и ID кампании. Персональные данные и номера заказов не выгружаются.');
+ const first={shows:'Показ',match:'Статус',months:'Месяц'}[key];
+ let msg=grossNote;
+ if(key==='match'&&!quality){
+   msg=document.documentElement.lang==='en'?
+     'Only checkout figures are available. Metrica did not return the order IDs. A dash means the comparison is unavailable. Refresh or select a shorter period.' :
+     'Показаны только данные кассы. Метрика не вернула ID покупок. Прочерк означает, что сравнить заказы пока нельзя. Обновите данные или выберите более короткий период.';
+ }
+ if(key==='match'&&quality){
+   const ids=quality.ids, unmatched=quality.other, orders=cash.total?.orders;
+   const exact=[ids,unmatched,orders].every(n=>Number.isSafeInteger(n)&&n>=0)
+     && unmatched<=ids && ids-unmatched<=orders;
+   if(exact){
+     const matched=ids-unmatched;
+     msg=document.documentElement.lang==='en' ?
+       'Shared order IDs: '+matched+'. Metrica only: '+unmatched+' of '+ids+'. Checkout only: '+(orders-matched)+' of '+orders+'. Test events, free tickets and different reporting dates can affect the match. Use the checkout total for revenue.' :
+       'Совпало по ID — '+matched+'. Только в Метрике — '+unmatched+' из '+ids+'. Только в кассе — '+(orders-matched)+' из '+orders+'. Проверьте тесты, бесплатные билеты и даты. Выручку считайте по кассе.';
+   }else msg=document.documentElement.lang==='en'?'Order ID comparison unavailable.':'Нет полных данных для сверки по ID.';
+ }
+ showTable([first,...fields],(key==='match'?cash.buckets:cash[key]).map(s=>[s.name,...cells(s)]),msg,['Всего',...cells(cash.total)]);
+}
+async function requestSales(){
+ clearSales();selectReport();
+ const from=$('from').value,to=$('to').value,counter=project.id;
+ if(!from||!to||from<project.first||from>to||!$('from').checkValidity()||!$('to').checkValidity()){$('detail').textContent='Выберите завершённые дни с '+date(project.first)+'.';return;}
+ $('request').disabled=true;$('detail').textContent='Сверяем кассу, визиты и расходы Директа…';
+ try{
+  let result=await fetchReport('sales_link',{counter,from,to});
+  if(result?.failed?.links==='offline'&&selling()&&authorized()){
+    $('detail').textContent='Метрика не ответила по покупкам. Повторяем сверку один раз…';
+    const initial=result;
+    try{
+      const second=await fetchReport('sales_link',{counter,from,to});
+      if(!second)return;
+      if(second.quality&&second.cash&&second.counter===counter&&second.from===from&&second.to===to&&second.source===initial.source){
+        result=second;
+        for(const k of ['ads','traffic'])if(!result[k]&&initial[k]){result[k]=initial[k];delete result.failed[k];}
+      }
+    }catch{if(!selling()||!authorized()||from!==$('from').value||to!==$('to').value)return;}
+  }
+  if(!result||!selling())return;
+  if(result.source!=='aelita-sales-link-v1'||result.from!==from||result.to!==to||result.counter!==counter)throw Error();
+  period=[from,to];salesData=result;salesPanel(result);salesTable();
+ }catch{clearSales();$('detail').textContent='Сверка временно недоступна. Попробуйте обновить данные или выбрать меньший период.';}
+ finally{if(!request)$('request').disabled=false;}
+}
+
+let data,rows=[],report,project,request,visible,sort,dir,access='',period;
+function reset(){
+ clearSales();previousSite='';$('project').disabled=false;stopLogs();$('focus').replaceChildren();$('sections').replaceChildren();
+ request?.abort();request=null;access='';project=data=report=null;rows=[];period=null;
+ for(const k of ['cards','insights','plot','project','report','dates','status','detail','grid','count'])$(k).replaceChildren();
+ $('panel').hidden=true;$('retry').hidden=true;$('archive').disabled=true;$('csv').disabled=true;$('filter').value='';$('mode').value='saved';$('request').disabled=false;
+}
+const authorized=()=>!!offline||!!access&&access===window.getToken?.();
+async function fetchReport(part,args={}){
+ if(!authorized()){reset();return;}
+ request?.abort(); const ctrl=request=new AbortController();
+ const timer=setTimeout(()=>ctrl.abort(),26000);
+ const qs=new URLSearchParams({view:'metrika',performance_id:'__metrika_admin_v1__',part,...args});
+ try{
+  const res=await fetch(window.ADMIN_ORDERS_URL+'?'+qs,{signal:ctrl.signal,redirect:'error',cache:'no-store',headers:{Authorization:'Bearer '+access}});
+  if(request!==ctrl||!authorized())return;
+  if(res.status===401||res.status===403){reset();$('status').textContent='Требуется новый вход с правами администратора.';return;}
+  const result=await res.json();
+  if(request!==ctrl||!authorized())return;
+  if(!res.ok)throw Error(result.error||'unavailable');
+  return result;
+ }catch(e){if(request===ctrl&&authorized())throw e;}
+ finally{clearTimeout(timer);if(request===ctrl)request=null;}
+}
+async function load(){
+ if(!offline&&(!window.getToken?.()||!window.ADMIN_ORDERS_URL))return;
+ reset();access=offline?'':window.getToken();$('status').textContent='Загружаем историю четырёх проектов…';
+ try{
+  const r=offline?JSON.parse(offline.textContent):await fetchReport('archive');
+  if(!r)return;
+  if(r.source!=='aelita-metrika-archive-v1'||!r.projects?.length)throw Error();
+  data=r;$('status').textContent='';$('mode').replaceChildren();$('mode').add(new Option('С первого визита · обзор','saved'));
+  if(data.projects.every(p=>Array.isArray(p.detailReports)))$('mode').add(new Option('С первого визита · детализация','detail'));
+  for(const [k,[name]] of Object.entries(sections))$('mode').add(new Option(name,k));
+  if(!offline)$('mode').add(new Option('Реклама и продажи','sales'));
+  if(!offline)$('mode').add(new Option('Запросить из Метрики','online'));
+  $('modebox').hidden=false;
+  for(const p of r.projects)$('project').add(new Option(p.name,p.id));
+  if(!offline&&new URLSearchParams(window.location?.search||'').get('report')==='sales')$('mode').value='sales';
+  $('panel').hidden=false;$('archive').disabled=false;choose();
+ }catch(e){$('status').textContent='Не удалось загрузить историю. Попробуйте ещё раз. Сравнение периодов доступно ниже.';$('retry').hidden=false;}
+}
+function drawSummary(){
+ const m=project.reports.find(r=>r.key==='monthly'),t=m.total;
+ $('dates').textContent='С '+date(project.first)+' по '+date(data.asOf)+' включительно · счётчик '+project.id;
+ $('cards').replaceChildren();
+ for(const [name,v] of [['Визиты',fmt(t[1])],['Посетители',fmt(t[2])],['Просмотры',fmt(t[3])],['Отказы',fmt(t[5])+'%'],['Глубина',fmt(t[6])],['Время',Math.floor(t[7]/60)+' мин '+t[7]%60+' с']]){
+  const item=el('div');item.append(el('span',name),el('b',v));$('cards').append(item);
+ }
+ const months=[...m.rows].reverse(),max=Math.max(...months.map(r=>r[1]));
+ $('plot').replaceChildren();
+ for(const [i,[month,n]] of months.entries()){
+  const a=el('div',null,'yh-col'+(n===max?' peak':'')),bar=el('i');
+  a.title=month+' · '+fmt(n)+' визитов';a.setAttribute('aria-label',a.title);bar.style.height=Math.max(2,Math.round(86*n/max))+'px';
+  a.append(el('span',fmt(n)),bar,el('small',month.slice(5)+'.'+month.slice(2,4)));$('plot').append(a);
+ }
+ const txt=el('div',null,'yh-note');txt.textContent='Визиты по месяцам · последний месяц по 21 декабря. Показаны месяцы с визитами.';
+ $('insights').replaceChildren(txt,...(detailed()?project.analysis:project.insights).map(s=>el('p',s)));
+}
+function setDates(){
+ const yesterday=new Date(Date.now()+10800000-86400000).toISOString().slice(0,10);
+ $('from').min=selling()?project.first:'2020-01-01';$('from').value=project.first;$('to').value=yesterday;$('from').max=$('to').max=yesterday;
+}
+function choose(){
+ const sales=selling(),saved=$('report').value;
+ clearSales();
+ if(sales){
+  if(!previousSite)previousSite=$('project').value;
+  $('project').value='104681911';
+ }else if(previousSite){$('project').value=previousSite;previousSite='';}
+ $('project').disabled=sales;
+ $('toarchive').hidden=!sales||data.asOf===new Date(Date.now()+10800000-86400000).toISOString().slice(0,10);
+ $('toarchive').textContent='С Logs API по '+date(data.asOf);
+ $('request').textContent=sales?'Обновить данные':'Запросить отчёт';
+ project=data.projects.find(p=>p.id===$('project').value);
+ navigation();const live=online()||sales;$('summary').hidden=live||!!section();$('period').hidden=$('request').hidden=!live;
+ $('report').replaceChildren();
+ const opts=sales?Object.entries(salesNames):live?Object.entries(dimensions):selectedReports().map(r=>[r.key,r.name]);
+ for(const [key,name] of opts)$('report').add(new Option(name,key));
+ if($('mode').dataset.was===$('mode').value&&opts.some(([key])=>key===saved))$('report').value=saved;
+ if(detailed()&&$('mode').dataset.was!=='detail')$('report').value='robots';
+ $('mode').dataset.was=$('mode').value;
+ if(!live&&!section())drawSummary();else if(live)setDates();
+ if(sales)return requestSales();
+ selectReport();
+}
+function selectReport(){
+ request?.abort();request=null;$('request').disabled=false;report=null;rows=[];
+ $('grid').replaceChildren();$('filter').value='';$('detail').textContent='';$('count').textContent='';
+ $('scroll').hidden=$('more').hidden=$('filterbox').hidden=$('csv').disabled=true;
+ if(selling()){
+  if(salesData)return salesTable();
+  $('detail').textContent='Основной сайт и своя касса. Нажмите «Обновить данные» для сверки за выбранный период.';return;
+ }
+ if(online()){$('detail').textContent='Выберите даты и нажмите «Запросить отчёт». Источники считаются по последнему переходу.';return;}
+ period=[project.first,data.asOf];
+ show(selectedReports().find(a=>a.key===$('report').value));
+}
+async function liveReport(){
+ selectReport(); const from=$('from').value,to=$('to').value,by=$('report').value,counter=project.id;
+ if(!from||!to||from>to||!$('from').checkValidity()||!$('to').checkValidity()){$('detail').textContent='Проверьте даты. Доступны только завершённые дни.';return;}
+ $('request').disabled=true;$('detail').textContent='Запрашиваем данные у Яндекса…';
+ try{
+  const r=await fetchReport('report_'+by,{from,to,counter});
+  if(!r)return;
+  if(r.source!=='aelita-metrika-table-v1'||r.counter!==counter||r.by!==by||r.from!==from||r.to!==to||!Array.isArray(r.rows))throw Error();
+  const note=[date(from)+' – '+date(to)+'.',r.sampled?'Яндекс применил выборку.':'',r.truncated?'Показаны первые '+r.rows.length+' строк. Сократите период для полной детализации.':'',by==='goals'?'Визиты с целью не равны оплатам. Один визит может включать несколько целей.':'','Модель для источников — последний переход.'].filter(Boolean).join(' ');
+  period=[from,to];
+  show({name:dimensions[by],key:by,note,columns:[dimensions[by],'Визиты','Посетители','Просмотры','Отказы, %','Глубина','Время на сайте, с'],total:['Итого и средние',...r.total],rows:r.rows});
+ }catch(e){$('detail').textContent=e.message==='limit'?'Лимит Метрики исчерпан. Повторите позже.':'Отчёт не получен. Проверьте период или повторите запрос позже.';}
+ finally{if(!request)$('request').disabled=false;}
+}
+function show(r){
+ if(!r)return;report=r;sort=-1;dir=1;$('detail').textContent=r.note||'';$('filterbox').hidden=false;$('scroll').hidden=false;
+ filter();
+}
+function filter(){
+ if(!report)return;
+ const q=$('filter').value.toLowerCase().trim();
+ rows=report.rows.filter(a=>!q||a.some(v=>fmt(v).toLowerCase().includes(q)));
+ if(sort>=0)rows.sort((a,b)=>{
+  const x=a[sort],y=b[sort];if(x==null||y==null)return x===y?0:x==null?1:-1;
+  return dir*(typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'ru',{numeric:true}));
+ });
+ visible=50;$('scroll').scrollTop=0;render();
+}
+function render(){
+ const grid=$('grid'),head=el('thead'),titles=el('tr'),body=el('tbody');
+ report.columns.forEach((v,i)=>{
+  const th=el('th'),b=el('button',v+(sort===i?(dir===1?' ↑':' ↓'):''));th.scope='col';b.type='button';
+  if(sort===i)th.setAttribute('aria-sort',dir===1?'ascending':'descending');
+  b.onclick=()=>{dir=sort===i?-dir:(i?-1:1);sort=i;filter();grid.querySelectorAll('th button')[i]?.focus({preventScroll:true});};
+  th.append(b);titles.append(th);
+ });
+ head.append(titles);
+ function add(a,cl){const tr=el('tr',null,cl);for(const v of a)tr.append(el('td',fmt(v)));body.append(tr);}
+ if(report.total&&!$('filter').value.trim())add(report.total,'yh-total');
+ for(const a of rows.slice(0,visible))add(a);
+ grid.replaceChildren(head,body);$('more').hidden=visible>=rows.length;$('csv').disabled=!rows.length;
+ $('count').textContent=rows.length?'Строк на экране — '+Math.min(rows.length,visible)+' из '+rows.length+' · нажмите заголовок для сортировки':report.rows.length?'Совпадений нет':'Нет строк за этот период';
+}
+function save(filename,type,text){
+ if(!authorized()){reset();return;}
+ const a=el('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=filename;
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+}
+function cell(v){
+ let s=v==null?'':typeof v==='number'?String(v).replace('.',','):String(v);
+ if(typeof v==='string'&&/^[\s]*[=+@-]/.test(s))s="'"+s;
+ return '"'+s.replaceAll('"','""')+'"';
+}
+$('csv').onclick=()=>{
+ if(!report||!rows.length)return;
+ const lines=[['Счётчик','С','По','Данные',...report.columns],...rows.map(a=>[project.id,...period,selling()?salesNames[report.key]:section()?sections[section()][0]:online()?'Запрос':detailed()?'Детализация':'Архив',...a])];
+ save('Metrika-'+project.id+'-'+$('mode').value+'-'+report.key+'-'+period.join('_')+'.csv','text/csv;charset=utf-8','\ufeff'+lines.map(a=>a.map(cell).join(';')).join('\r\n'));
+};
+$('archive').onclick=()=>{if(data)save('AELITA-Metrika-'+data.asOf+'.json','application/json',JSON.stringify(data));};
+$('project').onchange=$('mode').onchange=choose;$('report').onchange=()=>{if(!selling()||!request)selectReport();};
+$('from').onchange=$('to').onchange=()=>{if(selling())clearSales();selectReport();};
+$('request').onclick=()=>selling()?requestSales():liveReport();$('reset').onclick=()=>{setDates();if(selling())return requestSales();selectReport();};
+$('toarchive').onclick=()=>{if(selling()&&data){setDates();$('to').value=data.asOf;return requestSales();}};
+$('retry').onclick=load;$('filter').oninput=filter;$('more').onclick=()=>{visible+=50;render();};
+if(offline)load();else{
+ window.AelitaMetrikaHistory={load,reset};
+ window.addEventListener('pagehide',reset);
+ window.addEventListener('pageshow',e=>{if(e.persisted&&window.admCurrentTab?.()==='metrika')load();});
+ window.addEventListener('storage',e=>{if(e.key===null||e.key===window.STORAGE_KEY)reset();});
+}
+})();
+
+</script>
 <script src="/assets/participants-view-v819.js?v=255"></script>
 <script src="/assets/participant-person-v820.js?v=255-v1030"></script>
 <script src="/assets/event-participants-v819.js?v=255-ux1"></script>
@@ -8421,6 +9487,7 @@ startStaffAdmin();
   var GROUPS = [
     ['overview', 'Обзор', ['Обзор']],
     ['participants', 'Участники', ['Участники события']],
+    ['metrika', 'Яндекс Метрика', ['Яндекс Метрика']],
     ['statistics', 'Статистика', ['Статистика', 'Посещаемость сайта', 'Скорость покупки']],
     ['orders', 'Заказы', ['Промокоды', 'Заказы билетов', 'Незавершённые заказы']],
     // pack-v694: возвраты — своим разделом со счётчиком «ждут решения или выплаты».
@@ -8439,11 +9506,12 @@ startStaffAdmin();
   GROUPS = AelitaWork.orderTabs('admin', GROUPS.map(function(g){return g[0];})).map(function(key){return GROUPS.find(function(g){return g[0]===key;});});
   var DIRECTORY = [
     ['Билеты и показы', ['shows','orders','promocodes','refunds','invites','participants','staff']],
-    ['Аудитория', ['inbox','clients','events','news']],
-    ['Аналитика и финансы', ['overview','statistics','money']],
+    ['Аудитория', ['inbox','clients','audience','events','news']],
+    ['Аналитика и финансы', ['overview','statistics','metrika','money']],
     ['Управление сайтом', ['site','event-editor','social-posts','ai']]
   ];
   var PAGES = {
+    audience: {head:'Аудитория и кастинг',url:'/admin/crm/#audience',hint:'Аудитория · Участники, подписчики и актёры',words:['кастинг','актеры','актёры','фестивали','подписчики','импорт']},
     promocodes: {head:'Промокоды',url:'/admin/promocodes/',hint:'Билеты и показы · Коды и скидки',words:['промокод','скидки','скидка','купон','рассылка промокодов']},
     'event-editor': {head:'Мастер событий',url:'/admin/events/',hint:'Управление сайтом · Создать событие',words:['создать событие','редактировать афишу']},
     'social-posts': {head:'Автопостинг',url:'/admin/social-posts/',hint:'Управление сайтом · Публикации',words:['соцсети','публикации','посты']}
@@ -8469,7 +9537,12 @@ startStaffAdmin();
       }
       el.setAttribute('data-adm-tab', cur);
     });
+    const inboxQueue = new URLSearchParams(location.search).get('queue');
+    const inboxOrder = inboxQueue==='bot' ? ['Заявки из бота','Заявки с сайта','Отзывы'] :
+      inboxQueue==='reviews' ? ['Отзывы','Заявки с сайта','Заявки из бота'] :
+        ['Заявки с сайта','Заявки из бота','Отзывы'];
     AelitaWork.prioritizeSections(c, {
+      inbox:inboxOrder,
       overview:['Продажи по показам','Обзор'],
       statistics:['Статистика','Посещаемость сайта','Скорость покупки'],
       orders:['Заказы билетов','Незавершённые заказы','Промокоды']
@@ -8626,7 +9699,8 @@ startStaffAdmin();
       var el = document.getElementById(id); return a + (el ? Number(el.textContent) || 0 : 0);
     }, 0);
     var b = document.getElementById('admInboxBadge');
-    if (b) { b.textContent = n; b.hidden = !n; }
+    var pending = ['site','bot','reviews'].some(function (key) { return inboxReady(key) !== 'ready'; });
+    if (b) { b.textContent = pending ? (n ? n+'+' : '…') : n; b.hidden = !n && !pending; }
     if (typeof renderAttention === 'function') renderAttention();
   }
   // pack-v694: один поиск по всей админке — по уже загруженным карточкам
@@ -8666,7 +9740,8 @@ startStaffAdmin();
       allOrders.forEach(function(o){
         var head='№ '+(o.orderNumber||o.orderId)+' · '+(o.productionTitle||'Заказ');
         var ctx=[o.eventDatetime?fmtEventWhen(o.eventDatetime):'',o.status,o.buyerName].filter(Boolean).join(' · ');
-        add({tab:'orders',head:head,ctx:ctx,orderId:o.orderId},[o.orderId,o.orderNumber,o.buyerEmail,o.buyerPhone],ctx);
+        var score=Math.max(AelitaWork.orderRank(o,raw),AelitaWork.score(raw,[o.orderId,o.orderNumber,o.buyerEmail,o.buyerPhone,o.buyerContact],head,ctx));
+        if(score)hits.push({tab:'orders',head:(o.isTest?'[ТЕСТ] ':'')+head,ctx:ctx,orderId:o.orderId,score:score});
       });
       PERF_LIST.forEach(function(p){
         var head=perfLabel(p);
@@ -8686,7 +9761,7 @@ startStaffAdmin();
         identifiers.push(el.dataset.rfCard);
         if(el.dataset.rfCard){
           var refund=allRefunds.find(function(x){return x.refundId===el.dataset.rfCard;});
-          if(refund)identifiers.push(refund.refundNumber,refund.orderId,refund.buyerEmail,refund.buyerPhone);
+          if(refund)identifiers.push(refund.refundNumber,refund.orderId,refund.buyerEmail,refund.buyerPhone,refund.buyerContact,refund.contactEmail,refund.phone);
         }
         add({el:el,tab:tab,head:(title?.textContent||txt).trim().slice(0,100),
           ctx:(ctx?.textContent||txt).trim().slice(0,150)},identifiers,txt);
@@ -8702,7 +9777,8 @@ startStaffAdmin();
       res.innerHTML=Array.from(grouped,function(pair){
         return '<div class="work-search-group"><h3>'+esc(groups[pair[0]]||label[pair[0]]||pair[0])+'</h3>'+pair[1].join('')+'</div>';
       }).join('')+(query===raw&&crmNote?'<p class="none">'+esc(crmNote)+'</p>':'')+
-        (!hits.length?'<div class="none">Совпадений в доступных разделах пока нет.</div>':'');
+        (!hits.length&&!crmNote?'<div class="none">Совпадений в загруженных разделах нет.</div>':'')+
+        (hits.length>40?'<div class="none">Показано 40 из '+hits.length+' результатов. Уточните запрос.</div>':'');
     }
     async function loadCrm() {
       var raw=inp.value.trim(),session=AelitaStaffSession.read();
@@ -8727,7 +9803,13 @@ startStaffAdmin();
       if(document.activeElement===inp||!res.hidden)run();
     }
     var timer;
-    inp.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(loadCrm, 220); });
+    inp.addEventListener('input', function () {
+      clearTimeout(timer);
+      if(searchAbort)searchAbort.abort();
+      query='';crmHits=[];crmNote='';
+      hits=[];res.hidden=true;res.replaceChildren();
+      timer=setTimeout(loadCrm,220);
+    });
     inp.addEventListener('focus', function () {
       // pack-v695: разделы грузятся по открытию — для поиска догружаем все
       if (window.AELITA_adminEnsureAll) window.AELITA_adminEnsureAll();
@@ -8743,7 +9825,13 @@ startStaffAdmin();
     }).observe(c, { childList: true, subtree: true });
     inp.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') { res.hidden = true; inp.blur(); }
-      if (e.key === 'Enter' && hits[0]) { e.preventDefault(); go(hits[0]); }
+      if(e.key==='Enter'&&!e.isComposing){
+        e.preventDefault();clearTimeout(timer);
+        if(query!==inp.value.trim()||res.hidden){loadCrm();return;}
+        if(!hits.length||crmNote==='Ищем в CRM…')return;
+        if(hits.length>1&&hits[0].score===hits[1].score){res.querySelector('[data-hit]')?.focus();return;}
+        go(hits[0]);
+      }
     });
     res.addEventListener('click', function (e) {
       var b = e.target.closest('[data-hit]');
@@ -8825,6 +9913,10 @@ startStaffAdmin();
       if (active) b.setAttribute('aria-current', 'true');
       else b.removeAttribute('aria-current');
     });
+    if(previous==='metrika'&&tab!==previous){
+      document.getElementById('ymCompare').open=false;
+      window.AelitaMetrikaHistory?.reset();window.AelitaLiveMetrika?.reset();delete ADM_LOADED.metrika;
+    }
     sectionIndex(tab, c);
     try { localStorage.setItem('aelita_admin_tab', tab); } catch (e) {}
     if (window.AELITA_adminEnsureTab) window.AELITA_adminEnsureTab(tab); // pack-v695: раздел грузится при открытии

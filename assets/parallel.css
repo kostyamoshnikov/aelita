@@ -1,0 +1,14 @@
+.parallel-link,.wc-page .parallel-link,.speaker-profile .profile-brand .parallel-link {
+ display:inline-flex;justify-content:center;align-items:center;min-height:36px;min-width:42px;
+ padding:0 .4rem;box-sizing:border-box;border:1px solid currentColor;border-radius:4px;
+ color:inherit;background:transparent;letter-spacing:.08em;font:600 .78rem/1.1 system-ui,sans-serif;
+ text-decoration:none;cursor:pointer;vertical-align:middle;white-space:nowrap;
+}
+.parallel-link:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.wc-page .parallel-link {float:right;margin-left:.5rem}
+.profile-brand .parallel-link {margin-left:.5rem}
+.profile-identity{display:flex;align-items:center;gap:.2rem;flex-wrap:wrap;overflow-wrap:anywhere}
+.profile-identity a{text-decoration:none;color:inherit}
+header .parallel-link {margin-left:auto}
+.card .parallel-link{margin-block:0 .8rem}
+@media(max-width:390px){.speaker-profile .profile-brand{grid-template-columns:1fr}.profile-identity{justify-content:space-between}}

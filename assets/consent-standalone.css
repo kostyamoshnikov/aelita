@@ -1,0 +1,13 @@
+/* Shared cookie-consent.js provides the controls and localised copy. */
+#cookie-banner.standalone-choice[hidden]{display:none!important}
+#cookie-banner.standalone-choice{
+ position:fixed;inset:auto 0 0;z-index:1010;align-items:center;gap:14px;
+ padding:16px max(16px,calc((100vw - 1200px)/2));background:#151314;color:#f8f3ec;
+ border-top:1px solid #6c6254;font:14px/1.5 Arial,sans-serif
+}
+.standalone-choice p{margin:0}
+.standalone-choice a,.standalone-choice button{color:#ecd1a3;text-decoration:underline}
+.standalone-choice button{padding:9px 13px;border:1px solid #9a8665;background:transparent;cursor:pointer;font:inherit;text-decoration:none}
+.standalone-choice button:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+footer .cookie-settings{text-align:center}
+@media(max-width:850px){#cookie-banner.standalone-choice{flex-direction:column;align-items:stretch}}

@@ -2,15 +2,15 @@
   'use strict';
   const types = {contacts:'c', organizations:'o', projects:'p', tasks:'t', deals:'d'};
   const tabs = {
-    crm: {workbench:'Порядок в базе',dashboard:'CRM · Обзор',calendar:'Календарь',projects:'Проекты и события',contacts:'Контакты',organizations:'Организации',tasks:'Задачи',deals:'Сделки',journal:'Журнал CRM',analytics:'Отчёты CRM',segments:'Сегменты',management:'Управление CRM',team:'Сотрудники'},
-    admin: {participants:'Участники события',overview:'Обзор админки',statistics:'Статистика',orders:'Заказы',refunds:'Возвраты',shows:'Показы',invites:'Пригласительные',staff:'Контролёры',inbox:'Входящие',ai:'ИИ · Тест',news:'Рассылка',events:'Регистрации',clients:'Клиенты',money:'Подписки и карты',site:'Сайт'},
+    crm: {audience:'Аудитория и кастинг',workbench:'Порядок в базе',dashboard:'CRM · Обзор',calendar:'Календарь',projects:'Проекты и события',contacts:'Контакты',organizations:'Организации',tasks:'Задачи',deals:'Сделки',journal:'Журнал CRM',analytics:'Отчёты CRM',segments:'Сегменты',management:'Управление CRM',team:'Сотрудники'},
+    admin: {participants:'Участники события',overview:'Обзор админки',statistics:'Статистика',metrika:'Яндекс Метрика',orders:'Заказы',refunds:'Возвраты',shows:'Показы',invites:'Пригласительные',staff:'Контролёры',inbox:'Входящие',ai:'ИИ · Тест',news:'Рассылка',events:'Регистрации',clients:'Клиенты',money:'Подписки и карты',site:'Сайт'},
     bot: {home:'Админка бота'},
   };
   const paths={crm:'/admin/crm/',admin:'/admin/',bot:'/admin/bot/'};
   // Stable workflow order. Personal pins take precedence, never click tracking.
   const priority={
-    admin:['overview','participants','shows','orders','invites','events','refunds','inbox','clients','news','statistics','money','staff','site','ai'],
-    crm:['dashboard','tasks','contacts','organizations','deals','projects','calendar','segments','analytics','workbench','journal','management','team'],
+    admin:['overview','participants','shows','orders','invites','events','refunds','inbox','clients','news','statistics','metrika','money','staff','site','ai'],
+    crm:['dashboard','tasks','contacts','audience','organizations','deals','projects','calendar','segments','analytics','workbench','journal','management','team'],
   };
   function orderTabs(area,available,pins=[]){
     const allowed=[...new Set(available.filter(k=>tabValid(area,k)))],home=area==='crm'?'dashboard':'overview';
@@ -19,7 +19,7 @@
   }
   function quickTabs(area,available,pins=[]){
     const ordered=orderTabs(area,available,pins),home=area==='crm'?'dashboard':'overview';
-    const defaults=area==='crm'?['tasks','organizations','deals','contacts']:priority[area]||[];
+    const defaults=area==='crm'?['contacts','tasks','audience','organizations','deals']:priority[area]||[];
     const pinned=[...new Set(pins)].filter(k=>k!==home&&ordered.includes(k)).slice(0,4);
     return [...new Set([home,...pinned,...defaults,...ordered])].filter(k=>ordered.includes(k)).slice(0,Math.max(4,1+pinned.length));
   }
@@ -142,11 +142,34 @@
     if(!tabValid(area,tab)||!user||user.mustChange||!user.emailVerified)return false;
     if(area!=='crm')return user.adminAccess===true;
     if(['workbench','segments','management','team'].includes(tab)&&user.role!=='owner')return false;
+    if(tab==='audience')return user.access?.sections?.contacts!=='none';
     if(tab==='calendar')return ['tasks','deals'].some(t=>user.access?.sections?.[t]!=='none');
     return !recordSection(tab)||user.access?.sections?.[tab]!=='none';
   }
   const norm=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ').trim();
   const phone=value=>{const s=String(value||'').trim();return /^\+?[\d\s().-]+$/.test(s)&&s.replace(/\D/g,'').length>=7?s.replace(/\D/g,'').replace(/^8(?=\d{10}$)/,'7'):'';};
+  // The desk, the full ticket list and the combined search share this matcher.
+  function orderRank(o,raw){
+    const text=String(raw??'').trim();
+    const prefix=/^[№#]/.test(text);
+    const q=norm(text.replace(/^[№#]\s*/,''));
+    if(!q)return text?0:1;
+    const ids=[o.orderNumber,o.orderId].map(norm);
+    const tickets=(o.tickets||[]).map(t=>norm(t.ticketNumber)).filter(Boolean);
+    if(ids.includes(q))return 5;
+    if(tickets.includes(q))return 4;
+    if(prefix)return ids.some(v=>v.startsWith(q))?1:0;
+    const digits=phone(q);
+    if((digits&&[o.buyerPhone,o.buyerContact].some(v=>phone(v)===digits))||norm(o.buyerEmail)===q)return 4;
+    if(norm(o.buyerName)===q)return 3;
+    if(ids.some(v=>v.startsWith(q)))return 2;
+    return [...ids,norm(o.buyerName),norm(o.buyerEmail),norm(o.productionTitle)].some(v=>v.includes(q))?1:0;
+  }
+  function rankOrders(rows,q){
+    if(!String(q??'').trim())return rows.slice();
+    return rows.map(o=>({o,rank:orderRank(o,q)})).filter(a=>a.rank)
+      .sort((a,b)=>b.rank-a.rank).map(a=>a.o);
+  }
   function score(query,exact,heading,description){
     const q=norm(query),digits=phone(query);
     if(q.length<2)return 0;
@@ -204,7 +227,7 @@
     el.append(select,button('Сбросить фильтры',()=>{select.value='';reset();}),details,feedback);
     render();
   }
-  const api={read,write,filters,tabs,tabValid,tabUrl,recordValid,recordUrl,recordSection,parseRecent,canPin,score,norm,phone,escape,mountPresets,orderTabs,quickTabs,prioritizeSections,mountNavPins,revealNavItem,stepNav};
+  const api={read,write,filters,tabs,tabValid,tabUrl,recordValid,recordUrl,recordSection,parseRecent,canPin,orderRank,rankOrders,score,norm,phone,escape,mountPresets,orderTabs,quickTabs,prioritizeSections,mountNavPins,revealNavItem,stepNav};
   if(typeof module==='object'&&module.exports)module.exports=api;
   else root.AelitaWork=api;
 })(typeof window==='object'?window:globalThis);

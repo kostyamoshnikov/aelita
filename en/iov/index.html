@@ -14,7 +14,7 @@
 <meta name="apple-mobile-web-app-title" content="AELITA">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>IOV: Material — AELITA PRODUCTION production</title>
-<meta name="description" content="A contemporary theatre work by Katya Abdulova, inspired by biblical and classic texts. Find upcoming performances, venues and tickets.">
+<meta name="description" content="A contemporary theatre work by Katya Abdulova, inspired by biblical and classic texts. Explore the cast, past performances and audience reviews.">
 <link rel="canonical" href="https://aelita-production.ru/en/iov/">
 <link rel="alternate" hreflang="ru" href="https://aelita-production.ru/iov/">
 <link rel="alternate" hreflang="en" href="https://aelita-production.ru/en/iov/">
@@ -23,11 +23,11 @@
 <meta property="og:url" content="https://aelita-production.ru/en/iov/">
 <meta property="og:site_name" content="AELITA PRODUCTION">
 <meta property="og:title" content="IOV: Material — AELITA PRODUCTION production">
-<meta property="og:description" content="A contemporary theatre work by Katya Abdulova, inspired by biblical and classic texts. Find upcoming performances, venues and tickets.">
+<meta property="og:description" content="A contemporary theatre work by Katya Abdulova, inspired by biblical and classic texts. Explore the cast, past performances and audience reviews.">
 <meta property="og:locale" content="en_GB">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="IOV: Material — AELITA PRODUCTION production">
-<meta name="twitter:description" content="A contemporary theatre work by Katya Abdulova, inspired by biblical and classic texts. Find upcoming performances, venues and tickets.">
+<meta name="twitter:description" content="A contemporary theatre work by Katya Abdulova, inspired by biblical and classic texts. Explore the cast, past performances and audience reviews.">
   <meta name="twitter:image" content="https://res.cloudinary.com/kostyamoshnikov/image/upload/w_1200,q_auto,f_auto/iov-photo-1_pzpokh.jpg">
 <meta property="og:image" content="https://res.cloudinary.com/kostyamoshnikov/image/upload/w_1200,q_auto,f_auto/iov-photo-1_pzpokh.jpg">
 <meta property="og:type" content="website">
@@ -98,32 +98,6 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
         "https://res.cloudinary.com/kostyamoshnikov/image/upload/w_1200,q_auto,f_auto/iov-photo-4_oobpmh.jpg",
         "https://res.cloudinary.com/kostyamoshnikov/image/upload/w_1200,q_auto,f_auto/iov-photo-5_uwqj0f.jpg"
       ]
-    },
-    {
-      "@type": "TheaterEvent",
-      "@id": "https://aelita-production.ru/en/iov/#event",
-      "name": "“IOV: Material”",
-      "startDate": "2026-11-26T13:00:00+03:00",
-      "eventStatus": "https://schema.org/EventScheduled",
-      "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-      "url": "https://aelita-production.ru/en/iov/",
-      "image": "https://aelita-production.ru/images/iov-card-1.jpg",
-      "location": {
-        "@type": "Place",
-        "name": "CSI “Byl”",
-        "address": {
-          "@type": "PostalAddress",
-          "addressLocality": "Stary Oskol",
-          "streetAddress": "38 Zhukova District",
-          "addressCountry": "RU"
-        }
-      },
-      "organizer": {
-        "@type": "Organization",
-        "name": "AELITA PRODUCTION",
-        "url": "https://aelita-production.ru"
-      },
-      "endDate": "2026-11-26T14:35:00+03:00"
     }
   ]
 }
@@ -136,6 +110,10 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
 <link rel="stylesheet" href="/assets/newsletter-invite-v742-r3.css">
 <script defer src="/assets/newsletter-invite-v742-r3.js"></script>
 <!-- NEWSLETTER_INVITE:END -->
+<link rel="stylesheet" href="/assets/visitor-dec17.css">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<style>main:has([data-iov-archive] [data-event-review-cta][href*="reviews"]) #fest-prompt-iov{display:none}</style>
+<link rel="stylesheet" href="/assets/audience-20261222.css">
 </head>
 <body class="customer-journey-page">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -147,7 +125,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
       <a href="/en/community">Community</a>
       <a href="/en/faq">Help</a>
     </div>
-    <a class="nav-account" href="/en/account">My events</a>
+    <a class="nav-account" href="/en/account">My tickets</a>
     <a class="lang-switch" href="https://aelita-production.ru/iov/" title="Русская версия">RU</a>
     <button class="burger" aria-label="Menu" onclick="toggleMenu()">
       <span></span><span></span><span></span>
@@ -158,7 +136,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
 <main id="main">
 
 <!-- HERO + ТИЗЕР (видео-фон без изменений; вёрстка поверх — pack-v681, макет заказчика) -->
-<div class="hero iv-hero">
+<div class="hero iv-hero" data-iov-archive>
   <!-- Тизер как фон -->
   <div class="hero-video-bg">
     <video autoplay muted loop playsinline preload="auto" id="hero-video" poster="https://res.cloudinary.com/kostyamoshnikov/video/upload/so_0/v1784385407/IOV:material%20TEASER.jpg">
@@ -172,24 +150,16 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
       <h1 class="iv-h1">IOV:<span>Material</span></h1>
       <p class="iv-sub">A contemporary mystery play</p>
       <p class="iv-meta">Director — <a href="/en/katya-abdulova">Katya Abdulova</a><br>1 hr 35 min, no interval</p>
-      <!-- pack-v1062: ближайший показ — 26.11, билеты у внешнего партнёра -->
       <div class="hero-btns hero-cta">
-        <a class="iv-btn gold" href="#afisha" data-event-review-cta>Performance details <svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a>
+        <a class="iv-btn gold" href="#afisha" data-event-review-cta>Past performances <svg class="ar" viewBox="0 0 18 10" aria-hidden="true"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a>
       </div>
-      <p class="iv-meta" data-event-before>13:00–14:35 MSK · 16+ · Ticket link coming soon</p>
       <p class="iv-hero-links"><a class="iv-textlink" href="#about">About the production</a><a class="iv-textlink" href="/en/press#iov-25-november-2026">For press</a></p>
-    </div>
-    <div class="iv-aside" data-event-before>
-      <span>Stary Oskol</span>
-      <span class="t">26.11 · 13:00</span>
-      <small><a href="/en/byl/">CSI “Byl”</a> · 38 Zhukova District</small>
     </div>
   </div>
 </div>
 
 <!-- 01 · О СПЕКТАКЛЕ -->
 <!-- customer:event:BEGIN -->
-<section class="customer-section own-pad" data-event-before><div class="wrap"><div class="journey-info"><h2>Performance information</h2><dl><dt>Date and time</dt><dd>26.11.2026 · 13:00–14:35 MSK</dd><dt>Tickets</dt><dd>Ticket link coming soon</dd></dl><div class="journey-actions"><a href="mailto:aelita.production@yandex.ru">Ask about participation</a><a href="/en/ticket-refund/">Refund and changes</a></div></div></div></section>
 <!-- customer:event:END -->
 <section class="iv-story" id="about">
   <div class="wrap">
@@ -203,7 +173,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
       </div>
       <div class="fact-panel">
         <p class="fp-title">IOV: Material</p>
-        <p class="fp-when">Next performance — Saint Petersburg</p>
+        <p class="fp-when">Next performance date to be announced</p>
         <div class="fp-rule" aria-hidden="true"></div>
         <div class="fact-list">
           <div class="fact-row"><span class="fl">Genre</span><span class="fv">A contemporary mystery play</span></div>
@@ -213,7 +183,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
           <div class="fact-row"><span class="fl">Original production</span><span class="fv">AELITA PRODUCTION</span></div>
         </div>
         <span class="fp-badge">Available with Pushkin Card</span>
-        <a class="btn-gold fp-cta" href="/en/#subscribe">Be the first to hear about it</a>
+        <a class="btn-gold fp-cta" href="/en/#subscribe">Get performance announcements</a>
       </div>
     </div>
   </div>
@@ -222,12 +192,11 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
 <figure class="iv-strip"><img src="/images/iov-card-2510.jpg" alt="A scene from “IOV: Material” in green light" loading="lazy"><figcaption>A scene from the production</figcaption></figure>
 
 <!-- 02 · ПОКАЗЫ -->
-<!-- pack-v1062: ближайший показ 26.11; фестиваль — в истории -->
 <section class="iv-dates-sec" id="afisha">
   <div class="wrap">
     <div class="iv-head reveal"><h2 class="iv-title">Performances</h2><span class="iv-num"><b>02</b> / Schedule</span></div>
-    <div class="iv-next iv-next--first reveal" data-event-before id="iov-2026-11-25"><span class="k">Performance</span><b>26 November 2026 · 13:00–14:35 MSK · Stary Oskol · CSI “Byl”</b><span>16+</span><small>Ticket link coming soon</small></div>
-    <p class="iv-past-k reveal">Past performances — <a href="/en/tochkacuire">“Tochka Cuire”</a>, Stary Oskol</p>
+    <div class="iv-next iv-next--first reveal" id="iov-2026-11-25"><span class="k">Past performance</span><b>26 November 2026 · 13:00–14:35 MSK · Stary Oskol · CSI “Byl”</b><span>16+</span></div>
+    <p class="iv-past-k reveal">Past performances — <a href="/en/tochkacuire">“Tochka Cuire”</a>, Stary Oskol, October 2026</p>
     <div class="iv-dates iv-dates--past reveal">
       <article class="iv-date">
         <img class="iv-date-bg" src="/images/iov-card-2310.jpg" alt="" loading="lazy">
@@ -342,15 +311,30 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
 </style>
     <div class="venue-reviews">
       <h3>Reviews from the venue</h3>
-      <p class="venue-reviews__note">Written by audience members in the feed of the venue where the show ran. Quoted verbatim.</p>
+      <p class="venue-reviews__note">Translated from Russian. An audience review from Quick Tickets for the performance at the Innovative Cultural Centre in Kaluga.</p>
       <div class="venue-review">
         <p>Goosebumps! Bravo! It gave us plenty to think about!</p>
         <p class="venue-review__who">Svetlana · April 29, 2026</p>
       </div>
-      <p class="venue-reviews__src">Quick Tickets, the review feed of the Innovative Cultural Centre (Kaluga) — <a href="https://quicktickets.ru/kaluga-ikc/reviews?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_iov" target="_blank" rel="noopener">Open the venue feed</a></p>
+      <p class="venue-reviews__src"><a href="https://quicktickets.ru/kaluga-ikc/e303?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_iov#event-reviews" target="_blank" rel="noopener">Read the review on Quick Tickets</a></p>
     </div>
 <!-- VENUE_REVIEWS:END -->
-    <noscript><p class="aud-reviews-empty">To see and leave reviews, please enable JavaScript in your browser.</p></noscript>
+    <div class="rv-related" data-audience-selection>
+      
+      <aside class="rv-discussions" id="discussion-iov" aria-label="Post-show discussions" style="margin:24px 0 16px;padding-top:20px;border-top:1px solid rgba(207,189,157,.26);scroll-margin-top:110px">
+        <details><summary style="cursor:pointer;color:var(--gold);line-height:1.55">Post-show discussions</summary>
+        <div class="rv-post">
+          <p class="rv-summary"><strong>Kaluga · Innovative Cultural Centre</strong><br>After the premiere on 28 April 2026, audience members could ask the team questions and share their own readings of the story of Job and Alyosha.</p>
+          <div class="rv-linkrow"><a class="rv-source" href="https://kgvinfo.ru/novosti/kultura/v-kaluzhskom-innovatsionnom-kulturnom-tsente-poshla-premera-spektaklya-iov-material/" target="_blank" rel="noopener noreferrer">Report · Kaluzhskie Gubernskie Vedomosti <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <div class="rv-post">
+          <p class="rv-summary"><strong>Stary Oskol · Byl Centre for Contemporary Art</strong><br>Alexey Dyomenko reports that about 25 people stayed after the performance at the Tochka Cuire festival. They talked about books they had read and the scenes in which they recognised Kafka and Dostoevsky.</p>
+          <div class="rv-linkrow"><a class="rv-source" href="https://oskol.city/news/culture/105588/" target="_blank" rel="noopener noreferrer">Report · Oskol.city <span aria-hidden="true">↗</span></a></div>
+        </div>
+      </details></aside>
+      <a href="/en/reviews/#iov">All audience and press reviews →</a>
+    </div>
+    <noscript><p class="aud-reviews-empty">Please enable JavaScript to leave a review.</p></noscript>
     <div id="aud-reviews-list"></div>
     <div id="aud-reviews-form-host"></div>
   </div>
@@ -407,7 +391,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
         <a href="/en/tickets">Schedule</a>
         <a href="/en/projects">Productions</a>
         <a href="/en/shop">Shop</a>
-        <a href="/en/account">Account</a>
+        <a href="/en/account">My tickets</a>
       </div>
       <div>
         <h4>Products</h4>
@@ -523,7 +507,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
 <!-- Мобильный CTA-бар · pack-v708: после фестиваля — «узнать первым» о Петербурге -->
 <div class="mob-cta" id="mob-cta" data-fest-keep>
   <span class="mob-cta-title">“IOV: Material”</span>
-  <a class="mob-cta-btn gold" href="#afisha">Tickets · 26 Nov</a>
+  <a class="mob-cta-btn gold" href="#afisha">Performances</a>
 </div>
 
 <!-- Telegram виджет -->
@@ -579,7 +563,7 @@ section{padding:120px 0;border-top:1px solid rgba(232,230,225,.07)}
 <script src="/assets/analytics-events.js?v=255"></script>
 <script src="/assets/main.js?v=255"></script>
 
-<script src="/assets/reviews.js"></script>
+<script src="/assets/reviews.js?v=20261222a"></script>
 <script>AelitaReviews.init('iov');</script>
 
 <script>

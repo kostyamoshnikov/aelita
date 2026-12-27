@@ -1,0 +1,56 @@
+/* One link above the schedule. Keep the same type and colours as the event listings. */
+#main .af-gift {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:14px 32px;
+  padding:0 0 clamp(20px,2.4vw,32px);
+  margin:0 0 clamp(24px,3vw,40px);
+  border-bottom:1px solid rgba(201,184,163,.18);
+  text-decoration:none;
+  color:var(--bone);
+}
+#main .af-info {display:grid;gap:8px;min-width:0}
+#main .af-title {
+  font:300 clamp(1.0625rem,1.7vw,1.375rem)/1.35 Montserrat,sans-serif;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  text-wrap:balance;
+}
+#main .af-use {
+  color:var(--sand);
+  font:400 .9375rem/1.5 Inter,sans-serif;
+  letter-spacing:normal;
+  text-transform:none;
+  text-wrap:pretty;
+}
+#main .af-action {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px clamp(24px,4vw,60px);
+  font:400 .9375rem/1.5 Montserrat,sans-serif;
+  letter-spacing:.025em;
+  text-transform:none;
+}
+#main .af-buy {
+  display:inline-flex;
+  align-items:center;
+  gap:12px;
+  color:var(--gold);
+  font:400 .75rem/1.5 Montserrat,sans-serif;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+}
+#main .af-buy svg {width:18px;height:10px;fill:none;stroke:currentColor;stroke-width:1.2}
+#main .af-gift:focus-visible {outline:2px solid var(--gold);outline-offset:6px}
+@media (hover:hover) {
+  #main .af-gift:hover .af-title {color:var(--gold)}
+  #main .af-gift:hover .af-buy {color:var(--bone)}
+}
+@media (max-width:950px) {
+  #main .af-gift {display:grid;grid-template-columns:minmax(0,1fr)}
+}
+@media (forced-colors:active) {#main .af-buy {text-decoration:underline}}

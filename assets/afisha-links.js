@@ -50,3 +50,25 @@
       console.error('afisha-links: не удалось обновить ссылки', e);
     });
 })();
+
+// On rendered listings, drop expired events without removing the organisation
+// or modifying the permanent archive on individual event pages.
+(function () {
+  var listing = document.querySelector('script[data-schedule-schema]');
+  if (!listing) return;
+  function refreshSchema() {
+    try {
+      var data = JSON.parse(listing.textContent);
+      var keep = data['@graph'].filter(function (node) {
+        return !(/Event$/.test(node['@type']) && Date.parse(node.endDate) <= Date.now());
+      });
+      if (keep.length === data['@graph'].length) return;
+      if (!keep.length) { listing.remove(); return; }
+      data['@graph'] = keep;
+      listing.textContent = JSON.stringify(data);
+    } catch (_) { /* Static markup remains available without JS. */ }
+  }
+  refreshSchema();
+  window.addEventListener('pageshow', refreshSchema);
+  document.addEventListener('visibilitychange', refreshSchema);
+})();

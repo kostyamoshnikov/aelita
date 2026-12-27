@@ -89,7 +89,7 @@
         gift_store_unreachable: 'Не получилось проверить подарочную карту — попробуйте через минуту.',
         storage_unreachable: 'Не достучались до сервера — попробуйте через минуту.',
         yookassa_rejected: 'Платёжный сервис не принял оплату. Попробуйте ещё раз или другую карту — или напишите нам: aelita.production@yandex.ru',
-        finalize_failed: 'Подарочная карта списана не до конца — не повторяйте оплату, напишите нам: aelita.production@yandex.ru, разберёмся.',
+        finalize_failed: 'Проверьте подписку в личном кабинете. Не повторяйте платёж. Если подписки нет, напишите на aelita.production@yandex.ru.',
         server_misconfigured: 'Оплата временно недоступна — напишите нам: aelita.production@yandex.ru',
         card_subscription_active: 'У вас уже есть подписка с оплатой картой — обновите страницу.',
       },
@@ -100,7 +100,7 @@
         inactive: 'Эта подарочная карта не активна. Напишите нам: aelita.production@yandex.ru',
         depleted: 'На этой карте не осталось средств. Уберите код, чтобы оплатить без неё.',
         rate_limited: 'Слишком много попыток ввести код. Подождите 10 минут.',
-        changed: 'Остаток карты только что изменился. Нажмите кнопку ещё раз.',
+        changed: 'Остаток карты изменился. Нажмите «Применить» и проверьте сумму.',
         not_applicable: 'Подарочную карту здесь пока принять нельзя. Уберите код, чтобы оплатить без неё.',
       },
       signedOut: 'Сессия кабинета истекла — войдите ещё раз.',
@@ -223,7 +223,7 @@
         gift_store_unreachable: 'We could not check the gift card — try again in a minute.',
         storage_unreachable: 'We could not reach the server — try again in a minute.',
         yookassa_rejected: 'The payment service did not accept the payment. Try again or use another card — or email us: aelita.production@yandex.ru',
-        finalize_failed: 'The gift card was not fully applied — please do not pay again; email us at aelita.production@yandex.ru and we will sort it out.',
+        finalize_failed: 'Do not pay again. Check your account. If the subscription is missing, email aelita.production@yandex.ru.',
         server_misconfigured: 'Payment is temporarily unavailable — email us: aelita.production@yandex.ru',
         card_subscription_active: 'You already have a subscription paid by card — refresh the page.',
       },
@@ -234,7 +234,7 @@
         inactive: 'This gift card is not active. Write to us: aelita.production@yandex.ru',
         depleted: 'There is no balance left on this card. Remove the code to pay without it.',
         rate_limited: 'Too many attempts. Wait 10 minutes.',
-        changed: 'The card balance has just changed. Press the button again.',
+        changed: 'The balance has changed. Select “Apply” to check the new amount.',
         not_applicable: 'A gift card cannot be used here yet. Remove the code to pay without it.',
       },
       signedOut: 'Your session has expired — please sign in again.',
@@ -432,13 +432,97 @@
     // pack-v545: пока автосписание не включено, кнопка честно говорит,
     // что оплачивается первый месяц; включено — «Оформить подписку — … ₽/мес».
     var payBtnLive = btn.textContent;
-    var renewing = false;
+    var renewing = false, autoLive = AUTOPAY_LIVE;
     function setAutopayLive(live) {
+      autoLive = live;
       $('spAutopaySoon').hidden = live || renewing;
       btn.textContent = renewing ? T.payNextBtn + priceLabel + ' ₽' : live ? payBtnLive : T.payFirst + priceLabel + ' ₽';
     }
     setAutopayLive(AUTOPAY_LIVE);
-    if (window.AELITA_GIFT_ON_PRODUCTS) $('spGift').hidden = false;
+    // Keep the buyer's confirmation tied to one code, price and payment split.
+    var giftBox = $('spGift'), giftEl = $('j-gift'), giftCheck = $('spGiftCheck'), quote = null;
+    var giftStatus = $('spGiftStatus'), giftSeq = 0, giftBusy = false;
+    var giftTotal = Number(main.getAttribute('data-price').replace(/\D/g,'')) * 100;
+    var GIFT_ON_BOOK_PLANS = true;
+    var clubGift = !!(GIFT_ON_BOOK_PLANS && giftBox && giftCheck && giftEl && giftStatus && !IS_TEST &&
+      (PLAN === 'community_main' || PLAN === 'community_biz') && giftTotal > 0);
+    var consent = $('autopayConsent'), terms = $('spWhen'), origTerms = terms.innerHTML;
+    var baseBtn = btn.textContent;
+    function typedCode() { return clubGift && !renewing ? giftEl.value.trim().toUpperCase() : ''; }
+    function fullGift() { return !!(quote && quote.code === typedCode() && quote.used === giftTotal); }
+    function renderClubGift() {
+      if (!clubGift) return;
+      var full = fullGift();
+      giftBox.hidden = renewing;
+      $('spGiftTerms').hidden = renewing;
+      consent.closest('label').hidden = full;
+      if (full) consent.checked = false;
+      if ($('spProviderNote')) $('spProviderNote').hidden = full;
+      $('spAutopaySoon').hidden = full || autoLive || renewing;
+      if (renewing) return;
+      terms.innerHTML = origTerms;
+      if (!autoLive) terms.textContent = rub(giftTotal/100) + (EN ? ' for the first month. Renew manually.' : ' за первый месяц. Продление вручную.');
+      btn.textContent = baseBtn;
+      if (!quote || quote.code !== typedCode()) return;
+      var used = rub(quote.used/100), due = rub((giftTotal - quote.used)/100);
+      terms.textContent = full
+        ? (EN ? 'The gift card covers the first month. No automatic renewal.' : 'Подарочной карты хватит на первый месяц. Автопродления не будет.')
+        : (EN ? 'Pay ' + due + ' today, then ' + rub(giftTotal/100) + ' a month until cancelled.' : 'Сегодня к доплате ' + due + '. Далее ' + rub(giftTotal/100) + ' в месяц до отмены.');
+      if (!full && !autoLive) terms.textContent = (EN ? 'Pay ' + due + ' now. Renew manually.' : 'К доплате ' + due + '. Продление вручную.');
+      btn.textContent = full ? (EN ? 'Pay ' + used + ' with gift card' : 'Списать с подарочной карты ' + used)
+        : (EN ? 'Pay the remaining ' : 'Доплатить ') + due;
+    }
+    function clearGift() {
+      if (!clubGift) return;
+      giftSeq++; quote = null; giftBusy = false;
+      giftCheck.disabled = false;
+      giftStatus.textContent = '';
+      if (window.AELITA_clearFieldError) window.AELITA_clearFieldError(giftEl);
+      renderClubGift();
+    }
+    async function applyGift() {
+      if (!clubGift || renewing || btn.disabled || giftBusy) return;
+      clearGift(); say('');
+      var code = typedCode(), seq = giftSeq;
+      giftBox.open = true;
+      if (!/^AELITA-[A-Z0-9]{4}-[A-Z0-9]{4}(-[A-Z0-9]{4})?$/.test(code)) {
+        giftStatus.textContent = T.gift.not_found; giftEl.focus(); return;
+      }
+      giftBusy = true; giftCheck.disabled = true;
+      giftStatus.textContent = EN ? 'Checking balance…' : 'Проверяем баланс…';
+      try {
+        var res = await api(API + '/tickets/check-gift-code', {method:'POST',auth:false,body:{gift_code:code,book_club:true}});
+        if (seq !== giftSeq || code !== typedCode() || !keepCurrent()) return;
+        var data = res.data || {};
+        var available = Math.round(Number(data.available_amount) * 100);
+        if (!res.ok || !data.valid || !Number.isSafeInteger(available) || available <= 0) {
+          giftStatus.textContent = res.status === 429 ? T.gift.rate_limited : T.gift[data.reason] || T.payErr.gift_store_unreachable;
+          return;
+        }
+        var used = Math.min(available,giftTotal);
+        if (used < giftTotal && giftTotal-used < 100) used = giftTotal-100;
+        quote = {code:code, used:used};
+        var remaining = available-used;
+        giftStatus.textContent = (EN ? 'From the gift card ' : 'С подарочной карты спишем ') + rub(used/100) + '. ' +
+          (EN ? 'Balance after payment ' : 'Останется ') + rub(remaining/100) + '. ' +
+          (fullGift() ? (EN ? 'No bank card or automatic renewal.' : 'Банковская карта не нужна. Автопродления не будет.')
+            : !autoLive ? (EN ? 'Manual renewal only.' : 'Продление вручную.')
+            : (EN ? 'Pay ' + rub((giftTotal-used)/100) + ' now. Renewals cost ' + rub(giftTotal/100) + ' a month.' : 'К доплате ' + rub((giftTotal-used)/100) + '. Продление — ' + rub(giftTotal/100) + ' в месяц.'));
+        renderClubGift();
+      } catch (_) {
+        if (seq === giftSeq) giftStatus.textContent = T.payErr.gift_store_unreachable;
+      } finally {
+        if (seq === giftSeq) { giftCheck.disabled = false; giftBusy = false; }
+      }
+    }
+    if (clubGift) {
+      giftBox.hidden = false;
+      $('spGiftTerms').hidden = false;
+      giftEl.addEventListener('input',function(){consent.checked=false;clearGift();say('');});
+      giftEl.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();applyGift();}});
+      giftCheck.addEventListener('click',applyGift);
+    }
+
     // Кнопка на первом экране ведёт к форме и ставит фокус в первое пустое поле.
     $('spCtaBtn').addEventListener('click', function (e) {
       e.preventDefault();
@@ -488,6 +572,7 @@
       $('spResumeBtn').hidden = !s.canResume;
       box.hidden = false;
       form.hidden = true;
+      $('spTerms').hidden = true;
       $('spCta').hidden = true;
     }
     $('spResumeBtn').addEventListener('click', async function () {
@@ -530,6 +615,8 @@
         $('spWhen').innerHTML = '<strong>' + esc(priceLabel) + ' ₽' + T.today + '</strong>' + esc(T.extendTail(s));
       }
       setAutopayLive(data && typeof data.enabled === 'boolean' ? data.enabled : AUTOPAY_LIVE);
+      baseBtn = btn.textContent;
+      if (renewing) clearGift(); else renderClubGift();
       if (s && s.blocksNewPayment && !returned) showAlready(s);
     }
 
@@ -537,6 +624,7 @@
     var returned = QS.get('aelita_paid') === '1';
     if (returned) {
       var box = $('spResult');
+      $('spTerms').hidden = true;
       box.hidden = false;
       form.hidden = true;
       $('spCta').hidden = true;
@@ -560,14 +648,16 @@
           drafts.remove(returnKey);
           $('spResultTitle').textContent = s.status === 'active' ? (EN ? 'Subscription confirmed' : 'Подписка оформлена') : T.resultPaidTitle;
           $('spResultText').textContent = s.status === 'active' ? T.resultOkActive(s) : s.status === 'no_autopay' ? T.resultOkNoAutopay(s) : T.resultOkAwaiting(s);
+          if (returnRecord.paymentId.indexOf('gift-') === 0 && !s.hasAutopay)
+            $('spResultText').textContent += EN ? ' There is no automatic renewal.' : ' Автопродления нет.';
           $('spWhatNext').hidden = false;
           track('subscription_started', { plan: PLAN });
           return;
         }
         if (Date.now() - started > 25000) {
           $('spResultTitle').textContent = T.resultSlowTitle;
-          $('spResultText').textContent = T.resultSlow;
-          form.hidden = false;
+          $('spResultText').textContent = T.payErr.finalize_failed;
+          form.hidden = true;
           return;
         }
         setTimeout(poll, 2500);
@@ -684,7 +774,7 @@
       try {
         r = await api(ACCOUNT_API + '/' + (acctMode === 'login' ? 'login' : 'register'), {
           method: 'POST', auth: false,
-          body: acctMode === 'login' ? { email: email, password: password } : { name: name, email: email, password: password, pd_consent: true },
+          body: acctMode === 'login' ? { email: email, password: password } : { name: name, email: email, password: password, lang: LANG, pd_consent: true },
         });
       } catch (e) { if (current()) say(T.network); return null; }
       if (!current()) return null;
@@ -732,14 +822,20 @@
       if (!window.AELITA_isValidEmail || !window.AELITA_isValidEmail(email)) return fieldErr(emailEl, T.badEmail);
       if (!window.AELITA_normalizePhone || !window.AELITA_normalizePhone(phone)) return fieldErr(phoneEl, T.badPhone);
       if (!$('pdConsent').checked) return say(T.needPd);
-      if (!$('autopayConsent').checked) return say(T.needAutopay);
+      if (btn.disabled || giftBusy || form.hidden) return;
+      var gift = typedCode(), approved = quote;
+      if (gift && (!approved || approved.code !== gift)) { await applyGift(); return; }
+      if (!fullGift() && !consent.checked) return say(T.needAutopay);
       track('product_pay_click', { product: PLAN });
       btn.disabled = true;
       var tk = await ensureAccount(name, email);
       if (!tk || tk !== token() || !keepCurrent()) { btn.disabled = false; return; }
       say(T.processing);
-      var giftEl = $('j-gift');
-      var gift = window.AELITA_GIFT_ON_PRODUCTS && giftEl ? giftEl.value.trim().toUpperCase() : '';
+      if (gift !== typedCode() || (gift && approved !== quote) || !$('pdConsent').checked || (!fullGift() && !consent.checked)) {
+        btn.disabled = false;
+        return say(EN ? 'Review the amount and confirm again.' : 'Проверьте сумму и подтвердите ещё раз.');
+      }
+      if (gift) { giftEl.readOnly = true; giftCheck.disabled = true; }
       var ret = new URL(location.href);
       ret.hash = '';
       ret.searchParams.set('aelita_paid', '1');
@@ -750,10 +846,12 @@
           body: {
             product: PLAN, name: name, email: email, phone: phone,
             return_url: ret.toString(), test: IS_TEST, lang: LANG,
-            gift_code: gift || undefined, pd_consent: true, autopay_consent: true,
+            gift_code: gift || undefined, pd_consent: true, autopay_consent: !fullGift() && consent.checked,
+            gift_expected_kop: gift ? approved.used : undefined, gift_total_kop: gift ? giftTotal : undefined,
           },
         });
-      } catch (e) { if (tk === token()) say(T.network); btn.disabled = false; return; }
+      } catch (e) { if (tk === token()) say(T.payErr.finalize_failed); return; }
+      finally { if (gift) { giftEl.readOnly = false; giftCheck.disabled = false; } }
       if (tk !== token() || !keepCurrent()) { btn.disabled = false; return; }
       var data = r.data || {};
       if (r.status === 401) {
@@ -768,6 +866,11 @@
         location.href = redirect;
         return;
       }
+      if (data.error === 'checkout_pending' || data.error === 'finalize_failed' || (r.ok && !redirect) ||
+          (r.status >= 500 && !['yookassa_rejected','subscription_check_failed','gift_store_unreachable','server_misconfigured'].includes(data.error))) {
+        say(T.payErr.finalize_failed);
+        return;
+      }
       btn.disabled = false;
       if (r.status === 409 && data.error === 'already_subscribed') {
         var full = pickSub(await listSubs(), PLAN);
@@ -775,6 +878,8 @@
         showAlready(full || { status: data.status, nextChargeAt: data.next_charge_at, paidThrough: data.paid_through, amount: main.getAttribute('data-price').replace(/\D/g, '') });
         return;
       }
+      if (gift) { consent.checked = false; clearGift(); giftBox.open = true; }
+      if (data.error === 'gift_first_month_only') return say(EN ? 'Gift cards are for the first month only.' : 'Картой можно оплатить только первый месяц новой подписки.');
       if (data.error === 'autopay_consent_required') return say(T.needAutopay);
       if (data.error === 'subscription_check_failed') return say(T.checkFailed);
       if (data.error === 'gift_code_invalid' || data.error === 'gift_card_changed' || data.error === 'gift_not_applicable') {
@@ -883,6 +988,7 @@
     var subsCache = [];
 
     function buttons(s) {
+      if (s.refundPending) return [];
       var b = [];
       if (s.status === 'active') {
         if (s.canChangeCard) b.push(['change_card', T.btn.changeCard, 'outline']);
@@ -930,6 +1036,7 @@
       list.innerHTML = subsCache.map(function (s, i) {
         var title = (EN ? s.titleEn : s.title) || T.plans[s.plan] || s.plan;
         var st = (T.status[s.status] || T.status.ended)(s);
+        if (s.refundPending) st = EN ? 'Your refund is being checked. No further charges.' : 'Проверяем возврат. Новых списаний не будет.';
         var card = s.methodTitle ? '<p class="acc-hint">' + esc(T.card) + ': ' + esc(s.methodTitle) + '</p>' : '';
         if (!detail && !DEMO) {
           return '<a class="sub-summary" href="' + esc(detailHref(s)) + '"><strong>' + esc(title) + '</strong>'
@@ -1009,7 +1116,17 @@
       acting = true;
       try {
         if (act === 'cancel' && !(await sheet(T.sheetCancel(s), T.btn.cancel))) return;
-        if (act === 'refund' && !(await sheet(T.sheetRefund(s), T.btn.refund(s)))) return;
+        if (act === 'refund') {
+          var prompt = T.sheetRefund(s);
+          if (s.refund && s.refund.giftAmount != null) {
+            var giftBack = rub(s.refund.giftAmount), bankBack = rub(s.refund.bankAmount);
+            prompt = EN ? 'Membership ends today. We will return ' + giftBack + ' to the gift card.' +
+              (Number(s.refund.bankAmount) ? ' We will refund ' + bankBack + ' to the original payment method.' : '')
+              : 'Участие закончится сегодня. На подарочную карту вернём ' + giftBack + '.' +
+              (Number(s.refund.bankAmount) ? ' Ещё ' + bankBack + ' вернём тем же способом, которым вы доплачивали.' : '');
+          }
+          if (!(await sheet(prompt, T.btn.refund(s)))) return;
+        }
         if (act === 'resume' && !(await sheet(T.sheetResume(s), T.btn.resume))) return;
         if (act === 'unlink_card' && !(await sheet(T.sheetUnlink(s), T.btn.unlinkCard))) return;
         if (!DEMO && (!actionToken || actionToken !== token())) return;
@@ -1020,6 +1137,11 @@
           if (actionToken !== token()) return;
           if (r.data && r.data.confirmation_url) { location.href = r.data.confirmation_url; return; }
           if (r.ok) { note.textContent = act === 'unlink_card' ? T.unlinked : T.done; await load(); return; }
+          if (r.data.error === 'refund_pending' || r.data.error === 'refund_changed') {
+            await load();
+            note.textContent = EN ? 'Check the updated refund status in your account.' : 'Проверьте обновлённый статус возврата в кабинете.';
+            return;
+          }
           note.textContent = (r.data.error === 'refund_window_closed' || r.data.error === 'nothing_to_refund') ? T.refundClosed : r.data.error === 'autopay_not_enabled' ? T.notEnabled : (T.actErr[r.data.error] || T.error);
         } catch (x) { note.textContent = T.error; }
       } finally {

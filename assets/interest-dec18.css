@@ -1,0 +1,123 @@
+/* AELITA · preferences */
+.aw-host{position:relative;min-width:0}
+.aw-tile>a.card{display:block;width:100%;height:100%;margin:0;box-sizing:border-box}
+.aw-inline,.aw-line,.aw-sheet,.aw-hint{box-sizing:border-box;text-transform:none;text-align:left;letter-spacing:normal;font:400 15px/1.5 Inter,Arial,sans-serif}
+.aw-inline,.aw-sheet,.aw-hint{--aw-ink:#f4efe6;--aw-gold:#e3c28c;--aw-dim:#cac4b9;--aw-rule:#5c5242;--aw-bg:#131414}
+.aw-inline{display:flex;gap:4px 20px;align-items:center;flex-wrap:wrap;margin:15px 0;max-width:100%;line-height:1.35}
+.aw-line{max-width:1180px;margin:12px auto;width:100%}
+main>.aw-line,.cinema-landing .aw-line{width:min(90%,1120px);margin:28px auto}
+#subscribe .aw-inline{justify-content:center;margin:15px 0 0}
+.aw-sheet *,.aw-hint *,.aw-inline *{box-sizing:border-box}
+.aw-sheet [hidden],.aw-hint[hidden],dialog.aw-sheet:not([open]){display:none!important}
+.aw-inline .aw-link,.aw-sheet .aw-link,.aw-sheet .aw-soft,.aw-sheet .aw-x,.aw-hint .aw-x,.aw-sheet .aw-primary,.aw-hint .aw-primary,button.aw-heart{
+ display:inline-flex;align-items:center;justify-content:center;cursor:pointer;letter-spacing:normal;text-transform:none;font:500 14px/1.35 Inter,Arial,sans-serif;max-width:100%;min-height:44px;background:transparent;padding:0;border:0;border-radius:0;color:var(--aw-gold,#e3c28c);width:auto;margin:0;transition:color .15s,background-color .15s;white-space:normal;text-decoration:none}
+.aw-inline .aw-link,.aw-sheet .aw-soft{font-size:14px;text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:1px;text-underline-offset:5px;text-align:left}
+.aw-inline .aw-link:hover,.aw-sheet a:hover,.aw-sheet .aw-soft:hover{color:#fff}
+.aw-inline .aw-link:focus-visible,button.aw-heart:focus-visible,.aw-sheet :is(a,button,input):focus-visible,.aw-hint :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+button.aw-heart{border:1px solid #9a8b72;color:#f3dcc0;background:#111212dc;min-width:44px;width:44px;height:44px;flex-shrink:0;border-radius:50%}
+button.aw-heart svg{height:20px;width:20px;stroke:currentColor;fill:transparent;stroke-width:1.65;stroke-linejoin:round}
+button.aw-heart[aria-pressed=true] svg{fill:currentColor}
+button.aw-heart[aria-pressed=true],button.aw-heart:hover{color:#edce9f;border-color:#edce9f}
+button.aw-heart.aw-corner{position:absolute;z-index:5;inset:12px auto auto 12px}
+.cinema-card.aw-host h3{padding-inline-start:54px;min-height:42px}
+.aw-sheet,.aw-hint{color-scheme:dark;background:var(--aw-bg);color:var(--aw-ink);padding:0;border:1px solid var(--aw-rule);box-shadow:0 12px 64px #0007;border-radius:4px;overflow-wrap:anywhere}
+dialog.aw-sheet{position:fixed;inset:0;margin:auto;max-width:min(484px,calc(100vw - 24px));width:100%;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+dialog.aw-sheet::backdrop{background:rgba(5,6,6,.76)}
+html:has(dialog.aw-sheet[open]){overflow:hidden}
+.aw-in{padding:32px}
+.aw-sheet .aw-x,.aw-hint .aw-x{position:absolute;inset:4px 4px auto auto;width:44px;height:44px;color:var(--aw-dim);font-size:25px;font-weight:300}
+.aw-kicker{color:var(--aw-gold);font:500 10px/1.5 Inter,Arial,sans-serif;letter-spacing:.19em;margin:0 25px 19px 0}
+.aw-sheet h2,.aw-hint h2,.aw-sheet h3{font:400 26px/1.19 Montserrat,Arial,sans-serif;text-transform:none;letter-spacing:-.02em;color:var(--aw-ink);margin:0 12px 15px 0;text-align:left;outline:none}
+.aw-sheet .aw-guide{margin:18px 0 8px;color:var(--aw-gold);font-size:18px}
+.aw-sheet .aw-note,.aw-hint .aw-note,.aw-sheet .aw-foot,.aw-sheet .aw-ok{color:var(--aw-dim);font:400 15px/1.48 Inter,Arial,sans-serif;margin:8px 0 14px;letter-spacing:normal;text-transform:none;max-width:none;text-align:left}
+.aw-sheet .aw-note:empty{display:none}
+.aw-sheet .aw-ok,.aw-form .aw-note{color:var(--aw-gold)}
+.aw-sheet .aw-foot{font-size:13px;margin:12px 0 0}
+.aw-sheet .aw-switch{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--aw-rule);margin:16px 0 20px}
+.aw-switch button.aw-link{color:var(--aw-dim);border-bottom:2px solid transparent;text-decoration:none}
+.aw-switch button.aw-link[aria-pressed=true]{color:var(--aw-gold);border-color:currentColor}
+.aw-sheet .aw-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:0;padding:0}
+.aw-sheet .aw-field,.aw-sheet .aw-check{display:block;text-align:left;font:400 14px/1.45 Inter,Arial,sans-serif;color:var(--aw-ink);letter-spacing:normal;text-transform:none;margin:0}
+.aw-sheet .aw-field input{display:block;margin:6px 0 0;border-radius:2px;border:1px solid #7d7568;background:#1a1b1b;color:var(--aw-ink);line-height:1.45;padding:10px 12px;width:100%;min-width:0;height:46px;font-size:16px}
+.aw-sheet .aw-check{display:flex;align-items:flex-start;gap:10px;cursor:pointer}
+.aw-sheet .aw-check input{appearance:auto;position:static;opacity:1;accent-color:var(--aw-gold);width:19px;height:19px;flex:0 0 auto;margin:2px 0 0;cursor:pointer}
+.aw-sheet .aw-check a,.aw-sheet .aw-name{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.aw-sheet .aw-primary,.aw-hint .aw-primary{padding:12px 17px;color:#131414;background:var(--aw-gold);border:1px solid var(--aw-gold);font-weight:600;min-height:46px;text-align:center;border-radius:2px}
+.aw-sheet .aw-primary{width:100%;margin:6px 0 0}
+.aw-sheet .aw-soft{display:flex;width:100%;margin-top:5px}
+.aw-sheet .aw-primary:disabled{background:#383530;border-color:#62594d;color:#bbb4a7;cursor:default}
+.aw-sheet .aw-primary:enabled:hover,.aw-sheet a.aw-primary:hover,.aw-hint .aw-primary:hover{background:#f5d6a5;color:#111}
+.aw-sheet .aw-item{border-top:1px solid var(--aw-rule);padding:15px 0 0}
+.aw-item .aw-inline{margin:4px 0}
+.aw-sheet .aw-form p{margin:0}
+.aw-hint{position:fixed;z-index:54;left:max(14px,env(safe-area-inset-left));bottom:max(15px,env(safe-area-inset-bottom));width:min(380px,calc(100vw - 28px));padding:22px 24px 16px}
+.aw-hint h2{font-size:21px;margin-right:22px}
+.aw-hint .aw-inline{margin:10px 0 0;gap:6px 15px}
+.aw-hint .aw-primary{font-size:13px;padding:10px 13px}
+@media(max-width:540px){.aw-in{padding:23px 20px}.aw-sheet h2{font-size:23px}.aw-inline{gap:4px 16px}.aw-hint{padding:18px}.aw-sheet .aw-switch{margin:8px 0 15px}.aw-sheet .aw-form{gap:11px}}
+html.a11y :is(.aw-inline,.aw-hint,.aw-sheet) :is(a,button){text-decoration:underline}
+@media(forced-colors:active){button.aw-heart[aria-pressed=true]{outline:2px solid Highlight}.aw-sheet .aw-switch button[aria-pressed=true]{outline:2px solid Highlight}}
+#notifySite .sub-consents{display:grid;gap:12px;margin:18px auto 8px;max-width:480px;text-align:left}
+#notifySite .sub-consents label.cb-item{display:flex;align-items:flex-start;gap:10px;margin:0;text-align:left;letter-spacing:normal;font:400 14px/1.53 Inter,sans-serif;text-transform:none}
+#notifySite .sub-consents input[type=checkbox]{flex-shrink:0;width:19px;height:19px;margin:2px 0;accent-color:#e3c28c}
+#notifySite .sub-consents a{font:inherit;text-decoration:underline;text-underline-offset:2px}
+.aw-sheet .aw-field select{display:block;width:100%;margin:6px 0 12px;color:var(--aw-ink);background:#1a1b1b;border:1px solid #7d7568;padding:10px;font-size:16px;min-height:44px;text-overflow:ellipsis}
+
+/* Saved, alerts and channel choice */
+.aw-hint,.aw-sheet,.aw-inline,.aw-signup{
+ --aw-gold:#e0c393;--aw-ink:#f2eee7;--aw-dim:#c8c3bc;--aw-rule:#ffffff2b;--aw-bg:#151515;--aw-paper:#f0e9dd
+}
+.aw-status{position:fixed;z-index:60;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:85vw;border-radius:7px;box-shadow:0 6px 24px #0005;padding:10px 15px;background:#eee7dc;color:#171614;font:500 14px/1.35 Inter,Arial,sans-serif;text-align:center;pointer-events:none}
+.aw-status:empty,.aw-signup [hidden]{display:none!important}
+html:not(.a11y) button.aw-heart.aw-corner{border:0;background:#1111119e;inset:8px auto auto 8px;box-shadow:none;color:#f4efe6;backdrop-filter:blur(8px)}
+html:not(.a11y) button.aw-heart.aw-corner[aria-pressed=true]{color:#f5d399;background:#161412df}
+html:not(.a11y) button.aw-heart.aw-corner svg{stroke-width:1.55;width:19px;height:19px}
+html:not(.a11y) .cinema-card.aw-host button.aw-heart{background:none}
+html:not(.a11y) main .aw-host .aw-more::after{content:'→';display:inline-block;transform:rotate(-40deg);font:400 .9em/1 Arial;color:#c4b397;margin-left:.35em}
+html:not(.a11y) .aw-inline .aw-link,html:not(.a11y) .aw-sheet .aw-soft{color:var(--aw-dim);text-decoration:none;font-weight:450}
+html:not(.a11y) .aw-inline .aw-link:hover,html:not(.a11y) .aw-sheet .aw-soft:hover{color:#fff;text-decoration:underline;text-underline-offset:4px}
+.aw-inline .aw-open::after{content:'';display:block;width:7px;height:7px;border:solid currentColor;border-width:1px 1px 0 0;transform:rotate(45deg);margin:0 3px 0 12px}
+.aw-tools.aw-inline{margin:18px 0 0}
+.bio-info>.aw-inline{border-top:1px solid var(--aw-rule);margin:0}
+.bio-info>.aw-inline .aw-open{width:100%;justify-content:space-between;min-height:46px;color:var(--aw-dim)}
+.whiplash-hero .aw-line{grid-column:1/-1;width:100%;margin:12px 0 0}
+.whiplash-hero .aw-inline{margin:0}
+.aw-sheet .aw-choices{margin:22px 0 0}
+.aw-sheet .aw-choices .aw-link{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:54px;padding:12px 0;border-top:1px solid var(--aw-rule);color:var(--aw-ink);text-align:left;font-size:15px}
+.aw-sheet .aw-choices .aw-link:after{content:'→';padding-left:12px;font-family:Arial;color:var(--aw-dim)}
+.aw-sheet .aw-choices .aw-link:hover{color:var(--aw-gold)}
+.aw-sheet .aw-choices .aw-note{font-size:13px}
+.aw-sheet .aw-switch button.aw-link{flex:1}
+.aw-sheet .aw-switch button.aw-link[aria-pressed=true]{color:var(--aw-paper)}
+.aw-sheet .aw-in h2{text-wrap:balance}
+.aw-sheet,.aw-hint{border-radius:11px}
+.aw-sheet .aw-in :is(input:not([type=checkbox]),select){border-radius:6px;border-color:#706c66}
+html:not(.a11y) .aw-sheet .aw-primary:not(:disabled),html:not(.a11y) .aw-hint .aw-primary,html:not(.a11y) .aw-signup .aw-primary,html:not(.a11y) main .aw-inline .aw-important{
+ display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 19px;font:550 14.5px/1.35 Inter,Arial,sans-serif;text-align:center;letter-spacing:normal;text-decoration:none;text-transform:none;
+ box-sizing:border-box;border:0;border-radius:7px;background:var(--aw-paper);color:#161512;
+}
+.aw-sheet .aw-primary:disabled{background:#393938;color:#c1bdb7;border:0;border-radius:7px}
+.aw-signup .wrap{max-width:530px;text-align:left;margin-inline:auto}
+.aw-signup .aw-switch{display:flex;gap:26px;margin:18px auto;border-bottom:1px solid var(--aw-rule)}
+.aw-signup .aw-switch .aw-link{cursor:pointer;min-height:44px;min-width:44px;background:transparent;color:var(--aw-dim);border:0;border-bottom:2px solid transparent;padding:8px 0;letter-spacing:0;font:450 15px/1.35 Inter,Arial,sans-serif;text-transform:none}
+.aw-signup .aw-switch .aw-link[aria-pressed=true]{border-color:currentColor;color:var(--aw-paper)}
+html:not(.a11y) main #subscribe.aw-signup .wrap :is(h2,p,.eyebrow){text-align:left;margin-inline:0;max-width:100%}
+html:not(.a11y) main #subscribe.aw-signup h2{font:400 clamp(23px,3vw,30px)/1.23 Montserrat,Arial,sans-serif!important;text-transform:none!important;letter-spacing:-.02em!important;margin:0 0 10px}
+html:not(.a11y) main #subscribe.aw-signup .wrap>.eyebrow{display:none}
+#subscribe.aw-signup .sub-form{display:block;max-width:100%;margin:0}
+#subscribe.aw-signup .sub-form #subEmail{background:#ffffff05;color:var(--aw-ink);width:100%;padding:12px 14px;font:400 16px/1.35 Inter,Arial,sans-serif;border:1px solid #736d66!important;border-radius:6px!important;min-height:46px;box-sizing:border-box}
+#subscribe.aw-signup .sub-consents{display:grid;gap:12px;max-width:100%;margin:16px 0 20px}
+#subscribe.aw-signup .sub-consents label.cb-item{display:flex;align-items:flex-start;gap:10px;color:var(--aw-dim);margin:0;text-align:left;letter-spacing:0;font:400 14px/1.45 Inter,Arial,sans-serif!important;text-transform:none}
+#subscribe.aw-signup .sub-consents input[type=checkbox]{flex-shrink:0;width:19px;height:19px;margin:1px 0;accent-color:var(--aw-paper)}
+#subscribe.aw-signup .sub-consents a{font:inherit;color:inherit!important;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#c8c3bc77}
+#subscribe.aw-signup .aw-foot{margin:12px 0 0;color:var(--aw-dim);font:400 13px/1.5 Inter,Arial,sans-serif!important}
+html:not(.a11y) body main #subscribe.aw-signup #subSubmit{cursor:pointer;width:auto}
+html:not(.a11y) body main #subscribe.aw-signup #subSubmit:disabled{cursor:default;background:#393938!important;color:#c1bdb7!important;opacity:1!important}
+#subscribe.aw-signup .aw-ticket-request{justify-content:flex-start;border-top:1px solid var(--aw-rule);margin-top:24px;padding-top:8px}
+#subscribe.aw-signup :is(input,button,a):focus-visible,.aw-sheet :is(input,select,button,a):focus-visible,.aw-hint :is(button,a):focus-visible{outline:2px solid #f3cb8f;outline-offset:3px}
+@media(max-width:540px){.aw-sheet .aw-choices .aw-link{font-size:14px}.aw-sheet .aw-switch{margin:6px 0 12px}.aw-sheet .aw-form .aw-foot{font-size:12px}}
+@media(forced-colors:active){.aw-sheet button,.aw-signup button,.aw-inline button{border:1px solid ButtonText}}
+.ap-view .hm-up .hm-mob:has(.aw-tools){display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:4px 16px}
+.ap-view .hm-up .hm-mob .aw-tools{margin:0}
+@media(min-width:601px){.ap-view .hm-up .hm-mob:has(.aw-tools)>.hm-btn-line{display:none}}
+@media(max-width:600px){.ap-view .hm-up .hm-mob:has(.aw-tools)>.hm-btn-line{width:auto}}

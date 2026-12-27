@@ -1,0 +1,48 @@
+/* Upcoming film discussion. Title, time and formats are text independent of the artwork. */
+[data-schedule-filters][hidden],.hscroll-filters:has(>[data-schedule-filters][hidden]),[data-schedule-filtered]{display:none!important}
+.tk-grid>.tk-card>.event-clock[data-clock-state^="upcoming:"]{display:none}
+.tk-grid .tk-card .tk-body{min-width:0}
+:is(.up-card,.tk-card).film-slot h3{
+ font:400 clamp(1.22rem,2.1vw,1.8rem)/1.28 Montserrat,sans-serif;letter-spacing:.055em;text-transform:uppercase;
+ margin:0 0 8px;overflow-wrap:anywhere;text-wrap:balance
+}
+.film-slot h3 a:hover{color:var(--gold)}
+:is(.up-card,.tk-card).film-slot :is(.up-when,.tk-when){margin:0 0 12px;color:var(--gold);font-size:.8rem;font-weight:400;letter-spacing:.12em}
+:is(.up-card,.tk-card).film-slot .film-about{margin:0 0 16px;color:var(--sand);font:400 .96rem/1.5 Inter,sans-serif;letter-spacing:normal;text-transform:none;text-wrap:pretty}
+:is(.up-card,.tk-card).film-slot :is(.up-formats,.tk-formats){display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 15px;color:var(--bone);font:400 .87rem/1.5 Inter,sans-serif;text-transform:none;letter-spacing:0}
+:is(.up-card,.tk-card).film-slot :is(.up-formats,.tk-formats)>span{white-space:normal}
+:is(.up-card,.tk-card).film-slot :is(.up-formats,.tk-formats)>span+span:before{content:"";display:inline-block;width:4px;height:4px;margin:0 10px 3px 0;border-radius:50%;background:var(--gold)}
+.film-slot .tk-actions{gap:10px;padding:4px 0 0;margin-top:0}
+html:not(.a11y) .film-slot .tk-actions a{padding:13px 15px!important;letter-spacing:.12em;font-size:.77rem}
+html:not(.a11y) .film-slot .tk-actions a.btn-gold[href]:not([aria-disabled=true]){
+ background:var(--gold)!important;border:1px solid var(--gold)!important;color:var(--ink)!important;font-weight:500
+}
+html:not(.a11y) .film-slot a.up-buy.up-buy--poster[href]:not(.up-off):not([aria-disabled=true]){
+ margin:4px 0 0;justify-content:space-between;align-items:center;width:100%;max-width:410px;line-height:1.4
+}
+html:not(.a11y) .film-slot a.up-buy .up-price{margin-inline-start:auto}
+@media(hover:hover){
+ html:not(.a11y) .film-slot .tk-actions a.btn-gold[href]:not([aria-disabled=true]):hover{background:var(--bone)!important;border-color:var(--bone)!important}
+}
+@media(min-width:761px){
+ .tk-grid>.tk-card:only-of-type{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:center}
+ .tk-grid>.tk-card:only-of-type>.tk-img{grid-column:1;grid-row:1 / span 2;align-self:start;margin:0}
+ .tk-grid>.tk-card:only-of-type>:is(.event-clock,.tk-body){grid-column:2;align-self:center}
+ .tk-grid>.tk-card:only-of-type>.tk-body{padding:0}
+ .tk-grid>.tk-card:only-of-type>.event-clock{align-self:end}
+ .tk-grid>.tk-card:only-of-type>.event-clock:not([data-clock-state^="upcoming:"])+.tk-img+.tk-body{align-self:start}
+ .up-rail>.up-card.film-slot:only-of-type{align-content:center;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .up-rail>.up-card.film-slot:only-of-type>.up-img{grid-row:1 / span 9;align-self:center}
+ .up-rail>.up-card.film-slot:only-of-type>.up-when{margin-top:clamp(10px,4vw,62px)}
+ .up-rail>.up-card.film-slot:only-of-type>.up-buy{justify-self:stretch}
+}
+@media(max-width:760px){
+ .tk-grid>.tk-card:only-of-type,.up-rail>.up-card.film-slot:only-of-type{display:flex;flex-direction:column;grid-column:1/-1}
+ .up-rail:has(>.up-card.film-slot:only-of-type){grid-auto-columns:100%}
+ .film-slot .tk-img,.film-slot .up-img{width:100%;margin-bottom:18px}
+ html:not(.a11y) .film-slot .tk-actions>a{min-height:46px;padding:11px 12px!important;font-size:.74rem;letter-spacing:.095em}
+ .film-slot .tk-actions>a{flex:1 1 100%}
+ html:not(.a11y) .film-slot a.up-buy.up-buy--poster[href]:not(.up-off):not([aria-disabled=true]){max-width:none}
+ html:not(.a11y) :is(.up-card,.tk-card).film-slot h3{font-size:clamp(1.12rem,5.4vw,1.48rem)}
+ html:not(.a11y) .page-header:has(+section [data-schedule-filters]){padding-top:100px}
+}

@@ -109,6 +109,9 @@ section{padding:90px 0}
 <link rel="stylesheet" href="/assets/newsletter-invite-v742-r3.css">
 <script defer src="/assets/newsletter-invite-v742-r3.js"></script>
 <!-- NEWSLETTER_INVITE:END -->
+<link rel="stylesheet" href="/assets/visitor-dec17.css">
+<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<link rel="stylesheet" href="/assets/audience-20261222.css">
 </head>
 <body class="sp">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -120,7 +123,7 @@ section{padding:90px 0}
       <a href="/en/community">Community</a>
       <a href="/en/faq">Help</a>
     </div>
-    <a class="nav-account" href="/en/account">My events</a>
+    <a class="nav-account" href="/en/account">My tickets</a>
     <a class="lang-switch" href="https://aelita-production.ru/porfiriy/" title="Русская версия">RU</a>
     <button class="burger" aria-label="Menu" onclick="toggleMenu()">
       <span></span><span></span><span></span>
@@ -269,27 +272,28 @@ section{padding:90px 0}
   <div class="wrap">
     <div class="iv-head reveal"><h2 class="iv-title">Reviews</h2><span class="iv-num"><b>07</b> / Responses</span></div>
     <div class="reviews reveal">
-      <div class="review">
+      <div class="review" id="archive-semak" style="scroll-margin-top:106px">
         <p class="review-text">“The production ‘Porfiry’ was a wonderful intellectual game, filled with memes, beloved quotes from Akutagawa and elegant Japanese touches, full of irony and humour.”</p>
         <p class="review-author">Pyotr Semak</p>
         <p class="review-src">MDT actor</p>
       </div>
       <div class="review">
-        <p class="review-text">“For an hour the audience revelled in a triumph of postmodernism and irony, where everything coexists: Dostoevsky and memes, Zen and detective fiction.”</p>
+        <p class="review-text">“For an hour, the audience enjoyed a triumph of postmodernism and irony, complete with homemade haiku and quotes from Hayao Miyazaki’s films…”</p>
         <p class="review-author">Yulia Batalina</p>
-        <p class="review-src">publication “Novy Kompanyon”</p>
+        <p class="review-src"><a class="rv-source" href="https://www.newsko.ru/media/9005250/nk-0912-all.pdf#page=14" target="_blank" rel="noopener noreferrer">Novy Kompanion · p. 14 <span aria-hidden="true">↗</span></a></p>
       </div>
-      <div class="review">
-        <p class="review-text">“This production should be shown to young people. Many stagings of Dostoevsky lack irony and humour; here it was demonstrated brilliantly.”</p>
+      <div class="review" id="archive-tikhonovets" style="scroll-margin-top:106px">
+        <p class="review-text">“This production should be shown to young people. Many stagings of Dostoevsky lack irony and humour. Here both were brilliantly on display.”</p>
         <p class="review-author">Tatyana Tikhonovets</p>
         <p class="review-src">Honoured Cultural Worker of Russia</p>
       </div>
       <div class="review">
-        <p class="review-text">Witty social media meme quotes, an actor clearly loving every moment on stage — then switching to sudden depth in an instant.</p>
-        <p class="review-author">Mila Deneva</p>
-        <p class="review-src">St Petersburg Theatre Journal</p>
+        <p class="review-text">“Wittily quoting memes and visibly enjoying himself, the actor switches from deep meditation and the monotony of Akutagawa’s prose to engaging the audience…”</p>
+        <p class="review-author">Mila Denyova</p>
+        <p class="review-src"><a class="rv-source" href="https://ptj.spb.ru/blog/krupnym-planom-chelovek/" target="_blank" rel="noopener noreferrer">Petersburg Theatre Journal <span aria-hidden="true">↗</span></a></p>
       </div>
     </div>
+    <div class="rv-related" style="margin:18px 0 0"><a href="/en/reviews/#porfiriy">All audience and press reviews →</a></div>
   </div>
 </section>
 
@@ -308,7 +312,14 @@ section{padding:90px 0}
 <section class="pad-80" id="audience-reviews">
   <div class="wrap">
     <div class="iv-head reveal"><h2 class="iv-title">Audience reviews</h2><span class="iv-num"><b>09</b> / Audience</span></div>
-    <noscript><p class="aud-reviews-empty">To see and leave reviews, please enable JavaScript in your browser.</p></noscript>
+    <div class="rv-related" data-audience-selection>
+      <figure id="rv-porfiriy-slovo">
+        <blockquote cite="https://t.me/slovoslavy/4520">“And it’s fascinating to watch Alexander Panov, a.k.a. Porfiry Petrovich.”</blockquote>
+        <figcaption><strong>Slovo Slavy theatre channel</strong> · Nazarov Workshop, Moscow<div class="rv-linkrow"><a class="rv-source" href="https://t.me/slovoslavy/4520" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a></div></figcaption>
+      </figure>
+      <a href="/en/reviews/#porfiriy">All audience and press reviews →</a>
+    </div>
+    <noscript><p class="aud-reviews-empty">Please enable JavaScript to leave a review.</p></noscript>
     <div id="aud-reviews-list"></div>
     <div id="aud-reviews-form-host"></div>
   </div>
@@ -344,7 +355,7 @@ section{padding:90px 0}
         <a href="/en/tickets">Schedule</a>
         <a href="/en/projects">Productions</a>
         <a href="/en/shop">Shop</a>
-        <a href="/en/account">Account</a>
+        <a href="/en/account">My tickets</a>
       </div>
       <div>
         <h4>Products</h4>
@@ -500,7 +511,7 @@ section{padding:90px 0}
 <script src="/assets/analytics-events.js?v=255"></script>
 <script src="/assets/main.js?v=255"></script>
 
-<script src="/assets/reviews.js"></script>
+<script src="/assets/reviews.js?v=20261222a"></script>
 <script>AelitaReviews.init('porfiriy');</script>
 
 <script>
