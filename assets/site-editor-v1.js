@@ -133,6 +133,19 @@ async function loadPage(page){
  try{
   const d=await api({action:'editor_read',page},epoch);
   S.read=d;
+  const counterpart=page==='__root__'?'en':page==='en'?'__root__':page.startsWith('en/')?page.slice(3):'en/'+page;
+  const pair=S.pages.find(p=>p.page===counterpart);
+  const switchLang=$('ed-pair');
+  if(switchLang){
+   switchLang.hidden=!pair;
+   switchLang.textContent=pair?.locale==='en'?'EN':'RU';
+   switchLang.onclick=async()=>{
+    if(!pair||S.uploading||S.publishing)return;
+    $('ed-search').value='';$('ed-locale').value=pair.locale;fillPages();
+    $('ed-page').value=pair.page;
+    await loadPage(pair.page);
+   };
+  }
   document.body.classList.add('ed-has-page');
   $('ed-page-filters').open=false;
   const heading=d.fields.find(f=>f.kind==='block'&&f.tag==='h1')?.text;
@@ -141,7 +154,7 @@ async function loadPage(page){
   $('ed-workspace').hidden=false;$('ed-find').value='';S.shown=30;
   dirty();renderFields();mediaBoundaries();checkDraft();
   window.AelitaWork?.write(recentKey,page,{durable:true});
-  history.replaceState(null,'','?page='+encodeURIComponent(page));
+  const currentUrl=new URL(location.href);currentUrl.searchParams.set('page',page);history.replaceState(null,'',currentUrl);
   status('Страница загружена. Неопубликованные изменения остаются в черновике.');
   return true;
  }catch(error){
@@ -217,7 +230,7 @@ async function showPreview(){
  }catch(error){if(current()&&error.code!=='superseded')previewStatus(message(error),true);}
  finally{if(current())dirty();}
 }
-async function publish(){const r=S.review;if(!r||r.edit!==S.edit||r.epoch!==S.epoch)return;$('ed-publish').disabled=true;$('ed-publish-status').textContent='Публикуем выбранные изменения…';try{const d=await api({action:'editor_publish',...r.payload,previewToken:r.previewToken},r.epoch);$('ed-publish-status').textContent=d.alreadyPublished?'Эти изменения уже опубликованы. Сайт обновится после сборки.':'Изменения сохранены. Сайт обновится после сборки.';const page=S.read.page.page;if(r.payload.assets.length)S.images=null;S.changes.clear();S.assets.clear();S.saved=null;clearTimeout(saveTimer);saveDraft();S.review=null;dirty();$('ed-preview-dialog').close();const loaded=await loadPage(page);if(loaded)status('Изменения сохранены. Сайт обновится после сборки.');}catch(e){if(e.code!=='superseded')$('ed-publish-status').textContent=message(e);if(['content_conflict','preview_expired','preview_required'].includes(e.code)){S.review=null;$('ed-publish').disabled=true;}else if(S.review===r)$('ed-publish').disabled=false;}}
+async function publish(){const r=S.review;if(!r||S.publishing||$('ed-publish').disabled||$('ed-after').getAttribute('aria-pressed')!=='true'||r.edit!==S.edit||r.epoch!==S.epoch)return;S.publishing=true;$('ed-publish').disabled=true;$('ed-publish-status').textContent='Публикуем выбранные изменения…';try{const d=await api({action:'editor_publish',...r.payload,previewToken:r.previewToken},r.epoch);$('ed-publish-status').textContent=d.alreadyPublished?'Эти изменения уже опубликованы. Сайт обновится после сборки.':'Изменения сохранены. Сайт обновится после сборки.';const page=S.read.page.page;if(r.payload.assets.length)S.images=null;S.changes.clear();S.assets.clear();S.saved=null;clearTimeout(saveTimer);saveDraft();S.review=null;dirty();$('ed-preview-dialog').close();const loaded=await loadPage(page);if(loaded)status('Изменения сохранены. Сайт обновится после сборки.');}catch(e){if(e.code!=='superseded')$('ed-publish-status').textContent=message(e);if(['content_conflict','preview_expired','preview_required'].includes(e.code)){S.review=null;$('ed-publish').disabled=true;}else if(S.review===r)$('ed-publish').disabled=$('ed-after').getAttribute('aria-pressed')!=='true';}finally{S.publishing=false;}}
 async function showHistory(){
  if(!S.read)return;
  const dialog=$('ed-history-dialog'),read=S.read,epoch=S.epoch;
@@ -311,7 +324,7 @@ $('ed-import').addEventListener('change',async event=>{
  }
 });
 $('ed-search').addEventListener('input',fillPages);$('ed-locale').addEventListener('change',fillPages);$('ed-page').addEventListener('change',()=>loadPage($('ed-page').value));$('ed-find').addEventListener('input',()=>{S.shown=30;renderFields();});document.querySelectorAll('[data-ed-kind]').forEach(b=>b.addEventListener('click',()=>{S.kind=b.dataset.edKind;S.shown=30;document.querySelectorAll('[data-ed-kind]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderFields();}));$('ed-more').addEventListener('click',()=>{S.shown+=30;renderFields();});$('ed-preview').addEventListener('click',showPreview);$('ed-publish').addEventListener('click',publish);$('ed-history').addEventListener('click',showHistory);$('ed-reset').addEventListener('click',()=>{if(S.changes.size&&!confirm('Сбросить текущие неопубликованные изменения страницы?'))return;clearTimeout(saveTimer);S.saved=null;S.changes.clear();S.assets.clear();S.media.clear();invalidate();saveDraft();renderFields();dirty();});$('ed-export').addEventListener('click',()=>{const d=draftData();window.AelitaMobileFiles.save(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}),'aelita-page-'+S.read.page.page.replace(/[^a-z0-9_-]/gi,'-')+'-draft.json',{guardToken:token(),after:document.querySelector('.ed-bottom')});});$('ed-reload').addEventListener('click',()=>{if(S.read)loadPage(S.read.page.page);});$('ed-download-saved').addEventListener('click',()=>{if(S.saved)window.AelitaMobileFiles.save(new Blob([JSON.stringify(S.saved,null,2)],{type:'application/json'}),'aelita-saved-draft.json',{guardToken:token(),after:$('ed-draft')});});$('ed-restore-draft').addEventListener('click',restoreDraft);$('ed-delete-draft').addEventListener('click',removeSavedDraft);
-for(const id of['ed-before','ed-after'])$(id).addEventListener('click',()=>{if(!S.review)return;document.querySelectorAll('#ed-before,#ed-after').forEach(b=>b.setAttribute('aria-pressed',String(b.id===id)));frame(id==='ed-before'?S.review.before:S.review.after);});$('ed-width').addEventListener('change',()=>{$('ed-frame').style.width=$('ed-width').value+'px';});document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
+for(const id of['ed-before','ed-after'])$(id).addEventListener('click',()=>{if(!S.review||S.publishing)return;$('ed-publish').disabled=id==='ed-before';document.querySelectorAll('#ed-before,#ed-after').forEach(b=>b.setAttribute('aria-pressed',String(b.id===id)));frame(id==='ed-before'?S.review.before:S.review.after);});$('ed-width').addEventListener('change',()=>{$('ed-frame').style.width=$('ed-width').value+'px';});document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>$(b.dataset.close).close()));
 $('ed-link-apply').addEventListener('click',()=>{const u=safeURL($('ed-link-url').value),t=$('ed-link-text').value.trim();if(!u||!t){$('ed-link-error').textContent='Укажите текст и корректный адрес ссылки.';return;}if(S.rich&&S.rich.isConnected&&S.range){const a=document.createElement('a');a.href=u;a.textContent=t;S.range.deleteContents();S.range.insertNode(a);S.rich.dispatchEvent(new Event('input',{bubbles:true}));}$('ed-link-dialog').close();});$('ed-image-search').addEventListener('input',fillImages);$('ed-image-list').addEventListener('change',()=>{const u=$('ed-image-list').value;$('ed-image-preview').src=safeURL(u)||'';$('ed-image-preview').hidden=!u;$('ed-image-select').disabled=!u;});$('ed-image-select').addEventListener('click',()=>{const t=S.imageTarget;if(t&&t.epoch===S.epoch){update(t.field,{value:$('ed-image-list').value});renderFields();}$('ed-images-dialog').close();});
 window.addEventListener('pagehide',saveDraft);window.addEventListener('storage',e=>{if(e.key==='aelita_admin_token'&&!token())gate();});window.addEventListener('focus',()=>{if(!token())gate();});
 async function loadCatalog() {
