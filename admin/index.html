@@ -599,28 +599,28 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 #ymHistory [hidden],#ymCompare [hidden]{display:none!important}
 #ymHistory .yh-head,#ymHistory .yh-ctrl,#ymHistory .yh-foot{display:flex;flex-wrap:wrap;align-items:end;gap:12px;justify-content:space-between;margin:14px 0}
 #ymHistory .yh-head{align-items:center;margin-top:0}
-#ymHistory .yh-kicker{font-size:11px;color:var(--yh-muted);text-transform:uppercase;letter-spacing:.11em}
+#ymHistory .yh-kicker{font-size:0.6875rem;color:var(--yh-muted);text-transform:uppercase;letter-spacing:.11em}
 #ymHistory h2{color:inherit;line-height:1.2;font-size:clamp(21px,3vw,30px);margin:5px 0;text-transform:none;letter-spacing:-.03em}
 #ymHistory .yh-note,#ymHistory .yh-foot,#ymHistory .yh-info{color:var(--yh-muted);font:400 14px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
 #ymHistory .yh-ctrl label{font:500 13px/1.5 system-ui,sans-serif;color:var(--yh-muted);display:grid;min-width:0;gap:5px;flex:1 1 220px}
 #ymHistory :is(input,select,button),#ymCompare select{font:inherit;background:var(--yh-fill,#211f1d);border:1px solid var(--yh-line,#50483d);color:var(--yh-ink,#f5f1ea);border-radius:7px;min-height:42px;padding:8px 12px;max-width:100%;margin:0;text-transform:none;letter-spacing:normal}
-#ymHistory :is(input,select),#ymCompare select{width:100%;min-width:0;font-size:15px;text-overflow:ellipsis;color-scheme:dark}
-#ymHistory button,#ymHistory summary,#ymCompare summary{cursor:pointer;font-size:14px}
+#ymHistory :is(input,select),#ymCompare select{width:100%;min-width:0;font-size:0.9375rem;text-overflow:ellipsis;color-scheme:dark}
+#ymHistory button,#ymHistory summary,#ymCompare summary{cursor:pointer;font-size:0.875rem}
 #ymHistory button:hover:not(:disabled),#ymHistory :focus-visible{outline:1px solid currentColor;outline-offset:1px}
 #ymHistory button:disabled{opacity:.55;cursor:default}
 #ymHistory .yh-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--yh-line);border:1px solid var(--yh-line);border-radius:9px;overflow:hidden}
 #ymHistory .yh-kpis div{padding:12px;background:var(--yh-fill);min-width:0}
-#ymHistory .yh-kpis span{display:block;color:var(--yh-muted);font-size:13px}
+#ymHistory .yh-kpis span{display:block;color:var(--yh-muted);font-size:0.8125rem}
 #ymHistory .yh-kpis b{font-size:clamp(18px,2.1vw,25px);font-weight:550;white-space:nowrap;letter-spacing:-.03em}
 #ymHistory .yh-trend{display:flex;align-items:end;gap:clamp(3px,.65vw,9px);margin:15px 0 20px}
 #ymHistory .yh-col{flex:1;min-width:0;display:grid;align-content:end;text-align:center;gap:5px;font:12px/1.3 system-ui,sans-serif;color:var(--yh-muted)}
 #ymHistory .yh-col i{display:block;background:#9a8b76;border-radius:3px 3px 0 0}
 #ymHistory .yh-col.peak i{background:#e8c695}
 #ymHistory .yh-col:last-child i{background:repeating-linear-gradient(130deg,#a69884 0 3px,transparent 3px 5px)}
-#ymHistory .yh-insights{border-left:2px solid #bf9c69;padding-left:14px;font-size:14px;margin:18px 0 22px}
+#ymHistory .yh-insights{border-left:2px solid #bf9c69;padding-left:14px;font-size:0.875rem;margin:18px 0 22px}
 #ymHistory .yh-insights p{margin:6px 0}
 #ymHistory .yh-scroll{overflow:auto;max-height:min(65vh,700px);border:1px solid var(--yh-line);border-radius:8px;max-width:100%}
-#ymHistory table{border-spacing:0;border-collapse:separate;width:100%;font-size:14px;min-width:0;color:inherit;margin:0}
+#ymHistory table{border-spacing:0;border-collapse:separate;width:100%;font-size:0.875rem;min-width:0;color:inherit;margin:0}
 #ymHistory :is(td,th){border:0;border-bottom:1px solid var(--yh-line);background:var(--yh-fill);padding:10px;text-align:right;white-space:nowrap;line-height:1.4;color:inherit}
 #ymHistory :is(td,th):first-child{position:sticky;left:0;z-index:1;min-width:150px;max-width:325px;text-align:left;overflow-wrap:anywhere;white-space:normal;border-right:1px solid var(--yh-line)}
 #ymHistory th{position:sticky;top:0;z-index:2;min-width:108px;padding:3px 5px;vertical-align:bottom}
@@ -632,13 +632,13 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 #ymCompare label{min-width:0;flex:1 1 230px;display:grid;gap:5px}
 #ymCompare summary{min-height:36px;font-weight:600}
 @media(max-width:900px){#ymHistory .yh-kpis{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:620px){#ymHistory .yh-ctrl{gap:9px}#ymHistory .yh-kpis{grid-template-columns:repeat(2,1fr)}#ymHistory .yh-kpis div{padding:9px 11px}#ymHistory :is(td,th):first-child{min-width:112px;max-width:36vw}#ymHistory .yh-col{font-size:10px}#ymHistory .yh-col:not(.peak) span{display:none}#ymHistory .yh-col:not(:first-child):not(:last-child) small{visibility:hidden}#ymHistory .yh-col:first-child small{text-align:left}#ymHistory .yh-col:last-child small{text-align:right;direction:ltr;justify-self:end}#ymHistory .yh-col small{font-size:11px;white-space:nowrap}#ymHistory .yh-ctrl label{flex-basis:100%}#ymHistory .yh-ctrl [type=date]{max-width:100%}}
+@media(max-width:620px){#ymHistory .yh-ctrl{gap:9px}#ymHistory .yh-kpis{grid-template-columns:repeat(2,1fr)}#ymHistory .yh-kpis div{padding:9px 11px}#ymHistory :is(td,th):first-child{min-width:112px;max-width:36vw}#ymHistory .yh-col{font-size:0.625rem}#ymHistory .yh-col:not(.peak) span{display:none}#ymHistory .yh-col:not(:first-child):not(:last-child) small{visibility:hidden}#ymHistory .yh-col:first-child small{text-align:left}#ymHistory .yh-col:last-child small{text-align:right;direction:ltr;justify-self:end}#ymHistory .yh-col small{font-size:0.6875rem;white-space:nowrap}#ymHistory .yh-ctrl label{flex-basis:100%}#ymHistory .yh-ctrl [type=date]{max-width:100%}}
 
 #ymHistory [data-y=sections]{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}
 #ymHistory [data-y=sections] button{white-space:normal;line-height:1.35;min-height:36px;text-align:left;max-width:100%;padding:8px 11px;flex:1 1 auto}
 #ymHistory [data-y=sections] [aria-pressed=true]{color:var(--yh-fill)!important;background:var(--yh-ink)!important}
 #ymHistory [data-y=focus]{display:block;margin:12px 0}
-#ymHistory [data-y=focus] h3{margin:0 0 6px;font-size:18px;line-height:1.3}
+#ymHistory [data-y=focus] h3{margin:0 0 6px;font-size:1.125rem;line-height:1.3}
 #ymHistory [data-y=focus] p{margin:6px 0}
 #ymHistory [data-y=logstate] p{overflow-wrap:anywhere}
 
@@ -648,7 +648,7 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 #ymHistory .yh-sales-note{margin-top:14px;line-height:1.55;border-left:2px solid var(--yh-muted);padding-left:14px;overflow-wrap:anywhere}
 #ymHistory .yh-sales-note p,#ymHistory [data-y=budget] p{margin:6px 0}
 #ymHistory .yh-sales-note small{color:var(--yh-muted);display:block}
-#ymHistory [data-y=balance]{font-size:16px;color:var(--yh-ink)}
+#ymHistory [data-y=balance]{font-size:1rem;color:var(--yh-ink)}
 #ymHistory [data-y=commerce] summary{font-weight:550;color:var(--yh-ink)}
 #ymHistory [data-y=commerce] input:disabled{opacity:.8}
 @media(max-width:680px){#ymHistory [data-y=totals]{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -883,15 +883,15 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
           #ymLive .ym-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr));gap:1px;background:var(--work-line,rgba(185,175,160,.2));overflow:hidden;border-radius:6px;margin:10px 0}
           #ymLive .ym-metrics>div{display:grid;align-content:start;gap:5px;background:var(--work-surface,var(--coal));padding:12px;overflow-wrap:anywhere}
           #ymLive .ym-metrics strong{font-size:1.35rem;font-variant-numeric:tabular-nums}
-          #ymLive .ym-metrics span,#ymLive .ym-metrics small{font-size:13px;line-height:1.4}
+          #ymLive .ym-metrics span,#ymLive .ym-metrics small{font-size:0.8125rem;line-height:1.4}
           #ymLive .ym-metrics small{opacity:.85}
           #ymLive select{min-width:0;text-overflow:ellipsis}
-          #ymLive .ym-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--work-line,rgba(185,175,160,.18));padding:8px 0;font-size:14px;font-variant-numeric:tabular-nums}
+          #ymLive .ym-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--work-line,rgba(185,175,160,.18));padding:8px 0;font-size:0.875rem;font-variant-numeric:tabular-nums}
           #ymLive .ym-line span{overflow-wrap:anywhere;min-width:0}
           #ymLive .ym-line b{flex-shrink:0}
           #ymLive summary{line-height:1.45;min-height:38px}
-          @media(max-width:420px){#ymLive .ym-metrics{grid-template-columns:1fr 1fr}#ymLive .ym-line{font-size:13px}}
-          #ymLive [data-ym-insight]:not(:empty){border-left:2px solid currentColor;padding:4px 12px;margin:14px 0 18px;font-size:14px;line-height:1.55}
+          @media(max-width:420px){#ymLive .ym-metrics{grid-template-columns:1fr 1fr}#ymLive .ym-line{font-size:0.8125rem}}
+          #ymLive [data-ym-insight]:not(:empty){border-left:2px solid currentColor;padding:4px 12px;margin:14px 0 18px;font-size:0.875rem;line-height:1.55}
           #ymLive [data-ym-insight] p{margin:8px 0;overflow-wrap:anywhere}
           #ymLive .ym-action{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
           #ymLive .ym-action button{margin:0;min-height:42px}
@@ -3608,7 +3608,10 @@ async function perfPreview() {
     (data.journal || []).slice(-3).forEach(function (j) {
       var when = new Date(j.at).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' });
       if (j.action === 'cancel') {
-        lines.push('Журнал: ' + when + ' — отмена, возвращено ' + j.refunded + (j.manual ? ', вручную ' + j.manual : '') + (j.refundFailed ? ', не прошло ' + j.refundFailed : '') + ', писем ' + j.sent + (j.failed ? ', не ушло ' + j.failed : '') + '.');
+        var refunds = Number.isInteger(j.refundPending) && j.refundPending >= 0
+          ? 'возвращено ' + j.refunded + ', в обработке ' + j.refundPending
+          : 'возвращено или в обработке ' + j.refunded;
+        lines.push('Журнал: ' + when + ' — отмена, ' + refunds + (j.manual ? ', вручную ' + j.manual : '') + (j.refundFailed ? ', не прошло ' + j.refundFailed : '') + ', писем ' + j.sent + (j.failed ? ', не ушло ' + j.failed : '') + '.');
         return;
       }
       lines.push('Журнал: ' + when + ' — перенос на ' + new Date(j.to).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow' }) + ', писем ' + j.sent + (j.failed ? ', не ушло ' + j.failed : '') + '.');

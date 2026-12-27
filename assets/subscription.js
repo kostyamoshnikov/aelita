@@ -85,6 +85,7 @@
       failed: 'Оплата не началась. Попробуйте ещё раз — или напишите нам: aelita.production@yandex.ru',
       // pack-v706: понятные тексты на известные ответы сервера оплаты
       payErr: {
+        test_shop_unavailable: 'Тестовая касса недоступна. Платёж не создан.',
         yookassa_unreachable: 'Платёжный сервис не ответил — попробуйте через минуту.',
         gift_store_unreachable: 'Не получилось проверить подарочную карту — попробуйте через минуту.',
         storage_unreachable: 'Не достучались до сервера — попробуйте через минуту.',
@@ -219,6 +220,7 @@
       processing: 'Redirecting to payment…',
       failed: "The payment didn't start. Try again — or email us: aelita.production@yandex.ru",
       payErr: {
+        test_shop_unavailable: 'Test checkout is unavailable. No payment was created.',
         yookassa_unreachable: 'The payment service did not respond — try again in a minute.',
         gift_store_unreachable: 'We could not check the gift card — try again in a minute.',
         storage_unreachable: 'We could not reach the server — try again in a minute.',

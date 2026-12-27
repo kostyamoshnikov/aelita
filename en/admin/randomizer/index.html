@@ -16,13 +16,13 @@ body{margin:0;color:var(--bone);background:var(--ink);font:300 16px/1.6 Inter,sy
 [hidden]{display:none!important}
 a,button,input,textarea{font:inherit;color:inherit}
 a,button{cursor:pointer;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;background:none;border:1px solid var(--line);border-radius:7px;padding:10px 16px;font-size:.9rem;line-height:1.35;font-weight:400;text-align:center}
-a:hover,button:hover{border-color:var(--gold);color:var(--gold)}
+@media(hover:hover){a:hover,button:hover{border-color:var(--gold);color:var(--gold)}}
 button:disabled{opacity:.5;cursor:progress}
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 button.primary,button[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 small,.cap,.logo{display:block;color:var(--gold);font:400 .72rem/1.6 Montserrat,sans-serif;letter-spacing:.2em;text-transform:uppercase}
 h1,h2,h3{font:300 clamp(23px,3vw,36px)/1.25 Montserrat,sans-serif;letter-spacing:.05em;margin:12px 0;overflow-wrap:anywhere}
-h1{text-transform:uppercase}h2{font-size:clamp(20px,2.4vw,27px)}h3{font-size:19px}
+h1{text-transform:uppercase}h2{font-size:clamp(20px,2.4vw,27px)}h3{font-size:1.1875rem}
 p{color:var(--sand);max-width:65ch;margin:8px 0 16px}
 #gate{margin:14vh auto;width:min(92%,530px);background:var(--panel);border:1px solid var(--line);padding:clamp(20px,5vw,36px);border-radius:12px}
 #gate a{background:var(--gold);color:var(--ink);margin:8px 6px 6px 0}
@@ -41,8 +41,8 @@ body.picker{overflow:hidden}
 .panel.empty{padding:clamp(25px,4vw,56px);background:radial-gradient(ellipse at 98% 90%,#362c1e,transparent 58%),var(--panel)}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 26px;margin:18px 0 26px}
 label,fieldset{min-width:0;padding:0;border:none;margin:0}
-label{display:block;color:var(--sand);font-size:14px}
-input,textarea{display:block;padding:11px 12px;font-size:16px;border:1px solid #474442;border-radius:6px;color:var(--bone);background:#101012;width:100%;margin:5px 0 13px}
+label{display:block;color:var(--sand);font-size:0.875rem}
+input,textarea{display:block;padding:11px 12px;font-size:1rem;border:1px solid #474442;border-radius:6px;color:var(--bone);background:#101012;width:100%;margin:5px 0 13px}
 textarea{resize:vertical;min-height:110px}
 fieldset legend{color:var(--gold);margin:0 0 12px;padding:0;letter-spacing:.12em;font-size:.87rem}
 .meta{color:var(--sand);font-size:.92rem}

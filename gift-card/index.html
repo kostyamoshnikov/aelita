@@ -65,7 +65,7 @@
 @media(hover:hover){#main a.gc-start:hover{background:#d6b57a12;color:var(--bone);border-color:var(--gold)}#main #gc-preset:hover{color:var(--gold)}}
 #main #payBtn_gift{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:13px 15px!important;letter-spacing:.02em!important;text-transform:none!important;font:500 1rem/1.35 var(--gc-text)!important;width:100%;margin-top:16px;border-radius:3px!important}
 html:not(.a11y) #main #payBtn_gift{background:var(--gold)!important;color:var(--ink)!important}
-html:not(.a11y) #main #payBtn_gift:hover{background:#e8c995!important}
+@media(hover:hover){html:not(.a11y) #main #payBtn_gift:hover{background:#e8c995!important}}
 /* Override the common boxed form field only for this native amount chooser. */
 html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!important;padding:10px 30px 10px 0!important}
 #main #gc-preset:focus-visible{outline:2px solid var(--gold)!important}
@@ -197,8 +197,8 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
 <div class="pay-return" id="paymentReturnMsg" hidden>
   <div class="wrap">
     <h2>Как проверить оплату</h2>
-    <p>Когда ЮKassa подтвердит платёж, мы отправим сертификат с кодом на указанную почту. Проверьте папку «Спам» и раздел <a class="tl c-gold" href="/account/dashboard/#buys">«Покупки и подарочные карты» в кабинете</a>.</p>
-    <p class="pay-return-note">Если деньги уже списаны, не платите повторно. Если вы отменили оплату, можно вернуться к оформлению. <button type="button" class="pay-return-retry" id="paymentRetryBtn">Вернуться к форме</button></p>
+    <p>Когда ЮKassa подтвердит платёж, мы отправим сертификат с кодом на указанную почту. Проверьте папку «Спам» и раздел <a class="tl c-gold" href="/account/dashboard/#buys">«Покупки и подарочные карты» в кабинете</a>.</p>
+    <p class="pay-return-note">Если деньги уже списаны, не платите повторно. Если вы отменили оплату, можно вернуться к оформлению. <button type="button" class="pay-return-retry" id="paymentRetryBtn">Вернуться к форме</button></p>
     <p class="pay-return-note">Вопросы: <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a></p>
   </div>
 </div>
@@ -206,7 +206,7 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
 <div class="gc-frame gc-shelf">
   <div class="gc-copy">
     <h1>Подарочная карта</h1>
-    <p>На билеты в театр или первый месяц в&nbsp;книжном клубе AELITA&nbsp;COMMUNITY.</p>
+    <p>На билеты в театр или первый месяц в&nbsp;книжном клубе AELITA&nbsp;COMMUNITY.</p>
   </div>
   <div class="gc-art" aria-hidden="true">
     <div class="gc-envelope"></div>
@@ -234,12 +234,12 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
      </div>
     </div>
     <div class="gc-custom" id="gc-custom">
-     <label for="j-amount" id="gc-range">Введите сумму от 500 до 100 000 ₽</label>
+     <label for="j-amount" id="gc-range">Введите сумму от 500 до 100 000 ₽</label>
      <input class="ym-disable-keys" type="number" id="j-amount" inputmode="numeric" aria-describedby="gc-err" required min="500" max="100000" step="1">
     </div>
     <p id="gc-err" class="gc-err" role="alert"></p>
     <a class="gc-start" id="gc-start" href="#join" aria-controls="join" aria-expanded="false">Оформить карту<svg viewBox="0 0 18 10" aria-hidden="true" focusable="false"><path d="M0 5h16M12 1l4 4-4 4"/></svg></a>
-    <p class="gc-delivery">Пришлём PDF с кодом на почту.</p>
+    <p class="gc-delivery">Пришлём PDF с кодом на почту.</p>
   </div>
 </div>
 
@@ -248,11 +248,11 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
   <div class="gc-pay-box">
    <div class="join-form" id="joinForm">
     <div class="gc-pay-head">
-     <h2 tabindex="-1" id="gc-pay-title">К оплате <span id="gc-total" aria-live="polite"></span></h2>
+     <h2 tabindex="-1" id="gc-pay-title">К оплате <span id="gc-total" aria-live="polite"></span></h2>
      <a href="#value">Изменить сумму</a>
     </div>
     <div>
-     <p class="gc-pay-note">Укажите свои данные для чека. По умолчанию карту отправим на почту, с которой вы вошли на сайт.</p>
+     <p class="gc-pay-note">Укажите свои данные для чека. По умолчанию карту отправим на почту, с которой вы вошли на сайт.</p>
     </div>
     <div class="join-field"><label for="j-name">Ваше имя и фамилия <span class="req-mark">*</span></label><input class="ym-disable-keys" type="text" id="j-name" placeholder="Иван Иванов" required></div>
     <div class="gc-pair">
@@ -277,7 +277,7 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
     <details class="gc-extras" id="gc-options">
      <summary>Дополнительные пожелания</summary>
      <div class="gc-opt-body">
-      <p class="gc-pay-note">Имя получателя и пожелание добавляем вручную по запросу. Они не появятся в PDF автоматически.</p>
+      <p class="gc-pay-note">Имя получателя и пожелание добавляем вручную по запросу. Они не появятся в PDF автоматически.</p>
       <div class="join-field"><label for="j-recipient">Имя получателя</label><input class="ym-disable-keys" type="text" id="j-recipient" placeholder="Имя получателя, если хотите подарить лично"></div>
       <div class="join-field"><label data-gift-message-label for="j-message">Пожелание для ручного оформления</label><textarea class="ym-disable-keys" id="j-message" placeholder="Например, что написать в поздравлении"></textarea></div>
       <div class="join-field"><label for="j-telegram">Ваш Telegram <span class="opt-mark">— необязательно</span></label><input class="input-clear ym-disable-keys" type="text" id="j-telegram" autocomplete="off" placeholder="@username"></div>
@@ -287,7 +287,7 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
     <p class="pay-pending-notice" id="payPendingNotice">Онлайн-оплата на сайте пока подключается. Чтобы оформить подарок прямо сейчас — напишите нам напрямую: <a class="tl c-gold" href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a>, поможем оформить.</p>
     <div class="msg" id="payMsg_gift" style="display:none;color:#C98B6B;font-size:0.8125rem;margin-top:8px"></div>
     <button class="btn-gold" id="payBtn_gift" onclick="AELITA_pay('gift', {name: document.getElementById('j-name').value, email: document.getElementById('j-email').value, phone: document.getElementById('j-phone').value, amount: document.getElementById('j-amount').value, comment: 'Получатель: ' + document.getElementById('j-recipient').value + ' | Сообщение: ' + document.getElementById('j-message').value + (document.getElementById('j-telegram').value ? ' | TG: ' + document.getElementById('j-telegram').value : ''), buttonEl: this, msgElId: 'payMsg_gift'})">Оплатить →</button>
-    <p class="join-note" id="gc-login-note">Войти или зарегистрироваться можно по почте. После входа вы вернётесь к покупке.</p>
+    <p class="join-note" id="gc-login-note">Войти или зарегистрироваться можно по почте. После входа вы вернётесь к покупке.</p>
    </div>
   </div>
  </div>
@@ -295,7 +295,7 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
 
 <div class="gc-frame">
  <details class="gc-faq" id="gc-help">
-  <summary>Проверить баланс и узнать условия</summary>
+  <summary>Проверить баланс и узнать условия</summary>
   <div id="check" class="gc-pay-box">
    <div class="join-form">
     <div class="join-field"><label for="gc-code">Код карты</label><input class="input-clear ym-disable-keys" type="text" id="gc-code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AELITA-XXXX-XXXX-XXXX"></div>
@@ -304,10 +304,10 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
    </div>
   </div>
   <h3 id="how">Как использовать карту</h3>
-   <p><a class="tl c-gold" href="/tickets/">Билеты в театр</a>. Выберите спектакль и дату. При оформлении откройте «Подарочная карта» и введите код из PDF.</p>
-   <p><a class="tl c-gold" href="/community/#join-community">Книжный клуб AELITA COMMUNITY</a>. Выберите поток, нажмите «Есть подарочная карта?», введите код и нажмите «Применить». Картой можно оплатить первый месяц новой подписки полностью или частично.</p>
-   <p>Если суммы не хватит, можно доплатить. Остаток сохранится на карте. За продление подписки с неё ничего не спишем.</p>
-   <p id="format">Карта бессрочная. На этом сайте ею можно оплатить билеты у «Аэлиты» и первый месяц в книжном клубе. В Ticketscloud и у других партнёров карта не действует.</p>
+   <p><a class="tl c-gold" href="/tickets/">Билеты в театр</a>. Выберите спектакль и дату. При оформлении откройте «Подарочная карта» и введите код из PDF.</p>
+   <p><a class="tl c-gold" href="/community/#join-community">Книжный клуб AELITA COMMUNITY</a>. Выберите поток, нажмите «Есть подарочная карта?», введите код и нажмите «Применить». Картой можно оплатить первый месяц новой подписки полностью или частично.</p>
+   <p>Если суммы не хватит, можно доплатить. Остаток сохранится на карте. За продление подписки с неё ничего не спишем.</p>
+   <p id="format">Карта бессрочная. На этом сайте ею можно оплатить билеты у «Аэлиты» и первый месяц в книжном клубе. В Ticketscloud и у других партнёров карта не действует.</p>
  </details>
 </div>
 
