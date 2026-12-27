@@ -93,14 +93,14 @@
             <details id="tg-media"><summary>Медиатека</summary>
               <small>Только для владельца. Фото доступны на ваших устройствах. Сохраняйте только то, что хотите использовать ещё раз.</small>
               <div id="tg-savebox" hidden>
-                <label>Название<input id="tg-name" type="text" maxlength="58" placeholder="Например, афиша спектакля"></label>
+                <label>Название<input id="tg-name" type="text" maxlength="58" placeholder="Например, афиша спектакля" class="ym-disable-keys"></label>
                 <button id="tg-keep" type="button" class="ed-quiet">Сохранить фото в медиатеке</button>
               </div>
               <div class="tgrid" id="tg-library"></div>
             </details>
             <details id="tg-action"><summary id="tg-action-name">Кнопка под постом</summary>
-              <label>Текст кнопки<input id="tg-button" maxlength="52" placeholder="Купить билеты"></label>
-              <label>Куда перейти<input id="tg-url" type="url" maxlength="1500" placeholder="https://aelita-production.ru/"></label>
+              <label>Текст кнопки<input id="tg-button" maxlength="52" placeholder="Купить билеты" class="ym-disable-keys"></label>
+              <label>Куда перейти<input id="tg-url" type="url" maxlength="1500" placeholder="https://aelita-production.ru/" class="ym-disable-keys"></label>
               <label class="tmute"><input type="checkbox" id="tg-utm" checked> Отслеживать переходы на сайт «Аэлиты»</label>
               <small>Метки добавятся к обычной ссылке на сайт «Аэлиты». Уже заданные метки сохранятся.</small>
             </details>
@@ -108,13 +108,13 @@
               <label>Когда отправить<select id="tg-when"><option value="now">Сейчас</option><option value="later">По расписанию</option></select></label>
               <label>Удалить через<select id="tg-ttl"><option value="0">Не удалять</option><option value="20">20 секунд</option><option value="60">1 минуту</option><option value="3600">1 час</option><option value="86400">24 часа</option><option value="-1">Другой срок</option></select></label>
             </div>
-            <label id="tg-min-wrap" hidden>Через сколько минут<input type="number" step="1" min="1" max="2820" id="tg-min" value="10"></label>
+            <label id="tg-min-wrap" hidden>Через сколько минут<input type="number" step="1" min="1" max="2820" id="tg-min" value="10" class="ym-disable-keys"></label>
             <div id="tg-plan" hidden>
               <label>Дата и время по Москве<input type="datetime-local" id="tg-at"></label>
               <button type="button" class="ed-quiet" id="tg-slot">Ближайшее свободное время</button>
               <details id="tg-hours-options">
                 <summary id="tg-hours-label">Часы выхода по Москве</summary>
-                <label>Удобное время через запятую<input type="text" id="tg-hours" maxlength="96" placeholder="10:00, 14:00, 19:00" autocomplete="off"></label>
+                <label>Удобное время через запятую<input type="text" id="tg-hours" maxlength="96" placeholder="10:00, 14:00, 19:00" autocomplete="off" class="ym-disable-keys"></label>
                 <small>До 12 вариантов. Сохраняются в этом браузере только для подсказок. Даты в очереди и текущий выбор останутся прежними.</small>
                 <div class="tline"><button type="button" class="ed-quiet" id="tg-hours-save">Сохранить часы</button><button type="button" class="ed-quiet" id="tg-hours-reset">Сбросить</button></div>
                 <small id="tg-hours-state" role="status"></small>
@@ -141,7 +141,7 @@
         <div id="tg-receipt" aria-live="polite"></div>
         <details id="tg-analytics"><summary>Переходы и продажи по постам</summary>
           <small>Метрика показывает визиты за завершённые дни. Для заказов и выручки загрузите сводный CSV за тот же период без данных покупателей. Файл обрабатывается только в этой вкладке.</small>
-          <div class="tfields"><label>С<input type="date" id="tg-from"></label><label>По<input type="date" id="tg-to"></label></div>
+          <div class="tfields"><label>С<input type="date" id="tg-from" class="ym-disable-keys"></label><label>По<input type="date" id="tg-to" class="ym-disable-keys"></label></div>
           <div class="tline"><button type="button" id="tg-stats" class="ed-quiet">Запросить визиты</button>
           <button type="button" id="tg-csv" class="ed-quiet">Загрузить CSV</button></div>
           <input type="file" accept=".csv,text/csv" id="tg-data" hidden>

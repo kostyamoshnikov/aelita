@@ -825,8 +825,8 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
       <div class="yh-insights" data-y="insights"></div>
     </div>
     <div class="yh-ctrl" data-y="period" hidden>
-      <label>Начало<input type="date" data-y="from" min="2020-01-01"></label>
-      <label>Окончание<input type="date" data-y="to" min="2020-01-01"></label>
+      <label>Начало<input type="date" data-y="from" min="2020-01-01" class="ym-disable-keys"></label>
+      <label>Окончание<input type="date" data-y="to" min="2020-01-01" class="ym-disable-keys"></label>
       <button class="mini-btn" data-y="reset" type="button">С первого визита</button><button type="button" class="mini-btn" data-y="toarchive" hidden></button>
     </div>
     <div data-y="commerce" hidden>
@@ -838,11 +838,11 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
         <label>Показ<select data-y="show"></select></label>
         <p data-y="cashbase"></p>
         <div class="yh-ctrl">
-          <label>Реклама показа, ₽<input data-y="spend" type="text" inputmode="decimal" autocomplete="off"></label>
-          <label>Прочие затраты, ₽<input data-y="expense" type="text" inputmode="decimal" autocomplete="off"></label>
-          <label>Внешние продажи, ₽<input data-y="outside" type="text" inputmode="decimal" autocomplete="off"></label>
-          <label>Возвращено кассой, ₽<input data-y="returns" type="text" inputmode="decimal" autocomplete="off"></label>
-          <label>Комиссия кассы, ₽<input data-y="commission" type="text" inputmode="decimal" autocomplete="off"></label>
+          <label>Реклама показа, ₽<input data-y="spend" type="text" inputmode="decimal" autocomplete="off" class="ym-disable-keys"></label>
+          <label>Прочие затраты, ₽<input data-y="expense" type="text" inputmode="decimal" autocomplete="off" class="ym-disable-keys"></label>
+          <label>Внешние продажи, ₽<input data-y="outside" type="text" inputmode="decimal" autocomplete="off" class="ym-disable-keys"></label>
+          <label>Возвращено кассой, ₽<input data-y="returns" type="text" inputmode="decimal" autocomplete="off" class="ym-disable-keys"></label>
+          <label>Комиссия кассы, ₽<input data-y="commission" type="text" inputmode="decimal" autocomplete="off" class="ym-disable-keys"></label>
         </div>
         <div class="yh-foot"><b role="status" data-y="balance"></b><button type="button" class="mini-btn" data-y="budgetcsv" disabled>Скачать расчёт CSV</button></div>
       </details>
