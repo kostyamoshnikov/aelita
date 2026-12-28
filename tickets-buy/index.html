@@ -344,6 +344,11 @@ body:has(#cookie-banner:not([hidden])) .cookie-settings {
 <script src="/assets/cookie-consent.js?v=255"></script>
 <link rel="stylesheet" href="/assets/customer-journey.css?v=255">
 <script src="/assets/customer-journey.js?v=255"></script>
+<style>
+#step2-sum-text{min-width:0;overflow-wrap:anywhere;line-height:1.6;font-variant-numeric:tabular-nums}
+#msg{overflow-wrap:anywhere}
+@media(max-width:420px){#buy-btn{padding:13px 12px!important;letter-spacing:.06em!important;min-height:46px}}
+</style>
 </head>
 <body class="customer-journey-page">
 <!-- pack-v750 (заказчик 04.11): шапка как на остальных страницах — название, значок
@@ -448,7 +453,7 @@ body:has(#cookie-banner:not([hidden])) .cookie-settings {
 
   <!-- pack-v534: на втором шаге — короткая сводка выбранного вместо схемы -->
   <div class="step2-sum" id="step2-sum" tabindex="-1">
-    <span id="step2-sum-text"></span>
+    <span id="step2-sum-text" aria-live="polite"></span>
     <button type="button" class="link-btn" onclick="goStep(1)">Изменить</button>
   </div>
 
@@ -481,7 +486,7 @@ body:has(#cookie-banner:not([hidden])) .cookie-settings {
     <p class="field-hint"><a href="/faq/#payment" target="_blank" rel="noopener">Безопасная оплата и возврат</a></p>
     <div class="checkout-consents"><label class="cb-item" style="margin:6px 0 4px"><input type="checkbox" id="pdConsent"><span>Согласен(на) на <a href="/consent" style="color:var(--gold)">обработку персональных данных</a></span></label><label class="cb-item" id="checkout-news-row"><input type="checkbox" id="newsletterConsent"><span>Присылать анонсы и новости AELITA PRODUCTION (<a href="/consent#rassylka">правила рассылки</a>)</span></label></div>
   </div>
-  <div class="msg" id="msg"></div>
+  <div class="msg" id="msg" role="status" aria-live="polite"></div>
 </div>
 
 <!-- Всегда на виду, включая экран ошибки — если что-то пошло не так на
@@ -630,7 +635,7 @@ function initMetrika(){
 <script src="/assets/attendance-v740.js?v=255"></script>
 <script src="/assets/oderzhimost-campaign.js"></script>
 <script src="/assets/customer-drafts-v830.js?v=255"></script>
-<script src="/assets/payments.js?v=255"></script>
+<script src="/assets/payments.js?v=1117"></script>
 <script>
 // ⚠️ Заполнить после деплоя Gateway (см. _tools/Gateway/README.md) —
 // финальное значение https://api.aelita-production.ru/tickets
@@ -837,13 +842,16 @@ function showAuthGate(){
 
 // Кнопка должна называть то, что произойдёт по нажатию. У гостя по
 // нажатию произойдёт не оплата, а вход — значит и надпись другая.
+function visibleTotal(){
+  if (!data) return 0;
+  if ((appliedPromo !== null || appliedGift !== null) && combinedFinalAmount !== null) return Number(combinedFinalAmount);
+  return data.seating === 'assigned' ? selectedSeats.reduce((sum,s)=>sum+s.price,0) : (data.price || 0)*quantity;
+}
 function syncBuyButtonLabel(){
   const btn = document.getElementById('buy-btn');
   if(!btn) return;
-  // pack-v442: гость больше никуда не уходит — кнопка и регистрирует
-  // (или впускает), и оплачивает. Надпись говорит, что именно будет.
-  // pack-v740: всегда «Оплатить» — подтверждение почты кодом не отдельный шаг.
-  btn.textContent = 'Оплатить';
+  const guest = !accountToken() && !(codeMode && codePurpose==='pay');
+  btn.textContent = guest ? "Получить код" : visibleTotal() === 0 ? "Оформить" : "К оплате";
 }
 
 // ─── pack-v740: покупка без «заводим кабинет», вход — только кодом ──────
@@ -853,7 +861,7 @@ function syncBuyButtonLabel(){
 // покупке нет. Схема:
 //  • вошёл раньше (токен) — «Вы в личном кабинете как …», данные подставлены;
 //  • гость: «Оплатить» → код на почту из формы («подтвердите почту») →
-//    6-я цифра → login-with-code с именем и согласием — кабинет на эту
+//    подтверждение → login-with-code с именем и согласием — кабинет на эту
 //    почту заводится тихо (или открывается, если уже есть) → заказ;
 //  • кнопка «Войти» — код на почту из поля, 6 цифр → данные из кабинета
 //    подставлены. Почты в кабинетах нет — код не гасится, тот же код
@@ -1007,6 +1015,7 @@ function currentCodeStep(request, purpose, email, token) {
 
 function showCodeBox(on){
   codeMode = on;
+  syncBuyButtonLabel();
   document.getElementById('acct-code').hidden = !on;
   const cancel = document.getElementById('acct-code-cancel');
   if(cancel) cancel.hidden = codePurpose !== 'login';
@@ -1014,7 +1023,7 @@ function showCodeBox(on){
 
 function codeHintText(email, again){
   if(codePurpose === 'login') return (again ? 'Код уже отправлен на ' : 'Отправили код для входа на ') + email + ' (проверьте и «Спам»). Введите 6 цифр — подставим ваши данные.';
-  return (again ? 'Код уже отправлен на ' : 'Подтвердите почту: отправили код на ') + email + ' (проверьте и «Спам»). Введите 6 цифр — и перейдём к оплате.';
+  return (again ? 'Код уже отправлен на ' : 'Подтвердите почту: отправили код на ') + email + ' (проверьте и «Спам»). Введите 6 цифр, проверьте итог и нажмите кнопку внизу, чтобы создать заказ.';
 }
 
 // Кнопка «Войти»: код на почту из поля «Email».
@@ -1056,6 +1065,8 @@ async function sendLoginCode(resend){
   const token = accountToken(), purpose = codePurpose;
   if(!checkoutActive(token))return false;
   const request = ++codeRequest;
+  // A one-time code may be autofilled before the mail API responds.
+  document.getElementById('f-code').value = '';
   showCodeBox(true);
   msgEl.textContent = 'Отправляем код на почту…';
   let res, out = {};
@@ -1074,7 +1085,6 @@ async function sendLoginCode(resend){
     document.getElementById('acct-code-hint').textContent = codeHintText(email);
     msgEl.textContent = '';
     const c = document.getElementById('f-code');
-    c.value = '';
     c.focus();
     saveDraft();
     return true;
@@ -1158,7 +1168,7 @@ async function loginOnly(){
     // Покупок с этой почтой не было. Код не погашен — подойдёт для оплаты.
     codePurpose = 'pay';
     showCodeBox(true);
-    document.getElementById('acct-code-hint').textContent = 'С этой почтой у нас ещё не покупали — заполните форму и нажмите «Оплатить»: код из письма уже введён.';
+    document.getElementById('acct-code-hint').textContent = 'С этой почтой у нас ещё не покупали. Заполните контакты, проверьте сумму и подтвердите заказ. Код уже введён.';
     msgEl.textContent = '';
     return;
   }
@@ -1169,7 +1179,7 @@ async function loginOnly(){
   }
 }
 
-// 6-я цифра — сразу дальше, без поиска кнопки.
+// Autofill signs in only. Creating an order requires an explicit button press.
 document.addEventListener('input', e => {
   if(!e.target || e.target.id !== 'f-code') return;
   const v = e.target.value.replace(/\D+/g, '').slice(0, 6);
@@ -1180,10 +1190,8 @@ document.addEventListener('input', e => {
       Promise.resolve(loginOnly()).finally(() => { codeBusy = false; });
       return;
     }
-    const btn = document.getElementById('buy-btn');
-    if(btn && btn.disabled) return;
-    codeBusy = true;
-    Promise.resolve(submitOrder()).finally(() => { codeBusy = false; });
+    document.getElementById('msg').textContent = "Код введён. Сверьте сумму и подтвердите заказ кнопкой внизу.";
+    syncBuyButtonLabel();
   }
 });
 
@@ -1225,9 +1233,9 @@ async function holdGuestSelection(){
       markSeatTaken(k.row, k.seat);
     });
     updateTotal();
-    msgEl.textContent = 'Кабинет готов, но часть мест за это время заняли — они отмечены на схеме. Выберите другие и нажмите «Оплатить».';
+    msgEl.textContent = 'Часть мест уже занята. Проверьте схему, выберите другие места и подтвердите новый итог.';
   } else {
-    msgEl.textContent = 'Не получилось закрепить места — попробуйте нажать «Оплатить» ещё раз.';
+    msgEl.textContent = 'Не удалось закрепить места. Проверьте выбор и попробуйте ещё раз.';
   }
   return false;
 }
@@ -2361,6 +2369,7 @@ function updateTotal(){
   } else {
     total = (data.price || 0) * quantity;
   }
+  syncBuyButtonLabel();
   const totalEl = document.getElementById('total');
   const wasEl = document.getElementById('total-was');
   // Скидка считалась для КОНКРЕТНОГО набора мест. Изменили выбор —
@@ -2417,8 +2426,13 @@ function fillStep2Summary(){
     const list = selectedSeats.map(s => 'ряд ' + s.row + ', место ' + s.seat).join('; ');
     el.textContent = n + ' ' + ticketWord(n) + ': ' + list;
   } else {
-    el.textContent = quantity + ' ' + ticketWord(quantity) + ' · ' + ((data.price || 0) * quantity) + ' ₽';
+    el.textContent = quantity + ' ' + ticketWord(quantity);
   }
+  const base = data.seating==='assigned' ? selectedSeats.reduce((sum,x)=>sum+x.price,0) : data.price*quantity;
+  const due = visibleTotal();
+  if (base > due) el.textContent += " · Скидка и карта −" + (base-due).toLocaleString("ru-RU") + ' ₽';
+  el.textContent += " · Итого " + due.toLocaleString("ru-RU") + ' ₽';
+  syncBuyButtonLabel();
   window.AelitaAttendance.note(data);
 }
 let visibleAnalyticsStep = 0;
@@ -2518,7 +2532,13 @@ function AELITA_fullNameOk(v){
   return String(v || '').trim().split(/\s+/).filter(function(w){ return /\p{L}.*\p{L}/u.test(w); }).length >= 2;
 }
 
+let checkoutSending = false;
 async function submitOrder(){
+  if (checkoutSending || window.__aelitaGoingToPayment) return;
+  checkoutSending = true;
+  try { await sendCheckout(); } finally { checkoutSending = false; }
+}
+async function sendCheckout(){
   if(!checkoutActive())return;
   const name = document.getElementById('f-name').value.trim();
   const email = document.getElementById('f-email').value.trim();
@@ -2568,6 +2588,7 @@ async function submitOrder(){
 
   const payload = {
     performance_id: performanceId, name, email, contact, pd_consent: true,
+    expected_total_kop: Math.round(visibleTotal()*100),
     newsletter_consent: !document.getElementById("checkout-news-row").hidden && document.getElementById("newsletterConsent").checked,
     return_url: location.origin + location.pathname + '?performance=' + performanceId + '&aelita_paid=1',
     // pack-v272: этим заказ перенимает холд, поставленный при выборе
@@ -2624,21 +2645,50 @@ async function submitOrder(){
       document.getElementById('buy-btn').disabled = false;
       return;
     }
-    if(!res.ok && res.status !== 400 && res.status !== 409){
-      // 400/409 — осмысленный отказ с телом (разберём ниже), остальное —
-      // сервер сломался, а не "ваш заказ не прошёл".
-      msgEl.innerHTML = 'Сервер ответил с ошибкой — попробуйте ещё раз. Если повторится, воспользуйтесь кнопкой помощи внизу слева.';
-      document.getElementById('buy-btn').disabled = false;
+    const out = await res.json();
+    if(!checkoutActive(orderToken)) return;
+    if (res.status >= 500 && !['checkout_guard_unavailable','server_misconfigured','finalize_failed','yookassa_rejected'].includes(out.error)) {
+      showPaymentUnconfirmed(null);
       return;
     }
-    const out = await res.json();
-    if(!checkoutActive(orderToken)){ document.getElementById('buy-btn').disabled = false; return; }
+    if (out.error === 'checkout_pending' && out.order_id && out.payment_id) {
+      customerDrafts.write(orderKey,checkoutOwner,{orderId:out.order_id,paymentId:out.payment_id,
+        holdUntil:out.hold_expires_at||null,isTest:isTestCheckout(data),analyticsConsent:false});
+      params.set('aelita_paid','1');
+      history.replaceState(null,'',location.pathname+'?'+params.toString());
+      stopHoldCountdown();
+      await pollOrderStatus();
+      return;
+    }
+    if (out.error === 'quote_changed' || out.error === 'commercial_changed') {
+      invalidateDiscounts();
+      clearDraft();
+      showError("Стоимость или условия изменились. Оплата не началась. Обновите выбор и проверьте новый итог.");
+      document.getElementById('err-retry').textContent = "Обновить выбор";
+      document.getElementById('err-retry').onclick = () => location.reload();
+      return;
+    }
+    if (out.error === 'checkout_pending') {
+      showPaymentUnconfirmed(null);
+      return;
+    }
+    if (out.error === 'checkout_guard_unavailable' ||
+        (!res.ok && ![400,409].includes(res.status) && !['yookassa_rejected','server_misconfigured','finalize_failed'].includes(out.error))) {
+      msgEl.textContent = ORDER_UNCONFIRMED_MSG;
+      document.getElementById('buy-btn').disabled = false;
+      helpAlert();
+      return;
+    }
     if(res.ok && customerDrafts.emailOwner(email) === checkoutOwner){
       window.AELITA_savePhone?.(contact, orderToken);
       saveNameToProfile(name, email, orderToken);
     }
     if (isTestCheckout(out)) window.AELITA_checkoutExcluded = true;
-    if(out.zero_amount){
+    if (res.ok && (!out.order_id || (out.zero_amount ? payload.expected_total_kop !== 0 : !out.payment_id || !out.confirmation_url))) {
+      showPaymentUnconfirmed(null);
+      return;
+    }
+    if(res.ok && out.zero_amount && out.order_id && payload.expected_total_kop === 0){
       // pack-v278: скидка (промокод + подарочная карта) покрыла всю
       // сумму — ЮKassa вообще не вызывалась, create-order.js уже
       // материализовал заказ и выслал билеты (см. lib/finalize-order.js).
@@ -2654,7 +2704,11 @@ async function submitOrder(){
       }
       return;
     }
-    if(out.confirmation_url){
+    if(res.ok && out.confirmation_url && out.payment_id && out.order_id){
+      if (!Number.isFinite(out.amount) || Math.round(out.amount*100)!==payload.expected_total_kop) {
+        showPaymentUnconfirmed(null);
+        return;
+      }
       // pack-v272: уходим на ЮKassa — обработчик pagehide НЕ должен
       // освобождать места: заказ уже перенял холд на себя (владелец
       // теперь orderId, а не sel:<hold_id>), и отпускать их сейчас
@@ -2689,6 +2743,9 @@ async function submitOrder(){
         msgEl.textContent = `Место(а) удержаны на ${mins} мин. Переходим к оплате…`;
       }
       trackCheckoutStage('ticket_payment_provider');
+      window.addEventListener('pageshow', function(e){
+        if (e.persisted && checkoutActive(orderToken)) location.replace(payload.return_url);
+      }, {once:true});
       location.href = out.confirmation_url;
       return;
     }
@@ -2755,9 +2812,9 @@ async function submitOrder(){
     } else if(out.error === 'pd_consent_required'){
       msgEl.textContent = 'Отметьте согласие на обработку персональных данных — без него оформить заказ нельзя.';
     } else if(out.error === 'yookassa_unreachable'){
-      // Платёжный сервис не ответил. Заказ у нас есть, места удержаны —
-      // повтор имеет смысл, и человеку важно знать, что дело не в нём.
-      msgEl.textContent = 'Платёжный сервис не отвечает — это на его стороне, не у вас. Места за вами, попробуйте нажать «Оплатить» ещё раз через минуту.';
+      // A previous server can return the legacy transport error. Never suggest another payment.
+      showPaymentUnconfirmed(null);
+      return;
     } else if(out.error === 'yookassa_rejected'){
       // Повтор тем же способом не поможет — нужен другой канал.
       msgEl.innerHTML = 'Платёжный сервис отклонил заказ. Повторять смысла нет — напишите нам, оформим вручную: <a href="mailto:aelita.production@yandex.ru" style="color:var(--gold)">aelita.production@yandex.ru</a>';
@@ -2778,15 +2835,13 @@ async function submitOrder(){
     }
     document.getElementById('buy-btn').disabled = false;
   }catch(e){
-    msgEl.textContent = ORDER_UNCONFIRMED_MSG;
-    helpAlert();
-    document.getElementById('buy-btn').disabled = false;
+    if(checkoutActive(orderToken)) showPaymentUnconfirmed(null);
   }
 }
 
 // pack-v196: честный опрос order-status.js вместо доверия одному
 // query-параметру (см. init()). Опрашивает раз в 2 секунды, максимум
-// 15 попыток (~30 секунд — вебхуку в норме хватает пары секунд,
+// 8 попыток (около 30 секунд — вебхуку в норме хватает пары секунд,
 // дольше — уже не задержка, а достойный внимания сбой).
 async function pollOrderStatus(){
   document.getElementById('title').textContent = 'Проверяем оплату…';
@@ -2802,16 +2857,17 @@ async function pollOrderStatus(){
     return;
   }
 
-  const MAX_ATTEMPTS = 15;
+  const MAX_ATTEMPTS = 8;
   for(let attempt = 0; attempt < MAX_ATTEMPTS && checkoutActive(); attempt++){
     let res, out;
     try{
-      res = await apiFetch(`${API_BASE}/order-status?order_id=${encodeURIComponent(stored.orderId)}&payment_id=${encodeURIComponent(stored.paymentId)}`);
+      res = await apiFetch(`${API_BASE}/order-status?order_id=${encodeURIComponent(stored.orderId)}&payment_id=${encodeURIComponent(stored.paymentId)}`,{cache:'no-store',referrerPolicy:'no-referrer'});
       out = res.ok ? await res.json() : null;
     }catch(e){ out = null; }
     if(!checkoutActive())return;
 
     if (isTestCheckout(out)) window.AELITA_checkoutExcluded = true;
+    if(out && out.status === 'processing') document.getElementById('title').textContent = "Оплата подтверждена. Оформляем билеты…";
     if(out && out.status === 'paid'){
       customerDrafts.remove(orderKey);
       ticketConversion(stored.orderId,stored.paymentId,'paid',stored.analyticsConsent,token);
@@ -2833,7 +2889,7 @@ async function pollOrderStatus(){
     }
     // 'processing' / 'pending' / сетевая ошибка / неожиданный ответ —
     // продолжаем опрос, ещё рано делать выводы.
-    await new Promise(r => setTimeout(r, 2000));
+    if (attempt+1<MAX_ATTEMPTS) await new Promise(r => setTimeout(r, Math.min(5000,1000*(attempt+1))));
   }
 
   if(!checkoutActive())return;

@@ -127,6 +127,12 @@ p a{color:var(--gold);text-decoration:none;transition:opacity .3s}
 <link rel="stylesheet" href="/assets/mobile-priority-m1.css?v=255">
 <link rel="stylesheet" href="/assets/visitor-dec17.css">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<style>
+#paymentReturnMsg [hidden]{display:none!important}
+#paymentReturnMsg .pay-return-retry{min-height:44px;line-height:1.5;display:inline-flex;align-items:center}
+#paymentReturnMsg .pay-return-note a{color:var(--gold);text-underline-offset:4px}
+#paymentReturnMsg:not([hidden])~#join,#paymentReturnMsg:not([hidden])~#pay{display:none!important}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -148,12 +154,15 @@ p a{color:var(--gold);text-decoration:none;transition:opacity .3s}
 </nav>
 
 <main id="main">
-<div class="pay-return" id="paymentReturnMsg" hidden>
+<div class="pay-return" id="paymentReturnMsg" data-product="program" hidden>
   <div class="wrap">
-    <h2>Thank you! Payment received</h2>
-    <p>Your programme is on its way to your inbox. Show the payment email at the desk to get a printed copy.</p>
-    <p class="pay-return-note">Didn't pay or changed your mind? Nothing was charged. <button type="button" class="pay-return-retry" id="paymentRetryBtn">Back to the form</button></p>
-    <p class="pay-return-note">Questions: <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a></p>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <h2>Order status</h2>
+      <p>Check your email. If you were charged, do not pay again.</p>
+    </div>
+    <button type="button" hidden class="pay-return-retry" id="paymentStatusBtn">Check again</button>
+    <button type="button" hidden class="pay-return-retry" id="paymentRetryBtn">Back to the form</button>
+    <p class="pay-return-note"><a href="mailto:aelita.production@yandex.ru">Contact support</a></p>
   </div>
 </div>
 
@@ -351,7 +360,7 @@ p a{color:var(--gold);text-decoration:none;transition:opacity .3s}
 <button class="m-menu-close" id="close-btn" onclick="toggleMenu()" aria-label="Close menu">✕</button>
 <script src="/assets/analytics-events.js?v=255"></script>
 <script src="/assets/customer-drafts-v830.js?v=255"></script>
-<script src="/assets/payments.js?v=255"></script>
+<script src="/assets/payments.js?v=1117"></script>
 <script>AELITA_showNotConnectedNotice('payPendingNotice');</script>
 <script src="/assets/main.js?v=255"></script>
 
@@ -404,34 +413,23 @@ p a{color:var(--gold);text-decoration:none;transition:opacity .3s}
 </script>
 
 <script>
-  // pack-v468 (ТЗ клиентских текстов, З-3). Возврат со страницы оплаты
-  // ЮKassa (метка aelita_paid в return_url, см. assets/payments.js).
-  // Это не подтверждение самой оплаты — её асинхронно решает webhook на
-  // сервере, — а честное «мы вас ждали». Блок лежит первым на странице,
-  // поэтому прокручивать никуда не нужно: достаточно увести страницу
-  // наверх и спрятать форму, чтобы человек не заполнил её второй раз.
+  // Keep the return state on reload. Only a confirmed cancellation opens a new form.
   (function () {
-    var params = new URLSearchParams(location.search);
-    if (params.get('aelita_paid') !== '1') return;
-    var msg = document.getElementById('paymentReturnMsg');
-    var form = document.querySelector('#pay .pay-box');
-    if (msg) msg.hidden = false;
+    var url = new URL(location.href);
+    if (url.searchParams.get('aelita_paid') !== '1') return;
+    var box = document.getElementById('paymentReturnMsg');
+    box.hidden = false;
+    var form = document.querySelector('#joinForm, #pay .pay-box');
     if (form) form.style.display = 'none';
-    var retry = document.getElementById('paymentRetryBtn');
-    if (retry) retry.onclick = function () {
-      if (form) form.style.display = '';
-      if (msg) msg.hidden = true;
-      var sec = document.getElementById('pay');
-      if (sec) sec.scrollIntoView();
+    url.hash = '';
+    history.replaceState(null, '', url);
+    window.addEventListener('load', function(){ window.scrollTo(0,0); });
+    document.getElementById('paymentRetryBtn').onclick = function () {
+      url.searchParams.delete('aelita_paid');
+      url.searchParams.delete('checkout_ref');
+      url.hash = document.getElementById('join') ? 'join' : 'pay';
+      location.replace(url);
     };
-    // В адресе возврата может остаться якорь #join — браузер по нему
-    // уедет вниз сам, уже после этого кода. Поэтому наверх уводим и
-    // сейчас, и после полной загрузки.
-    window.scrollTo(0, 0);
-    window.addEventListener('load', function () { window.scrollTo(0, 0); });
-    params.delete('aelita_paid');
-    var qs = params.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   })();
 </script>
 

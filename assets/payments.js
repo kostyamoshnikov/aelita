@@ -79,65 +79,81 @@
   }[LANG];
   window.AELITA_GIFT_ON_PRODUCTS = GIFT_ON_PRODUCTS;
 
-  // ── Статус оплаты продукта после возврата с ЮKassa (З-12, pack-v481,
-  // ВЫКЛЮЧЕНО) ─────────────────────────────────────────────────────────
-  // Пока false — экран возврата (З-3) безусловно говорит «Спасибо! Оплата
-  // прошла», как раньше. true — спрашиваем сервер
-  // (`_tools/Payments/order-status.js`, маршрут /payments/order-status) и
-  // показываем правду: выдано / обрабатывается дольше обычного / не
-  // прошла. Включать ПОСЛЕ создания функции aelita-payments-order-status
-  // и обновления Gateway (функция — только чтение, не денежный путь).
-  // id платежа кладём в sessionStorage перед уходом на ЮKassa; вернулся на
-  // другом устройстве или в другой вкладке — id нет, экран прежний.
-  var PRODUCT_STATUS_POLL = false;
+  // A return URL only identifies a visit. Confirmation comes from the API.
+  var PRODUCT_STATUS_POLL = true;
   var PAY_ID_KEY = 'product-payment:' + location.pathname;
-  var RETURNED_FROM_PAYMENT = new URLSearchParams(location.search).get('aelita_paid') === '1';
-  function rememberPayment(id) {
+  var returnParams = new URLSearchParams(location.search);
+  var RETURNED_FROM_PAYMENT = returnParams.get('aelita_paid') === '1';
+  var leavingFor = null;
+  function rememberPayment(id, url) {
     if (!id) return;
-    drafts.write(PAY_ID_KEY, paymentOwner, { id: String(id) });
+    drafts.write(PAY_ID_KEY, paymentOwner, { id: String(id), ref:url.searchParams.get('checkout_ref') });
+    leavingFor = url.href;
   }
-  var STATUS_TEXT = {
-    ru: {
-      checking: ['Проверяем оплату…', 'Это несколько секунд.'],
-      canceled: ['Оплата не прошла', 'Деньги не списаны. Можно попробовать ещё раз — форма ниже.'],
-      slow: ['Оплата обрабатывается дольше обычного', 'Если деньги списались, письмо придёт в течение нескольких минут. Если не пришло — напишите нам, ничего не потеряется: aelita.production@yandex.ru'],
-    },
-    en: {
-      checking: ['Checking your payment…', 'This takes a few seconds.'],
-      canceled: ['The payment did not go through', 'No money was charged. You can try again — the form is below.'],
-      slow: ['The payment is taking longer than usual', 'If you were charged, the email will arrive within a few minutes. If it does not, write to us — nothing will be lost: aelita.production@yandex.ru'],
-    },
-  }[LANG];
+  window.addEventListener('pageshow', function(event) {
+    if (event.persisted && leavingFor && paymentOwner === drafts.owner(drafts.token())) location.replace(leavingFor);
+  });
   if (PRODUCT_STATUS_POLL && RETURNED_FROM_PAYMENT) {
     document.addEventListener('DOMContentLoaded', function () {
-      var stored = drafts.read(PAY_ID_KEY, paymentOwner, 30 * 60 * 1000);
       var box = document.getElementById('paymentReturnMsg');
-      if (!stored || !stored.id || !box) return;
+      if (!box) return;
+      var en = LANG === 'en';
+      var stored = drafts.read(PAY_ID_KEY, paymentOwner, 30 * 60 * 1000);
+      var ref = returnParams.get('checkout_ref');
+      var bound = stored && stored.id && ref && stored.ref === ref;
       var h = box.querySelector('h2'), p = box.querySelector('p');
-      if (!h || !p) return;
-      var okH = h.textContent, okP = p.textContent;
-      var set = function (pair) { h.textContent = pair[0]; p.textContent = pair[1]; };
-      set(STATUS_TEXT.checking);
-      var started = Date.now();
-      var poll = async function () {
-        var st = 'unknown';
-        try {
-          var r = await fetch('https://api.aelita-production.ru/payments/order-status?payment_id=' + encodeURIComponent(stored.id));
-          if (r.ok) st = (await r.json()).status;
-        } catch (e) { /* сеть — попробуем ещё раз */ }
-        if (paymentOwner !== drafts.owner(drafts.token())) return;
-        if (st === 'delivered') { h.textContent = okH; p.textContent = okP; drafts.remove(PAY_ID_KEY); return; }
-        if (st === 'canceled') {
-          set(STATUS_TEXT.canceled);
-          var form = document.getElementById('joinForm');
-          if (form) form.style.display = '';
-          drafts.remove(PAY_ID_KEY);
-          return;
-        }
-        if (Date.now() - started > 60000) { set(STATUS_TEXT.slow); return; }
-        setTimeout(poll, 3000);
+      var check = document.getElementById('paymentStatusBtn');
+      var retry = document.getElementById('paymentRetryBtn');
+      var product = box.dataset.product;
+      var detail = {
+        program: en ? 'Check your email for the programme. Show the confirmation at the venue to collect a printed copy.' : 'Проверьте почту. Чтобы получить печатную программку, покажите письмо на стойке.',
+        gift: en ? 'Look for the certificate in your inbox or under Purchases in your account.' : 'Проверьте почту и раздел «Покупки» в кабинете. Там можно найти сертификат.',
+        concierge: en ? 'Katya will review your answers and contact you about your first selection.' : 'Катя прочитает анкету и свяжется с вами, чтобы собрать первую подборку.'
       };
-      poll();
+      var caution = en ? 'If you were charged, do not pay again. Check your email, including spam, or contact us.' : 'Если деньги списались, не платите повторно. Проверьте почту, в том числе «Спам», или напишите нам.';
+      var busy = false;
+      function paint(title, body) { h.textContent = title; p.textContent = body; }
+      function current() {
+        var row = drafts.read(PAY_ID_KEY, paymentOwner, 30 * 60 * 1000);
+        return paymentOwner === drafts.owner(drafts.token()) && row && row.ref === ref && row.id === stored.id;
+      }
+      async function poll() {
+        if (busy || !bound || !current()) return;
+        busy = true; check.hidden = true;
+        paint(en ? 'Checking payment' : 'Проверяем оплату', en ? 'Please keep this page open.' : 'Оставьте страницу открытой на несколько секунд.');
+        for (var delay of [0, 1500, 3000, 5000, 8000]) {
+          if (delay) await new Promise(function(done) { setTimeout(done, delay); });
+          if (!current()) return;
+          var state = 'unknown';
+          var abort = new AbortController(), timeout = setTimeout(function(){abort.abort();}, 5000);
+          try {
+            var response = await fetch('https://api.aelita-production.ru/payments/order-status?payment_id=' + encodeURIComponent(stored.id),
+              {cache:'no-store', referrerPolicy:'no-referrer', signal:abort.signal});
+            if (response.ok) state = (await response.json()).status;
+          } catch (_) {} finally { clearTimeout(timeout); }
+          if (!current()) return;
+          if (state === 'delivered' || state === 'canceled') {
+            drafts.remove(giftKey); activeGift = null;
+            if (state === 'delivered') {
+              drafts.remove(draftKey);
+              paint(en ? 'Order confirmed' : 'Заказ подтверждён', detail[product]);
+            } else {
+              paint(en ? 'Payment canceled' : 'Платёж отменён', en ? 'Check your bank statement before retrying.' : 'Перед новой попыткой проверьте операцию в приложении банка.');
+              retry.hidden = false;
+            }
+            return;
+          }
+          if (state === 'processing') {
+            paint(en ? 'Payment received' : 'Оплата подтверждена', en ? 'Preparing your order. Please do not pay again.' : 'Оформляем заказ. Повторно платить не нужно.');
+          }
+        }
+        if (!current()) return;
+        if (state !== 'processing') paint(en ? 'Payment not yet confirmed' : 'Пока нет подтверждения оплаты', caution);
+        check.hidden = false; busy = false;
+      }
+      check.onclick = poll;
+      if (bound) poll();
+      else paint(en ? 'Check the order in your email' : 'Проверьте заказ по почте', caution);
     });
   }
 
@@ -340,8 +356,7 @@
       if (Object.hasOwn(fields, el.id)) el.value = fields[el.id];
     });
     // A pending gift may need more than one reload while the connection recovers.
-    if (!fields || !document.getElementById('j-gift-mode') ||
-        !drafts.read(giftKey, paymentOwner, draftTTL)) drafts.remove(draftKey);
+    if (!RETURNED_FROM_PAYMENT && !drafts.read(giftKey, paymentOwner, draftTTL)) drafts.remove(draftKey);
     drafts.remove(loginKey);
   }
   function checkPaymentOwner() {
@@ -411,7 +426,7 @@
     // Без него человек после входа возвращался в начало длинной
     // страницы и заново искал, где платил.
     var anchor = location.hash || (document.getElementById('join') ? '#join' : (document.getElementById('pay') ? '#pay' : ''));
-    location.href = (LANG === 'en' ? '/en' : '') + '/account?next=' + encodeURIComponent(location.pathname + anchor);
+    location.href = (LANG === 'en' ? '/en' : '') + '/account?next=' + encodeURIComponent(location.pathname + (returnParams.get('aelita_test') === '1' ? '?aelita_test=1' : '') + anchor);
   }
 
   // product — 'community' | 'concierge' | 'gift' | 'program'. Цену для
@@ -439,7 +454,7 @@
   // The token is scoped to one gift checkout in this tab. The server
   // independently binds it to the account, recipient, amount and form data.
   var activeGift;
-  if (deliveryMode && RETURNED_FROM_PAYMENT) drafts.remove(giftKey);
+
   function giftAttempt() {
     var now = Date.now();
     var pending = activeGift || drafts.read(giftKey, paymentOwner, draftTTL);
@@ -453,7 +468,14 @@
     return pending.id;
   }
 
+  var submitting = false;
   window.AELITA_pay = async function (product, opts) {
+    if (submitting || leavingFor || RETURNED_FROM_PAYMENT) return;
+    submitting = true;
+    try { return await startPayment(product, opts); }
+    finally { submitting = false; }
+  };
+  async function startPayment(product, opts) {
     opts = opts || {};
     var name = (opts.name || '').trim();
     var email = (opts.email || '').trim();
@@ -592,16 +614,17 @@
         return;
       }
       var attemptId;
-      if (product === 'gift') {
+      if (['gift','concierge','program'].includes(product)) {
         attemptId = giftAttempt();
+        returnUrl.searchParams.set('checkout_ref', attemptId);
         saveFormDraft();
       }
       var res = await fetch(CREATE_PAYMENT_URL, {
-        signal: product === 'gift' && typeof AbortSignal !== 'undefined' && AbortSignal.timeout
+        signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
           ? AbortSignal.timeout(40000) : undefined,
         method: 'POST',
         headers: headers,
-        body: JSON.stringify({ product: product, name: name, email: email, phone: phoneRaw, amount: amount, show: show, comment: comment, return_url: returnUrl.toString(), yandex_client_id: yandexClientId, test: isTest, gift_code: giftCode || undefined, lang: LANG /* З-11 этап 5, ч. 4 (pack-v479) */, gift_to: giftTo, gift_message: giftMessage, gift_recipient_email: giftRecipient, gift_attempt_id: attemptId }),
+        body: JSON.stringify({ product: product, name: name, email: email, phone: phoneRaw, amount: amount, show: show, comment: comment, return_url: returnUrl.toString(), yandex_client_id: yandexClientId, test: isTest, gift_code: giftCode || undefined, lang: LANG /* З-11 этап 5, ч. 4 (pack-v479) */, gift_to: giftTo, gift_message: giftMessage, gift_recipient_email: giftRecipient, gift_attempt_id: product === 'gift' ? attemptId : undefined, checkout_attempt_id: product !== 'gift' ? attemptId : undefined }),
       });
       if (token !== drafts.token()) {
         if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = originalText; }
@@ -632,7 +655,7 @@
         if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = originalText; }
         return;
       }
-      if (product === 'gift' && res.status >= 500 && data?.error !== 'gift_recipient_unavailable') {
+      if ((res.status >= 500 && data?.error !== 'gift_recipient_unavailable') || data?.error === 'checkout_pending') {
         throw new Error('Unconfirmed gift payment');
       }
       if (token !== drafts.token()) {
@@ -641,8 +664,8 @@
       }
       // З-5 Б: карта покрыла всю сумму — платить нечего, заказ уже
       // выдан сервером. Ведём на тот же экран «Спасибо», что и после ЮKassa.
-      if (data && data.zero_amount && data.redirect_url) {
-        rememberPayment('gift-' + data.order_id);
+      if (res.ok && data && data.zero_amount && data.order_id && data.redirect_url) {
+        rememberPayment('gift-' + data.order_id, returnUrl);
         location.href = data.redirect_url;
         return;
       }
@@ -655,7 +678,7 @@
         if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = originalText; }
         return;
       }
-      if (data && data.confirmation_url) {
+      if (res.ok && data && data.payment_id && data.confirmation_url) {
         // pack-v246: сохраняем черновик и перед уходом на ЮKassa, не
         // только перед уходом на /account (goToLogin). Человек часто
         // возвращается со страницы оплаты кнопкой «назад» — передумал,
@@ -665,7 +688,7 @@
         // restoreFormDraft() уже вызывается при каждой загрузке
         // страницы, так что достаточно просто сохранить здесь.
         saveFormDraft();
-        rememberPayment(data.payment_id);
+        rememberPayment(data.payment_id, returnUrl);
         location.href = data.confirmation_url;
         return; // уходим со страницы — не нужно возвращать кнопку в исходное состояние
       }
@@ -687,31 +710,10 @@
       else if (data && data.error === 'bad_name') { showFieldError(nameEl, t.badName); showPayMsg(msgElId, t.badName); }
       else showPayMsg(msgElId, t.failed);
     } catch (e) {
-      // Сеть недоступна (fetch не смог достучаться вообще, TypeError) и
-      // «сервер ответил, но что-то не так» (JSON не распарсился и т.п.)
-      // раньше показывали одно и то же сообщение — разницы для человека
-      // почти нет («попробуйте ещё раз» подходит в обоих случаях), но
-      // если сеть точно недоступна — стоит сказать прямо, а не звать
-      // «попробовать ещё раз», который тут же упадёт по той же причине.
-      if (product === 'gift') {
-        showPayMsg(msgElId, LANG === 'en'
-          ? 'No confirmation received. If you were charged, do not pay again. Otherwise, try again in this tab with the same details.'
-          : 'Подтверждение не пришло. Если деньги списались, не платите повторно. Иначе повторите попытку в этой вкладке с теми же данными.');
-      } else if (e instanceof TypeError) {
-        // pack-v334: TypeError здесь = ответа не пришло вовсе, значит
-        // до сервера не дошло. Самая частая причина — включённый VPN:
-        // страница лежит на GitHub Pages и через VPN открывается, а
-        // оплата идёт в Yandex Cloud, куда с зарубежного узла запрос
-        // часто не доходит. pack-v467: VPN назван как возможная
-        // причина, а не как приговор, и рядом стоит адрес почты —
-        // человек с выключенным VPN раньше упирался в тупик. Ветка
-        // else не тронута: там сервер ОТВЕТИЛ, и про VPN писать нельзя.
-        showPayMsg(msgElId, LANG === 'en'
-          ? "We couldn't reach the payment server. If you're using a VPN, try without it. If that doesn't help, write to us: aelita.production@yandex.ru"
-          : 'Не получилось связаться с сервером оплаты. Если у вас включён VPN, попробуйте без него. Если не поможет — напишите нам, разберёмся: aelita.production@yandex.ru');
-      } else {
-        showPayMsg(msgElId, t.failed);
-      }
+      if (token !== drafts.token()) return;
+      showPayMsg(msgElId, LANG === 'en'
+        ? 'No confirmation received. If you were charged, do not pay again. Check your email or contact us. Otherwise, retry in this tab with the same details.'
+        : 'Подтверждение не пришло. Если деньги списались, не платите повторно. Проверьте почту или напишите нам. Если списания нет, повторите попытку в этой вкладке с теми же данными.');
     }
     if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = originalText; }
   };

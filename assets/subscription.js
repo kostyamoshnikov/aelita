@@ -941,6 +941,10 @@
       var map = { bad_company_name: ['inv-company', T.inv.badCompany], bad_inn: ['inv-inn', T.inv.badInn], bad_kpp: ['inv-kpp', T.inv.badKpp], bad_address: ['inv-address', T.inv.badAddress],
         bad_accounting_email: ['inv-acc-email', T.inv.badAccEmail], bad_email: ['inv-p-email', T.inv.badEmail], bad_phone: ['inv-p-phone', T.inv.badPhone], bad_name: ['inv-p-name', T.inv.badName] };
       if (map[data.error]) return err(map[data.error][0], map[data.error][1]);
+      if (data.error === 'bad_test_flag') {
+        msg.textContent = LANG === 'en' ? 'The invoice mode could not be verified. Reload the page before requesting an invoice.' : 'Не удалось проверить режим выставления счёта. Обновите страницу перед повторной заявкой.';
+        return;
+      }
       if (data.error === 'pd_consent_required') { msg.textContent = T.inv.needPd; return; }
       msg.textContent = data.error === 'already_subscribed' ? T.inv.already : data.error === 'rate_limited' ? T.inv.limited
         : data.error === 'invoices_disabled' ? T.inv.disabled : data.error === 'storage_unreachable' ? T.inv.busy : T.error;

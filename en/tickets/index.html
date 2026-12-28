@@ -173,6 +173,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
 <link rel="stylesheet" href="/assets/listings-dec17.css">
 <script defer src="/assets/schedule-filter-dec17.js"></script>
 <link rel="stylesheet" href="/assets/afisha-gift.css?v=2">
+<link rel="stylesheet" href="/assets/viewer-help.css?v=1117">
 </head>
 <body class="customer-journey-page">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -199,7 +200,21 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
   <div class="wrap">
     <p class="eyebrow">Schedule</p>
     <h1>Schedule &amp; Tickets</h1>
-    <a style="color:var(--gold);display:inline-block;padding:16px 0;text-underline-offset:5px;text-decoration:underline" href="/en/discounts/">Ticket discounts →</a>
+    <div class="viewer-tools">
+      <a href="/en/account/dashboard/#tickets">My tickets</a>
+      <a href="#subscribe">Date alerts</a>
+      <a href="/en/discounts/">Discounts</a>
+    </div>
+    <details class="viewer-help" id="order-help">
+      <summary>Paid but missing your ticket?</summary>
+      <p>Sign in with the email you used at checkout. Under My tickets, show the QR code or resend the tickets by email. Check your spam folder too.</p>
+      <p>If you were charged, do not pay again. Tell us the event and approximate time of payment. For a partner booking, contact the seller listed on the receipt.</p>
+      <div class="viewer-tools">
+        <a href="https://t.me/aelita_production_bot?start=en_orderhelp">Telegram help</a>
+        <a href="/en/ticket-refund/">Request refund</a>
+        <a href="mailto:aelita.production@yandex.ru">Email us</a>
+      </div>
+    </details>
   </div>
 </div>
 
