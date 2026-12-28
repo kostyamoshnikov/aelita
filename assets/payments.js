@@ -31,6 +31,7 @@
       missingShow: 'Выберите спектакль',
       missingConsent: 'Отметьте согласие на обработку персональных данных — без него мы не можем принять оплату',
       processing: 'Переходим к оплате…',
+      testUnavailable: 'Тестовая касса недоступна. Платёж не создан, деньги не списаны.',
       failed: 'Оплата не началась. Попробуйте ещё раз — или напишите нам напрямую, поможем оформить.',
     },
     en: {
@@ -42,6 +43,7 @@
       missingShow: 'Choose a show',
       missingConsent: "Please check the personal data consent box — we can't process payment without it",
       processing: 'Redirecting to payment…',
+      testUnavailable: 'Test checkout is unavailable. No payment was created or charged.',
       failed: "Payment didn't start. Try again — or email us directly and we'll help sort it out.",
     },
   };
@@ -625,6 +627,11 @@
         return;
       }
       var data = await res.json();
+      if (data && (data.error === 'test_shop_unavailable' || data.error === 'bad_test_flag')) {
+        if (token === drafts.token()) showPayMsg(msgElId, t.testUnavailable);
+        if (buttonEl) { buttonEl.disabled = false; buttonEl.textContent = originalText; }
+        return;
+      }
       if (product === 'gift' && res.status >= 500 && data?.error !== 'gift_recipient_unavailable') {
         throw new Error('Unconfirmed gift payment');
       }
