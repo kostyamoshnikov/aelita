@@ -45,6 +45,19 @@ self.addEventListener('install', event => {
   );
 });
 
+// До регистрации /links/mobile-sw.js первый переход может обслужить корневой SW.
+const isLinks = path => path === '/links' || path.startsWith('/links/');
+async function clearLegacyLinks() {
+  for (const name of [CACHE_NAME, STATIC_CACHE]) {
+    if (!await caches.has(name)) continue;
+    const cache = await caches.open(name);
+    for (const key of await cache.keys()) {
+      const url = new URL(key.url);
+      if (url.origin === location.origin && isLinks(url.pathname)) await cache.delete(key);
+    }
+  }
+}
+
 // ── Активация: удаляем старые кэши ──────────────────────────────
 self.addEventListener('activate', event => {
   event.waitUntil(
@@ -55,7 +68,7 @@ self.addEventListener('activate', event => {
             key !== CACHE_NAME && key !== STATIC_CACHE)
           .map(key => caches.delete(key))
       )
-    ).then(() => self.clients.claim())
+    ).then(clearLegacyLinks).then(() => self.clients.claim())
   );
 });
 
@@ -66,6 +79,10 @@ self.addEventListener('fetch', event => {
 
   // Рабочая область и запросы записи не обслуживаются публичным кэшем.
   if (url.origin !== location.origin || request.method !== 'GET') return;
+  if (isLinks(url.pathname)) {
+    event.respondWith(fetch(request, {cache: 'no-store'}));
+    return;
+  }
   // VK launch parameters must never be stored in public caches.
   if (url.pathname === '/vk' || url.pathname.startsWith('/vk/')) {
     event.respondWith(fetch(request, {cache: 'no-store'}));
