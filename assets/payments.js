@@ -112,6 +112,9 @@
       };
       var caution = en ? 'If you were charged, do not pay again. Check your email, including spam, or contact us.' : 'Если деньги списались, не платите повторно. Проверьте почту, в том числе «Спам», или напишите нам.';
       var busy = false;
+      // processing confirms payment, not delivery. Keep that evidence for this
+      // bound return across automatic polls and manual checks, never from the URL.
+      var paymentReceived = false;
       function paint(title, body) { h.textContent = title; p.textContent = body; }
       function current() {
         var row = drafts.read(PAY_ID_KEY, paymentOwner, 30 * 60 * 1000);
@@ -120,7 +123,9 @@
       async function poll() {
         if (busy || !bound || !current()) return;
         busy = true; check.hidden = true;
-        paint(en ? 'Checking payment' : 'Проверяем оплату', en ? 'Please keep this page open.' : 'Оставьте страницу открытой на несколько секунд.');
+        if (!paymentReceived) {
+          paint(en ? 'Checking payment' : 'Проверяем оплату', en ? 'Please keep this page open.' : 'Оставьте страницу открытой на несколько секунд.');
+        }
         for (var delay of [0, 1500, 3000, 5000, 8000]) {
           if (delay) await new Promise(function(done) { setTimeout(done, delay); });
           if (!current()) return;
@@ -143,12 +148,13 @@
             }
             return;
           }
-          if (state === 'processing') {
+          if (state === 'processing' && !paymentReceived) {
+            paymentReceived = true;
             paint(en ? 'Payment received' : 'Оплата подтверждена', en ? 'Preparing your order. Please do not pay again.' : 'Оформляем заказ. Повторно платить не нужно.');
           }
         }
         if (!current()) return;
-        if (state !== 'processing') paint(en ? 'Payment not yet confirmed' : 'Пока нет подтверждения оплаты', caution);
+        if (!paymentReceived) paint(en ? 'Payment not yet confirmed' : 'Пока нет подтверждения оплаты', caution);
         check.hidden = false; busy = false;
       }
       check.onclick = poll;
