@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='pwa-links-mobile-1',FAMILY=CACHE.slice(0,CACHE.lastIndexOf('-')+1);
+const CACHE='pwa-links-mobile-2',FAMILY=CACHE.slice(0,CACHE.lastIndexOf('-')+1);
 const pages=new Set(["/links/", "/links/telegram.html"]);
 const fixed=['/links/pwa-192.png','/links/pwa-512.png','/links/app.webmanifest','/links/mobile-register.js','/links/utm.js','/links/qrcode.js','/links/'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{

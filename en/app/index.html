@@ -142,6 +142,7 @@ body :is(.btn-gold,.buy-btn,.promo-apply):disabled{opacity:.45!important;cursor:
 </style>
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
 <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192x192.png">
+<!-- mobile-offer:files --><link rel="stylesheet" href="/mobile-offer.css"><script defer src="/mobile-offer.js"></script><!-- mobile-offer:loaded -->
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -174,9 +175,22 @@ body :is(.btn-gold,.buy-btn,.promo-apply):disabled{opacity:.45!important;cursor:
       </svg>
       Install
     </button>
-    <p class="install-hint" id="install-hint">Free · No app store required</p>
+    <!-- mobile-offer:start -->
+<div id="mobile-offer" role="region" data-product="AELITA" data-ru="АЭЛИТА" data-en="AELITA" data-install-page hidden>
+ <div class="mo-row">
+  <img class="mo-icon" src="/icons/apple-touch-icon.png" width="42" height="42" alt="">
+  <div class="mo-text"><strong class="mo-name">AELITA</strong><span class="mo-sub"></span></div>
+  <div class="mo-actions">
+   <a class="mo-get" href="/AELITA-TWA-1.0.apk" download="AELITA-TWA-1.0.apk" type="application/vnd.android.package-archive"><svg viewBox="0 0 24 24" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span class="mo-label">Download APK</span></a>
+   <a class="mo-ios" href="/iphone-en.html" data-ru="/iphone.html" data-en="/iphone-en.html">For iPhone</a>
+  </div>
+  <button class="mo-close" type="button" aria-label="Dismiss"><svg viewBox="0 0 24 24" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+ </div>
+</div>
+<!-- mobile-offer:end -->
+<p class="install-hint" id="install-hint">Free · No app store required</p>
     <p class="already-installed" id="already-installed">✓ App already installed</p>
-    <p class="inst-note" id="note-android">This browser can’t install apps from a website — or the app is already installed (then look for the <strong>AELITA ID</strong> icon on your home screen). Download the app file or open this page in <strong>Google Chrome</strong>.<br><a class="apk-btn" style="margin-top:14px" href="/app/aelita.apk" download="AELITA.apk">Download APK · 90 KB</a></p>
+    <p class="inst-note" id="note-android">This browser can’t install apps from a website — or the app is already installed (then look for the <strong>AELITA ID</strong> icon on your home screen). Download the app file or open this page in <strong>Google Chrome</strong>.<br><a class="apk-btn" style="margin-top:14px" href="/app/aelita.apk" download="AELITA.apk">Classic APK · 90 KB</a></p>
     <p class="inst-note" id="note-ios-inapp">You opened the site inside another app — iPhone doesn’t allow installing from there. Open this page in <strong>Safari</strong> (menu <strong>“•••”</strong> → <strong>“Open in browser”</strong>) and follow the steps below.</p>
     <p class="inst-note" id="note-ios-other">On iPhone the app is installed via the <strong>“Share”</strong> button — see the steps below. It works best in <strong>Safari</strong>.</p>
     <p class="inst-note" id="note-desktop">The app is for your phone: open <strong>aelita-production.ru/app</strong> on your phone and tap “Install”.</p>
@@ -235,7 +249,7 @@ body :is(.btn-gold,.buy-btn,.promo-apply):disabled{opacity:.45!important;cursor:
       <div class="apk-box" id="apk-box">
         <h3>Or download the file</h3>
         <p>The app for Android 7 and later — if the “Install” button does not appear or you prefer to install from a file.</p>
-        <a class="apk-btn" href="/app/aelita.apk" download="AELITA.apk">Download APK · 90 KB</a>
+        <a class="apk-btn" href="/app/aelita.apk" download="AELITA.apk">Classic APK · 90 KB</a>
         <p class="apk-note">The app is not from a store, so your phone will ask you to allow installs from this source — that is normal. Version 1.0.</p>
       </div>
     </div>
