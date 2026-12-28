@@ -32,6 +32,8 @@ const PRECACHE_URLS = [
   '/icons/icon-512x512.png',
   `/assets/style.css?v=${SITE_VERSION}`,
   `/assets/main.js?v=${SITE_VERSION}`,
+  `/assets/cookie-consent.css?v=${SITE_VERSION}`,
+  `/assets/cookie-consent.js?v=${SITE_VERSION}`,
   `/assets/mobile-priority-m1.css?v=${SITE_VERSION}`,
   `/assets/mobile-files-m1.js?v=${SITE_VERSION}`,
 ];

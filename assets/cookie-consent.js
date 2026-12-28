@@ -6,13 +6,13 @@
   var TTL = 180 * 86400000, choice = null;
   var EN = /^en/i.test(document.documentElement.lang || '');
   var T = EN ? {
-    label: 'Cookie preferences', accept: 'Accept', reject: 'Necessary only',
-    text: 'Necessary technologies keep the site and purchases working. Optional Yandex Metrica analytics, including Webvisor, starts only with your consent. Your choice does not affect buying tickets.',
+    label: 'Cookie preferences', accept: 'Accept', reject: 'Decline',
+    text: 'Allow Yandex Metrica and Webvisor? You can buy tickets without them.',
     policy: 'Cookie policy', privacy: 'Privacy policy'
   } : {
-    label: 'Настройки cookies', accept: 'Принять', reject: 'Только необходимые',
-    text: 'Необходимые технологии обеспечивают работу сайта и покупку. Необязательная аналитика Яндекс.Метрики, включая Вебвизор, включается только с вашего согласия. Ваш выбор не влияет на покупку билетов.',
-    policy: 'Соглашение о cookies', privacy: 'Политика конфиденциальности'
+    label: 'Настройки cookies', accept: 'Принять', reject: 'Отклонить',
+    text: 'Разрешить Яндекс Метрику и Вебвизор? Билеты можно купить и без них.',
+    policy: 'О cookies', privacy: 'Конфиденциальность'
   };
   function read() {
     try {
@@ -88,10 +88,13 @@
     var p = b.querySelector('p');
     if (p) {
       p.textContent = T.text + ' ';
+      var links = document.createElement('span');
+      links.className = 'cookie-links';
       [['cookies', T.policy], ['privacy', T.privacy]].forEach(function (item, i) {
-        if (i) p.appendChild(document.createTextNode(' · '));
-        var a = document.createElement('a'); a.href = (EN ? '/en/' : '/') + item[0] + '/'; a.textContent = item[1]; p.appendChild(a);
+        if (i) links.appendChild(document.createTextNode(' · '));
+        var a = document.createElement('a'); a.href = (EN ? '/en/' : '/') + item[0] + '/'; a.textContent = item[1]; links.appendChild(a);
       });
+      p.appendChild(links);
     }
     var actions = b.querySelector('.cookie-actions');
     if (actions) {

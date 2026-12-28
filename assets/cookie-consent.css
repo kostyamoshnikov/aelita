@@ -8,4 +8,43 @@
 .cookie-settings{margin:16px 0;font-size:.875rem;line-height:1.5}
 .cookie-settings button{font:inherit;color:var(--gold,#D6B57A);background:transparent;border:0;padding:8px 0;min-height:44px;text-decoration:underline;cursor:pointer;letter-spacing:normal;text-transform:none;}
 .cookie-settings button:focus-visible,.cookie-btn:focus-visible{outline:2px solid var(--gold,#D6B57A);outline-offset:4px}
-@media(max-width:700px){#cookie-banner.cookie-choice{align-items:stretch}#cookie-banner.cookie-choice .cookie-actions{width:100%}#cookie-banner.cookie-choice .cookie-btn{flex:1 1 100%;width:100%;min-width:0;padding:12px 14px!important;font-size:.8125rem!important;letter-spacing:0!important;overflow-wrap:normal!important;word-break:normal!important}}
+
+/* Keep both choices visible even when large text needs its own scroll area. */
+@media (max-width:850px), (max-height:480px) {
+  #cookie-banner.cookie-choice {
+    flex-direction:column;
+    align-items:stretch;
+    gap:10px;
+    padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));
+  }
+  #cookie-banner.cookie-choice:not(.cookie-checkout) {
+    max-height:72vh;
+    max-height:72dvh;
+    overflow:hidden;
+  }
+  #cookie-banner.cookie-choice p {
+    min-height:0;
+    margin:0;
+    line-height:1.4;
+    overflow-y:auto;
+    overflow-wrap:anywhere;
+    overscroll-behavior:contain;
+  }
+  #cookie-banner.cookie-choice .cookie-links {display:block;margin-top:4px}
+  #cookie-banner.cookie-choice .cookie-actions {
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px;
+  }
+  #cookie-banner.cookie-choice .cookie-actions .cookie-btn {
+    box-sizing:border-box;
+    min-width:0;
+    min-height:44px;
+    padding:8px 6px!important;
+    font-size:.875rem!important;
+    text-transform:none!important;
+    letter-spacing:normal!important;
+    overflow-wrap:anywhere;
+  }
+}
