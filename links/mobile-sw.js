@@ -1,5 +1,5 @@
 'use strict';
-const FAMILY = 'pwa-links-mobile-', CACHE = FAMILY + '3';
+const FAMILY = 'pwa-links-mobile-', CACHE = FAMILY + '4';
 const pages = new Set(['/links/', '/links/index.html', '/links/telegram.html']);
 const assets = new Set([
   '/links/pwa-192.png', '/links/pwa-512.png', '/links/app.webmanifest',
@@ -21,7 +21,7 @@ function cacheable(response) {
 }
 
 self.addEventListener('install', event => event.waitUntil((async () => {
-  // Validate the entire release before replacing the previous worker.
+  // Write anonymous, fixed files only at install time. Bump CACHE with the shell.
   const files = await Promise.all(['/links/', '/links/telegram.html', ...assets].map(async path => {
     const key = publicRequest(path);
     const response = await fetch(key);
@@ -57,16 +57,15 @@ self.addEventListener('fetch', event => {
   const key = publicRequest(pathname === '/links/index.html' ? '/links/' : pathname);
   event.respondWith((async () => {
     try {
-      const response = await fetch(key);
-      if (cacheable(response)) {
-        try { await (await caches.open(CACHE)).put(key, response.clone()); } catch {}
-      }
-      return response;
+      // Keep the verified offline copy independent of runtime responses.
+      return await fetch(key);
     } catch {
-      const previous = await (await caches.open(CACHE)).match(key);
+      const previous = await caches.match(key, {cacheName: CACHE});
       if (previous) return previous;
       if (!page) return Response.error();
-      return new Response('<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AELITA Links</title><main><h1>AELITA Links</h1><p>Нет связи. Подключитесь к интернету и откройте страницу ещё раз.</p><p lang="en">You are offline. Reconnect and retry.</p><a href="/links/">Повторить · Retry</a></main></html>', {
+      const en = search === '?lang=en';
+      const retry = pathname + (languageOnly ? search : '');
+      return new Response(`<!doctype html><html lang="${en ? 'en' : 'ru'}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AELITA Links</title><main><h1>AELITA Links</h1><p>${en ? 'You are offline. Reconnect and retry.' : 'Нет связи. Подключитесь к интернету и откройте страницу ещё раз.'}</p><a href="${retry}">${en ? 'Retry' : 'Повторить'}</a></main></html>`, {
         status: 503, headers: {'Content-Type':'text/html; charset=utf-8', 'Cache-Control':'no-store'}
       });
     }

@@ -84,6 +84,7 @@ function toolsText(){
  q('problem').hidden=true;
 }
 function resetOutput(){
+ q('value').value='';q('png').removeAttribute('href');q('code').width=1;
  q('result').hidden=true;q('problem').hidden=true;q('fields').hidden=!q('tag').checked;
  q('copy').textContent=t('Копировать','Copy link');
 }
