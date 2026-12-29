@@ -653,6 +653,8 @@ html.admin-readable #admSectionIndex[data-adm-section="inbox"] .section-nav-rail
 #ymHistory [data-y=commerce] input:disabled{opacity:.8}
 @media(max-width:680px){#ymHistory [data-y=totals]{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<link rel="stylesheet" href="/assets/developer-credit.css">
+<script defer src="/assets/developer-credit.js"></script>
 </head>
 <body>
 
@@ -9963,5 +9965,7 @@ if(offline)load();else{
 if (window.mountSubscriptionMaterials) window.mountSubscriptionMaterials(
   document.getElementById('subscription-materials-editor'), getToken, ADMIN_SUBS_URL);
 </script>
+
+<footer class="orgculture-development-footer"><p class="site-credit" data-orgculture-credit translate="no" lang="ru"><span data-credit-label>Разработка — </span><a data-credit-link href="https://orgculture.ru/" target="_blank" rel="noopener noreferrer">Организованная Культурность</a></p></footer>
 </body>
 </html>

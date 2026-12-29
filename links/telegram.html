@@ -16,7 +16,9 @@
 #result .r{justify-content:space-between;gap:6px;flex-wrap:wrap}
 #png,#copy{color:var(--fg);font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:8px 0}
 #problem{font-size:14px;color:#ffcabd;margin-bottom:0}
-#portal{display:inline-block;border-radius:1rem;padding:12px 17px;background:#eeeae3;color:#19191a;font-weight:600;font-size:15px;text-decoration:none;margin:2px 0 8px}</style><script src="https://telegram.org/js/telegram-web-app.js" id="sdk" async></script><link rel="manifest" href="/links/app.webmanifest"><link rel="apple-touch-icon" href="/links/pwa-192.png"><script defer src="/links/mobile-register.js"></script></head>
+#portal{display:inline-block;border-radius:1rem;padding:12px 17px;background:#eeeae3;color:#19191a;font-weight:600;font-size:15px;text-decoration:none;margin:2px 0 8px}</style><script src="https://telegram.org/js/telegram-web-app.js" id="sdk" async></script><link rel="manifest" href="/links/app.webmanifest"><link rel="apple-touch-icon" href="/links/pwa-192.png"><script defer src="/links/mobile-register.js"></script><link rel="stylesheet" href="/assets/developer-credit.css">
+<script defer src="/assets/developer-credit.js"></script>
+</head>
 <body><main><header><div class="r"><img src="/links/pwa-512.png" alt=""><b id="brand">AELITA Links 2.0</b></div><button id="lang" type="button">EN</button></header>
 <section><h1 id="heading">Ссылка и QR-код</h1><p id="intro">Метки и QR-код создаются на устройстве. Сокращение адресов и личная коллекция доступны на aelprod.ru.</p><a rel="noreferrer" id="portal" href="https://aelprod.ru/?lang=ru">Открыть aelprod.ru ↗</a></section><div class="tool">
 <label id="ulabel" for="addr">Адрес страницы</label>
@@ -34,7 +36,8 @@
 </div>
 
 <nav><button type="button" id="all">Все</button><button type="button" id="saved">Сохранённое</button></nav><ul id="rows"></ul><p id="empty" hidden></p><p role="status" id="msg"></p>
-<footer><a href="https://aelprod.ru/?lang=ru" rel="noreferrer" id="home">Открыть сайт ↗</a><button id="share" type="button">Поделиться</button></footer>
+<footer><a href="https://aelprod.ru/?lang=ru" rel="noreferrer" id="home">Открыть сайт ↗</a><button id="share" type="button">Поделиться</button><p class="site-credit" data-orgculture-credit translate="no" lang="ru"><span data-credit-label>Разработка — </span><a data-credit-link href="https://orgculture.ru/" target="_blank" rel="noopener noreferrer">Организованная Культурность</a></p>
+</footer>
 <noscript><p>Включите JavaScript для работы с подборкой. Enable JavaScript to view all items.</p></noscript></main>
 <script src="/links/utm.js"></script><script src="/links/qrcode.js"></script><script>
 (()=>{

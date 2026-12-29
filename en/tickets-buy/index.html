@@ -356,6 +356,8 @@ body:has(#cookie-banner:not([hidden])) .cookie-settings {
 #msg{overflow-wrap:anywhere}
 @media(max-width:420px){#buy-btn{padding:13px 12px!important;letter-spacing:.06em!important;min-height:46px}}
 </style>
+<link rel="stylesheet" href="/assets/developer-credit.css">
+<script defer src="/assets/developer-credit.js"></script>
 </head>
 <body class="customer-journey-page">
 <!-- pack-v750 (заказчик 04.11): шапка как на остальных страницах — название, значок
@@ -2938,5 +2940,7 @@ function layout(){dock.classList.toggle('compact',window.scrollY>60);if(bar){doc
 function avoidOverlap(){if(getComputedStyle(dock).position==='relative'||innerWidth>=1050||dock.classList.contains('open')){dock.classList.remove('obstructed');return;}dock.classList.remove('obstructed');var a=dock.getBoundingClientRect();var collision=Array.from(document.querySelectorAll('.form input,.f-label,h1,h2,#promo-block,#gift-block')).some(function(el){var b=el.getBoundingClientRect();return b.width>0&&b.height>0&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;});dock.classList.toggle('obstructed',collision);}window.addEventListener('scroll',avoidOverlap,{passive:true});window.addEventListener('resize',avoidOverlap);new MutationObserver(avoidOverlap).observe(document.body,{attributes:true,attributeFilter:['class']});avoidOverlap();
 var pay=document.getElementById('buy-btn');if(pay){var action=document.createElement('div');action.className='checkout-pay-action';pay.parentNode.insertBefore(action,pay);action.append(pay);layout();}
 })();
-</script></body>
+</script>
+<footer class="orgculture-development-footer"><p class="site-credit" data-orgculture-credit translate="no" lang="en"><span data-credit-label>Developed by </span><a data-credit-link href="https://orgculture.ru/en/" target="_blank" rel="noopener noreferrer">Organized Culturality</a></p></footer>
+</body>
 </html>

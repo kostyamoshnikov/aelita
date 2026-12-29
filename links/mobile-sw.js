@@ -1,10 +1,10 @@
 'use strict';
-const FAMILY = 'pwa-links-mobile-', CACHE = FAMILY + '5';
+const FAMILY = 'pwa-links-mobile-', CACHE = FAMILY + '6';
 const pages = new Set(['/links/', '/links/index.html', '/links/telegram.html']);
 const assets = new Set([
   '/links/pwa-192.png', '/links/pwa-512.png', '/links/app.webmanifest',
   '/links/mobile-register.js', '/links/utm.js', '/links/qrcode.js',
-  '/mobile-offer.css', '/mobile-offer.js'
+  '/mobile-offer.css', '/mobile-offer.js', '/assets/developer-credit.css', '/assets/developer-credit.js'
 ]);
 
 // Keep a single, anonymous shell per entry point. The page reads location.search.
