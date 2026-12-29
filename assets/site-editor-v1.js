@@ -201,7 +201,43 @@ function imageField(f,v,body){
 }
 
 function videoField(f,v,body){const epoch=S.epoch,current=()=>epoch===S.epoch&&body.isConnected;window.AelitaContentMedia.mountVideo(body,{src:v.value,poster:v.poster,title:v.title,caption:v.caption,tracks:v.tracks,...(v.width!==undefined?{width:v.width,height:v.height}:{})},{api,store:S.media,imageSource,isCurrent:current,canCaption:f.canCaption,progress:status,busy:delta=>{if(epoch!==S.epoch)return;S.uploading=Math.max(0,(S.uploading||0)+delta);if(delta>0){invalidate();dirty();}},onPhoto:(file,selected)=>preparePhoto(file,epoch,()=>current()&&(!selected||selected())),onError:e=>status(message(e),true),onChange:x=>{const {src,...rest}=x;update(f,{value:src,...rest});}});}
-function renderFields(){if(!S.read)return;const q=$('ed-find').value.toLowerCase().trim(),kind=S.kind,all=S.read.fields.filter(f=>(kind==='text'?['block','text'].includes(f.kind):kind==='seo'?f.kind.startsWith('seo-'):f.kind===kind)&&(!q||(f.label+' '+f.section+' '+(f.text||f.value)).toLowerCase().includes(q)));const frag=document.createDocumentFragment();if(!all.length){const p=document.createElement('p');p.textContent='Подходящих полей нет. Выберите другую категорию или измените поиск.';frag.append(p);}for(const f of all.slice(0,S.shown)){const v=value(f),card=document.createElement('details');card.className='ed-field';card.dataset.field=f.id;const summary=document.createElement('summary');summary.textContent=f.label;const sub=document.createElement('span');sub.textContent=f.section+(S.changes.has(f.id)?' · изменено':'');summary.append(sub);card.append(summary);const body=document.createElement('div');body.className='ed-field-body';if(f.kind==='block')richField(f,v,body);else if(f.kind==='image'||f.kind==='seo-image')imageField(f,v,body);else if(f.kind==='video')videoField(f,v,body);else body.append(input(f.kind==='link'?'Адрес ссылки':f.kind==='seo-title'?'Название для поиска и соцсетей':f.kind==='seo-description'?'Описание для поиска и соцсетей':f.kind==='seo-image'?'Адрес изображения для соцсетей':'Текст',v.value,x=>update(f,{value:x}),!['link','seo-title','seo-image'].includes(f.kind),f.kind==='seo-title'?180:f.kind==='seo-description'?700:12000));card.append(body);frag.append(card);}$('ed-fields').replaceChildren(frag);$('ed-more').hidden=all.length<=S.shown;}
+function proofOptions(){
+ const base=S.read,epoch=S.epoch,auth=token(),lang=base.page.locale;
+ const enabled=()=>!!auth&&S.read===base&&epoch===S.epoch&&token()===auth&&!S.publishing&&!S.uploading;
+ const english=p=>p==='__root__'?'en':p==='en'||p.startsWith('en/')?p:'en/'+p;
+ const russian=p=>p==='en'?'__root__':p.replace(/^en\//,'');
+ const read=page=>api({action:'editor_read',page},epoch);
+ const fields=(d,editable=false)=>d.fields.filter(f=>['text','block','seo-title','seo-description'].includes(f.kind)).map(f=>{
+  const rich=f.kind==='block';
+  const raw=()=>editable?value(f).value:f.value;
+  function plain(){
+   if(!rich)return raw()||'';
+   const tmp=document.createElement('div');tmp.innerHTML=cleanHTML(raw());return tmp.textContent||'';
+  }
+  return {id:f.id,kind:f.kind,label:f.label+' · '+plain().slice(0,48),current:plain(),certain:f.kind.startsWith('seo-'),
+   limit:f.kind==='seo-title'?180:f.kind==='seo-description'?700:12000,locked:rich&&/<[^>]+>/.test(raw()),
+   read:plain,write:editable?text=>{
+    if(!enabled())throw Error();
+    const div=document.createElement('div');div.textContent=text;
+    update(f,{value:rich?div.innerHTML:text});renderFields();saveDraft();
+   }:null};
+ });
+ async function pack(page,d,editable){
+  const rows=fields(d,editable);
+  if(editable&&lang!=='en')return {rows};
+  if(!S.pages.some(p=>p.page===russian(page)))return {rows,note:'Нет страницы RU'};
+  const sources=fields(await read(russian(page)));
+  return {rows:ProofDesk.match(rows,sources),sources};
+ }
+ const pages=S.pages.filter(p=>p.locale!=='en').map(p=>({key:english(p.page),name:p.title||p.page}));
+ return {project:'aelita',lang,page:base.page.page,scope:editorScope,en:document.documentElement.lang==='en',token,valid:enabled,
+  load:()=>pack(base.page.page,base,true),scan:{pages,read:async entry=>{
+   if(!S.pages.some(p=>p.page===entry.key))return {rows:[],note:'Нет страницы EN'};
+   return pack(entry.key,await read(entry.key),false);
+  },visit:entry=>{if(enabled()&&S.pages.some(p=>p.page===entry.key)){ $('ed-search').value='';$('ed-locale').value='en';fillPages();$('ed-page').value=entry.key;loadPage(entry.key) }}}};
+}
+function renderFields(){if(!S.read)return;const q=$('ed-find').value.toLowerCase().trim(),kind=S.kind,all=S.read.fields.filter(f=>(kind==='text'?['block','text'].includes(f.kind):kind==='seo'?f.kind.startsWith('seo-'):f.kind===kind)&&(!q||(f.label+' '+f.section+' '+(f.text||f.value)).toLowerCase().includes(q)));const frag=document.createDocumentFragment();if(window.ProofDesk)ProofDesk.mount(frag,proofOptions());if(!all.length){const p=document.createElement('p');p.textContent='Подходящих полей нет. Выберите другую категорию или измените поиск.';frag.append(p);}for(const f of all.slice(0,S.shown)){const v=value(f),card=document.createElement('details');card.className='ed-field';card.dataset.field=f.id;const summary=document.createElement('summary');summary.textContent=f.label;const sub=document.createElement('span');sub.textContent=f.section+(S.changes.has(f.id)?' · изменено':'');summary.append(sub);card.append(summary);const body=document.createElement('div');body.className='ed-field-body';if(f.kind==='block')richField(f,v,body);else if(f.kind==='image'||f.kind==='seo-image')imageField(f,v,body);else if(f.kind==='video')videoField(f,v,body);else body.append(input(f.kind==='link'?'Адрес ссылки':f.kind==='seo-title'?'Название для поиска и соцсетей':f.kind==='seo-description'?'Описание для поиска и соцсетей':f.kind==='seo-image'?'Адрес изображения для соцсетей':'Текст',v.value,x=>update(f,{value:x}),!['link','seo-title','seo-image'].includes(f.kind),f.kind==='seo-title'?180:f.kind==='seo-description'?700:12000));if(window.ProofDesk&&['block','text','seo-title','seo-description'].includes(f.kind))ProofDesk.mount(body,proofOptions(),f.id);
+card.append(body);frag.append(card);}$('ed-fields').replaceChildren(frag);$('ed-more').hidden=all.length<=S.shown;}
 function fillImages(){const q=$('ed-image-search').value.toLowerCase(),list=$('ed-image-list');list.replaceChildren();for(const path of(S.images||[]).filter(x=>x.toLowerCase().includes(q))){const o=document.createElement('option');o.value=path;o.textContent=path.split('/').pop();list.append(o);}$('ed-image-select').disabled=true;$('ed-image-preview').hidden=true;}
 function frame(html){$('ed-frame').style.width=$('ed-width').value+'px';$('ed-frame').srcdoc=html;}
 async function showPreview(){
