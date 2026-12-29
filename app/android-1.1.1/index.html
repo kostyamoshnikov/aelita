@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>AELITA · Android 1.1.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f3ef;color:#191919;font:16px/1.5 system-ui,sans-serif}main{max-width:32rem;margin:10vh auto;padding:1.6rem}
+h1{letter-spacing:-.05em;font-size:clamp(2rem,9vw,3.8rem);margin:1.4rem 0 0;line-height:1.08}small{letter-spacing:.09em}p{margin:.6rem 0 1.4rem}
+progress{width:100%;height:9px;accent-color:#151515}a{color:inherit}a[download],button{padding:.8em 1.2em;border:0;border-radius:2em;background:#171717;color:white;font:inherit;text-decoration:none;cursor:pointer}a[download]:not([hidden]){display:inline-block}footer{margin-top:2rem}
+</style><link rel="stylesheet" href="/assets/developer-credit.css">
+<script defer src="/assets/developer-credit.js"></script>
+</head>
+<body><main><small>AELITA PRODUCTION</small><h1>Android 1.1.1</h1><p>APK · 46.79 MB</p>
+<progress id="meter" max="5" value="0" aria-label="APK"></progress>
+<p id="status" role="status"></p><a id="save" hidden download="AELITA-1.1.1.apk"></a><button id="retry" hidden></button>
+<noscript>Для скачивания включите JavaScript. Please enable JavaScript to download the app.</noscript>
+<footer><a id="back" href="/">На сайт</a><p class="site-credit" data-orgculture-credit translate="no" lang="ru"><span data-credit-label>Разработка — </span><a data-credit-link href="https://orgculture.ru/" target="_blank" rel="noopener noreferrer">Организованная Культурность</a></p>
+</footer></main>
+<script>
+'use strict';
+const english=new URLSearchParams(location.search).get('lang')==='en';
+const t=(ru,en)=>english?en:ru, by=id=>document.getElementById(id);
+document.documentElement.lang=t('ru','en');
+by('back').textContent=t('На сайт','Back to website');by('back').href=t('/','/en/');
+by('retry').textContent=t('Повторить','Retry');by('retry').onclick=prepare;
+by('save').textContent=t('Сохранить APK','Save APK');
+async function prepare(){
+ const message=by('status'),bar=by('meter'),save=by('save');
+ by('retry').hidden=true;bar.value=0;
+ try{
+  const bytes=new Uint8Array(46787259);
+  for(let i=0;i<4;i++){
+   message.textContent=t('Загрузка файла','Downloading')+' · '+(i+1)+'/4';
+   const res=await fetch('p0'+i+'.part',{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(180000)});
+   if(!res.ok)throw Error();
+   const data=new Uint8Array(await res.arrayBuffer());
+   if(data.length!==(i===3?10787259:12000000))throw Error();
+   bytes.set(data,12000000*i);bar.value=i+1;
+  }
+  message.textContent=t('Проверка файла…','Checking file…');
+  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');
+  if(digest!=='3bcd810a9f650336103cc3909f18142ae11b392df2cc517a94b8982eb2ae5397')throw Error();
+  save.href=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));
+  bar.value=5;save.hidden=false;
+  message.textContent=t('Файл проверен. Если скачивание не началось, нажмите «Сохранить APK».','File verified. If the download did not start, select Save APK.');
+  save.click();
+ }catch(e){message.textContent=t('Не удалось загрузить или проверить файл. Откройте страницу в Chrome и повторите попытку.','Could not download or verify the file. Open this page in Chrome and retry.');by('retry').hidden=false}
+}
+prepare();
+</script></body></html>
