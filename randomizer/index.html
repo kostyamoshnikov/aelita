@@ -1173,9 +1173,9 @@ let exclusions='',mergeRows=true;
 let mode=1,src=0,combined=false,keyword='',reserve=0,hidden=false,animated=true,beep=false,used=new Set(),numbersUsed=new Set(),lastRange='',current=null,ac,records=[],drafts=['','','','',''],roster='',counts=['1','1','1','2'],norep=[true,true],pool=[],info=[],noticeTimer;
 const examples=()=>[
  t('Мария С.\nАнна К.\nСофья Л.\nОлег М.\nРоман Н.\nИрина Т.','Alex\nEva\nSam\nAlice\nLeo\nKate'),
- 'vk.com/id101\tБилет\nid202\tУчаствую\n303\tБилет\n@id101\tБилет\n404\tБилет',
- '@example.mia\tБилет\ninstagram.com/example.lev\tБилет\n@example.mia\tЕщё один\n@example.max\tБилет\n@example.kim\tДа',
- 't.me/example_anya\tБилет\n@example_tim\tБилет\n@example_anya\tДа\n@example_vadim\tБилет\n@example_rita\tБилет',
+ t('vk.com/id101\tБилет\nid202\tУчаствую\n303\tБилет\n@id101\tБилет\n404\tБилет','vk.com/id101\tTicket\nid202\tCount me in\n303\tTicket\n@id101\tTicket\n404\tTicket'),
+ t('@example.mia\tБилет\ninstagram.com/example.lev\tБилет\n@example.mia\tЕщё один\n@example.max\tБилет\n@example.kim\tДа','@example.mia\tTicket\ninstagram.com/example.lev\tTicket\n@example.mia\tOne more\n@example.max\tTicket\n@example.kim\tYes'),
+ t('t.me/example_anya\tБилет\n@example_tim\tБилет\n@example_anya\tДа\n@example_vadim\tБилет\n@example_rita\tБилет','t.me/example_anya\tTicket\n@example_tim\tTicket\n@example_anya\tYes\n@example_vadim\tTicket\n@example_rita\tTicket'),
  'mia@example.org\nleo@example.org\nella@example.org\nMia@example.org\nira@example.org'
 ];
 function toast(s){clearTimeout(noticeTimer);$('toast').textContent=s;$('toast').hidden=false;noticeTimer=setTimeout(()=>$('toast').hidden=true,2900)}
