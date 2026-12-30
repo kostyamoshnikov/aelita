@@ -57,18 +57,21 @@
   function reviewsBacklogFlush() {
     var list = reviewsBacklogGet();
     if (!list.length) return;
+    // Older submissions need a new, independent choice before they can be sent.
+    var held = list.filter(function (x) { return !x.payload || x.payload.consent_version !== '2026.12.30' || !x.payload.pd_consent || !x.payload.consent; });
+    list = list.filter(function (x) { return held.indexOf(x) < 0; });
     var i = 0;
     function next() {
-      if (i >= list.length) { reviewsBacklogSet([]); return; }
+      if (i >= list.length) { reviewsBacklogSet(held); return; }
       fetch(REVIEWS_API_URL, { method: 'POST', body: JSON.stringify(list[i].payload) })
         .then(function (res) {
           // pack-v600: доставлено (2xx) или отказ навсегда (4xx, кроме 429:
           // повтор ничего не изменит) — из очереди убираем; 429 и 5xx —
           // сервер занят или упал, оставляем до следующего раза.
           if (res.ok || (res.status >= 400 && res.status < 500 && res.status !== 429)) { i++; next(); }
-          else reviewsBacklogSet(list.slice(i));
+          else reviewsBacklogSet(held.concat(list.slice(i)));
         })
-        .catch(function () { reviewsBacklogSet(list.slice(i)); }); // недосланное — оставляем в очереди
+        .catch(function () { reviewsBacklogSet(held.concat(list.slice(i))); }); // недосланное — оставляем в очереди
     }
     next();
   }
@@ -84,7 +87,7 @@
       empty: 'Пока нет опубликованных отзывов — станьте первым.',
       loading: 'Загружаем отзывы…',
       formTitle: 'Оставить отзыв',
-      namePh: 'Ваше имя',
+      namePh: 'Имя или псевдоним, если публикуете с подписью',
       textPh: 'Что вам запомнилось?',
       // pack-v715: доступность — подписи для экранного диктора
       rate: 'Оценка', of5: 'из 5',
@@ -92,7 +95,8 @@
       // обработку и на публикацию (распространение) одной галочкой. Сами
       // согласия остаются отдельными документами (/consent и
       // /consent#rasprostranenie, ст. 10.1 152-ФЗ), на оба — ссылки.
-      consent: 'Согласен(на) на <a href="/consent">обработку персональных данных</a> и <a href="/consent#rasprostranenie">публикацию отзыва на сайте</a> (распространение персональных данных)',
+      pdConsent: 'Соглашаюсь на <a href="/legal.html#review" target="_blank" rel="noopener">обработку отзыва</a> для проверки и ответа',
+      consent: 'Отдельно разрешаю <a href="/consent/#rasprostranenie" target="_blank" rel="noopener">публикацию отзыва</a> с выбранными ниже ограничениями',
       moreTitle: 'Дополнительные условия',
       // ⚠️ Статья 10.1 152-ФЗ и приказ РКН № 18: субъект вправе САМ
       // установить запреты и условия распространения, а оператор
@@ -125,10 +129,11 @@
       empty: 'No published reviews yet — be the first.',
       loading: 'Loading reviews…',
       formTitle: 'Leave a review',
-      namePh: 'Your name',
+      namePh: 'Name or alias for a signed review',
       textPh: 'What stayed with you?',
       rate: 'Rating', of5: 'out of 5',
-      consent: 'I agree to the <a href="/en/consent/">processing of my personal data</a> and the <a href="/en/consent/#rasprostranenie">publication of my review on the site</a> (dissemination of personal data)',
+      pdConsent: 'I agree to <a href="/legal-en.html#review" target="_blank" rel="noopener">processing of my review</a> for moderation and a reply',
+      consent: 'I separately allow <a href="/en/consent/#rasprostranenie" target="_blank" rel="noopener">publication of my review</a> with the restrictions selected below',
       moreTitle: 'Additional conditions',
       scopeTitle: 'Publish the review',
       scopeName: 'under my name',
@@ -264,6 +269,7 @@
         // текст до ссылки, сама ссылка и текст после неё вставали рядом
         // как три колонки. Обёртка делает всё это одним элементом,
         // который переносится нормально.
+        '<label class="aud-consent"><input type="checkbox" id="aud-pd-consent"><span>' + t.pdConsent + '</span></label>' +
         '<label class="aud-consent"><input type="checkbox" id="aud-consent"><span>' + t.consent + '</span></label>' +
         // ⚠️ t.consent (с pack-v585 — одно согласие вместо двух; раньше
         // отдельный t.pdConsent) содержит <a href> на документы и вставляется
@@ -283,12 +289,12 @@
         '<div class="aud-scope">' +
           '<label class="aud-scope-row" for="aud-name-scope"><span>' + t.scopeTitle + '</span>' +
             '<select id="aud-name-scope" class="aud-select">' +
-              '<option value="name" selected>' + t.scopeName + '</option>' +
+              '<option value="name">' + t.scopeName + '</option>' +
               '<option value="pseudonym">' + t.scopePseudo + '</option>' +
-              '<option value="anonymous">' + t.scopeAnon + '</option>' +
+              '<option value="anonymous" selected>' + t.scopeAnon + '</option>' +
             '</select>' +
           '</label>' +
-          '<label class="aud-consent aud-scope-check"><input type="checkbox" id="aud-no-quote"><span>' + t.noQuote + '</span></label>' +
+          '<label class="aud-consent aud-scope-check"><input type="checkbox" id="aud-no-quote" checked><span>' + t.noQuote + '</span></label>' +
         '</div>' +
         '</details>' +
         '<p class="aud-error" id="aud-error" role="alert" style="display:none"></p>' +
@@ -322,23 +328,25 @@
     wrap.querySelector('#aud-submit').addEventListener('click', function () {
       var name = wrap.querySelector('#aud-name').value.trim();
       var text = wrap.querySelector('#aud-text').value.trim();
+      var pdConsent = wrap.querySelector('#aud-pd-consent').checked;
       var consent = wrap.querySelector('#aud-consent').checked;
 
       errorEl.style.display = 'none';
+      if (wrap.querySelector('#aud-name-scope').value === 'anonymous') name = LANG === 'en' ? 'Visitor' : 'Зритель';
       if (!name) return showError(t.errName);
       if (text.length < 10 || text.length > 2000) return showError(t.errText);
       if (!(rating >= 1 && rating <= 5)) return showError(t.errRating);
-      if (!consent) return showError(t.errConsent);
+      if (!pdConsent || !consent) return showError(t.errConsent);
 
       var submitBtn = wrap.querySelector('#aud-submit');
       submitBtn.disabled = true;
       submitBtn.textContent = t.sending;
 
       var scopeEl = wrap.querySelector('#aud-name-scope');
-      var nameScope = scopeEl ? scopeEl.value : 'name';
+      var nameScope = scopeEl ? scopeEl.value : 'anonymous';
       var noQuote = wrap.querySelector('#aud-no-quote').checked;
 
-      var payload = { slug: slug, name: name, rating: rating, text: text, consent: consent, pd_consent: consent,
+      var payload = { slug: slug, name: name, rating: rating, text: text, consent: consent, pd_consent: pdConsent, consent_version: "2026.12.30",
         name_scope: nameScope, no_quote: noQuote, lang: LANG, client_id: clientId(),
         website: wrap.querySelector('#aud-website').value }; // honeypot
 

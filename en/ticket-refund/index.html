@@ -174,7 +174,8 @@ footer{padding:40px 0;border-top:1px solid rgba(232,230,225,.07);text-align:cent
            без отдельной отметки согласия файл не отправляется. -->
       <div id="doc-upload" class="mt-s" hidden>
         <label for="doc-file">Supporting document (optional now — you can send it later by email)</label>
-        <input type="file" id="doc-file" accept="application/pdf,image/jpeg,image/png" onchange="onDocFileChosen()">
+        <p class="hint">You can apply now without a file. Observe the deadlines for both the application and supporting documents. Before sending health data, confirm a secure channel and written basis with the controller. A checkbox and upload do not replace a signature. <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a></p><label class="chk"><input type="checkbox" id="doc-basis" onchange="toggleProof(this)"><span>I have arranged the required documentation with the controller and have provided signed consent where required. I can file the request without attaching a document now.</span></label>
+        <input type="file" id="doc-file" disabled accept="application/pdf,image/jpeg,image/png" onchange="onDocFileChosen()">
         <div class="hint" id="doc-hint">Photo or scan, PDF/JPG/PNG, up to 1.5 MB — large photos are compressed automatically.</div>
         <label class="chk"><input type="checkbox" id="consent-special"> <span>I consent to the processing of health information or information about a relative’s death contained in the attached document — only to review this application.</span></label>
         <div class="msg" id="doc-msg"></div>
@@ -200,7 +201,8 @@ footer{padding:40px 0;border-top:1px solid rgba(232,230,225,.07);text-align:cent
     <div id="cf-form" hidden>
       <div id="cf-doc" class="mt-s" hidden>
         <label for="cf-doc-file">Supporting document (optional now — you can send it later by email)</label>
-        <input type="file" id="cf-doc-file" accept="application/pdf,image/jpeg,image/png" onchange="onCfDocChosen()">
+        <p class="hint">You can apply now without a file. Observe the deadlines for both the application and supporting documents. Before sending health data, confirm a secure channel and written basis with the controller. A checkbox and upload do not replace a signature. <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a></p><label class="chk"><input type="checkbox" id="cf-doc-basis" onchange="toggleProof(this)"><span>I have arranged the required documentation with the controller and have provided signed consent where required. I can file the request without attaching a document now.</span></label>
+        <input type="file" id="cf-doc-file" disabled accept="application/pdf,image/jpeg,image/png" onchange="onCfDocChosen()">
         <div class="hint">Photo or scan, PDF/JPG/PNG, up to 1.5 MB — large photos are compressed automatically.</div>
         <label class="chk"><input type="checkbox" id="cf-consent-special"> <span>I consent to the processing of health information or information about a relative’s death contained in the attached document — only to review this application.</span></label>
         <div class="msg" id="cf-doc-msg"></div>
@@ -599,7 +601,7 @@ async function sendRequest(){
     reason: $('reason').value,
     consent_pd: true,
     consent_special: docNeeded && $('consent-special').checked,
-    document: (docNeeded && DOC_FILE) || undefined,
+    document: (docNeeded && $('doc-basis').checked && DOC_FILE) || undefined,
   });
   if(status === 0){
     msg('send-msg', NET_FAIL_MSG, 'err');
@@ -661,6 +663,16 @@ function showDone(body){
 
 // ── pack-v696: подтверждение возврата, оформленного командой ──────────
 const CONFIRM_REF = LINK_PARAMS.get('confirm') || '';
+function toggleProof(el) {
+  const prefix=el.id==='cf-doc-basis'?'cf-':'';
+  const file=$(prefix+'doc-file');
+  file.disabled=!el.checked;
+  if (!el.checked) {
+    file.value='';
+    $(prefix+'consent-special').checked=false;
+    if(prefix) CF_DOC=null; else DOC_FILE=null;
+  }
+}
 let CF = null, CF_DOC = null;
 function cfStop(text, withForm, orderId){
   $('cf-lead').innerHTML = text;
@@ -732,7 +744,7 @@ async function confirmProposal(){
   const { status, body } = await api({
     action: 'proposal_confirm', proposal: CONFIRM_REF, consent_pd: true,
     consent_special: docNeeded && $('cf-consent-special').checked,
-    document: (docNeeded && CF_DOC) || undefined,
+    document: (docNeeded && $('cf-doc-basis').checked && CF_DOC) || undefined,
   });
   if (status === 200 && body && body.status === 'confirmed') { loadProposal(); return; }
   if (status === 200 && body) { showDone(body); return; }
@@ -790,6 +802,7 @@ if (CONFIRM_REF) loadProposal(); // разметка уже выше — без 
     </div>
   </div>
 <p class="site-credit" data-orgculture-credit translate="no" lang="en"><span data-credit-label>Developed by </span><a data-credit-link href="https://orgculture.ru/en/" target="_blank" rel="noopener noreferrer">Organized Culturality</a></p>
+<div data-legal-links="2026.12.30" style="display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center;justify-content:center;padding:.85rem 1rem;font:500 14px/1.5 system-ui,sans-serif"><a lang="ru" style="color:inherit;text-decoration:underline" href="/legal.html#tickets">Документы · RU</a><a lang="en" style="color:inherit;text-decoration:underline" href="/legal-en.html#tickets">Legal · EN</a></div>
 </footer>
 <script>
   function switchFormTab_c(tab, btn){

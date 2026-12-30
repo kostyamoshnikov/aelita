@@ -12,11 +12,12 @@
 
 const SITE_VERSION = 255;
 const MOBILE_ADDON_VERSION='desk-v1102-vk1101-mobile-m1-editor-e1-events-e2-bot-b1-crm-events-directory-r18b-v1068-smm1085-nav1-v1092-ticket-notice-20261211-checkout-whiplash-20261212-miniapps-agenda-channel-crew-menu-notice-off-20261212-seo1217-public1-interest1812-viewer1-postpone2012-pack1110-local-1112-tickets-1113-crm-1114-1115-forms-checkout-ru-en-1-1116-r1-mobile-download-2-checkout1117-apk11-editor1-orgculture-credit1';
-const CACHE_NAME = `aelita-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}`;
-const STATIC_CACHE = `aelita-static-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}`;
+const CACHE_NAME = `aelita-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}-legal1230`;
+const STATIC_CACHE = `aelita-static-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}-legal1230`;
 
 // Страницы и ресурсы для предварительного кэширования при установке
 const PRECACHE_URLS = [
+  '/legal.html', '/legal-en.html',
   '/assets/developer-credit.css',
   '/assets/developer-credit.js',
   '/',

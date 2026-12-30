@@ -214,7 +214,7 @@ p a{color:var(--gold);text-decoration:none;transition:opacity .3s}
       <p class="pay-pending-notice" id="payPendingNotice">Онлайн-оплата на этой странице пока подключается. Чтобы получить программку прямо сейчас — обратитесь к сотруднику на стойке, оплата картой возможна на месте.</p>
       <div style="font-size:0.75rem;color:var(--sand);margin-bottom:4px">Поля со звёздочкой (*) обязательны — нужны для отправки чека</div>
       <div class="join-field"><label for="j-name">Имя и фамилия <span class="req-mark">*</span></label><input class="ym-disable-keys" type="text" id="j-name" placeholder="Иван Иванов" required></div>
-      <div class="join-field"><label for="j-phone">Телефон <span class="req-mark">*</span></label><input class="ym-disable-keys" type="tel" id="j-phone" inputmode="tel" autocomplete="tel" placeholder="+7 900 123-45-67" required></div>
+      <div class="join-field"><small>Для онлайн-заказа имя нужно для выдачи, телефон для связи по выдаче, почта для подтверждения.</small><label for="j-phone">Телефон <span class="req-mark">*</span></label><input class="ym-disable-keys" type="tel" id="j-phone" inputmode="tel" autocomplete="tel" placeholder="+7 900 123-45-67" required></div>
       <div class="join-field"><label for="j-email">Email <span class="req-mark">*</span></label><input class="ym-disable-keys" type="email" id="j-email" inputmode="email" autocomplete="email" placeholder="email@example.com" required></div>
       <div class="msg" id="payMsg_program" style="display:none;color:#C98B6B;font-size:0.8125rem;margin:8px 0"></div>
       <button class="btn-gold" id="payBtn_program" disabled onclick="AELITA_pay('program', {show: window.AELITA_selectedShow, name: document.getElementById('j-name').value, email: document.getElementById('j-email').value, phone: document.getElementById('j-phone').value, buttonEl: this, msgElId: 'payMsg_program'})">Оплатить — 200 ₽ →</button>
@@ -293,6 +293,7 @@ p a{color:var(--gold);text-decoration:none;transition:opacity .3s}
     </div>
   </div>
 <p class="site-credit" data-orgculture-credit translate="no" lang="ru"><span data-credit-label>Разработка — </span><a data-credit-link href="https://orgculture.ru/" target="_blank" rel="noopener noreferrer">Организованная Культурность</a></p>
+<div data-legal-links="2026.12.30" style="display:flex;flex-wrap:wrap;gap:.45rem 1rem;align-items:center;justify-content:center;padding:.85rem 1rem;font:500 14px/1.5 system-ui,sans-serif"><a lang="ru" style="color:inherit;text-decoration:underline" href="/legal.html">Документы · RU</a><a lang="en" style="color:inherit;text-decoration:underline" href="/legal-en.html">Legal · EN</a></div>
 </footer>
 
 <script>
