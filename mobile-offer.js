@@ -36,6 +36,14 @@
     langSwitch.onclick = () => { override = override === 'en' ? 'ru' : 'en'; refresh(); };
   }
   function refresh() {
+    if (crew) {
+      const row = document.getElementById('team-apk');
+      const detail = row && row.querySelector('small');
+      if (detail) {
+        row.lang = override;
+        detail.textContent = override === 'en' ? 'Download APK · Android 7.0+' : 'Скачать APK · Android 7.0+';
+      }
+    }
     if (installed() || (muted && !bar.hasAttribute('data-install-page'))) { bar.hidden = true; return; }
     const en = /^en/i.test(override || document.documentElement.lang);
     const t = (a,b) => en ? b : a;
