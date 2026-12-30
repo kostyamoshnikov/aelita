@@ -337,7 +337,7 @@ h2.hm-num{font-weight:400;font-size:0.75rem;line-height:1.5}
   @media(max-width:760px){footer{padding-bottom:210px}}
 @media(max-width:430px){footer{padding-bottom:230px}}
 .foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:44px;margin-bottom:60px}
-footer h4{
+footer :is(h4,h2){
     font-family:'Montserrat',sans-serif;font-size:0.75rem;font-weight:400;
     letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;
   }
@@ -354,9 +354,9 @@ footer p{color:var(--sand);font-size:0.875rem}
     html{scroll-behavior:auto}
   }
 /* Возвращённые адресные media-правила (переопределяют собственную локальную базовую версию этой страницы) */
-@media(max-width:430px){.eyebrow{font-size:0.75rem;letter-spacing:.3em} section{padding:60px 0} .foot-grid{grid-template-columns:1fr} footer h4{font-size:0.75rem}}
+@media(max-width:430px){.eyebrow{font-size:0.75rem;letter-spacing:.3em} section{padding:60px 0} .foot-grid{grid-template-columns:1fr} footer :is(h4,h2){font-size:0.75rem}}
 @media(max-width:375px){.eyebrow{font-size:0.75rem;letter-spacing:.26em} section{padding:50px 0}}
-@media(max-width:760px){.foot-grid{grid-template-columns:1fr 1fr;gap:28px} footer h4{margin-bottom:12px}}
+@media(max-width:760px){.foot-grid{grid-template-columns:1fr 1fr;gap:28px} footer :is(h4,h2){margin-bottom:12px}}
 </style>
 <script type="application/ld+json" data-schedule-schema>
 {
@@ -679,7 +679,7 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <h4>AELITA PRODUCTION</h4>
+        <h2>AELITA PRODUCTION</h2>
         <a href="tel:+79605151690">+7 960 515-16-90</a>
         <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a>
         <a class="foot-gap" href="https://vk.com/aelita_production?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_home" target="_blank" rel="noopener">VKontakte</a>
@@ -688,7 +688,7 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
         <a href="https://dzen.ru/aelita_production?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_home" target="_blank" rel="noopener">Dzen</a>
       </div>
       <div>
-        <h4>About</h4>
+        <h2>About</h2>
         <a href="/en/rezidents">Company residents</a>
         <a href="/en/team">Team</a>
         <a href="/en/partners">Partners</a>
@@ -696,7 +696,7 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
         <a href="/en/reviews/">Audience and press reviews</a>
       </div>
       <div>
-        <h4>Sections</h4>
+        <h2>Sections</h2>
         <a href="/en/tickets">Schedule</a>
         <a href="/en/projects">Productions</a>
         <a href="/en/shop">Shop</a>
@@ -705,7 +705,7 @@ addEventListener('DOMContentLoaded',function(){f();var b=document.getElementById
         <a href="/en/discounts/">Discounts</a>
       </div>
       <div>
-        <h4>Products</h4>
+        <h2>Products</h2>
         <a href="/en/community">AELITA COMMUNITY</a>
         <a href="/en/gift-card">Gift Card</a>
         <a href="/en/business">Art for business</a>

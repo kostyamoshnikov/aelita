@@ -45,7 +45,7 @@
   }
 
   function utmParam(name) {
-    try { return new URLSearchParams(location.search).get(name) || ''; } catch (e) { return ''; }
+    try { return cleanCampaign(new URLSearchParams(location.search))[name] || ''; } catch (e) { return ''; }
   }
 
   function ownFlush(useBeacon) {
@@ -69,7 +69,7 @@
     ownBuffer.push(Object.assign({
       event: eventName,
       page: location.pathname,
-      ref: document.referrer || '',
+      ref: document.referrer ? new URL(document.referrer).origin : '',
       utm_source: utmParam('utm_source'),
       utm_medium: utmParam('utm_medium'),
       utm_campaign: utmParam('utm_campaign'),
@@ -122,7 +122,17 @@
   document.addEventListener('DOMContentLoaded', trackEventView);
   function track(goal, params) {
     if (!ownConsent()) return;
-    params = params || {};
+    params = Object.assign({}, params || {});
+    // Keep the conversion category, never a contact address, query string or access fragment.
+    for (const k of ['page','link_url','slug']) {
+      if (typeof params[k] !== 'string') continue;
+      const clean = params[k].split(/[?#]/)[0];
+      if (/^(?:mailto|tel|sms):/i.test(clean)) params[k] = clean.split(':')[0];
+      else if (/^https?:/i.test(clean)) {
+        try { const u = new URL(clean); params[k] = u.origin + (u.origin===location.origin ? u.pathname : ''); }
+        catch (_) { delete params[k]; }
+      } else params[k] = clean;
+    }
     var stages={ticket_event_view:'page',ticket_step_selection:'selection',ticket_step_contacts:'contacts',ticket_payment_click:'payment_click',ticket_code_sent:'code_sent',ticket_code_verified:'code_verified',ticket_payment_provider:'provider',ticket_payment_confirmed:'confirmed'};
     if(stages[goal]&&/^[a-z0-9-]{1,100}$/.test(String(params.performance||''))){try{var data={p:location.pathname,l:pageLang(),d:deviceType()==='mobile'?'m':'d',a:['online','offline'].includes(params.attendance)?params.attendance:undefined,f:params.performance,g:stages[goal]};navigator.sendBeacon('https://api.aelita-production.ru/tickets/availability?hit=1',new Blob([JSON.stringify(data)],{type:'text/plain'}));}catch(_){}}
     if (window.ym) {
@@ -438,7 +448,7 @@
 
     // --- pack-v515: «Оплатить» на странице своей продажи билетов ---
     if (e.target.closest('#buy-btn')) {
-      track('ticket_checkout_click', { page: location.pathname + location.search });
+      track('ticket_checkout_click', { page: location.pathname });
       return;
     }
 

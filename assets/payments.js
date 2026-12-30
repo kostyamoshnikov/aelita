@@ -579,7 +579,7 @@
     }
     if (product === 'gift') {
       var n = Number(amount);
-      if (!n || n < 500 || n > 100000) {
+      if (!Number.isInteger(n) || n < 500 || n > 100000) {
         showPayMsg(msgElId, t.badAmount);
         return;
       }

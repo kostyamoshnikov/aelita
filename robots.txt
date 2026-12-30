@@ -1,11 +1,8 @@
 User-agent: *
 Allow: /
 
-# Юридические страницы — не индексировать
-Disallow: /oferta
-Disallow: /privacy
-Disallow: /cookies
-Disallow: /bot
+# Публичные документы HTML открыты для чтения директивы noindex.
+# Исключение PDF из обхода сохранено.
 Disallow: /documents-pdf/
 
 # Внутренняя админка — не для индексации, не для публики

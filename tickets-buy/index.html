@@ -417,7 +417,7 @@ body:has(#cookie-banner:not([hidden])) .cookie-settings {
 
 
   <div id="error-block" style="display:none" class="error-box">
-    <p id="error-text" role="status">Не получилось загрузить показ.</p>
+    <p id="error-text" tabindex="-1" role="status">Не получилось загрузить показ.</p>
     <a class="retry-btn err-cabinet" id="err-online">Купить онлайн-билет</a>
     <button type="button" class="retry-btn" id="err-retry" onclick="init()">Попробовать снова</button>
     <a class="retry-btn" style="text-decoration:none;display:inline-block" href="/contacts/">Связаться с нами</a>
@@ -620,7 +620,7 @@ function initMetrika(){
        accurateTrackBounce:true,
        webvisor:false,
        ecommerce:"dataLayer",
-       referrer: document.referrer,
+       referrer: document.referrer ? new URL(document.referrer).origin : '',
        url: checkoutMetricURL()
   });
 }
@@ -668,9 +668,10 @@ function perfStepOf(url){
   return m ? m[1] : 'other';
 }
 function perfPush(item){
-  if(perfQueue.length < 200) perfQueue.push(item);
+  if(window.AelitaCookies?.canTrack() && !window.AELITA_checkoutExcluded && perfQueue.length < 200) perfQueue.push(item);
 }
 function perfFlush(){
+  if(!window.AelitaCookies?.canTrack() || window.AELITA_checkoutExcluded) { perfQueue.length=0; return; }
   if(!PERF_LOG || !perfQueue.length || !navigator.sendBeacon) return;
   const items = perfQueue.splice(0, 60);
   try{
@@ -1348,6 +1349,7 @@ function showError(text){
   document.getElementById('title').textContent = 'Не получилось';
   document.getElementById('error-text').textContent = text;
   document.getElementById('error-block').style.display = 'block';
+  document.getElementById('error-text').focus();
   if(typeof helpAlert === 'function') helpAlert();
   document.getElementById('err-cabinet').style.display = 'none';
   document.getElementById('err-online').style.display = 'none';

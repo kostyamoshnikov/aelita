@@ -77,7 +77,7 @@ h1{font-family:'Montserrat',sans-serif;font-weight:200;font-size:clamp(24px,6vw,
 /* Возможности */
 .features{display:grid;grid-template-columns:1fr 1fr;gap:2px;margin-bottom:48px}
 .feature{background:var(--coal);padding:28px 24px}
-.feature h3{font-family:'Montserrat',sans-serif;font-weight:300;font-size:0.75rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.feature :is(h3,h2){font-family:'Montserrat',sans-serif;font-weight:300;font-size:0.75rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
 .feature p{font-size:0.8125rem;color:var(--sand);line-height:1.6}
 @media(max-width:480px){.features{grid-template-columns:1fr}}
 
@@ -202,19 +202,19 @@ body :is(.btn-gold,.buy-btn,.promo-apply):disabled{opacity:.45!important;cursor:
 <div class="wrap">
   <div class="features">
     <div class="feature">
-      <h3>Афиша</h3>
+      <h2>Афиша</h2>
       <p>Ближайшие показы и новые даты — моментально</p>
     </div>
     <div class="feature">
-      <h3>Офлайн</h3>
+      <h2>Офлайн</h2>
       <p>Основные страницы работают без интернета</p>
     </div>
     <div class="feature">
-      <h3>Быстро</h3>
+      <h2>Быстро</h2>
       <p>Мгновенный запуск прямо с экрана телефона</p>
     </div>
     <div class="feature">
-      <h3>Без рекламы</h3>
+      <h2>Без рекламы</h2>
       <p>Никаких уведомлений и трекинга</p>
     </div>
   </div>

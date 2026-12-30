@@ -96,14 +96,14 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
   @media(max-width:760px){footer{padding-bottom:210px}}
 @media(max-width:430px){footer{padding-bottom:230px}}
   .foot-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:44px;margin-bottom:50px}
-  footer h4{font-family:'Montserrat',sans-serif;font-size:0.75rem;font-weight:400;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+  footer :is(h4,h2){font-family:'Montserrat',sans-serif;font-size:0.75rem;font-weight:400;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
   footer a{color:var(--sand);text-decoration:none;display:block;margin-bottom:10px;font-size:0.875rem;transition:color .3s}
   @media(hover:hover){footer a:hover{color:var(--bone)}}
   .requisites{color:rgba(201,184,163,.7);font-size:0.75rem;line-height:1.9;border-top:1px solid rgba(232,230,225,.06);padding-top:28px}
   .requisites a{display:inline;color:rgba(201,184,163,.7);font-size:0.75rem;margin-bottom:0}
   @media(max-width:760px){
     .foot-grid{grid-template-columns:1fr 1fr;gap:28px}
-    footer h4{margin-bottom:12px}
+    footer :is(h4,h2){margin-bottom:12px}
     footer a{margin-bottom:8px;font-size:0.8125rem}
   }
   @media(max-width:760px){.foot-grid{grid-template-columns:1fr 1fr;gap:28px}}
@@ -282,7 +282,7 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
     .career-grid{grid-template-columns:1fr}
     .team-grid{grid-template-columns:1fr}
     .foot-grid{grid-template-columns:1fr}
-    footer h4{font-size:0.75rem}
+    footer :is(h4,h2){font-size:0.75rem}
     footer a{font-size:0.8125rem}
   }
 
@@ -327,7 +327,7 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
 .page-header .sub{color:var(--sand);font-size:1rem;max-width:60ch;margin-top:14px;line-height:1.7}
 .ft-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
 @media(max-width:900px){.ft-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.ft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body .ft-info h3.ft-name{font-size:0.8125rem!important;letter-spacing:.04em!important}body .ft-info .ft-role{letter-spacing:.1em!important}}
+@media(max-width:600px){.ft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}body .ft-info :is(h3,h2).ft-name{font-size:0.8125rem!important;letter-spacing:.04em!important}body .ft-info .ft-role{letter-spacing:.1em!important}}
 .ft-card{background:var(--coal);display:block;color:inherit;text-decoration:none;transition:opacity .3s}
 @media(hover:hover){a.ft-card:hover{opacity:.88}}
 .ft-photo{aspect-ratio:3/4;overflow:hidden;background:var(--coal)}
@@ -385,17 +385,17 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
 <section style="padding:50px 0 90px">
   <div class="wrap">
     <div class="ft-grid reveal">
-      <a class="ft-card" href="/en/katya-abdulova"><div class="ft-photo"><img src="/images/katya-abdulova.jpg" alt="Katya Abdulova" loading="lazy"></div><div class="ft-info"><p class="ft-role">Festival curator and producer</p><h3 class="ft-name">Katya Abdulova</h3></div></a>
-      <a class="ft-card" href="/en/viktor-ignatov"><div class="ft-photo"><img src="/images/viktor-ignatov.jpg" alt="Viktor Ignatov" loading="lazy"></div><div class="ft-info"><p class="ft-role">Theatre programme curator</p><h3 class="ft-name">Viktor Ignatov</h3></div></a>
-      <a class="ft-card" href="/en/exhibition-program"><div class="ft-photo ft-ph"><img src="/images/aelita-znak.svg" alt="" loading="lazy"></div><div class="ft-info"><p class="ft-role">Curator of the exhibition programme</p><h3 class="ft-name">Ekaterina Shelgunova</h3></div></a>
-      <a class="ft-card" href="/en/yulia-bychkova"><div class="ft-photo"><img src="/images/yulia-bychkova.jpg" alt="Yulia Bychkova" loading="lazy"></div><div class="ft-info"><p class="ft-role">Dance programme curator</p><h3 class="ft-name">Yulia Bychkova</h3></div></a>
-      <a class="ft-card" href="/en/alexandra-gubanova"><div class="ft-photo"><img src="/images/alexandra-gubanova.jpg" alt="Alexandra Gubanova" loading="lazy"></div><div class="ft-info"><p class="ft-role">Business programme curator</p><h3 class="ft-name">Alexandra Gubanova</h3></div></a>
-      <a class="ft-card" href="https://vk.ru/evamaslou?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_festival-team" target="_blank" rel="noopener"><div class="ft-photo ft-ph"><img src="/images/aelita-znak.svg" alt="" loading="lazy"></div><div class="ft-info"><p class="ft-role">Children's programme curator</p><h3 class="ft-name">Evgenia Maslennikova</h3></div></a>
-      <a class="ft-card" href="/en/ekaterina-ilyina"><div class="ft-photo"><img src="/images/ilyina.jpg" alt="Katya Ilyina" loading="lazy"></div><div class="ft-info"><p class="ft-role">Photo exhibition author · video artist of “IOV: Material”</p><h3 class="ft-name">Katya Ilyina</h3></div></a>
-      <div class="ft-card"><div class="ft-photo ft-ph"><img src="/images/aelita-znak.svg" alt="" loading="lazy"></div><div class="ft-info"><p class="ft-role">Market area curator</p><h3 class="ft-name">Svetlana Gorshkova</h3></div></div>
-      <a class="ft-card" href="/en/konstantin-moshnikov"><div class="ft-photo"><img src="/images/moshnikov.jpg" alt="Konstantin Moshnikov" loading="lazy"></div><div class="ft-info"><p class="ft-role">Festival producer · PR</p><h3 class="ft-name">Konstantin Moshnikov</h3></div></a>
-      <div class="ft-card"><div class="ft-photo ft-ph"><img src="/images/aelita-znak.svg" alt="" loading="lazy"></div><div class="ft-info"><p class="ft-role">Festival SMM</p><h3 class="ft-name">Nikita Komolov</h3></div></div>
-      <a class="ft-card" href="/en/alexey-tsymlov"><div class="ft-photo"><img src="/images/alexey-tsymlov.jpg" alt="Alexey Tsymlov" loading="lazy"></div><div class="ft-info"><p class="ft-role">Technology partner</p><h3 class="ft-name">Alexey Tsymlov</h3></div></a>
+      <a class="ft-card" href="/en/katya-abdulova"><div class="ft-photo"><img src="/images/katya-abdulova.jpg" alt="Katya Abdulova" loading="lazy"></div><div class="ft-info"><p class="ft-role">Festival curator and producer</p><h2 class="ft-name">Katya Abdulova</h2></div></a>
+      <a class="ft-card" href="/en/viktor-ignatov"><div class="ft-photo"><img src="/images/viktor-ignatov.jpg" alt="Viktor Ignatov" loading="lazy"></div><div class="ft-info"><p class="ft-role">Theatre programme curator</p><h2 class="ft-name">Viktor Ignatov</h2></div></a>
+      <a class="ft-card" href="/en/exhibition-program"><div class="ft-photo ft-ph"><img src="/images/aelita-znak.svg" alt="" loading="lazy"></div><div class="ft-info"><p class="ft-role">Curator of the exhibition programme</p><h2 class="ft-name">Ekaterina Shelgunova</h2></div></a>
+      <a class="ft-card" href="/en/yulia-bychkova"><div class="ft-photo"><img src="/images/yulia-bychkova.jpg" alt="Yulia Bychkova" loading="lazy"></div><div class="ft-info"><p class="ft-role">Dance programme curator</p><h2 class="ft-name">Yulia Bychkova</h2></div></a>
+      <a class="ft-card" href="/en/alexandra-gubanova"><div class="ft-photo"><img src="/images/alexandra-gubanova.jpg" alt="Alexandra Gubanova" loading="lazy"></div><div class="ft-info"><p class="ft-role">Business programme curator</p><h2 class="ft-name">Alexandra Gubanova</h2></div></a>
+      <a class="ft-card" href="https://vk.ru/evamaslou?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_festival-team" target="_blank" rel="noopener"><div class="ft-photo ft-ph"><img src="/images/aelita-znak.svg" alt="" loading="lazy"></div><div class="ft-info"><p class="ft-role">Children's programme curator</p><h2 class="ft-name">Evgenia Maslennikova</h2></div></a>
+      <a class="ft-card" href="/en/ekaterina-ilyina"><div class="ft-photo"><img src="/images/ilyina.jpg" alt="Katya Ilyina" loading="lazy"></div><div class="ft-info"><p class="ft-role">Photo exhibition author · video artist of “IOV: Material”</p><h2 class="ft-name">Katya Ilyina</h2></div></a>
+      <div class="ft-card"><div class="ft-photo ft-ph"><img src="/images/aelita-znak.svg" alt="" loading="lazy"></div><div class="ft-info"><p class="ft-role">Market area curator</p><h2 class="ft-name">Svetlana Gorshkova</h2></div></div>
+      <a class="ft-card" href="/en/konstantin-moshnikov"><div class="ft-photo"><img src="/images/moshnikov.jpg" alt="Konstantin Moshnikov" loading="lazy"></div><div class="ft-info"><p class="ft-role">Festival producer · PR</p><h2 class="ft-name">Konstantin Moshnikov</h2></div></a>
+      <div class="ft-card"><div class="ft-photo ft-ph"><img src="/images/aelita-znak.svg" alt="" loading="lazy"></div><div class="ft-info"><p class="ft-role">Festival SMM</p><h2 class="ft-name">Nikita Komolov</h2></div></div>
+      <a class="ft-card" href="/en/alexey-tsymlov"><div class="ft-photo"><img src="/images/alexey-tsymlov.jpg" alt="Alexey Tsymlov" loading="lazy"></div><div class="ft-info"><p class="ft-role">Technology partner</p><h2 class="ft-name">Alexey Tsymlov</h2></div></a>
     </div>
   </div>
 </section>
@@ -408,7 +408,7 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <h4>AELITA PRODUCTION</h4>
+        <h2>AELITA PRODUCTION</h2>
         <a href="tel:+79605151690">+7 960 515-16-90</a>
         <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a>
         <a class="foot-gap" href="https://vk.com/aelita_production?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_festival-team" target="_blank" rel="noopener">VKontakte</a>
@@ -417,14 +417,14 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
         <a href="https://dzen.ru/aelita_production?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=en_festival-team" target="_blank" rel="noopener">Dzen</a>
       </div>
       <div>
-        <h4>About</h4>
+        <h2>About</h2>
         <a href="/en/rezidents">Company residents</a>
         <a href="/en/team">Team</a>
         <a href="/en/partners">Partners</a>
         <a href="/en/press">Press</a>
       </div>
       <div>
-        <h4>Sections</h4>
+        <h2>Sections</h2>
         <a href="/en/">Home</a>
         <a href="/en/tickets">Schedule</a>
         <a href="/en/projects">Productions</a>
@@ -432,7 +432,7 @@ html{overflow-x:hidden;max-width:100%;box-sizing:border-box}
         <a href="/en/account">My tickets</a>
       </div>
       <div>
-        <h4>Products</h4>
+        <h2>Products</h2>
         <a href="/en/community">AELITA COMMUNITY</a>
         <a href="/en/gift-card">Gift Card</a>
         <a href="/en/business">Art for business</a>

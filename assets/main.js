@@ -205,10 +205,18 @@ function loadMetrika(){
        clickmap:true,
        trackLinks:true,
        accurateTrackBounce:true,
-       webvisor:true,
+       webvisor:!/^\/(?:en\/)?(?:gift-card|programs|book-concierge|community|ticket-refund)(?:\/|$)/.test(location.pathname),
        ecommerce:"dataLayer",
-       referrer: document.referrer,
-       url: location.href
+       referrer: document.referrer ? new URL(document.referrer).origin : '',
+       url: (function(){
+         const safe = new URL(location.pathname, location.origin);
+         const source = new URLSearchParams(location.search);
+         for(const name of ['utm_source','utm_campaign','utm_medium','utm_content','utm_term']){
+           const v = source.get(name);
+           if(v && /^[\p{L}\p{N}_. -]{1,100}$/u.test(v) && !/(?:\d[ .-]?){10}/.test(v)) safe.searchParams.set(name,v);
+         }
+         return safe.href;
+       })()
   });
   // Пиксель <noscript> сюда специально не добавлен: он рассчитан на
   // пользователей без JS, а эта функция и так вызывается только из JS —

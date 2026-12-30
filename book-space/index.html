@@ -112,7 +112,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
 .season-timeline{display:flex;flex-direction:column;gap:1px;background:rgba(232,230,225,.07);margin-top:40px}
 .season-month{background:var(--ink);padding:24px 26px;display:grid;grid-template-columns:76px 1fr;gap:20px;align-items:start}
 .season-month .m-name{font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);padding-top:2px}
-.season-month .m-body h4{font-size:0.9375rem;font-weight:400;color:var(--bone);margin-bottom:3px;line-height:1.4}
+.season-month .m-body :is(h4,h3){font-size:0.9375rem;font-weight:400;color:var(--bone);margin-bottom:3px;line-height:1.4}
 .season-month .m-body .m-author{font-size:0.75rem;color:rgba(201,184,163,.7);margin-bottom:8px}
 .season-month .m-body p{font-size:0.8125rem;color:var(--sand);line-height:1.65}
 .season-month .m-body .m-fiction{font-size:0.75rem;color:rgba(201,184,163,.7);margin-top:6px;font-style:italic}
@@ -365,8 +365,8 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
   <div class="wrap">
     <p class="eyebrow mb-20">Два потока AELITA COMMUNITY</p>
     <div class="other-grid reveal gap-20">
-      <a class="other-card link-plain" href="#main-stream"><span class="tag">Читаем сейчас</span><h3>Основной поток</h3><p>Еженедельные встречи, темы меняются от сезона к сезону — сейчас про то, зачем мы выбираем быть вместе.</p></a>
-      <a class="other-card link-plain" href="#predprinimateli"><span class="tag">Для предпринимателей</span><h3>Поток для предпринимателей</h3><p>Отдельная программа чтения — от психологии семьи и власти до философии мышления и языка.</p></a>
+      <a class="other-card link-plain" href="#main-stream"><span class="tag">Читаем сейчас</span><h2>Основной поток</h2><p>Еженедельные встречи, темы меняются от сезона к сезону — сейчас про то, зачем мы выбираем быть вместе.</p></a>
+      <a class="other-card link-plain" href="#predprinimateli"><span class="tag">Для предпринимателей</span><h2>Поток для предпринимателей</h2><p>Отдельная программа чтения — от психологии семьи и власти до философии мышления и языка.</p></a>
     </div>
   </div>
 </section>
@@ -503,7 +503,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Сентябрь</span>
         <div class="m-body">
-          <h4>«Игры, в которые играют люди» + «Люди, которые играют в игры»</h4>
+          <h3>«Игры, в которые играют люди» + «Люди, которые играют в игры»</h3>
           <p class="m-author">Эрик Берн — считаем за один пункт, это по сути одна работа</p>
           <p>Открываем сезон общим словарём: какие игры мы играем друг с другом не глядя, и какой в них скрытый выигрыш — эта оптика понадобится на все остальные месяцы.</p>
         </div>
@@ -511,7 +511,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Октябрь</span>
         <div class="m-body">
-          <h4>«Пир»</h4>
+          <h3>«Пир»</h3>
           <p class="m-author">Платон</p>
           <p>Откуда взялась идея «второй половинки»? Сравниваем с библейским взглядом на брак как на союз перед Богом.</p>
         </div>
@@ -519,7 +519,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Ноябрь</span>
         <div class="m-body">
-          <h4>«Русская семья XI–XIX веков» <span class="c-muted-light">· Крушение первого кита</span></h4>
+          <h3>«Русская семья XI–XIX веков» <span class="c-muted-light">· Крушение первого кита</span></h3>
           <p class="m-author">Василий Лещенко</p>
           <p>Разбираем семью как экономический институт. Здесь же — как библейские нормы лежали в основе этого уклада.</p>
           <p class="m-fiction">Параллельно: «Гроза» и «Леди Макбет Мценского уезда» — как религиозные и культурные нормы разрушали личность.</p>
@@ -528,7 +528,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Декабрь</span>
         <div class="m-body">
-          <h4>«Агрессия, или Так называемое зло» <span class="c-muted-light">· Крушение второго кита</span></h4>
+          <h3>«Агрессия, или Так называемое зло» <span class="c-muted-light">· Крушение второго кита</span></h3>
           <p class="m-author">Конрад Лоренц</p>
           <p>Смотрим на природу. Если человек создан свободным, то что в нас говорит инстинкт? Почему агрессия и собственничество заложены в нас биологически?</p>
         </div>
@@ -536,7 +536,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Январь</span>
         <div class="m-body">
-          <h4>«Избранное» <span class="c-muted-light">· Внутренний фундамент</span></h4>
+          <h3>«Избранное» <span class="c-muted-light">· Внутренний фундамент</span></h3>
           <p class="m-author">Дональд Вудс Винникотт</p>
           <p>Как младенческий опыт с матерью формирует способность к верности и доверию? Библия здесь — как архетип «безусловной материнской любви».</p>
         </div>
@@ -544,7 +544,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Февраль</span>
         <div class="m-body">
-          <h4>«Отец» <span class="c-muted-light">· Архетип и Божественный отец</span></h4>
+          <h3>«Отец» <span class="c-muted-light">· Архетип и Божественный отец</span></h3>
           <p class="m-author">Луиджи Зойя</p>
           <p>Продолжаем тему детства. Кто такой Отец в психологии и в Ветхом и Новом Завете? Как его отсутствие или присутствие влияет на готовность быть взрослым и брать ответственность за пару?</p>
           <p class="m-fiction">Параллельно: «Гамлет» — мир без отца.</p>
@@ -553,7 +553,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Март</span>
         <div class="m-body">
-          <h4>«Наркомания: патология или поиск инициации» <span class="c-muted-light">· Побег из реальности</span></h4>
+          <h3>«Наркомания: патология или поиск инициации» <span class="c-muted-light">· Побег из реальности</span></h3>
           <p class="m-author">Луиджи Зойя</p>
           <p>Зачем мы ищем острых ощущений? Почему измена — это тоже своего рода наркотик? Что мы пытаемся «убить» в себе, уходя от рутины, и почему Библия называет это грехом?</p>
         </div>
@@ -561,7 +561,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Апрель</span>
         <div class="m-body">
-          <h4>«Секс в человеческой любви» <span class="c-muted-light">· Сценарии и игры</span></h4>
+          <h3>«Секс в человеческой любви» <span class="c-muted-light">· Сценарии и игры</span></h3>
           <p class="m-author">Эрик Берн</p>
           <p>Разбираем, как мы играем в «игры» — как влечение и секс используются как инструмент манипуляции. Сравниваем с нравственными принципами Нового Завета.</p>
         </div>
@@ -569,7 +569,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Май</span>
         <div class="m-body">
-          <h4>«Любовь и страх» <span class="c-muted-light">· Диагноз 2026 года</span></h4>
+          <h3>«Любовь и страх» <span class="c-muted-light">· Диагноз 2026 года</span></h3>
           <p class="m-author">Зигмунт Бауман</p>
           <p>Финальный разбор крушения всех внешних «китов» — социума, церкви, экономики. Почему религия больше не держит, и что происходит с людьми, которые остались одни со своей свободой.</p>
           <p class="m-fiction">Параллельно: «Пока скука не разлучит нас» и «Госпожа Бовари».</p>
@@ -578,7 +578,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Июнь</span>
         <div class="m-body">
-          <h4>«Отношения любви: нормальность и патология» <span class="c-muted-light">· Зрелая любовь</span></h4>
+          <h3>«Отношения любви: нормальность и патология» <span class="c-muted-light">· Зрелая любовь</span></h3>
           <p class="m-author">Отто Кернберг</p>
           <p>Выходим на пик психоанализа. Как выдерживать агрессию, злость и скуку в долгосрочных отношениях и не разрушить их — ответ на вопрос «как сохранять верность добровольно?».</p>
         </div>
@@ -586,7 +586,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
       <div class="season-month">
         <span class="m-name">Июль</span>
         <div class="m-body">
-          <h4>«Экзистенциальная психотерапия» <span class="c-muted-light">· Экзистенциальный итог и синтез года</span></h4>
+          <h3>«Экзистенциальная психотерапия» <span class="c-muted-light">· Экзистенциальный итог и синтез года</span></h3>
           <p class="m-author">Ирвин Ялом — главы про изоляцию, ответственность и смысл жизни</p>
           <p>Почему мы выбираем одного человека, зная, что умрём в одиночестве? Что такое настоящий смысл против «правил»? Собираем весь пазл заново — смотрим на весь год через призму Платона, Берна и Ялома: что осталось от «заповедей», когда исчезли страх и выгода.</p>
         </div>
@@ -793,7 +793,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <h4>AELITA PRODUCTION</h4>
+        <h2>AELITA PRODUCTION</h2>
         <a href="tel:+79605151690">+7 960 515-16-90</a>
         <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a>
         <a class="foot-gap" href="https://vk.com/aelita_production?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=book-space" target="_blank" rel="noopener">ВКонтакте</a>
@@ -802,14 +802,14 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
         <a href="https://dzen.ru/aelita_production?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=book-space" target="_blank" rel="noopener">Дзен</a>
       </div>
       <div>
-        <h4>О компании</h4>
+        <h2>О компании</h2>
         <a href="/rezidents">Резиденты компании</a>
         <a href="/team">Команда</a>
         <a href="/partners">Партнёры</a>
         <a href="/press">Пресса</a>
       </div>
       <div>
-        <h4>Разделы</h4>
+        <h2>Разделы</h2>
         <a href="/">Главная</a>
         <a href="/tickets">Афиша</a>
         <a href="/projects">Проекты</a>
@@ -817,7 +817,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
         <a href="/account">Мои билеты</a>
       </div>
       <div>
-        <h4>Продукты</h4>
+        <h2>Продукты</h2>
         <a href="/community">AELITA COMMUNITY</a>
         <a href="/gift-card">Подарочная карта</a>
         <a href="/business">Искусство для бизнеса</a>

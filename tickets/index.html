@@ -102,8 +102,8 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
 .tk-when{display:flex;flex-direction:column;gap:4px;font-family:'Montserrat',sans-serif;font-size:0.75rem;letter-spacing:.24em;text-transform:uppercase;line-height:1.5;margin:0 0 10px}
 .tk-date{color:var(--gold)}
 .tk-city{color:var(--sand)}
-.tk-card h3{font-family:'Montserrat',sans-serif;font-weight:300;font-size:1.1875rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.35;margin:0 0 10px}
-.tk-card h3 a{color:var(--bone);text-decoration:none}
+.tk-card :is(h3,h2){font-family:'Montserrat',sans-serif;font-weight:300;font-size:1.1875rem;letter-spacing:.14em;text-transform:uppercase;line-height:1.35;margin:0 0 10px}
+.tk-card :is(h3,h2) a{color:var(--bone);text-decoration:none}
 .tk-venue{display:flex;align-items:flex-start;gap:8px;color:var(--sand);font-size:0.875rem;line-height:1.55;margin:0 0 6px}
 .tk-venue a{color:var(--sand)}
 .pin{width:10px;height:14px;fill:none;stroke:var(--gold);stroke-width:1.1;flex:none;margin-top:3px}
@@ -242,7 +242,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
       <a class="tk-img" href="/razgovor-o-kino-oderzhimost/" tabindex="-1" aria-hidden="true"><img src="/images/whiplash-poster-v839.jpg" alt="«Одержимость» — киноразбор с Катей Абдуловой" loading="eager" fetchpriority="high" decoding="async" width="1200" height="1200" srcset="/images/whiplash-poster-v839-480.webp 480w, /images/whiplash-poster-v839-768.webp 768w, /images/whiplash-poster-v839-1200.webp 1200w" sizes="(max-width:760px) calc(100vw - 32px), (max-width:1240px) 52vw, 650px" style="object-position:50% 50%" data-cover-default-image="/images/whiplash-poster-v839.jpg" data-cover-default-mode="cover" data-cover-base="PGltZyBzcmM9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBhbHQ9IsKr0J7QtNC10YDQttC40LzQvtGB0YLRjMK7IOKAlCDQutC40L3QvtGA0LDQt9Cx0L7RgCDRgSDQmtCw0YLQtdC5INCQ0LHQtNGD0LvQvtCy0L7QuSIgbG9hZGluZz0iZWFnZXIiIGZldGNocHJpb3JpdHk9ImhpZ2giIGRlY29kaW5nPSJhc3luYyIgd2lkdGg9IjEyMDAiIGhlaWdodD0iMTIwMCIgc3Jjc2V0PSIvaW1hZ2VzL3doaXBsYXNoLXBvc3Rlci12ODM5LTQ4MC53ZWJwIDQ4MHcsIC9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzktNzY4LndlYnAgNzY4dywgL2ltYWdlcy93aGlwbGFzaC1wb3N0ZXItdjgzOS0xMjAwLndlYnAgMTIwMHciIHNpemVzPSIobWF4LXdpZHRoOjc2MHB4KSBjYWxjKDEwMHZ3IC0gMzJweCksIChtYXgtd2lkdGg6MTI0MHB4KSA1MnZ3LCA2NTBweCIgc3R5bGU9Im9iamVjdC1wb3NpdGlvbjo1MCUgNTAlIiBkYXRhLWNvdmVyLWRlZmF1bHQtaW1hZ2U9Ii9pbWFnZXMvd2hpcGxhc2gtcG9zdGVyLXY4MzkuanBnIiBkYXRhLWNvdmVyLWRlZmF1bHQtbW9kZT0iY292ZXIiPg=="></a>
       <div class="tk-body">
       <p class="tk-when"><span class="tk-date" style="font-size:1rem;line-height:1.4;letter-spacing:normal;text-transform:none;font-weight:600">Перенесено на неопределённый срок</span></p>
-      <h3><a href="/razgovor-o-kino-oderzhimost/">«Одержимость»</a></h3>
+      <h2><a href="/razgovor-o-kino-oderzhimost/">«Одержимость»</a></h2>
       <p class="film-about">Киноразбор с Катей Абдуловой</p>
       <p class="tk-formats"><span style="white-space:normal">20 декабря 2026 года встреча в Калуге и онлайн-трансляция не состоялись. Новой даты пока нет.</span><span>16+</span></p>
         <div class="tk-actions"><a class="btn-outline" href="/razgovor-o-kino-oderzhimost/" aria-label="Подробнее о киноразборе «Одержимость»">Подробнее</a></div>
@@ -311,7 +311,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
   <div class="wrap">
     <div class="foot-grid">
       <div>
-        <h4>AELITA PRODUCTION</h4>
+        <h2>AELITA PRODUCTION</h2>
         <a href="tel:+79605151690">+7 960 515-16-90</a>
         <a href="mailto:aelita.production@yandex.ru">aelita.production@yandex.ru</a>
         <a class="foot-gap" href="https://vk.com/aelita_production?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=tickets" target="_blank" rel="noopener">ВКонтакте</a>
@@ -320,14 +320,14 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
         <a href="https://dzen.ru/aelita_production?utm_source=aelita_site&amp;utm_medium=referral&amp;utm_campaign=site&amp;utm_content=tickets" target="_blank" rel="noopener">Дзен</a>
       </div>
       <div>
-        <h4>О компании</h4>
+        <h2>О компании</h2>
         <a href="/rezidents">Резиденты компании</a>
         <a href="/team">Команда</a>
         <a href="/partners">Партнёры</a>
         <a href="/press">Пресса</a>
       </div>
       <div>
-        <h4>Разделы</h4>
+        <h2>Разделы</h2>
         <a href="/">Главная</a>
         <a href="/tickets">Афиша</a>
         <a href="/projects">Проекты</a>
@@ -337,7 +337,7 @@ a:focus-visible,button:focus-visible{outline:1px solid var(--gold);outline-offse
         <a href="/discounts/">Скидки</a>
       </div>
       <div>
-        <h4>Продукты</h4>
+        <h2>Продукты</h2>
         <a href="/community">AELITA COMMUNITY</a>
         <a href="/gift-card">Подарочная карта</a>
         <a href="/business">Искусство для бизнеса</a>
