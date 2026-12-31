@@ -1,6 +1,6 @@
 'use strict';
 // This worker is restricted to the public randomizer directory.
-const CACHE='ap-randomizer-1.0.0-3';
+const CACHE='ap-randomizer-1.0.0-3-apk';
 const base=self.registration.scope;
 const paths=['./','./legal.html','./legal-en.html','./legal.css','./manifest-ru.webmanifest','./manifest-en.webmanifest','./app-icon.png','./icon-192.png','./icon-512.png'];
 const files=new Set(paths.map(p=>new URL(p,base).href));
