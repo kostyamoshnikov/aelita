@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Рандомайзер">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="application-version" content="1.0.0">
+<meta name="application-version" content="1.1.0">
 <link id="installManifest" rel="manifest" href="./manifest-ru.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="./app-icon.png">
 <title>Рандомайзер · AELITA PRODUCTION</title>
@@ -562,6 +562,11 @@ dialog{max-height:calc(94vh - var(--safe-top) - var(--safe-bottom));max-height:c
  body.broad .present,body.broad #tools{bottom:7px}
 }
 
+#session{min-height:44px;font-size:.875rem;white-space:normal;text-align:left}
+#sessionError{margin:0 0 8px}
+#body .private{border-color:var(--gold)}
+#body .private-note{color:var(--gold)}
+#body .option{overflow-wrap:anywhere}
 </style>
 <script data-guide="random" data-read-aloud="inline">/* Read aloud 1.0 · Public articles and fixed interface instructions. No autoplay or tracking. */
 (() => {
@@ -1030,6 +1035,8 @@ dialog{max-height:calc(94vh - var(--safe-top) - var(--safe-bottom));max-height:c
 <div id="pool" class="flex" hidden><span id="remaining"></span><button class="textbtn" id="restore" data-en="Start over">Начать заново</button></div>
 </div>
 <div class="end">
+<button id="session" disabled class="textbtn" aria-haspopup="dialog" aria-controls="dialog" aria-live="polite"></button>
+<div id="sessionError" class="error" role="alert" hidden></div>
 <div class="error" role="alert" id="error" hidden></div>
 <button class="primary" id="run" data-icon="dice"><span id="action" data-en="Pick a winner">Выбрать победителя</span></button>
 </div>
@@ -1542,6 +1549,8 @@ function startPlatform(){
   navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
  }
 }
+const downloadURLs=new Set();
+function releaseDownload(url){URL.revokeObjectURL(url);downloadURLs.delete(url)}
 function exportBlob(data,name,type){
  const blob=data instanceof Blob?data:new Blob([data],{type});
  if(nativeDevice){
@@ -1552,12 +1561,15 @@ function exportBlob(data,name,type){
  }
  const saveFile=()=>{
   const link=el('a'),url=URL.createObjectURL(blob);
-  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),40000)
+  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();downloadURLs.add(url);setTimeout(()=>releaseDownload(url),40000)
  };
  if(isPhone||isTelegram){
-  const file=new File([blob],name,{type:blob.type.split(';')[0]});
+  let file;
+  if(!name.startsWith('AELITA-PRIVATE-')&&typeof File==='function'){
+   try{file=new File([blob],name,{type:blob.type.split(';')[0]})}catch{}
+  }
   const options=[];
-  if(navigator.canShare?.({files:[file]})){
+  if(file&&navigator.canShare?.({files:[file]})){
    options.push(btn(t('Открыть меню «Поделиться»','Open share sheet'),async()=>{
     try{await navigator.share({files:[file]})}
     catch(e){if(e.name!=='AbortError')toast(t('Используйте скачивание файла','Use the download option'))}
@@ -1569,7 +1581,7 @@ function exportBlob(data,name,type){
    const url=URL.createObjectURL(blob);img.src=url;img.onload=()=>URL.revokeObjectURL(url);options.push(img)
   }else if(name.endsWith('.csv')){
    options.push(btn(t('Показать CSV для копирования','Show CSV to copy'),async()=>{
-    const a=el('textarea');a.readOnly=true;a.value=await blob.text();
+    const a=el('textarea');a.readOnly=true;a.autocomplete='off';a.spellcheck=false;a.value=String(data);
     modal(t('Скопируйте CSV','Copy CSV'),a);a.select()
    },'option','copy'))
   }
@@ -1584,7 +1596,199 @@ const t=(ru,eng)=>en?eng:ru;
 const sources=()=>[t('Список','List'),'VK','Instagram','Telegram',t('Рассылка','Email')];
 const modes=()=>[t('Числа','Numbers'),t('Розыгрыш','Giveaway'),t('Порядок','Shuffle'),t('Команды','Teams')];
 let exclusions='',mergeRows=true;
-let mode=1,src=0,combined=false,keyword='',reserve=0,hidden=false,animated=true,beep=false,used=new Set(),numbersUsed=new Set(),lastRange='',current=null,ac,records=[],drafts=['','','','',''],roster='',counts=['1','1','1','2'],norep=[true,true],pool=[],info=[],noticeTimer;
+let mode=1,src=0,combined=false,keyword='',reserve=0,hidden=false,animated=true,beep=false,used=new Set(),numbersUsed=new Set(),current=null,ac,records=[],drafts=['','','','',''],roster='',counts=['1','1','1','2'],norep=[true,true],pool=[],info=[],noticeTimer;
+// One local session per browser profile. No participant data is written until opt-in.
+// The revision and payload change in one transaction. Other tabs cannot revive a deleted draw.
+const sessionDB='aelita.randomizer.session.v1';
+let inspecting=true,db,revision=null,saving=false,dirty=false,writing=null,problem='',busy=false,edited=false;
+const str=v=>typeof v==='string', bool=v=>typeof v==='boolean';
+const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+const arrayOf=(v,n,test)=>Array.isArray(v)&&v.length<=n&&v.every(test);
+function validRound(r){
+ if(!r||!integer(r.mode,0,3)||!integer(r.amount,1,2*bound+1)||
+    ![r.title,r.date,r.detail,r.text,r.team,r.head,r.stamp].every(str)||
+    !/^\d{4}(?:-\d{2}){5}$/.test(r.stamp)||!arrayOf(r.spare,20,str))return false;
+ const limit=r.mode<2?maxPick:maxList;
+ if(!arrayOf(r.data,r.mode===3?100:1,g=>arrayOf(g,limit,str)&&g.length>0)||!r.data.length||
+    !arrayOf(r.rows,limit,a=>Array.isArray(a)&&a.length===3&&str(a[0])&&integer(a[1],1,limit)&&str(a[2]))||
+    !arrayOf(r.priv,maxPick+20,a=>Array.isArray(a)&&a.length===5&&str(a[0])&&integer(a[1],1,maxPick)&&str(a[2])&&integer(a[3],1,Number.MAX_SAFE_INTEGER)&&str(a[4])))return false;
+ if(r.mode===1?r.priv.length!==r.rows.length+r.spare.length:r.priv.length||r.spare.length)return false;
+ let i=0;
+ for(const g of r.data)for(const name of g)if(r.rows[i++]?.[2]!==name)return false;
+ return i===r.rows.length
+}
+function validSession(s){
+ return s?.schema===1&&integer(s.mode,0,3)&&integer(s.src,0,4)&&integer(s.reserve,0,20)&&
+  [s.from,s.to,s.exclusions,s.roster,s.keyword].every(str)&&s.keyword.length<=100&&
+  [s.mergeRows,s.hidden,s.combined,s.animated,s.beep,s.show].every(bool)&&
+  arrayOf(s.drafts,5,str)&&s.drafts.length===5&&arrayOf(s.norep,2,bool)&&s.norep.length===2&&
+  arrayOf(s.counts,4,(v,i)=>str(v)&&/^\d+$/.test(v)&&integer(+v,i===3?2:1,i===3?100:maxPick))&&s.counts.length===4&&
+  arrayOf(s.used,Number.MAX_SAFE_INTEGER,x=>str(x)&&/^[0-4]\|.+/u.test(x))&&
+  arrayOf(s.numbersUsed,Number.MAX_SAFE_INTEGER,x=>integer(x,-bound,bound))&&
+  arrayOf(s.records,30,validRound)&&(!s.show||s.records[0]?.mode===s.mode)
+}
+function snapshot(){
+ return {schema:1,mode,src,combined,keyword,reserve,hidden,animated,beep,mergeRows,exclusions,
+  from:$('from').value,to:$('to').value,drafts:[...drafts],roster,counts:[...counts],norep:[...norep],
+  used:[...used],numbersUsed:[...numbersUsed],records:[...records],show:!!current}
+}
+function transact(action,payload){
+ return new Promise((resolve,reject)=>{
+  const change=action==='save'||action==='erase';
+  const tx=db.transaction('session',change?'readwrite':'readonly');
+  const store=tx.objectStore('session'),get=store.get('revision');
+  let next,read,reason;
+  tx.onabort=()=>reject(reason||tx.error||Error('storage'));
+  tx.oncomplete=()=>{revision=next;resolve(read?.result)};
+  get.onsuccess=()=>{
+   try{
+    next=get.result??null;
+    if(action==='inspect')return;
+    if(next!==revision)throw Error('conflict');
+    if(action==='restore'){read=store.get('draw');return}
+    if(action==='erase'){
+     store.delete('draw');store.delete('revision');next=null
+    }else{
+     next=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
+     store.put(payload,'draw');store.put(next,'revision')
+    }
+   }catch(e){reason=e;tx.abort()}
+  }
+ })
+}
+function describeProblem(){
+ if(problem==='conflict')return t('Другая вкладка изменила или удалила сессию. Перезагрузите страницу для проверки.','Another tab changed or removed this session. Reload to review it.');
+ if(problem==='invalid')return t('Копия повреждена или несовместима. Она не загружена.','The saved session is damaged or incompatible. Nothing was loaded.');
+ if(problem==='erase')return t('Не удалось удалить копию. Данные не очищены. Повторите удаление.','Deletion failed. Data was not cleared. Try deleting again.');
+ if(problem==='unavailable')return t('Хранилище недоступно. Данные останутся только на открытой странице.','Storage unavailable. Data will last only on this page.');
+ return t('Сохранить изменения не удалось. Проверьте свободное место. Старая копия может остаться на устройстве.','Changes could not be saved. Check free space. An older copy may remain on this device.')
+}
+function sessionStatus(){
+ const b=$('session');
+ b.textContent=inspecting?t('Проверка сессии…','Checking session…'):problem?t('Сессия · ошибка','Session · error'):busy||writing?t('Сохранение…','Saving…'):
+  saving?t('Сессия сохранена','Session saved'):revision!==null?t('Есть сохранённая сессия','Saved session available'):t('Сохранить сессию','Save session');
+ b.disabled=busy||inspecting;
+ $('sessionError').hidden=!problem;
+ $('sessionError').textContent=problem?describeProblem():'';
+}
+function reportFailure(e){
+ problem=e?.message==='conflict'?'conflict':'write';sessionStatus()
+}
+async function commit(payload){
+ try{await transact('save',payload);problem='';return true}
+ catch(e){reportFailure(e);return false}
+}
+// Collapse rapid edits into one pending snapshot while a transaction is running.
+function changed(){
+ edited=true;
+ if(!saving||problem||busy)return;
+ dirty=true;
+ if(writing)return;
+ writing=(async()=>{
+  while(dirty){
+   dirty=false;
+   if(!await commit(snapshot())){dirty=false;break}
+  }
+ })().finally(()=>{writing=null;sessionStatus()});
+ sessionStatus()
+}
+function badge(){
+ $('badge').textContent=records.length||'';$('badge').hidden=!records.length
+}
+function loadSession(s){
+ for(const url of downloadURLs)releaseDownload(url);
+ clearStage();pool=[];info=[];
+ ({mode,src,combined,keyword,reserve,hidden,animated,beep,mergeRows,exclusions,drafts,roster,counts,norep,records}=s);
+ used=new Set(s.used);numbersUsed=new Set(s.numbersUsed);
+ $('from').value=s.from;$('to').value=s.to;
+ $('file').value='';$('dupes').textContent='';$('total').textContent='';
+ clearTimeout(noticeTimer);$('toast').hidden=true;$('toast').textContent='';
+ badge();localize();
+ if(s.show){
+  current=records[0];
+  if(mode===0&&current.rows.length===1&&current.text.length<6){face=current.text;paint()}
+  else render(current);
+  $('tools').hidden=false;
+  $('live').textContent=current.text.slice(0,2000)
+ }
+ edited=false
+}
+function blankSession(){
+ return {mode:1,src:0,combined:false,keyword:'',reserve:0,hidden:false,animated:true,beep:false,
+  mergeRows:true,exclusions:'',from:'1',to:'100',drafts:['','','','',''],roster:'',counts:['1','1','1','2'],
+  norep:[true,true],records:[],used:[],numbersUsed:[],show:false}
+}
+function lockPage(value){
+ busy=value;
+ document.querySelector('main').inert=value;document.querySelector('header').inert=value;
+ sessionStatus()
+}
+async function sessionAction(action){
+ if(busy||moving||inspecting)return;
+ if($('dialog').open)closeModal();
+ lockPage(true);
+ try{
+  await writing;
+  if(action==='restore'){
+   const data=await transact('restore');
+   if(!validSession(data)){problem='invalid';return}
+   loadSession(data);saving=true;problem=''
+  }else if(action==='enable'){
+   if(await commit(snapshot()))saving=true
+  }else{
+   if(action!=='memory'&&revision!==null)await transact('erase');
+   if(action!=='memory'){saving=false;problem=db?'':'unavailable'}
+   else if(problem==='conflict')saving=false
+   if(action==='all'||action==='memory')loadSession(blankSession())
+  }
+ }catch(e){
+  reportFailure(e);
+  if(problem!=='conflict'&&(action==='all'||action==='forget'))problem='erase'
+ }
+ finally{lockPage(false);if(problem&&action!=='memory')sessionMenu()}
+}
+function sessionMenu(){
+ if(busy||moving||inspecting)return;
+ const items=[],add=(label,fn,cls='option')=>items.push(btn(label,fn,cls));
+ if(problem)items.push(el('p',describeProblem(),'error'));
+ const saved=revision!==null;
+ if(!saving&&saved&&(!problem||problem==='write')){
+  items.push(el('p',t('На устройстве есть сессия. При восстановлении появятся списки и результаты, снова включится автосохранение.','A session is available on this device. Restoring it displays lists and results and resumes autosave.')));
+  add(t('Восстановить сессию','Restore session'),()=>edited?
+   confirmBox(t('Заменить текущие данные?','Replace current data?'),t('Несохранённые изменения этой страницы исчезнут.','Unsaved changes on this page will be lost.'),()=>sessionAction('restore')):sessionAction('restore'),'primary');
+  add(t('Продолжить без сохранения','Continue without saving'),closeModal)
+ }
+ if(!problem||problem==='write'){
+  items.push(el('p',t('На этом устройстве сохраняются списки с комментариями, полные контакты, настройки, исключения и последние 30 раундов с запасными. Копия не зашифрована. Любой с доступом к этому профилю может её открыть.','Lists and comments, full contacts, settings, exclusions and the last 30 rounds with reserves are saved on this device. The copy is unencrypted. Anyone using this profile can open it.'),'note'),
+   el('p',t('Только в этом браузере или приложении. Очистка данных сайта может удалить копию.','Only in this browser or app. Clearing site data can remove the copy.'),'note'));
+  if(!saved||(saving&&problem==='write'))add(problem?t('Повторить сохранение','Retry save'):t('Включить автосохранение','Enable autosave'),()=>sessionAction('enable'),'primary')
+ }
+ if(saved&&problem!=='conflict')add(saving?t('Отключить и удалить копию','Turn off and delete copy'):t('Удалить копию','Delete saved copy'),()=>confirmBox(
+  t('Удалить сохранённую копию?','Delete saved copy?'),t('Автосохранение отключится. Данные открытой страницы останутся до перезагрузки.','Autosave will stop. Data on this page stays until reload.'),()=>sessionAction('forget')),'option danger');
+ const onlyMemory=!!(saved&&!saving)||problem==='conflict'||problem==='unavailable';
+ add(onlyMemory?t('Очистить открытую страницу','Clear this page'):t('Очистить всю сессию','Clear entire session'),()=>confirmBox(
+  t('Очистить данные?','Clear data?'),t('Исчезнут списки, результаты, запасные, исключения и настройки. ','Lists, results, reserves, exclusions and settings will be cleared. ')+
+  (onlyMemory?t('Копии на устройстве останутся. ','Saved copies will stay. '):t('Сохранённая сессия удалится. ','The saved session will be deleted. '))+
+  t('Скачанные файлы и буфер обмена останутся.','Downloads and clipboard contents will remain.'),()=>sessionAction(onlyMemory?'memory':'all')),'option danger');
+ modal(t('Локальная сессия','Local session'),...items)
+}
+$('session').onclick=sessionMenu;
+async function initSession(){
+ try{
+  db=await new Promise((resolve,reject)=>{
+   const open=indexedDB.open(sessionDB,1);
+   open.onupgradeneeded=()=>open.result.createObjectStore('session');
+   open.onsuccess=()=>resolve(open.result);
+   open.onerror=open.onblocked=()=>reject(Error('storage'))
+  });
+  db.onversionchange=()=>{db.close();problem='conflict';sessionStatus()};
+  await transact('inspect');
+  inspecting=false;
+  if(revision!==null&&!edited&&!$('dialog').open&&!moving&&!big())sessionMenu()
+ }catch{problem='unavailable';db=null}
+ finally{inspecting=false;sessionStatus()}
+}
+
 const examples=()=>[
  t('Мария С.\nАнна К.\nСофья Л.\nОлег М.\nРоман Н.\nИрина Т.','Alex\nEva\nSam\nAlice\nLeo\nKate'),
  t('vk.com/id101\tБилет\nid202\tУчаствую\n303\tБилет\n@id101\tБилет\n404\tБилет','vk.com/id101\tTicket\nid202\tCount me in\n303\tTicket\n@id101\tTicket\n404\tTicket'),
@@ -1606,7 +1810,7 @@ function localize(){
  document.querySelectorAll('[data-tip]').forEach(e=>tip(e,e.dataset.tip.split('|')[+en]));
  $('stage').setAttribute('aria-label',t('Результат','Result'));$('modes').setAttribute('aria-label',t('Режим','Mode'));
  $('people').setAttribute('aria-label',t('Список участников','Participant list'));
- syncIcons();setMode(mode,false);if(current&&$('stage').classList.contains('reading'))render(current)
+ syncIcons();setMode(mode,false);sessionStatus();if(current&&$('stage').classList.contains('reading'))render(current)
 }
 function setMode(m,resetView=true){
  if(moving)return;
@@ -1621,7 +1825,15 @@ function setMode(m,resetView=true){
  $('heading').textContent=mode===0?t('Диапазон чисел','Number range'):mode===2?t('Список','List'):t('Участники','Participants');
  $('people').value=mode===1?drafts[src]:roster;conceal();
  $('people').placeholder=mode===1?[t('По одному имени или номеру в строке','One name or number per line'),t('ID или ссылка на профиль ВК\nНапример, vk.com/id123','VK ID or profile URL\nExample: vk.com/id123'),t('Вставьте @ники или ссылки на профили, по одному в строке','One @username or profile URL per line'),t('@ник, ID или ссылка t.me на участника, по одному в строке','One @username, ID or t.me profile per line'),t('Вставьте адреса почты или загрузите CSV из сервиса рассылок','Paste email addresses or import a CSV')][src]:t('По одному имени или варианту в строке','One name or item per line');
- refresh();
+ refresh();if(resetView)changed()
+}
+function excludeDrawn(opts){
+ let seen=0;
+ for(const n of numbersUsed){
+  const offset=n-opts.start;
+  if(offset>=0&&offset<opts.size){opts.skip.add(offset);seen++}
+ }
+ return seen
 }
 function parseNumbers(omit=exclusions){
  const a=$('from').value.trim(),b=$('to').value.trim();
@@ -1642,10 +1854,7 @@ function refresh(){
  if(mode===0){
    const opts=parseNumbers();
    if(!opts.error){
-     const key=opts.start+':'+opts.size;
-     if(key!==lastRange){numbersUsed.clear();lastRange=key}
-     seen=nr?numbersUsed.size:0;
-     if(nr)numbersUsed.forEach(x=>opts.skip.add(x));
+     seen=nr?excludeDrawn(opts):0;
      available=opts.size-opts.skip.size
    }
  }else{
@@ -1678,7 +1887,7 @@ $('modes').onclick=e=>{const b=e.target.closest('button');if(b&&mode!==+b.datase
 function updateList(value){
  $('people').value=value;
  if(mode===1)drafts[src]=value;else roster=value;
- clearStage();refresh();conceal()
+ clearStage();refresh();conceal();changed()
 }
 $('people').oninput=e=>updateList(e.target.value);
 $('people').onpaste=e=>{
@@ -1691,9 +1900,9 @@ $('example').onclick=()=>{
  if(!$('people').value)updateList(examples()[mode===1?src:0]);
  else confirmBox(t('Очистить список?','Clear list?'),t('Удалить строки из текущего поля? История останется.','Only the current input will be cleared. History stays.'),()=>updateList(''))
 };
-for(const id of ['from','to'])$(id).oninput=()=>{err();refresh()};
-$('restore').onclick=()=>confirmBox(t('Начать заново?','Start over?'),t('Уже выбранные участники или числа смогут выпасть снова. История сохранится.','Previous picks will be eligible again. History stays.'),()=>{if(mode===0)numbersUsed.clear();else for(const r of pool)used.delete(r.id);clearStage();refresh()});
-const resetMode=()=>confirmBox(t('Сбросить настройки?','Reset settings?'),mode===1?t('Очистятся все пять списков и условия розыгрыша. История останется.','All five lists and giveaway rules will be cleared. History stays.'):mode===0?t('Вернётся диапазон от 1 до 100.','Restore the range from 1 to 100.'):t('Очистится общий список для порядка и команд.','Clear the list shared by shuffle and teams.'),()=>{
+for(const id of ['from','to'])$(id).oninput=()=>{clearStage();refresh();changed()};
+$('restore').onclick=()=>confirmBox(t('Начать заново?','Start over?'),t('Выбранные участники текущего списка или числа всех диапазонов смогут выпасть снова. История сохранится.','Picks in the current list or numbers in all ranges will be eligible again. History stays.'),()=>{if(mode===0)numbersUsed.clear();else for(const r of pool)used.delete(r.id);clearStage();refresh();changed()});
+const resetMode=()=>confirmBox(t('Сбросить настройки?','Reset settings?'),mode===1?t('Очистятся все пять списков и условия. Выбранные снова смогут участвовать. История останется.','All five lists and rules will be cleared. Picks become eligible again. History stays.'):mode===0?t('Вернётся диапазон от 1 до 100. Все исключения чисел сбросятся.','Restore the range from 1 to 100 and reset all number exclusions.'):t('Очистится общий список для порядка и команд.','Clear the list shared by shuffle and teams.'),()=>{
  if(mode===1){drafts.fill('');src=reserve=0;keyword='';combined=hidden=false;used.clear()}
  if(mode>1){roster='';mergeRows=true}
  if(mode===0){$('from').value='1';$('to').value='100';exclusions='';numbersUsed.clear()}
@@ -1703,6 +1912,7 @@ function modal(title,...items){
  $('dialogTitle').textContent=title;$('body').replaceChildren(...items);
  if(!$('dialog').open)$('dialog').showModal();$('dialog').scrollTop=0;syncBack()
 }
+$('dialog').addEventListener('close',()=>{if(!$('dialog').open)$('body').replaceChildren()});
 function closeModal(){$('dialog').close();$('body').replaceChildren()}
 $('close').onclick=closeModal;
 $('dialog').addEventListener('click',e=>{if(e.target===$('dialog')){const b=e.target.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)closeModal()}});
@@ -1765,7 +1975,8 @@ $('rules').onclick=()=>{
    const sync=()=>{minus.disabled=Number(qty.value)<=min;plus.disabled=Number(qty.value)>=max;error.textContent=''};
    qty.oninput=sync;sync();step.append(minus,qty,plus);row.append(name,step);parts.push(row)
  }
- if(mode<=1)parts.push(field(t('Без повторов','No repeats'),nr,true));
+ if(mode<=1)parts.push(field(t('Без повторов','No repeats'),nr,true),
+  el('p',t('При выключении предыдущие результаты могут выпасть снова.','Turning this off allows previous picks to be drawn again.'),'note'));
  else parts.push(field(t('Объединить дубли','Merge duplicates'),merge,true));
  if(mode===0){
    exc.placeholder=t('Например, 5, 12, 37','For example, 5, 12, 37');
@@ -1800,7 +2011,7 @@ $('rules').onclick=()=>{
    if(mode<=1)norep[mode]=nr.checked;else mergeRows=merge.checked;
    if(mode===0)exclusions=exc.value.trim();
    if(mode===1){combined=all.checked;hidden=privateMode.checked;keyword=key.value.trim();reserve=+rc.value}
-   closeModal();clearStage();refresh();conceal()
+   closeModal();clearStage();refresh();conceal();changed()
  };
  const reset=btn(t('Сбросить текущий режим','Reset current mode'),resetMode,'reset-mode','reset');
  modal(t('Настройки','Settings')+' · '+modes()[mode],...parts,error,btn(t('Применить','Apply'),apply,'primary'),reset)
@@ -1832,7 +2043,7 @@ function tone(hz,delay=.01){
   o.frequency.value=hz;o.connect(g).connect(ac.destination);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.085,now+.009);g.gain.exponentialRampToValueAtTime(.0001,now+.32);o.start(now);o.stop(now+.36)
  }catch{beep=false;syncIcons();toast(t('Звук недоступен','Audio unavailable'))}
 }
-$('audio').onclick=()=>{beep=!beep;syncIcons();tone(587)};
+$('audio').onclick=()=>{if(moving||busy)return;beep=!beep;syncIcons();changed();tone(587)};
 function big(){return document.body.classList.contains('broad')}
 function presentation(v){
  document.body.classList.toggle('broad',v);syncBack();
@@ -1847,30 +2058,29 @@ $('full').onclick=async()=>{
  }
 };
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)presentation(false)});
-function draw(){
- if(moving||$('dialog').open)return;
+async function draw(){
+ if(busy||moving||$('dialog').open)return;
  err();refresh();const nr=norep[mode];
  let k=mode===2?pool.length:Number(counts[mode]),opts,choice=[],summary='',amount=0;
  const fail=s=>{if(big())toast(s);else err(s)};
+ if(saving&&problem)return fail(describeProblem());
  if(mode>0&&(!pool.length||pool.length>maxList))return fail(pool.length?t('Допустимо до 20 000 участников.','Up to 20,000 participants.'):t('Нет подходящих строк. Проверьте список и условия.','No eligible entries. Check the list and filters.'));
  if(mode!==2&&(!/^\d+$/.test(counts[mode])||k<(mode===3?2:1)||k>(mode===3?100:maxPick)))return fail(mode===3?t('Введите от 2 до 100 команд.','Choose 2 to 100 teams.'):t('Введите количество от 1 до 1000.','Enter 1 to 1000.'));
  if(!globalThis.crypto?.getRandomValues)return fail(t('Генератор браузера недоступен.','Browser randomness unavailable.'));
  if(mode===0){
    opts=parseNumbers();if(opts.error)return fail(opts.error);
-   if(nr)numbersUsed.forEach(x=>opts.skip.add(x));
+   if(nr)excludeDrawn(opts);
    amount=opts.size-opts.skip.size;
    if(!amount||nr&&amount<k)return fail(t('Доступно чисел — ','Numbers available — ')+amount+t('. Измените настройки или начните заново.','. Change the settings or restart.'));
    let picks=nr?choose(opts.size,k,opts.skip):Array.from({length:k},()=>rnd(amount));
    if(!nr){const skip=[...opts.skip].sort((a,b)=>a-b);picks=picks.map(n=>unskip(n,skip))}
-   choice=picks.map(x=>({name:String(opts.start+x).padStart(opts.pad,'0'),id:x}));
-   if(nr)picks.forEach(x=>numbersUsed.add(x));
+   choice=picks.map(x=>({name:String(opts.start+x).padStart(opts.pad,'0'),id:opts.start+x}));
    summary=$('from').value+' … '+$('to').value
  }else if(mode===1){
    const list=nr?pool.filter(r=>!used.has(r.id)):pool;
    amount=list.length;
    if(amount<k+reserve)return fail(t('Доступно участников — ','Available — ')+amount+t('. Нужны с учётом запаса — ','. Required including reserves — ')+(k+reserve)+'.');
    choice=sample(amount,k+reserve).map(i=>list[i]);
-   if(nr)choice.forEach(r=>used.add(r.id));
    summary=combined?info.filter(x=>x.rows.length).map(x=>sources()[x.s]).join(' + '):sources()[src];
  }else{
    amount=pool.length;
@@ -1892,13 +2102,24 @@ function draw(){
  const detail=[title,date,t('Участвовало ','Eligible ')+amount,mode<2?(nr?t('Без повторов','No repeats'):mode===0?t('С повторами','Repeats allowed'):t('Новый пул каждый раунд','Reset each round')):'',mode===1&&keyword?t('Фраза «','Phrase “')+mask(keyword)+t('»','”'):''].filter(Boolean).join(' · ');
  const rec={title,date,detail,amount,rows,priv,spare,text,data,mode,team,head,stamp:stamp.toISOString().split('.')[0].replace(/[T:]/g,'-')};
  const label=mode===0&&k===1&&choice[0].name.length<6?choice[0].name:'';
- clearStage();$('again').disabled=true;$('run').disabled=true;
- moving=true;presentation(big());tone(330);
+ moving=true;presentation(big());$('again').disabled=$('run').disabled=true;
  if(document.activeElement?.matches('textarea,input'))document.activeElement.blur();
+ const nextRecords=[rec,...records.slice(0,29)];
+ const nextUsed=mode===1?new Set(used):used,nextNumbers=mode===0?new Set(numbersUsed):numbersUsed;
+ if(mode<2)for(const r of choice)(mode===1?nextUsed:nextNumbers).add(r.id);
+ // Never publish a winning pick to the stage before its exclusions are durable.
+ if(saving){
+  await writing;
+  $('session').textContent=t('Сохранение…','Saving…');
+  if(problem||!await commit({...snapshot(),records:nextRecords,show:true,used:[...nextUsed],numbersUsed:[...nextNumbers]})){
+   moving=false;$('again').disabled=$('run').disabled=false;presentation(big());sessionStatus();
+   return fail(describeProblem())
+  }
+ }
+ sessionStatus();clearStage();records=nextRecords;used=nextUsed;numbersUsed=nextNumbers;current=rec;edited=true;badge();
+ tone(330);
  if(!big()&&innerWidth<=730)$('stage').scrollIntoView({block:'start',behavior:reduced.matches?'auto':'smooth'});
  reveal(label,animated,()=>{
-   current=rec;records.unshift(rec);if(records.length>30)records.pop();
-   $('badge').textContent=records.length;$('badge').hidden=false;
    if(!label)render(rec);
    $('live').textContent=text.slice(0,2000);$('tools').hidden=false;
    $('again').disabled=$('run').disabled=false;presentation(big());refresh();tone(660);tone(880,.105)
@@ -1920,13 +2141,13 @@ function render(rec){
 }
 $('run').onclick=$('again').onclick=draw;
 document.addEventListener('keydown',e=>{
- if($('dialog').open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+ if(busy||moving||$('dialog').open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
  if(e.key==='Escape'&&big()){$('full').click();return}
  if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
  if(e.code==='KeyF'){$('full').click();e.preventDefault()}
  if(e.code==='Space'&&((big()&&e.target===$('full'))||!e.target.matches('button')||e.target.matches('#run,#again'))){e.preventDefault();draw()}
 });
-localize();
+localize();initSession();
 function download(data,name,type='text/csv;charset=utf-8'){return exportBlob(data,name,type)}
 function selector(labels,selected=0){
  const s=el('select');labels.forEach((v,i)=>s.add(new Option(v,i)));s.selectedIndex=selected;return s
@@ -2051,14 +2272,26 @@ function saveCSV(rs){
  rs.forEach(r=>r.rows.forEach(row=>matrix.push([r.title,r.date,r.amount,...row])));
  download(csv(matrix),'AELITA-'+rs[0].stamp+'.csv')
 }
-function privateCSV(r){
- confirmBox(t('Выгрузить полные данные?','Export full details?'),t('CSV содержит идентификаторы победителей и запасных, включая полные адреса почты. Файл предназначен только для организатора.','This CSV includes winners and reserves with unmasked identifiers and emails. Keep the file private.'),()=>{
-  const header=[t('Дата','Date'),t('Статус','Role'),'№',t('Источник','Source'),t('Строка','Row'),t('Участник','Entry')];
-  download(csv([header,...r.priv.map(row=>[r.date,...row])]),'AELITA-PRIVATE-'+r.stamp+'.csv')
+// Minimal public list for giveaways. Exclude all free text, names and reserves.
+function rowCSV(rounds){
+ const draws=rounds.filter(r=>r.mode===1);
+ if(!draws.length)return;
+ const header=[t('Раунд в файле','Round in file'),t('Дата','Date'),'№',t('Источник','Source'),t('Строка','Row')];
+ const rows=draws.flatMap((r,i)=>r.priv.slice(0,r.rows.length).map(p=>[draws.length-i,r.date,p[1],p[2],p[3]]));
+ download(csv([header,...rows]),'AELITA-ROWS-'+draws[0].stamp+'.csv')
+}
+function privateCSV(rounds){
+ const draws=rounds.filter(r=>r.priv.length);
+ if(!draws.length)return;
+ confirmBox(t('Выгрузить полные данные?','Export full details?'),t('Только для организатора. В CSV будут победители, запасные и их полные контакты. Файл без пароля. Сохраните его в закрытой папке. Раундов — ','Organizer only. This CSV contains winners, reserves and full contacts. The file has no password. Save it in a private folder. Rounds — ')+draws.length,()=>{
+  const header=[t('Раунд в файле','Round in file'),t('Дата','Date'),t('Статус','Role'),'№',t('Источник','Source'),t('Строка','Row'),t('Участник','Entry')];
+  const rows=draws.flatMap((r,i)=>r.priv.map(row=>[draws.length-i,r.date,...row]));
+  download(csv([header,...rows]),'AELITA-PRIVATE-'+draws[0].stamp+'.csv')
  })
 }
 function outputMenu(r){
  let items=[el('p',r.detail,'note'),btn(t('Результаты в CSV','Results CSV'),()=>saveCSV([r]),'option','file')];
+ if(r.mode===1)items.unshift(btn(t('Только номера строк · CSV','Row numbers only · CSV'),()=>rowCSV([r]),'option','file'));
  if(r.rows.length<=10&&r.mode<2&&r.rows.every(row=>row[2].length<=60))items.unshift(btn(t('Карточка для соцсетей · PNG','Social card · PNG'),()=>poster(r),'option','download'));
  items.push(btn(t('Скопировать итог','Copy result'),()=>copyResult(r),'option','copy'));
  modal(t('Сохранить результат','Save result'),...items)
@@ -2066,20 +2299,25 @@ function outputMenu(r){
 $('save').onclick=()=>outputMenu(current);
 $('copy').onclick=()=>copyResult(current);
 $('history').onclick=()=>{
- const tips=el('p',t('Здесь остаются последние 30 раундов до перезагрузки страницы. Скачайте нужные результаты заранее.','The last 30 rounds are available until you reload this page. Download results before leaving.'),'note');
+ const tips=el('p',saving?t('Последние 30 раундов. Проверяйте статус сохранения.','Last 30 rounds. Check the save status.'):t('Последние 30 раундов до перезагрузки. Сохранение этой страницы выключено.','Last 30 rounds until reload. Saving is off for this page.'),'note');
  const items=[tips];
+ if(!inspecting)items.push(btn(t('Локальная сессия','Local session'),sessionMenu,'option','lock'));
  if(!records.length)items.push(el('h3',t('Розыгрышей пока нет','No draws yet')));
  else{
   items.push(btn(t('Все итоги в CSV','All results in CSV'),()=>saveCSV(records),'option','download'));
+  if(records.some(r=>r.priv.length))items.push(
+   btn(t('Победители без имён · CSV','Winners without names · CSV'),()=>rowCSV(records),'option','file'),
+   el('p',t('В файле без имён только дата, номер раунда, место, источник и строка. Запасных нет.','The file without names lists only date, round, rank, source and row. It excludes reserves.'),'note'),
+   btn(t('CSV организатора · все розыгрыши','Organizer CSV · all giveaways'),()=>privateCSV(records),'option private','lock'));
   for(const rec of records){
    const b=el('div','','record'),a=el('div','','row');
    b.append(el('div',rec.detail,'meta'),el('div',rec.text,'value'));
    if(rec.spare.length)b.append(el('p',rec.head+' · '+rec.spare.join(', '),'note'));
    a.append(btn(t('Итоги','Results'),()=>outputMenu(rec),'textbtn','download'));
-   if(rec.priv.length)a.append(btn(t('CSV организатора','Organizer CSV'),()=>privateCSV(rec),'textbtn','lock'));
+   if(rec.priv.length)a.append(btn(t('CSV организатора','Organizer CSV'),()=>privateCSV([rec]),'textbtn','lock'));
    b.append(a);items.push(b)
   }
-  items.push(btn(t('Очистить историю','Clear history'),()=>confirmBox(t('Очистить историю?','Clear history?'),t('Исчезнут итоги и данные запасных. Введённые списки и исключения останутся.','Removes results and reserves. Current inputs and exclusions stay.'),()=>{records=[];$('badge').hidden=true;clearStage()}),'option danger'))
+  items.push(btn(t('Очистить историю','Clear history'),()=>confirmBox(t('Очистить историю?','Clear history?'),t('Исчезнут итоги и данные запасных. Списки и исключения, включая идентификаторы выбранных, останутся.','Removes results and reserves. Inputs and exclusions, including picked IDs, stay.'),()=>{records=[];badge();clearStage();changed()}),'option danger'))
  }
  modal(t('История','History'),...items)
 };
@@ -2127,7 +2365,7 @@ async function poster(rec){
  canvas.toBlob(b=>{if(b)download(b,'AELITA-'+rec.stamp+'.png');else toast(t('Не удалось создать PNG','PNG error'))},'image/png')
 }
 $('help').onclick=()=>{
- const motion=check(animated);motion.onchange=()=>animated=motion.checked;
+ const motion=check(animated);motion.onchange=()=>{animated=motion.checked;changed()};
  modal(t('Как это работает','How it works'),
  field(t('Анимация розыгрыша','Spin animation'),motion,true),
  disclosure(t('Соберите участников','Add participants'),
@@ -2135,14 +2373,14 @@ $('help').onclick=()=>{
  el('p',t('Каждый аккаунт получает один шанс. Используйте один тип идентификатора на площадке. Ник и числовой ID одного аккаунта могут считаться разными. Для тёзок в обычном списке добавьте номера билетов.','Use consistent IDs on each platform. A handle and numeric ID can be counted separately. Add ticket numbers to distinguish identical names.'))),
  disclosure(t('Настройте розыгрыш','Set the rules'),
  el('p',t('Нажмите на строку с условиями над кнопкой запуска. Там можно изменить число победителей, а в дополнительных условиях — объединить списки, задать фразу, скрыть имена и добавить запасных. Нажмите на счётчик «Всего», чтобы проверить список.','Tap the settings row above the start button to change the number of winners. Use More options to combine lists, filter by comment, hide names or add reserves. Click Total to review.')),
- el('p',t('В раунде аккаунты не повторяются. «Без повторов» исключает победителей и запасных из следующих раундов до сброса. Для чисел смена диапазона начинает новую серию.','Accounts are unique in each draw. No repeats excludes winners and reserves in future rounds until reset. Changing the number range starts a new series.'))),
+ el('p',t('В раунде аккаунты не повторяются. «Без повторов» исключает победителей и запасных из следующих раундов до сброса. Смена диапазона и очистка истории сохраняют защиту. При включении учитываются и раунды с повторами.','Accounts are unique in each draw. No repeats excludes winners and reserves in future rounds until reset. Changing the range and clearing history keep exclusions. Enabling this also counts draws made with repeats allowed.'))),
  disclosure(t('Покажите итог','Show results'),
- el('p',t('Перед трансляцией разверните результат на весь экран. Почта скрыта в итогах. При редактировании списка адреса видны. Запасные и выгрузка с полными данными доступны в истории до обновления страницы.','Enter full screen before streaming. Emails are masked in results and visible while editing the list. Reserves and the private export are in History until reload.')),
+ el('p',t('Перед трансляцией разверните результат на весь экран. Почта скрыта в итогах. При редактировании списка адреса видны. Запасные и выгрузка с полными данными доступны в истории. Для восстановления включите сохранение сессии.','Enter full screen before streaming. Emails are masked in results and visible while editing the list. Reserves and the private export are in History. Enable autosave to restore your session after reload.')),
  el('p',t('Выбор происходит на устройстве через crypto.getRandomValues. Анимация лишь показывает результат. История локальная, без независимого подтверждения. До 20 000 участников и 1000 победителей.','The browser uses crypto.getRandomValues. Animation only displays the result. History is local, with no external certification. Up to 20,000 entries and 1,000 winners.'),'note'),
  el('p',t('Пробел запускает розыгрыш, F переключает полноэкранный режим.','Space starts a draw. F toggles full screen.'),'note')),
  ...(isPhone&&!isTelegram&&!installed&&!nativeDevice?[disclosure(t('Установить на iPhone','Install on iPhone'),el('p',t('В Safari откройте «Поделиться», выберите «На экран Домой» и нажмите «Добавить». Если доступен пункт «Открывать как веб-приложение», включите его.','In Safari, tap Share, choose Add to Home Screen and tap Add. Enable Open as Web App if shown.')))]:[]),
  btn(t('Скачать офлайн-версию','Download offline version'),()=>download(original,'AELITA-Random.html','text/html;charset=utf-8'),'option','download'),
- el('p',t('Рандомайзер','Randomizer')+' · 1.0.0','version'))
+ el('p',t('Рандомайзер','Randomizer')+' · 1.1.0','version'))
 };
 </script>
 </body></html>

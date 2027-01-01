@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/en/manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
@@ -417,8 +418,8 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
 </script>
 
 <!-- payments.js -->
-<script src="/assets/customer-drafts-v830.js?v=255"></script>
-<script src="/assets/payments.js?v=1117.1"></script>
+<script src="/assets/customer-drafts-v830.js?v=privacy2"></script>
+<script src="/assets/payments.js?v=privacy2"></script>
 <script>
   // collectContact() убрана (pack-v235) — AELITA_pay сам проверяет
   // email/телефон через общие хелперы payments.js, на этой странице
@@ -531,13 +532,13 @@ html:not(.a11y) #main #gc-preset{border:0!important;background:transparent!impor
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
+      navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'})
         .then(reg => console.log('SW зарегистрирован:', reg.scope))
         .catch(err => console.error('SW ошибка:', err));
     });
   }
 </script>
-<script src="/assets/phone-prefix.js?v=255"></script>
+<script src="/assets/phone-prefix.js?v=privacy2"></script>
 <script>
 (function(){
  'use strict';

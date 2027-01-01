@@ -230,8 +230,9 @@
     try { localStorage.setItem(STORAGE_KEY, token); } catch (e) { /* приватный режим и т.п. — просто не сохранится */ }
     window.dispatchEvent(new Event('aelita:account-changed'));
   }
-  function clearToken(expected = getToken()) {
+  function clearToken(expected = getToken(), redirect = true) {
     if (expected !== getToken()) return;
+    if (window.AelitaCustomerDrafts?.signOut) return window.AelitaCustomerDrafts.signOut(expected, redirect);
     try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
     try {
       sessionStorage.removeItem('aelita_guest_phone_v830');
@@ -383,7 +384,7 @@
       if (!token) return null;
       if (!ME_URL) { if (opts.onError) opts.onError(errorMessage({ error: 'server_misconfigured' })); return null; }
       try {
-        var res = await fetch(ME_URL, { headers: { Authorization: 'Bearer ' + token } });
+        var res = await fetch(ME_URL, { cache:'no-store', referrerPolicy:'no-referrer', headers: { Authorization: 'Bearer ' + token } });
         if (token !== getToken()) return null;
         if (res.status === 401) { clearToken(token); return null; } // токен истёк/недействителен — это ЕДИНСТВЕННЫЙ случай, где можно смело уводить со страницы
         var data = await res.json();
@@ -410,7 +411,7 @@
       var original = buttonEl ? buttonEl.textContent : '';
       if (buttonEl) { buttonEl.disabled = true; buttonEl.textContent = t.downloadingContract; }
       try {
-        var res = await fetch(CONTRACT_URL + '?paymentId=' + encodeURIComponent(paymentId) + '&lang=' + LANG, { // З-11 этап 5, ч. 5 (pack-v480)
+        var res = await fetch(CONTRACT_URL + '?paymentId=' + encodeURIComponent(paymentId) + '&lang=' + LANG, { cache:'no-store', referrerPolicy:'no-referrer', // З-11 этап 5, ч. 5 (pack-v480)
           headers: { Authorization: 'Bearer ' + token },
         });
         if (token !== getToken()) return null;
@@ -572,7 +573,7 @@ var url = URL.createObjectURL(blob);
         try { data = await res.json(); } catch (e) {}
         if (token !== getToken()) return null;
         if (res.ok && data && data.deleted) {
-          clearToken(token);
+          clearToken(token, false);
           if (opts.onSuccess) opts.onSuccess(data);
           return data;
         }
@@ -1003,7 +1004,7 @@ var url = URL.createObjectURL(blob);
       var token = getToken();
       if (!token) { if (opts.onError) opts.onError(errorMessage({ error: 'auth_required' })); return null; }
       try {
-        var res = await fetch(TICKETS_MY_ORDERS_URL + '?receipt=' + encodeURIComponent(paymentId), { headers: { Authorization: 'Bearer ' + token } });
+        var res = await fetch(TICKETS_MY_ORDERS_URL + '?receipt=' + encodeURIComponent(paymentId), { cache:'no-store', referrerPolicy:'no-referrer', headers: { Authorization: 'Bearer ' + token } });
         if (token !== getToken()) return null;
         var data = await res.json();
         if (token !== getToken()) return null;
@@ -1084,7 +1085,7 @@ var url = URL.createObjectURL(blob);
       if (ME_URL && token) {
         if (opts.onStatus) opts.onStatus(t.preparingExport, 'busy');
         try {
-          var res = await fetch(ME_URL + '?export=1&lang=' + LANG, { headers: { Authorization: 'Bearer ' + token } });
+          var res = await fetch(ME_URL + '?export=1&lang=' + LANG, { cache:'no-store', referrerPolicy:'no-referrer', headers: { Authorization: 'Bearer ' + token } });
           if (token !== getToken()) return null;
           var type = (res.headers.get('Content-Type') || '').toLowerCase();
           if (res.ok && type.indexOf('application/zip') === 0) {

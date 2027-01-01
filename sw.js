@@ -1,19 +1,9 @@
-// ── AELITA PRODUCTION · Service Worker ──────────────────────────
-// Стратегия: Cache First для статики, Network First для HTML страниц
-//
-// ⚠️ При каждой правке сайта (новый aelita-vN) — бампать номер версии
-// в CACHE_NAME/STATIC_CACHE ниже на тот же N. Раньше это правило не
-// соблюдалось (CACHE_NAME оставался 'aelita-v1' с самого первого
-// релиза) — из-за этого cache-first для style.css/main.js не имел
-// реального механизма инвалидации, и вернувшиеся пользователи могли
-// сколько угодно долго видеть старые стили. Теперь стили/скрипты
-// подключаются с `?v=N` (см. Site/README.md), а версия SW-кэша
-// синхронизирована с этим же N.
-
+// AELITA · Only anonymous, explicitly listed files may enter the public cache.
+// Bump the suffix whenever the shell or its assets change.
 const SITE_VERSION = 255;
 const MOBILE_ADDON_VERSION='desk-v1102-vk1101-mobile-m1-editor-e1-events-e2-bot-b1-crm-events-directory-r18b-v1068-smm1085-nav1-v1092-ticket-notice-20261211-checkout-whiplash-20261212-miniapps-agenda-channel-crew-menu-notice-off-20261212-seo1217-public1-interest1812-viewer1-postpone2012-pack1110-local-1112-tickets-1113-crm-1114-1115-forms-checkout-ru-en-1-1116-r1-mobile-download-2-checkout1117-apk11-editor1-orgculture-credit1';
-const CACHE_NAME = `aelita-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}-legal1230-public-offline1-reader1`;
-const STATIC_CACHE = `aelita-static-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}-legal1230-public-offline1-reader1`;
+const CACHE_NAME = `aelita-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}-legal1230-public-offline1-reader1-privacy2`;
+const STATIC_CACHE = `aelita-static-v${SITE_VERSION}-${MOBILE_ADDON_VERSION}-legal1230-public-offline1-reader1-privacy2`;
 
 // Страницы и ресурсы для предварительного кэширования при установке
 const PRECACHE_URLS = [
@@ -22,7 +12,7 @@ const PRECACHE_URLS = [
   '/assets/developer-credit.css',
   '/assets/developer-credit.js',
   '/',
-  '/tickets/',
+  '/tickets/', // Public schedule only. No checkout, ticket link or query string.
   '/en/',
   '/en/tickets/',
   '/projects/',
@@ -81,165 +71,139 @@ const PUBLIC_EXTRAS = [
   "/mobile-offer.js"
 ];
 
-// ── Установка: кэшируем ключевые страницы ───────────────────────
+// Deny by default, including all unlisted routes, files and query strings.
+const personal = /^\/(?:en\/)?(?:account|ticket|tickets-buy|ticket-refund|tickets-scan|events-scan|matrix-online|event-online|online-invitation|free-online-access|sale-notice|gift-card|programs|book-concierge|community|book-space|random|api|payments|admin|links|vk)(?:\/|$)/i;
+const inventory = new Map();
+for (const path of [...PRECACHE_URLS, ...PUBLIC_EXTRAS]) {
+  const u = new URL(path, self.location.origin);
+  if (u.origin !== self.location.origin || personal.test(u.pathname) ||
+      u.hash || (u.search && !/^\/assets\/[^?]+\?v=[a-z0-9._-]+$/i.test(path))) {
+    throw new Error('Invalid public manifest entry');
+  }
+  inventory.set(u.href, path);
+}
+
+function safeResponse(response, url) {
+  if (!response || response.status !== 200 || response.redirected ||
+      response.type !== 'basic' || response.url !== url ||
+      /private|no-store|no-cache/i.test(response.headers.get('cache-control') || '') ||
+      /cookie|authorization|\*/i.test(response.headers.get('vary') || '') ||
+      response.headers.has('content-disposition') || response.headers.has('content-range')) return false;
+  const path = new URL(url).pathname;
+  const mime = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (/\/$|\.html$/.test(path)) return mime === 'text/html';
+  if (path.endsWith('.js')) return /^(text|application)\/(java|ecma)script$/.test(mime);
+  if (path.endsWith('.css')) return mime === 'text/css';
+  if (path.endsWith('.json')) return /^application\/(manifest\+)?json$/.test(mime);
+  if (path.endsWith('.woff2')) return /^(font\/woff2|application\/(font-woff2|octet-stream))$/.test(mime);
+  return /\.(ico|png)$/.test(path) && mime.startsWith('image/');
+}
+
+async function seed(cache, url) {
+  // Never reuse a navigation request, cookies, user headers or a cached HTTP response.
+  const key = new Request(url, {credentials:'omit', cache:'no-store', redirect:'error',
+    referrerPolicy:'no-referrer', mode:'same-origin'});
+  const response = await fetch(key, typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? {signal:AbortSignal.timeout(15000)} : {});
+  if (!safeResponse(response, url)) return;
+  await cache.put(key, response);
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(
-    caches.open(STATIC_CACHE)
-      .then(cache => cache.addAll(PRECACHE_URLS.map(url => new Request(url, { cache: 'reload' }))))
-      .then(async () => {
-        const cache = await caches.open(STATIC_CACHE);
-        await Promise.allSettled(PUBLIC_EXTRAS.map(path => cache.add(new Request(path,{cache:'reload'}))));
-        return self.skipWaiting();
-      })
-  );
+  event.waitUntil((async () => {
+    // An optional missing asset must not block removal of a legacy private cache.
+    try {
+      const cache = await caches.open(STATIC_CACHE);
+      await Promise.allSettled(Array.from(inventory.keys(), url => seed(cache, url)));
+    } catch (_) { /* no persistent storage: network only */ }
+    await self.skipWaiting();
+  })());
 });
 
-// До регистрации /links/mobile-sw.js первый переход может обслужить корневой SW.
-const isLinks = path => path === '/links' || path.startsWith('/links/');
-async function clearLegacyLinks() {
-  for (const name of [CACHE_NAME, STATIC_CACHE]) {
-    if (!await caches.has(name)) continue;
+function publicKey(request) {
+  return request.method === 'GET' && inventory.has(request.url) &&
+    !['authorization','proxy-authorization','range','x-api-key','x-auth-token','cookie']
+      .some(name => request.headers.has(name));
+}
+
+async function sweep(activating) {
+  for (const name of await caches.keys()) {
+    if (!/^aelita-(?:static-)?v\d+(?:-|$)/.test(name)) continue;
+    // Logout must not remove a newer worker's staging cache.
+    if (name === CACHE_NAME || (activating && name !== STATIC_CACHE)) { await caches.delete(name); continue; }
     const cache = await caches.open(name);
     for (const key of await cache.keys()) {
-      const url = new URL(key.url);
-      if (url.origin === location.origin && isLinks(url.pathname)) await cache.delete(key);
-    }
-  }
-}
-
-// ── Активация: удаляем старые кэши ──────────────────────────────
-self.addEventListener('activate', event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => /^aelita-(?:static-)?v\d+(?:-|$)/.test(key) &&
-            key !== CACHE_NAME && key !== STATIC_CACHE)
-          .map(key => caches.delete(key))
-      )
-    ).then(clearLegacyLinks).then(() => self.clients.claim())
-  );
-});
-
-// ── Fetch: стратегия по типу ресурса ────────────────────────────
-self.addEventListener('fetch', event => {
-  const { request } = event;
-  const url = new URL(request.url);
-
-  // Рабочая область и запросы записи не обслуживаются публичным кэшем.
-  if (url.origin !== location.origin || request.method !== 'GET') return;
-  if (isLinks(url.pathname)) {
-    event.respondWith(fetch(request, {cache: 'no-store'}));
-    return;
-  }
-  // VK launch parameters must never be stored in public caches.
-  if (url.pathname === '/vk' || url.pathname.startsWith('/vk/')) {
-    event.respondWith(fetch(request, {cache: 'no-store'}));
-    return;
-  }
-  if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
-    event.respondWith(fetch(request, {cache: 'no-store'}));
-    return;
-  }
-  // Publication checks must reach the network. A cached receipt can attest an old release.
-  if (url.pathname === '/site-release-v1.json' || url.pathname === '/site-changes-v1.json') {
-    event.respondWith(fetch(request, {cache: 'no-store'}));
-    return;
-  }
-  if (/^\/(?:en\/)?free-online-access(?:\/|$)/.test(url.pathname)) {
-    event.respondWith(fetch(request, {cache: 'no-store'})); return;
-  }
-  // A stale public event catalog must never be used as current ticket data.
-  if (url.pathname === '/content/events-v1.json' || url.pathname === '/content/directory-v1.json') {
-    event.respondWith(fetch(request, {cache: 'no-store'}));
-    return;
-  }
-
-  // Never cache personal areas, order returns or URLs with private parameters.
-  const personal = /^\/(?:en\/)?(?:account|ticket|tickets-buy|ticket-refund|tickets-scan|events-scan|matrix-online|event-online|online-invitation|sale-notice|api)(?:\/|$)/i.test(url.pathname);
-  const parameterized = url.search && !(url.pathname.startsWith('/assets/') &&
-    /^\?v=[a-z0-9._-]+$/i.test(url.search));
-  if (personal || parameterized || request.headers.has('authorization')) {
-    event.respondWith(fetch(request, {cache:'no-store'}).catch(async () => {
-      if (request.mode !== 'navigate') return Response.error();
-      const shell = await caches.open(STATIC_CACHE);
-      return (await shell.match('/offline.html')) || Response.error();
-    }));
-    return;
-  }
-  // HTML страницы — Network First (свежий контент важнее)
-  if (request.headers.get('accept')?.includes('text/html')) {
-    event.respondWith(networkFirst(request));
-    return;
-  }
-
-  // Статика (CSS, JS, иконки, шрифты) — Cache First
-  if (
-    url.pathname.startsWith('/assets/') ||
-    url.pathname.startsWith('/icons/') ||
-    url.pathname.endsWith('.css') ||
-    url.pathname.endsWith('.js') ||
-    url.pathname.endsWith('.png') ||
-    url.pathname.endsWith('.ico') ||
-    url.pathname.endsWith('.webp') ||
-    url.pathname.endsWith('.woff2')
-  ) {
-    event.respondWith(cacheFirst(request));
-    return;
-  }
-
-  // Всё остальное — Network First
-  event.respondWith(networkFirst(request));
-});
-
-// ── Стратегия: Network First ─────────────────────────────────────
-async function networkFirst(request) {
-  const cache = await caches.open(CACHE_NAME);
-  try {
-    const response = await fetch(request);
-    if (response.ok && !response.redirected && !/private|no-store/i.test(response.headers.get('cache-control') || '')) {
-      cache.put(request, response.clone());
-    }
-    return response;
-  } catch {
-    const cached = await cache.match(request);
-    if (cached) return cached;
-    // Офлайн-заглушка для HTML
-    if (request.headers.get('accept')?.includes('text/html')) {
-      // pack-v592 (ревью 07.10): `cache.match(...) || …` — промис всегда
-      // «истинный», запасной ответ не срабатывал никогда; и offline.html
-      // лежит в STATIC_CACHE (precache), а не в CACHE_NAME. Берём только текущий кэш.
-      // Only public, query-free pages from this release. Never turn a return URL into an order receipt.
-      const u = new URL(request.url);
-      const shell = await caches.open(STATIC_CACHE);
-      if (u.origin === self.location.origin && !u.search && u.pathname.endsWith('/') &&
-          PRECACHE_URLS.includes(u.pathname)) {
-        const saved = await shell.match(u.pathname);
-        if (saved) return saved;
+      if (!publicKey(key) || !safeResponse(await cache.match(key), key.url)) {
+        await cache.delete(key, {ignoreVary:true});
       }
-      const offline = await shell.match('/offline.html');
-      if (offline) return offline;
-      return new Response(
-        '<html><body style="background:#0B0B0D;color:#E8E6E1;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;text-align:center"><div><h1 style="font-size:2rem;letter-spacing:.2em">АЭЛИТА</h1><p style="color:#C9B8A3">Нет подключения к интернету</p></div></body></html>',
-        { headers: { 'Content-Type': 'text/html; charset=utf-8' } }
-      );
     }
-    return new Response('', { status: 503 });
   }
 }
 
-// ── Стратегия: Cache First ────────────────────────────────────────
-async function cacheFirst(request) {
-  const cached = await caches.match(request);
-  if (cached) return cached;
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    try { await sweep(true); } catch (_) { /* storage disabled; no legacy reads */ }
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('message', event => {
+  if (event.data?.type === 'AELITA_CUSTOMER_LOGOUT') event.waitUntil(sweep(false));
+});
+
+async function saved(url) {
   try {
-    const response = await fetch(request);
-    if (response.ok && !response.redirected && !/private|no-store/i.test(response.headers.get('cache-control') || '')) {
-      const cache = await caches.open(STATIC_CACHE);
-      cache.put(request, response.clone());
+    const cache = await caches.open(STATIC_CACHE);
+    const response = await cache.match(url);
+    if (safeResponse(response, url)) return response;
+  } catch (_) {}
+  return null;
+}
+
+function offline(request) {
+  const url = new URL(request.url);
+  const en = /^\/en(?:\/|$)/i.test(url.pathname) || url.searchParams.get('lang') === 'en';
+  const msg = en ? 'You’re offline. Reconnect to check your account or order.' :
+    'Нет подключения к интернету. Для проверки заказа или входа нужна связь.';
+  return new Response('<!doctype html><html lang="'+(en?'en':'ru')+'"><meta charset="utf-8">'+
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><title>AELITA</title>'+
+    '<main><h1>AELITA</h1><p>'+msg+'</p></main></html>', {
+      status:503, headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store',
+        'Referrer-Policy':'no-referrer',"Content-Security-Policy":"default-src 'none'"}});
+}
+
+async function serve(request, allow) {
+  const nav = request.mode === 'navigate';
+  const page = /\/$|\.html$/.test(new URL(request.url).pathname);
+  if (allow && !nav && !page && request.cache === 'default') {
+    const hit = await saved(request.url);
+    if (hit) return hit;
+  }
+  try {
+    // No runtime writes. In particular never clone a personalized response.
+    const response = await fetch(request, {cache:'no-store'});
+    if (allow && !safeResponse(response, request.url)) {
+      try { await (await caches.open(STATIC_CACHE)).delete(request.url, {ignoreVary:true}); } catch (_) {}
     }
     return response;
-  } catch {
-    return new Response('', { status: 503 });
+  } catch (_) {
+    if (allow) {
+      const hit = await saved(request.url);
+      if (hit) return hit;
+    }
+    return nav ? offline(request) : Response.error();
   }
 }
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' && request.method !== 'HEAD') return;
+  const u = new URL(request.url);
+  if (u.origin === 'https://api.aelita-production.ru') {
+    event.respondWith(fetch(request, {cache:'no-store'}));
+    return;
+  }
+  if (u.origin !== self.location.origin) return;
+  const allow = publicKey(request) && !personal.test(u.pathname) &&
+    !['no-store','only-if-cached'].includes(request.cache) &&
+    !/no-store/i.test(request.headers.get('cache-control') || '');
+  event.respondWith(serve(request, allow));
+});

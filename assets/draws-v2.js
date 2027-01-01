@@ -188,7 +188,10 @@ async function update(background=false){
   catch(e){
    if(run!==epoch||token!==session())return;
    if(e.message==='login'){
-    if(token&&session()===token){try{localStorage.removeItem(key)}catch{}}
+    if(token&&session()===token){
+     if(window.AelitaCustomerDrafts?.signOut){window.AelitaCustomerDrafts.signOut(token);return}
+     try{localStorage.removeItem(key)}catch{}
+    }
     current='';status='guest';
     if(mine){location.replace(login(account));return}
    }else if(e.message==='verify_email')status='verify';

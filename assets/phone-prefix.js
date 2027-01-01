@@ -93,6 +93,7 @@
   var profile = null;
   var profileToken = token();
   var filled = new Map();
+  try { sessionStorage.removeItem(CACHE_KEY); } catch (_) {}
   try { localStorage.removeItem('aelita_last_phone'); } catch (e) {}
 
   function token() { try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; } }
@@ -138,20 +139,12 @@
 
   function loadProfile(t) {
     if (!t) return;
-    try {
-      var c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-      if (c && c.t === t && Date.now() - c.at < 5 * 60 * 1000) {
-        profile = c.d;
-        fill();
-        return;
-      }
-    } catch (e) {}
-    fetch(API + '/me', { headers: { Authorization: 'Bearer ' + t } })
+    // Keep profile and bearer token in memory only for this document.
+    fetch(API + '/me', { cache:'no-store', referrerPolicy:'no-referrer', headers: { Authorization: 'Bearer ' + t } })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || t !== token() || t !== profileToken) return;
         profile = { name: d.name || '', email: d.email || '', phone: d.phone || '' };
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: t, at: Date.now(), d: profile })); } catch (e) {}
         fill();
       })
       .catch(function () {});

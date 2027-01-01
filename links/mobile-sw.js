@@ -1,5 +1,5 @@
 'use strict';
-const FAMILY = 'pwa-links-mobile-', CACHE = FAMILY + '8';
+const FAMILY = 'pwa-links-mobile-', CACHE = FAMILY + '9';
 const pages = new Set(['/links/', '/links/index.html', '/links/telegram.html']);
 const assets = new Set(['/page-reader.js','/legal.html','/legal-en.html',
   '/links/pwa-192.png', '/links/pwa-512.png', '/links/app.webmanifest',

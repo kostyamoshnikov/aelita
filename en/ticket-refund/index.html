@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <link rel="manifest" href="/en/manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32x32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/icons/icon-16x16.png">
@@ -99,6 +100,7 @@ footer{padding:40px 0;border-top:1px solid rgba(232,230,225,.07);text-align:cent
 <link rel="stylesheet" href="/assets/developer-credit.css">
 <script defer src="/assets/developer-credit.js"></script>
 <script data-guide="checkout" defer src="/page-reader.js"></script>
+<script src="/assets/customer-drafts-v830.js?v=privacy2"></script>
 </head>
 <body class="customer-journey-page">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -293,7 +295,7 @@ document.addEventListener('DOMContentLoaded', () => {
 async function api(payload){
   let res;
   try {
-    res = await fetch(API, {
+    res = await fetch(API, { cache:'no-store', referrerPolicy:'no-referrer',
       method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
     });
   } catch(e) {
@@ -889,7 +891,7 @@ if (CONFIRM_REF) loadProposal(); // разметка уже выше — без 
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/sw.js')
+      navigator.serviceWorker.register('/sw.js', {updateViaCache:'none'})
         .then(reg => console.log('SW registered:', reg.scope))
         .catch(err => console.error('SW error:', err));
     });

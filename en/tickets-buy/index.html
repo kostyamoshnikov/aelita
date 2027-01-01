@@ -6,6 +6,7 @@
      Менять надо русскую страницу, затем запустить скрипт. -->
 
 <meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Buy a ticket — AELITA PRODUCTION</title>
 <link rel="canonical" href="https://aelita-production.ru/en/tickets-buy/">
@@ -644,8 +645,8 @@ function initMetrika(){
 <link rel="stylesheet" href="/assets/attendance-v740.css">
 <script src="/assets/attendance-v740.js?v=255"></script>
 <script src="/assets/oderzhimost-campaign.js"></script>
-<script src="/assets/customer-drafts-v830.js?v=255"></script>
-<script src="/assets/payments.js?v=1117"></script>
+<script src="/assets/customer-drafts-v830.js?v=privacy2"></script>
+<script src="/assets/payments.js?v=privacy2"></script>
 <script>
 // ⚠️ Заполнить после деплоя Gateway (см. _tools/Gateway/README.md) —
 // финальное значение https://api.aelita-production.ru/tickets
@@ -758,7 +759,7 @@ async function apiFetch(url, opts){
   const timer = ctrl ? setTimeout(() => ctrl.abort(), limit) : null;
   const t0 = Date.now();
   try{
-    const res = await fetch(url, Object.assign({}, opts || {}, ctrl ? {signal: ctrl.signal} : {}));
+    const res = await fetch(url, Object.assign({}, opts || {}, {cache:'no-store',referrerPolicy:'no-referrer'}, ctrl ? {signal: ctrl.signal} : {}));
     let cold = 0;
     try{ cold = res.headers.get('X-Aelita-Cold') === '1' ? 1 : 0; }catch(e){}
     perfPush({s: step, o: res.ok ? 'ok' : 'error', ms: Date.now() - t0, c: res.ok ? '' : String(res.status), k: cold});
@@ -883,8 +884,8 @@ const ACCOUNT_API = 'https://api.aelita-production.ru/account';
 let acctProfile = null;
 
 function setToken(tok){
-  try{ tok ? localStorage.setItem(customerDrafts.TOKEN_KEY, tok)
-           : localStorage.removeItem(customerDrafts.TOKEN_KEY); }catch(e){}
+  if (tok) { try { localStorage.setItem(customerDrafts.TOKEN_KEY, tok); } catch (_) {} }
+  else customerDrafts.signOut();
   checkoutOwner = customerDrafts.owner(accountToken());
 }
 
@@ -2935,7 +2936,7 @@ init();
 function acceptCookies() { if (window.AelitaCookies) window.AelitaCookies.accept(); }
 window.addEventListener('aelita:cookie-choice', function(){ initMetrika(); trackVisibleStep(); });
 </script>
-<script src="/assets/phone-prefix.js?v=255"></script>
+<script src="/assets/phone-prefix.js?v=privacy2"></script>
 <script src="/assets/outage.js?v=255" defer></script>
 <script>
 (function(){var dock=document.getElementById('help-dock'),bar=document.querySelector('.bar');if(!dock)return;var anchor=dock.parentNode,next=dock.nextSibling;

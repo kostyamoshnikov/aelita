@@ -625,7 +625,7 @@
         returnUrl.searchParams.set('checkout_ref', attemptId);
         saveFormDraft();
       }
-      var res = await fetch(CREATE_PAYMENT_URL, {
+      var res = await fetch(CREATE_PAYMENT_URL, { cache:'no-store', referrerPolicy:'no-referrer',
         signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout
           ? AbortSignal.timeout(40000) : undefined,
         method: 'POST',
@@ -646,12 +646,10 @@
           // это гостевой сценарий, у него нет /account-предыстории.
           showPayMsg(msgElId, t.failed);
         } else {
-          // Токен был, но сервер его не принял (истёк/подделан/аккаунт
-          // удалён) — с точки зрения человека это то же самое «нужно
-          // войти», а не общая ошибка оплаты. Форму тоже сохраняем —
-          // это могло случиться посреди заполнения длинной анкеты.
-          goToLogin();
-          try { localStorage.removeItem(drafts.TOKEN_KEY); } catch (e) {}
+          // An expired session must not turn a private questionnaire into a guest draft.
+          if (token !== drafts.token()) return;
+          drafts.signOut(token);
+          location.replace((LANG === 'en' ? '/en' : '') + '/account/?next=' + encodeURIComponent(location.pathname));
         }
         return;
       }

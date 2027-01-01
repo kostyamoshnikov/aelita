@@ -316,7 +316,7 @@
   function $(id) { return document.getElementById(id); }
   function token() { try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; } }
   function setToken(v) { try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {} }
-  function clearToken() { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+  function clearToken() { if (window.AelitaCustomerDrafts?.signOut) return window.AelitaCustomerDrafts.signOut(); try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function d(ymd) {
     var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(ymd || ''));
@@ -337,7 +337,7 @@
     var headers = { 'Content-Type': 'application/json' };
     var tk = token();
     if (opts.auth !== false && tk) headers.Authorization = 'Bearer ' + tk;
-    var res = await fetch(url, { method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    var res = await fetch(url, { cache:'no-store', referrerPolicy:'no-referrer', method: opts.method || 'GET', headers: headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
     var data = {};
     try { data = await res.json(); } catch (e) {}
     return { status: res.status, ok: res.ok, data: data };
@@ -596,7 +596,7 @@
       var tk = token();
       if (!tk) return;
       try {
-        var r = await fetch(ACCOUNT_API + '/me', { headers: { Authorization: 'Bearer ' + tk } });
+        var r = await fetch(ACCOUNT_API + '/me', { cache:'no-store', referrerPolicy:'no-referrer', headers: { Authorization: 'Bearer ' + tk } });
         if (tk !== token() || !keepCurrent()) return;
         if (r.status === 401) { signOut(); return; }
         if (!r.ok) return;
