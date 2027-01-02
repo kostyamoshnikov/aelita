@@ -170,3 +170,106 @@ html.ap-view:not(.a11y) body main .ap-film[open]>a.wc-button{background:none!imp
 html.ap-view:not(.a11y) body main .bio-info details.ap-fold[open] > a:is(.btn-gold,.btn-outline){
  color:var(--ap-link)!important;background:none!important;text-align:left;justify-content:flex-start;padding:11px 0!important;border:none!important;border-radius:0!important;font-weight:450!important;
 }
+
+/* AELITA · public footer and document cards */
+@media(min-width:981px){html body footer.af.af-short .foot-grid{grid-template-columns:1.2fr 1fr 1.25fr}}
+@media(min-width:761px) and (max-width:980px){html body footer.af.af-short .foot-grid>div:last-child{grid-column:1/-1}}
+html body footer.af.af-short .af-group p{overflow-wrap:anywhere;margin:0 0 10px}
+
+html body footer.af:has(.foot-grid) {
+  --af-line:rgba(207,187,154,.21);
+  --af-gold:var(--gold,#d6b57a);
+  --af-fg:var(--bone,#e8e6e1);
+  --af-dim:var(--sand,#c9b8a3);
+  --af-gap:clamp(16px,3vw,24px);
+  display:block;
+  padding:clamp(24px,3vw,42px) 0 calc(20px + var(--af-space,0px) + env(safe-area-inset-bottom,0px)) !important;
+  color:var(--af-fg);text-align:left;
+}
+html body footer.af:has(.foot-grid)>.wrap{width:100%;box-sizing:border-box;max-width:var(--maxw,1320px);margin:0 auto;padding:0 var(--af-gap)}
+html body footer.af:has(.foot-grid) .foot-grid{display:grid;grid-template-columns:1.26fr 1fr .9fr 1fr;gap:26px;margin:0 0 24px}
+html body footer.af:has(.foot-grid) .foot-grid>div{display:block;min-width:0;padding:0;border:0}
+html body footer.af:has(.foot-grid) .foot-grid :is(h2,h4){
+  margin:0 0 12px;color:var(--af-gold);font:500 .78rem/1.5 Montserrat,Arial,sans-serif;
+  letter-spacing:.16em;text-transform:uppercase;overflow-wrap:anywhere
+}
+html body footer.af:has(.foot-grid) .foot-grid a,html body footer.af:has(.foot-grid) .af-policy a,
+html body footer.af:has(.foot-grid) .af-tools :is(a,button){
+  font:400 .875rem/1.45 Inter,Arial,sans-serif;letter-spacing:normal;color:var(--af-dim);
+  display:flex;align-items:center;min-height:34px;width:fit-content;max-width:100%;
+  margin:0;padding:5px 0;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;text-decoration:none
+}
+html body footer.af:has(.foot-grid) .foot-grid a:hover,html body footer.af:has(.foot-grid) :is(.af-tools,.af-policy) :is(a,button):hover {text-decoration:underline;text-underline-offset:.2em;color:var(--af-fg)}
+html body footer.af:has(.foot-grid) :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+html body footer.af:has(.foot-grid) .af-social{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:8px}
+html body footer.af:has(.foot-grid) .af-heading{display:flex;align-items:center;min-height:48px;gap:15px;margin-bottom:12px}
+html body footer.af:has(.foot-grid) .af-heading :is(h2,h4){margin:0;flex:1}
+html body footer.af:has(.foot-grid) .af-heading project-bot{position:static!important;flex:0 0 48px;z-index:auto;line-height:1}
+html body footer.af:has(.foot-grid) .af-heading project-bot:not([data-available]){display:none}
+html body footer.af:has(.foot-grid) .foot-grid>div:not(:first-child) :is(h2,h4){display:flex;align-items:center;min-height:48px}
+html body footer.af:has(.foot-grid) .af-rule{display:grid;gap:12px 32px;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:start;border-top:1px solid var(--af-line);padding:19px 0 15px}
+html body footer.af:has(.foot-grid) .requisites{font:400 .81rem/1.65 Inter,Arial,sans-serif;letter-spacing:0;border:0;color:var(--af-dim);margin:0;padding:0;overflow-wrap:anywhere}
+html body footer.af:has(.foot-grid) .af-policy,html body footer.af:has(.foot-grid) .af-tools{display:flex;flex-wrap:wrap;gap:0 18px;align-items:center}
+html body footer.af:has(.foot-grid) .af-policy a,html body footer.af:has(.foot-grid) .af-tools :is(a,button){font-size:.8125rem;min-height:36px;text-decoration:underline;text-decoration-color:var(--af-line);text-underline-offset:.27em}
+html body footer.af:has(.foot-grid) .af-tools{border-top:1px solid var(--af-line);padding-top:12px;gap:4px 20px}
+html body footer.af:has(.foot-grid) .af-tools [data-legal-links]{padding:0!important;gap:0 16px!important;justify-content:flex-start!important}
+html body footer.af:has(.foot-grid) .af-tools .cookie-settings{margin:0;padding:0}
+html body footer.af:has(.foot-grid) .af-tools [data-orgculture-credit]{width:auto;margin:0 0 0 auto;flex:0 1 auto;min-width:0;text-align:left;font:400 .8125rem/1.6 Inter,Arial,sans-serif;letter-spacing:0;color:var(--af-dim)}
+html body footer.af:has(.foot-grid) .af-tools [data-credit-link]{display:inline;padding:0;line-height:1.65}
+html body footer.af:has(.foot-grid) .af-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;gap:12px;border:0;background:transparent;color:inherit;min-height:50px;margin:0;padding:6px 0;letter-spacing:inherit;text-transform:inherit;font:inherit;cursor:pointer}
+html body footer.af:has(.foot-grid) .af-toggle::after{content:"+";font:300 21px/1 Inter,Arial,sans-serif}
+html body footer.af:has(.foot-grid) .af-toggle[aria-expanded=true]::after{content:"−"}
+html body footer.af:has(.foot-grid) [hidden]{display:none!important}
+@media(max-width:980px){
+  html body footer.af:has(.foot-grid) .foot-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 22px}
+  html body footer.af:has(.foot-grid) .af-rule{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:760px){
+  html body footer.af:has(.foot-grid) .foot-grid{grid-template-columns:minmax(0,1fr)!important;gap:0;margin:0}
+  html body footer.af:has(.foot-grid) .foot-grid>div:not(:first-child){border-top:1px solid var(--af-line)}
+  html body footer.af:has(.foot-grid) .foot-grid>div:first-child{padding-bottom:10px}
+  html body footer.af:has(.foot-grid) .foot-grid>div:not(:first-child) :is(h2,h4){margin:0;min-height:48px;letter-spacing:.13em}
+  html body footer.af:has(.foot-grid) .foot-grid a,html body footer.af:has(.foot-grid) .af-tools :is(button,a):not([data-credit-link]),html body footer.af:has(.foot-grid) .af-policy a{min-height:42px}
+  html body footer.af:has(.foot-grid) .af-social,html body footer.af:has(.foot-grid) .af-heading{margin:0}
+  html body footer.af:has(.foot-grid) .af-social{column-gap:14px}
+  html body footer.af:has(.foot-grid) .af-social a{font-size:.82rem}
+  html body footer.af:has(.foot-grid) .af-policy{gap:0 16px}
+  html body footer.af:has(.foot-grid) .af-rule{padding:16px 0 9px;gap:6px}
+  html body footer.af:has(.foot-grid) .af-tools{padding-top:6px;gap:0 15px}
+  html body footer.af:has(.foot-grid) .af-tools [data-orgculture-credit]{margin:8px 0 0;flex-basis:100%}
+  html body footer.af:has(.foot-grid) .af-group{padding:0 0 9px}
+}
+@media(max-width:345px){
+  html body footer.af:has(.foot-grid) .af-social{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+}
+@media(forced-colors:active){html body footer.af:has(.foot-grid){--af-line:CanvasText;--af-gold:CanvasText;--af-dim:CanvasText}}
+/* Разметка карточек на обычных и английских страницах. */
+html body .doc-list .doc-item>*{min-width:0;overflow-wrap:anywhere}
+html body .doc-list .doc-actions{flex-wrap:wrap;max-width:100%}
+html body .doc-list .doc-item :is(.doc-link,.doc-link-pdf){max-width:100%;box-sizing:border-box;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+@media(max-width:800px){
+  html body .doc-list .doc-item{grid-template-columns:minmax(0,1fr);gap:16px}
+  html body .doc-list .doc-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;align-items:stretch}
+  html body .doc-list .doc-item :is(.doc-link,.doc-link-pdf){display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:12px 14px;letter-spacing:.12em;font-size:.73rem;width:100%}
+}
+@media(max-width:600px){
+ html body .persons-grid .person-role{letter-spacing:.1em;overflow-wrap:anywhere}
+ html body .hm-logos .hm-logo{min-width:0;padding-inline:8px;overflow-wrap:anywhere}
+ html body .hm-logos .hm-logo small{max-width:100%;letter-spacing:.13em}
+}
+@media(max-width:400px){html body .persons-grid:has(.person-role){grid-template-columns:minmax(0,1fr)!important;row-gap:30px}}
+html body footer.af:has(.foot-grid).af-away .af-heading project-bot{position:fixed!important;z-index:48}
+html body footer.af:has(.foot-grid) .foot-grid>div:is(:first-child,:last-child){display:block;min-width:0;padding:0;grid-column:auto}
+html body footer.af:has(.foot-grid) .foot-grid>div:first-child{border:0}
+@media(max-width:760px){html body footer.af:has(.foot-grid) .foot-grid>div:first-child{padding-bottom:10px}}
+/* Сохраняем место, пока кнопка Telegram остаётся у края экрана. */
+html body footer.af:has(.foot-grid).af-away .af-heading:has(project-bot[data-available])::before{content:"";flex:0 0 48px}
+html body:has(.doc-list) footer>.cookie-settings{box-sizing:border-box;width:100%;margin:0 auto;text-align:center;padding:0 16px}
+
+footer .footer-bot-slot{display:flex;align-items:center;justify-content:center;min-height:48px;min-width:48px}
+html body footer .footer-bot-slot.is-docked project-bot{position:static!important;z-index:auto;line-height:1}
+
+html body footer:not(.af)>.cookie-settings{box-sizing:border-box;width:100%;margin:0 auto;text-align:center;padding:0 16px}
+html body footer:not(.af):has(.cookie-settings) {padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
+
+html body #cookie-banner{max-height:58vh;max-height:58dvh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}

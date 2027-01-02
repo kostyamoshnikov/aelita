@@ -1069,3 +1069,166 @@ window.AELITA_isEn = function () { return (document.documentElement.lang || '').
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
+
+;/* Use only on AELITA public pages. Existing nodes and action listeners are retained. */
+(() => {
+  function prepare() {
+    const grid=document.querySelector('footer > .wrap > .foot-grid');
+    if (!grid || ![3,4].includes(grid.children.length) || grid.closest('.af')) return;
+    const groups=[...grid.children], heads=groups.map(g=>g.querySelector(':scope > :is(h2,h4)'));
+    const wrap=grid.parentElement, foot=wrap.parentElement, info=wrap.querySelector(':scope > .requisites') || (groups.length===3 && wrap.querySelector(':scope > p'));
+    if (heads.some(h=>!h) || !info || !window.matchMedia) return;
+    if(groups.length===3){
+      foot.classList.add('af-short');
+      info.classList.add('requisites');
+      info.style.margin='0';
+    }
+    function box(cls,parent){
+      const el=document.createElement('div'); el.className='af-'+cls; parent.append(el); return el;
+    }
+    const brand=box('heading',groups[0]);groups[0].prepend(brand);brand.append(heads[0]);
+    const social=box('social',groups[0]);
+    for (const a of groups[0].querySelectorAll(':scope > a[href^="https:"]')) social.append(a);
+    const mobile=matchMedia('(max-width:760px)');
+    for (let i=1;i<groups.length;i++){
+      const group=groups[i], heading=heads[i], list=box('group',group);
+      list.id='af-links-'+i;
+      for (const node of [...group.children])if(node!==heading && node!==list)list.append(node);
+      const button=document.createElement('button');
+      button.type='button';button.className='af-toggle';button.setAttribute('aria-controls',list.id);
+      function set(open){button.setAttribute('aria-expanded',String(open));list.hidden=!open}
+      button.addEventListener('click',()=>set(list.hidden));
+      function sync(){
+        if(mobile.matches){
+          if(!heading.contains(button)){button.append(...heading.childNodes);heading.append(button)}
+          set(list.contains(document.activeElement));
+        }else{
+          set(true);
+          if(heading.contains(button))button.replaceWith(...button.childNodes);
+        }
+      }
+      sync();
+      if(mobile.addEventListener)mobile.addEventListener('change',sync);else mobile.addListener(sync);
+      list.addEventListener('beforematch',()=>set(true));
+    }
+    const row=box('rule',wrap);row.append(info);
+    const policy=box('policy',row);
+    for(const node of [...info.childNodes]){
+      if(node.nodeName==='A')policy.append(node);
+      else if(node.nodeType===3 && node.textContent.trim()==='·')node.remove();
+    }
+    const tools=box('tools',wrap);
+    function settle(){
+      const legal=foot.querySelector(':scope > [data-legal-links]');
+      const credit=foot.querySelector(':scope > [data-orgculture-credit]');
+      const settings=foot.querySelector(':scope > .cookie-settings');
+      if(legal)tools.prepend(legal);
+      if(credit)tools.append(credit);
+      if(settings)tools.insertBefore(settings,tools.querySelector('[data-orgculture-credit]'));
+      for(const a of info.querySelectorAll(':scope > a')){
+        const dot=a.previousSibling;
+        if(dot?.nodeType===3 && dot.textContent.trim()==='·')dot.remove();
+        policy.append(a);
+      }
+    }
+    settle();foot.classList.add('af');
+    const observer=new MutationObserver(settle);
+    observer.observe(foot,{childList:true});observer.observe(info,{childList:true});
+    function dock(){
+      const bot=document.querySelector('project-bot[data-available]');
+      if(!bot||bot.parentElement===brand)return;
+      // Preserve the original fixed control until the footer comes into view.
+      brand.prepend(bot);
+      function refresh(){
+        const r=foot.getBoundingClientRect();
+        foot.classList.toggle('af-away',r.top>innerHeight || r.bottom<0);
+      }
+      refresh();new IntersectionObserver(refresh).observe(foot);
+    }
+    if('IntersectionObserver' in window){
+      dock();window.addEventListener('load',dock,{once:true});
+      const waitBot=new MutationObserver(()=>{
+        if(document.querySelector('project-bot[data-available]')){waitBot.disconnect();dock()}
+      });
+      if(!brand.querySelector('project-bot')) waitBot.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-available']});
+    }
+    let watched;
+    const size=window.ResizeObserver && new ResizeObserver(reserve);
+    function reserve(){
+      const banner=document.querySelector('#cookie-banner,.cookie-banner,[data-cookie-banner],.cookie-notice,.cookie-consent');
+      if(banner && watched!==banner){
+        watched=banner;
+        size?.disconnect();size?.observe(banner);
+        new MutationObserver(reserve).observe(banner,{attributes:true,attributeFilter:['class','style','hidden']});
+      }
+      let h=0;
+      if(banner && getComputedStyle(banner).position==='fixed' && getComputedStyle(banner).visibility!=='hidden'){
+        const r=banner.getBoundingClientRect();
+        if(r.height && r.bottom>0 && r.top<innerHeight)h=Math.ceil(innerHeight-r.top);
+      }
+      foot.style.setProperty('--af-space',h+'px');
+    }
+    reserve();window.addEventListener('resize',reserve,{passive:true});
+    window.addEventListener('load',reserve,{once:true});
+    document.addEventListener('click',()=>{requestAnimationFrame(reserve);setTimeout(reserve,450)},{passive:true});
+    new MutationObserver(reserve).observe(document.body,{childList:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',prepare,{once:true});
+  else prepare();
+})();
+
+// Keep the Telegram action in the footer while reading its links.
+;(() => {
+  if (!window.IntersectionObserver) return;
+  function init() {
+    const foot = document.querySelector('footer:has(> .wrap):not(:has(.foot-grid))');
+    if (!foot) return;
+    const slot = foot.querySelector(':scope > .wrap') || foot;
+    const wait = new MutationObserver(place);
+    function place(){
+      const bot = document.querySelector('project-bot[data-available]');
+      if (!bot) return;
+      wait.disconnect();
+      const holder = document.createElement('div');
+      holder.className = 'footer-bot-slot';
+      slot.append(holder);
+      holder.append(bot);
+      const update = () => {
+        const r = foot.getBoundingClientRect();
+        holder.classList.toggle('is-docked',r.top < innerHeight && r.bottom > 0);
+      };
+      update();
+      new IntersectionObserver(update).observe(foot);
+    }
+    wait.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-available']});
+    place();
+    window.addEventListener('load',()=>wait.disconnect(),{once:true});
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+
+// Keep the last links reachable before a cookie choice, including at larger text sizes.
+;(() => {
+  function setup(){
+    const banner = document.querySelector('#cookie-banner');
+    const end = document.querySelector('body > footer:not(:has(.foot-grid))');
+    if (!banner || !end) return;
+    const sync = () => {
+      const rect = banner.getBoundingClientRect();
+      const style = getComputedStyle(banner);
+      const visible = style.position === 'fixed' && style.visibility !== 'hidden' &&
+        rect.height > 0 && rect.bottom > 0 && rect.top < innerHeight;
+      if (visible) end.style.setProperty('padding-bottom', Math.ceil(innerHeight - rect.top + 22) + 'px','important');
+      else end.style.removeProperty('padding-bottom');
+    };
+    sync();
+    if (window.ResizeObserver) new ResizeObserver(sync).observe(banner);
+    new MutationObserver(sync).observe(banner,{attributes:true,attributeFilter:['class','hidden','open','style']});
+    window.addEventListener('resize',sync,{passive:true});
+    window.addEventListener('pageshow',sync);
+    banner.addEventListener('transitionend',sync);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded',setup,{once:true});
+  else setup();
+})();
