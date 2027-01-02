@@ -525,6 +525,7 @@ function toggleMenu(){
     document.body.style.left = '0';
     document.body.style.right = '0';
     document.body.style.width = '100%';
+    (close || menu.querySelector('a[href]'))?.focus({preventScroll:true});
   } else {
     document.body.style.position = '';
     document.body.style.top = '';
@@ -532,8 +533,28 @@ function toggleMenu(){
     document.body.style.right = '';
     document.body.style.width = '';
     window.scrollTo(0, menuScrollY);
+    if(btn.getClientRects().length) btn.focus({preventScroll:true});
+    else document.querySelector('.nav-in .logo')?.focus({preventScroll:true});
   }
 }
+
+// Keep keyboard navigation inside the open menu, including its separate close button.
+document.addEventListener('keydown', e=>{
+  if(e.key !== 'Tab' || e.defaultPrevented) return;
+  const menu = document.querySelector('#mMenu.open');
+  if(!menu || document.querySelector('dialog[open]')) return;
+  const stops = [document.getElementById('close-btn'), ...menu.querySelectorAll('a[href],summary,button:not([disabled]),[tabindex="0"]')]
+    .filter(item=>item && item.tabIndex >= 0 && item.getClientRects().length && getComputedStyle(item).visibility !== 'hidden');
+  if(!stops.length) return;
+  const index = stops.indexOf(document.activeElement);
+  const next = index<0 ? 0 : (index + (e.shiftKey ? -1 : 1) + stops.length) % stops.length;
+  e.preventDefault();
+  stops[next].focus();
+});
+window.addEventListener('resize',()=>{
+  const trigger=document.querySelector('.burger');
+  if(trigger && !trigger.getClientRects().length && document.querySelector('#mMenu.open')) toggleMenu();
+},{passive:true});
 document.addEventListener('keydown', e=>{
   if(e.key==='Escape'){
     const menu = document.getElementById('mMenu');
@@ -557,6 +578,11 @@ document.addEventListener('keydown', e=>{
   });
   const mobileNav = document.querySelector('#mMenu .m-menu-links');
   if (mobileNav) {
+    const trigger = document.querySelector('.burger');
+    if(trigger){
+      trigger.setAttribute('aria-controls','mMenu');
+      trigger.setAttribute('aria-expanded',String(document.getElementById('mMenu').classList.contains('open')));
+    }
     const links = Array.from(mobileNav.children).filter(el => el.matches('a[href]:not(.a11y-menu-link)'));
     if (links.length > 4) {
       const extraLinks = links.slice(3);

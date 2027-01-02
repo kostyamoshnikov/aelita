@@ -273,3 +273,14 @@ html body footer:not(.af)>.cookie-settings{box-sizing:border-box;width:100%;marg
 html body footer:not(.af):has(.cookie-settings) {padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))!important}
 
 html body #cookie-banner{max-height:58vh;max-height:58dvh;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+
+/* Keep menu symbols visible in every high-contrast palette. */
+html.a11y body .nav-in button.burger > span:nth-child(n):not(#a11y-none){
+  background-color:var(--a11y-fg,currentColor)!important;
+  border-top:2px solid currentColor!important;box-sizing:border-box
+}
+html.a11y body footer.af .af-toggle {padding:8px 12px;overflow-wrap:anywhere}
+html.a11y body footer.af .af-toggle::after{font-size:1.2em;flex:none}
+html body:has(#mMenu.open) #cookie-banner {visibility:hidden!important;pointer-events:none}
+html body #mMenu.open {scroll-padding-block:64px 24px}
+html body #mMenu.open .m-menu-links :is(summary,a){overflow-wrap:anywhere}
