@@ -482,13 +482,13 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
     var email = emailEl.value.trim();
     var tg = document.getElementById('j-telegram').value.trim();
     if(!AELITA_normalizePhone(phone)){
-      AELITA_showFieldError(phoneEl, 'Проверьте телефон — похоже, номер введён не полностью или с ошибкой');
+      AELITA_showFieldError(phoneEl, 'Check your phone number. It may be incomplete or incorrect.');
       phoneEl.focus();
       return null;
     }
     AELITA_clearFieldError(phoneEl);
     if(!AELITA_isValidEmail(email)){
-      AELITA_showFieldError(emailEl, 'Проверьте email — похоже, в адресе опечатка');
+      AELITA_showFieldError(emailEl, 'Check your email address for a typo.');
       emailEl.focus();
       return null;
     }
@@ -511,7 +511,7 @@ a.card,a.work-card,a.other-card{color:inherit;text-decoration:none}
     const genres = document.getElementById('j-genres').value.trim();
     const favorite = document.getElementById('j-favorite').value.trim();
     const note = document.getElementById('j-note').value.trim();
-    if(!name){ AELITA_showFieldError(nameEl, 'Укажите имя'); nameEl.focus(); return; }
+    if(!name){ AELITA_showFieldError(nameEl, 'Enter your name.'); nameEl.focus(); return; }
     AELITA_clearFieldError(nameEl);
     if(!address){ AELITA_formMessage(document.getElementById('joinOk'), 'Укажите адрес для отправки книг', 'Please enter the delivery address for the books'); return; }
     if(!document.getElementById('pdConsent').checked){ AELITA_formMessage(document.getElementById('joinOk'), 'Отметьте согласие на обработку персональных данных — без него мы не можем принять заявку', 'Please tick the personal data consent box — we can\'t accept the request without it'); return; }

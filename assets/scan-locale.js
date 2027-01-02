@@ -258,6 +258,11 @@
   const word = s => words[s] ?? s;
   function phrase(key) {
     if (words[key]) return words[key];
+    if (key === 'Проверяем…') return 'Checking…';
+    const group = /^Билетов в этой регистрации: (\d+) из (\d+) уже прошли$/.exec(key);
+    if (group) return 'Tickets checked in for this registration: '+group[1]+' of '+group[2];
+    const event = /^Билет с ДРУГОЙ встречи( \(«.*»\))? — не пропускать$/.exec(key);
+    if (event) return 'Ticket for a different event'+(event[1]||'')+'. Deny entry.';
     if (!/[А-Яа-яЁё]/.test(key)) return key;
     let m = /^(.+?) — AELITA PRODUCTION$/.exec(key);
     if (m && words[m[1]]) return word(m[1]) + ' — AELITA PRODUCTION';

@@ -307,7 +307,7 @@
     if (!(await AELITA_sendLead('Сотрудничество — заявка', fields))) { AELITA_formMessage(document.querySelector('.submit-btn'), AELITA_LEAD_FAIL.ru, AELITA_LEAD_FAIL.en); return; }
     AELITA_formMessageClear(document.querySelector('.submit-btn'));
     const btn = document.querySelector('.submit-btn');
-    showThanks(); if(btn){ btn.textContent = 'Отправлено'; btn.disabled = true; btn.style.opacity = '.6'; }
+    showThanks(); if(btn){ btn.textContent = 'Sent'; btn.disabled = true; btn.style.opacity = '.6'; }
   }
   const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('on');io.unobserve(e.target)}})},{threshold:.1});
   document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
