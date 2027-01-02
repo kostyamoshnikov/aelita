@@ -284,3 +284,6 @@ html.a11y body footer.af .af-toggle::after{font-size:1.2em;flex:none}
 html body:has(#mMenu.open) #cookie-banner {visibility:hidden!important;pointer-events:none}
 html body #mMenu.open {scroll-padding-block:64px 24px}
 html body #mMenu.open .m-menu-links :is(summary,a){overflow-wrap:anywhere}
+
+/* The document list contains long paragraphs as well as buttons. */
+html body:has(.doc-list) footer .footer-bot-slot project-bot{position:static!important;z-index:auto;line-height:1}

@@ -1169,7 +1169,11 @@ window.AELITA_isEn = function () { return (document.documentElement.lang || '').
         const r=foot.getBoundingClientRect();
         foot.classList.toggle('af-away',r.top>innerHeight || r.bottom<0);
       }
-      refresh();new IntersectionObserver(refresh).observe(foot);
+      // A viewport jump can reach the footer before the observer callback runs.
+      refresh();
+      window.addEventListener('scroll',refresh,{passive:true});
+      window.addEventListener('resize',refresh,{passive:true});
+      new IntersectionObserver(refresh).observe(foot);
     }
     if('IntersectionObserver' in window){
       dock();window.addEventListener('load',dock,{once:true});
